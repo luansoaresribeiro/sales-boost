@@ -16,7 +16,7 @@ import { fetchOnboardingV2, isPendingData, settingsLinkFor, visibleQuestions, ty
 // (rede, coluna ausente), ela é ignorada e as outras seguem — nunca mostramos
 // número falso. Montado UMA vez no DashboardLayout.
 
-export type PendenciaKind = 'aprovacoes' | 'instagram' | 'fotos' | 'ficha' | 'perfil' | 'telegram'
+export type PendenciaKind = 'aprovacoes' | 'instagram' | 'fotos' | 'ficha' | 'perfil'
 export type PendenciaTone = 'amber' | 'red' | 'orange' | 'muted'
 
 export interface Pendencia {
@@ -43,14 +43,13 @@ const PT = {
   reconnectIg: 'Reconectar o Instagram', reconnectIgHint: 'A conexão venceu — as publicações param até reconectar.',
   igExpires: (d: number) => `Instagram expira em ${d} ${d === 1 ? 'dia' : 'dias'}`,
   igExpiresHint: 'Reconecte antes de vencer pra não parar as publicações.',
-  telegram: 'Conectar o Telegram', telegramHint: 'Pra receber avisos e falar com o Hermes pelo celular.',
   settingsInt: 'Configurações · Integrações',
   photosHint: (n: number, min: number) => `Faltam fotos: ${n} de ${min}. São elas que viram os posts.`,
   addPhotos: 'Adicionar fotos',
   firstItem: (item: string) => `Cadastre seu primeiro ${item}`,
   firstItemHint: (min: number) => `Com pelo menos ${min} fotos reais — são elas que viram os posts e vídeos.`,
   questions: (n: number) => `${n} ${n === 1 ? 'pergunta' : 'perguntas'} do seu negócio sem resposta`,
-  eg: 'Ex.: ', questionsHint: 'Quanto mais o Hermes souber, melhor ele decide.',
+  eg: 'Ex.: ', questionsHint: 'Quanto mais a IA souber do seu negócio, melhor ela decide.',
   settingsUnd: 'Configurações · Entendimento do negócio',
   bizT: (items: string) => `Complete os dados do negócio: ${items}`,
   bizHint: 'A estratégia só começa com nome, cidade e telefone/WhatsApp.',
@@ -69,14 +68,13 @@ const EN: typeof PT = {
   reconnectIg: 'Reconnect Instagram', reconnectIgHint: 'The connection expired — publishing stops until you reconnect.',
   igExpires: (d: number) => `Instagram expires in ${d} ${d === 1 ? 'day' : 'days'}`,
   igExpiresHint: 'Reconnect before it expires so publishing keeps running.',
-  telegram: 'Connect Telegram', telegramHint: 'To get alerts and talk to Hermes from your phone.',
   settingsInt: 'Settings · Integrations',
   photosHint: (n: number, min: number) => `Missing photos: ${n} of ${min}. They become the posts.`,
   addPhotos: 'Add photos',
   firstItem: (item: string) => `Add your first ${item}`,
   firstItemHint: (min: number) => `With at least ${min} real photos — they become the posts and videos.`,
   questions: (n: number) => `${n} ${n === 1 ? 'question' : 'questions'} about your business unanswered`,
-  eg: 'E.g.: ', questionsHint: 'The more Hermes knows, the better it decides.',
+  eg: 'E.g.: ', questionsHint: 'The more the AI knows about your business, the better it decides.',
   settingsUnd: 'Settings · Business understanding',
   bizT: (items: string) => `Complete your business details: ${items}`,
   bizHint: 'The strategy only starts with name, city and phone/WhatsApp.',
@@ -262,7 +260,7 @@ export function usePendencias() {
     } catch { /* fonte ignorada */ }
 
     if (run !== seq.current) return
-    const order: PendenciaKind[] = ['aprovacoes', 'instagram', 'fotos', 'ficha', 'perfil', 'telegram']
+    const order: PendenciaKind[] = ['aprovacoes', 'instagram', 'fotos', 'ficha', 'perfil']
     out.sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind))
     setApprovalsCount(approvalsN)
     setItems(out)

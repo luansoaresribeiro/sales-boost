@@ -28,14 +28,14 @@ const TX = {
     noDemoMsg: 'Hermes ainda está reunindo seus dados reais. Assim que houver dados de verdade, eles aparecem aqui.',
     errTitle: 'Não foi possível atualizar', lockTitle: 'Sem dados reais ainda',
     errMsg: 'A conexão existe, mas a última atualização falhou. Tente de novo em instantes.',
-    lockDemo: 'Estes números são só um exemplo do layout. Conecte a fonte pra ver os seus dados de verdade — ou ligue o Modo demonstração pra explorar com dados fictícios.',
+    lockDemo: 'Estes números são só um exemplo do layout. Conecte a fonte pra ver os seus dados de verdade — ou ligue “Ver exemplo” pra explorar com dados fictícios.',
     lock: 'Estes números são só um exemplo do layout. Conecte a fonte pra ver os seus dados de verdade.',
   },
   en: {
     noDemoMsg: 'Hermes is still gathering your real data. As soon as there is real data, it will show up here.',
     errTitle: 'Could not update', lockTitle: 'No real data yet',
     errMsg: 'The connection exists, but the last update failed. Try again in a moment.',
-    lockDemo: 'These numbers are just an example of the layout. Connect the source to see your real data — or turn on Demo mode to explore with sample data.',
+    lockDemo: 'These numbers are just an example of the layout. Connect the source to see your real data — or turn on “See example” to explore with sample data.',
     lock: 'These numbers are just an example of the layout. Connect the source to see your real data.',
   },
 } as const

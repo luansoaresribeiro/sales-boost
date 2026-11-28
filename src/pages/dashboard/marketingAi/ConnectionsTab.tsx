@@ -13,19 +13,19 @@ const COMING_SOON = new Set(['meta_ads', 'whatsapp', 'crm', 'shopify'])
 
 const TX = {
   pt: {
-    waitingMeta: 'Aguardando Meta', soon: 'Em breve', connectWhenVerified: 'Conectar quando verificado',
+    waitingMeta: 'Aguardando Meta', soon: 'Ainda não disponível', connectWhenVerified: 'Conectar quando verificado',
     intro: 'Este é o único lugar para conectar suas ferramentas ao Growth OS. Quanto mais fontes ligadas, mais preciso o agente fica.',
     noteA: 'Meta Ads e WhatsApp Business', noteB: ' ficam disponíveis assim que sua conta for verificada pela Meta. Quando a verificação sair, os dados reais entram sem mudar nada nas telas.',
     over: {} as Record<string, { name: string; detail: string }>,
   },
   en: {
-    waitingMeta: 'Waiting for Meta', soon: 'Coming soon', connectWhenVerified: 'Connect once verified',
+    waitingMeta: 'Waiting for Meta', soon: 'Not available yet', connectWhenVerified: 'Connect once verified',
     intro: 'This is the only place to connect your tools to Growth OS. The more sources connected, the more accurate the agent gets.',
     noteA: 'Meta Ads and WhatsApp Business', noteB: ' become available as soon as your account is verified by Meta. Once verification is done, real data flows in without changing anything on the screens.',
     over: {
       meta_ads: { name: 'Meta Ads Manager', detail: 'Waiting for Meta verification' },
       whatsapp: { name: 'WhatsApp Business API', detail: 'Waiting for Meta verification' },
-      crm: { name: 'CRM', detail: 'Sales Boost native pipeline (coming soon)' },
+      crm: { name: 'CRM', detail: 'Sales Boost native pipeline (not available yet)' },
       shopify: { name: 'Shopify / E-commerce', detail: 'Connect your store to attribute revenue' },
     } as Record<string, { name: string; detail: string }>,
   },

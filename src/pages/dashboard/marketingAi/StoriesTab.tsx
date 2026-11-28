@@ -12,7 +12,7 @@ import { useLang } from '../../../contexts/LanguageContext'
 
 const TX = {
   pt: {
-    demo1: 'Modo demonstração.', demo2: ' Stories, figurinhas interativas e Story Ads de exemplo. Ao conectar a conta da Meta, o agente cria, agenda e publica de verdade — sempre ', demo3: 'com sua aprovação', demo4: '. Tudo é configurável no Control Center.',
+    demo1: 'Exemplo.', demo2: ' Stories, figurinhas interativas e Story Ads de exemplo. Ao conectar a conta da Meta, o agente cria, agenda e publica de verdade — sempre ', demo3: 'com sua aprovação', demo4: '. Tudo é configurável no Control Center.',
     stage: { topo: 'Topo', meio: 'Meio', fundo: 'Fundo' } as Record<string, string>,
     sticker: { poll: 'Enquete', question: 'Caixa de pergunta', quiz: 'Quiz', countdown: 'Contagem regressiva', slider: 'Slider de emoji', link: 'Link' } as Record<string, string>,
     status: { rascunho: 'Rascunho', agendado: 'Agendado', publicado: 'Publicado' } as Record<string, string>,
@@ -21,7 +21,7 @@ const TX = {
     active: 'Ativa', draft: 'Rascunho', health: 'saúde', reach: 'Alcance', retention: 'Retenção', costRes: 'Custo/result.',
     objective: 'Objetivo', audience: 'Público', hook: 'Gancho', mainText: 'Texto principal', creativePrompt: 'Prompt do criativo (IA)',
     forward: 'Avançar', back: 'Voltar', replies: 'Respostas', conversions: 'Conversões', abTest: 'Variações em teste (A/B)', variation: 'Variação',
-    noStoriesT: 'Sem stories reais ainda', noStoriesM: 'Este painel de stories é um exemplo do layout. Quando o Instagram estiver conectado, os stories reais entram aqui. Ligue o Modo demonstração pra explorar.',
+    noStoriesT: 'Sem stories reais ainda', noStoriesM: 'Este painel de stories é um exemplo do layout. Quando o Instagram estiver conectado, os stories reais entram aqui. Ligue “Ver exemplo” pra explorar.',
     seeExample: 'Ver exemplo (modo demonstração)',
     i1: 'O agente cria ', i2: 'Stories orgânicos', i3: ' (com enquete, pergunta, quiz, contagem e link) e ', i4: 'Story Ads interativos', i5: ', testa variações em A/B e aprende o que engaja mais — alimentando o cérebro de marketing pra melhorar tudo daqui pra frente.',
     scheduled: 'Agendados', drafts: 'Rascunhos', activeAds: 'Story Ads ativos', predCtr: 'CTR previsto', avgRet: 'Retenção média', monthly: 'Verba/mês',
@@ -33,7 +33,7 @@ const TX = {
     learnT: '🧠 O que os Stories ensinaram', learnS: 'O agente aprende o que engaja mais e melhora sozinho — e isso vai pro cérebro de marketing, ajudando todo o resto do conteúdo.',
   },
   en: {
-    demo1: 'Demo mode.', demo2: ' Sample Stories, interactive stickers and Story Ads. Once you connect your Meta account, the agent creates, schedules and publishes for real — always ', demo3: 'with your approval', demo4: '. Everything is configurable in the Control Center.',
+    demo1: 'Example.', demo2: ' Sample Stories, interactive stickers and Story Ads. Once you connect your Meta account, the agent creates, schedules and publishes for real — always ', demo3: 'with your approval', demo4: '. Everything is configurable in the Control Center.',
     stage: { topo: 'Top', meio: 'Middle', fundo: 'Bottom' } as Record<string, string>,
     sticker: { poll: 'Poll', question: 'Question box', quiz: 'Quiz', countdown: 'Countdown', slider: 'Emoji slider', link: 'Link' } as Record<string, string>,
     status: { rascunho: 'Draft', agendado: 'Scheduled', publicado: 'Published' } as Record<string, string>,
@@ -42,7 +42,7 @@ const TX = {
     active: 'Active', draft: 'Draft', health: 'health', reach: 'Reach', retention: 'Retention', costRes: 'Cost/result',
     objective: 'Objective', audience: 'Audience', hook: 'Hook', mainText: 'Primary text', creativePrompt: 'Creative prompt (AI)',
     forward: 'Forward', back: 'Back', replies: 'Replies', conversions: 'Conversions', abTest: 'Variations being tested (A/B)', variation: 'Variation',
-    noStoriesT: 'No real stories yet', noStoriesM: 'This stories panel is a layout example. When Instagram is connected, real stories show up here. Turn on Demo mode to explore.',
+    noStoriesT: 'No real stories yet', noStoriesM: 'This stories panel is a layout example. When Instagram is connected, real stories show up here. Turn on “See example” to explore.',
     seeExample: 'See example (demo mode)',
     i1: 'The agent creates ', i2: 'organic Stories', i3: ' (with poll, question, quiz, countdown and link) and ', i4: 'interactive Story Ads', i5: ', tests A/B variations and learns what engages most — feeding the marketing brain to improve everything from here on.',
     scheduled: 'Scheduled', drafts: 'Drafts', activeAds: 'Active Story Ads', predCtr: 'Predicted CTR', avgRet: 'Avg retention', monthly: 'Budget/month',

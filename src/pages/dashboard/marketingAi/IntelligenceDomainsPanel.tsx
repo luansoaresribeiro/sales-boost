@@ -25,10 +25,10 @@ const ICON: Record<DomainKey, string> = {
 }
 const TX = {
   pt: { maturity: { rich: 'Dado rico', partial: 'Dado parcial', empty: 'Sem dado ainda' } as Record<Maturity, string>, queryErr: 'Erro ao consultar o Data Agent', loading: 'Carregando inteligência...',
-    intro: 'Isso é o que a IA (Hermes) usa pra decidir — não é um painel pro dono mexer, é o modelo interno do negócio. Nunca inventa número: quando não há dado real, o domínio aparece honestamente vazio.',
+    intro: 'Isso é o que a IA usa pra decidir — não é um painel pro dono mexer, é o modelo interno do negócio. Nunca inventa número: quando não há dado real, o domínio aparece honestamente vazio.',
     unknown: 'desconhecido', noSignal: 'Nenhum sinal real ainda nesse domínio.', confidence: 'confiança', missing: 'Falta hoje' },
   en: { maturity: { rich: 'Rich data', partial: 'Partial data', empty: 'No data yet' } as Record<Maturity, string>, queryErr: 'Error querying the Data Agent', loading: 'Loading intelligence...',
-    intro: 'This is what the AI (Hermes) uses to decide — it is not a panel for the owner to edit, it is the internal model of the business. It never makes up numbers: when there is no real data, the domain honestly shows up empty.',
+    intro: 'This is what the AI uses to decide — it is not a panel for the owner to edit, it is the internal model of the business. It never makes up numbers: when there is no real data, the domain honestly shows up empty.',
     unknown: 'unknown', noSignal: 'No real signals in this domain yet.', confidence: 'confidence', missing: 'Missing today' },
 } as const
 const MATURITY_COLOR: Record<Maturity, string> = { rich: '#4ade80', partial: '#FBBF24', empty: MUTED }

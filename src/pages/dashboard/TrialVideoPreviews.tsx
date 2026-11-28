@@ -16,14 +16,14 @@ const TX = {
     soonT: '🎬 Seu vídeo grátis — em breve',
     soonB: 'Seu teste inclui 1 vídeo real, feito com as fotos do seu imóvel. Ele ainda não está disponível — avisamos quando estiver liberado.',
     upload: 'Suba as fotos do seu imóvel pra ver suas prévias de vídeo', uploadBtn: 'Subir fotos →',
-    analyzing: 'Hermes ainda está analisando', rec: 'Recomendado pelo Hermes · pronto pra gerar',
+    analyzing: 'A IA ainda está analisando', rec: 'Recomendado pela IA · pronto pra gerar',
     goal: 'Objetivo: ', fmt: 'Formato: ', full: 'Disponível no plano completo.',
   },
   en: {
     soonT: '🎬 Your free video — coming soon',
     soonB: "Your trial includes 1 real video, made from your own photos. It isn't available yet — we'll let you know when it's released.",
     upload: 'Upload your photos to see your video previews', uploadBtn: 'Upload photos →',
-    analyzing: 'Hermes is still analyzing', rec: 'Recommended by Hermes · ready to generate',
+    analyzing: 'The AI is still analyzing', rec: 'Recommended by the AI · ready to generate',
     goal: 'Goal: ', fmt: 'Format: ', full: 'Available on the full plan.',
   },
 } as const

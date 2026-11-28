@@ -4,15 +4,15 @@ import { CARD, MUTED, BORDER, ORANGE, callMarketingAi, timeAgo, type Experiment 
 const STATUS_COLOR: Record<string, string> = { proposed: '#FBBF24', running: '#60a5fa', completed: '#4ade80', cancelled: 'rgba(255,255,255,0.3)' }
 const TX = {
   pt: {
-    status: { proposed: 'Proposto pelo Hermes', running: 'Rodando', completed: 'Concluído', cancelled: 'Cancelado' } as Record<string, string>,
-    intro: 'Testes controlados que o Hermes propõe quando há uma hipótese real pra validar — nunca criados sozinhos pelo Marketing AI. Você decide quando começar a rodar e registra o resultado real quando terminar.',
-    empty: 'Nenhum experimento proposto ainda. O Hermes propõe um quando a Estratégia identificar uma hipótese que vale testar.',
+    status: { proposed: 'Proposto pela Estratégia', running: 'Rodando', completed: 'Concluído', cancelled: 'Cancelado' } as Record<string, string>,
+    intro: 'Testes controlados que a Estratégia propõe quando há uma hipótese real pra validar — nunca criados sozinhos pelo Marketing AI. Você decide quando começar a rodar e registra o resultado real quando terminar.',
+    empty: 'Nenhum experimento proposto ainda. A Estratégia propõe um quando a Estratégia identificar uma hipótese que vale testar.',
     variable: 'Variável:', variant: 'Variante', start: '▶ Começar', aWon: 'A venceu', bWon: 'B venceu', inconclusive: 'Inconclusivo',
   },
   en: {
-    status: { proposed: 'Proposed by Hermes', running: 'Running', completed: 'Completed', cancelled: 'Cancelled' } as Record<string, string>,
-    intro: 'Controlled tests Hermes proposes when there is a real hypothesis to validate — never created by Marketing AI alone. You decide when to start running and record the real result when it ends.',
-    empty: 'No experiment proposed yet. Hermes proposes one when Strategy identifies a hypothesis worth testing.',
+    status: { proposed: 'Proposed by Strategy', running: 'Running', completed: 'Completed', cancelled: 'Cancelled' } as Record<string, string>,
+    intro: 'Controlled tests Strategy proposes when there is a real hypothesis to validate — never created by Marketing AI alone. You decide when to start running and record the real result when it ends.',
+    empty: 'No experiment proposed yet. Strategy proposes one when Strategy identifies a hypothesis worth testing.',
     variable: 'Variable:', variant: 'Variant', start: '▶ Start', aWon: 'A won', bWon: 'B won', inconclusive: 'Inconclusive',
   },
 }

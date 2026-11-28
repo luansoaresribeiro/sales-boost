@@ -12,6 +12,7 @@ import IntelligenceDomainsPanel from './IntelligenceDomainsPanel'
 import HermesGapsPanel from './HermesGapsPanel'
 import StrategyTopBlocks from './StrategyTopBlocks'
 import StrategyProposal from './StrategyProposal'
+import { friendlyError } from '../../../lib/friendlyError'
 import {
   type Strategy, type Goal, type LogRow, type Budget,
   STATUS_COLOR, EMPTY_BUDGET, strategyLabels,
@@ -38,7 +39,7 @@ const ghostBtn: React.CSSProperties = { padding: '9px 14px', background: 'transp
 const TX = {
   pt: {
     profChanged: 'Você atualizou os dados do seu negócio depois que esta estratégia foi criada. Quer que a estratégia leve os novos dados em conta? (Nada muda sozinho — você decide.)', profBtn: 'Atualizar estratégia com os novos dados',
-    errGeneric: 'Erro', promptPivot: 'Isso substitui sua estratégia principal atual por uma nova (é um pivô de direção) — a atual fica guardada no histórico, não some.\n\nPor quê? (aparece no aviso do Telegram/Atividades)',
+    errGeneric: 'Erro', promptPivot: 'Isso substitui sua estratégia principal atual por uma nova (é um pivô de direção) — a atual fica guardada no histórico, não some.\n\nPor quê? (aparece em Atividades)',
     generatingName: 'Gerando estratégia...', errCreate: 'Erro ao criar estratégia', tooLong: 'Demorou demais e não terminou — tente gerar de novo.', failedGen: 'Não consegui gerar — tente de novo.',
     errReanalyze: 'Erro ao reavaliar', errBudget: 'Erro ao salvar orçamento', errGoal: 'Erro ao salvar meta', loading: 'Carregando...',
     backMain: '← Voltar pra estratégia principal', initiativeBadge: 'INICIATIVA', agentTitle: '🧭 Agente de Estratégia', updated: 'Atualizada',
@@ -55,7 +56,7 @@ const TX = {
   },
   en: {
     profChanged: 'You updated your business information after this strategy was created. Want the strategy to take the new information into account? (Nothing changes on its own — you decide.)', profBtn: 'Update strategy with the new information',
-    errGeneric: 'Error', promptPivot: 'This replaces your current main strategy with a new one (it is a change of direction) — the current one is kept in the history, it does not disappear.\n\nWhy? (shows up in the Telegram/Activity notice)',
+    errGeneric: 'Error', promptPivot: 'This replaces your current main strategy with a new one (it is a change of direction) — the current one is kept in the history, it does not disappear.\n\nWhy? (shows up in Activity)',
     generatingName: 'Generating strategy...', errCreate: 'Error creating strategy', tooLong: 'It took too long and did not finish — try generating again.', failedGen: 'Could not generate — try again.',
     errReanalyze: 'Error re-evaluating', errBudget: 'Error saving budget', errGoal: 'Error saving goal', loading: 'Loading...',
     backMain: '← Back to the main strategy', initiativeBadge: 'INITIATIVE', agentTitle: '🧭 Strategy Agent', updated: 'Updated',
@@ -158,7 +159,7 @@ export default function StrategySection({ company }: { company: CompanyData }) {
           setInitiatives(prev => [{ id: strategyId, name: t.generatingName, status: 'generating', strategic_focus: '' } as Strategy, ...prev])
         }
       }
-    } catch (e) { setError(e instanceof Error ? e.message : t.errCreate) }
+    } catch (e) { setError(friendlyError(e, t.errCreate)) }
     setCreating(false)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, main])
@@ -186,7 +187,9 @@ export default function StrategySection({ company }: { company: CompanyData }) {
           setInitiatives((inits ?? []) as Strategy[])
         }
       } else if (data.status === 'failed') {
-        setGenError((data.reasoning as string | null) || t.failedGen)
+        // O motivo técnico (texto da IA/servidor) fica só no console; o cliente vê a frase simples.
+        if (data.reasoning) console.warn('strategy failed:', data.reasoning)
+        setGenError(t.failedGen)
         setGenerating(null)
         if (generating.kind === 'initiative' && main) {
           const { data: inits } = await supabase.from('marketing_ai_strategies').select('*').eq('parent_strategy_id', main.id).order('created_at', { ascending: false })
@@ -240,7 +243,7 @@ export default function StrategySection({ company }: { company: CompanyData }) {
         if (data?.last_reanalyzed_at && data.last_reanalyzed_at !== startedAt) break
       }
       await Promise.all([loadLog(), loadMain()])
-    } catch (e) { setError(e instanceof Error ? e.message : t.errReanalyze) }
+    } catch (e) { setError(friendlyError(e, t.errReanalyze)) }
     setReanalyzing(false)
   }
 
@@ -250,14 +253,14 @@ export default function StrategySection({ company }: { company: CompanyData }) {
     try {
       await callStrategy(token, { action: 'update_strategy', strategy_id: active.id, patch: { budget: localBudget } })
       await loadMain()
-    } catch (e) { setError(e instanceof Error ? e.message : t.errBudget) }
+    } catch (e) { setError(friendlyError(e, t.errBudget)) }
     setSavingBudget(false)
   }
 
   const updateGoal = async (goalId: string, patch: Partial<Goal>) => {
     setGoals(gs => gs.map(g => g.id === goalId ? { ...g, ...patch } : g))
     try { await callStrategy(token, { action: 'update_goal', goal_id: goalId, patch }) }
-    catch (e) { setError(e instanceof Error ? e.message : t.errGoal) }
+    catch (e) { setError(friendlyError(e, t.errGoal)) }
   }
 
   if (loading) return <div style={{ fontSize: '12px', color: MUTED }}>{t.loading}</div>
@@ -341,8 +344,8 @@ export default function StrategySection({ company }: { company: CompanyData }) {
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'white', marginBottom: '8px' }}>
             {active.status === 'failed' ? t.initFailed : t.initGenerating}
           </div>
-          {active.status === 'failed' && active.reasoning && (
-            <p style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.6 }}>{active.reasoning}</p>
+          {active.status === 'failed' && (
+            <p style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.6 }}>{t.failedGen}</p>
           )}
         </div>
       )}

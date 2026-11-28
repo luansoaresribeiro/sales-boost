@@ -16,9 +16,9 @@ const GREEN = '#4ade80'
 
 const TX = {
   pt: {
-    demoBanner: 'Modo demonstração.', demoBannerA: ' Este score e suas categorias são calculados a partir de dados de exemplo. Quando a conta da Meta (Business Manager, Pixel, anúncios) for conectada, o score vira um KPI vivo que aprende e evolui sozinho.',
+    demoBanner: 'Exemplo.', demoBannerA: ' Este score e suas categorias são calculados a partir de dados de exemplo. Quando a conta da Meta (Business Manager, Pixel, anúncios) for conectada, o score vira um KPI vivo que aprende e evolui sozinho.',
     outOf: 'de 100', whyScore: 'Por que este score', checklist: 'Checklist', priority: 'Prioridade', inScore: 'no score',
-    noRealTitle: 'Sem dados reais ainda', noRealMsg: 'A Saúde da Meta cruza seus dados reais de Instagram e anúncios — que ainda não estão disponíveis. Ligue o Modo demonstração pra explorar o layout com um exemplo.', seeExample: 'Ver exemplo (modo demonstração)',
+    noRealTitle: 'Sem dados reais ainda', noRealMsg: 'A Saúde da Meta cruza seus dados reais de Instagram e anúncios — que ainda não estão disponíveis. Ligue “Ver exemplo” pra explorar o layout com um exemplo.', seeExample: 'Ver exemplo (modo demonstração)',
     introA: 'Em vez de métricas soltas, a IA calcula ', introB: 'um único score de 0 a 100', introC: ' que mede quão saudável, madura e otimizada está a presença do seu negócio na Meta — e responde: ', introD: 'o que melhorar primeiro pra crescer mais rápido.',
     vsPrev: 'pts vs. mês anterior', heroA: 'Seu ecossistema na Meta está ', heroB: '. Você está à frente de ', heroC: ' dos ', heroD: '. As maiores alavancas agora são ', heroE: 'Pixel', heroF: ' e ', heroG: 'funil', heroH: '.',
     catTitle: '🩺 Categorias de saúde', catSub: 'O score geral vem da média ponderada destas categorias. Clique pra ver os motivos e o checklist.',
@@ -29,9 +29,9 @@ const TX = {
     yourScore: 'Seu score', segAvg: 'Média do segmento', segTop: 'Top 10% do segmento', sumTitle: '📋 Resumo executivo da IA', sumSub: 'A leitura de um consultor de Meta, em um parágrafo.',
   },
   en: {
-    demoBanner: 'Demo mode.', demoBannerA: ' This score and its categories are calculated from sample data. Once the Meta account (Business Manager, Pixel, ads) is connected, the score becomes a live KPI that learns and evolves on its own.',
+    demoBanner: 'Example.', demoBannerA: ' This score and its categories are calculated from sample data. Once the Meta account (Business Manager, Pixel, ads) is connected, the score becomes a live KPI that learns and evolves on its own.',
     outOf: 'out of 100', whyScore: 'Why this score', checklist: 'Checklist', priority: 'Priority', inScore: 'on score',
-    noRealTitle: 'No real data yet', noRealMsg: 'Meta Health combines your real Instagram and ads data — which is not available yet. Turn on Demo mode to explore the layout with an example.', seeExample: 'See an example (demo mode)',
+    noRealTitle: 'No real data yet', noRealMsg: 'Meta Health combines your real Instagram and ads data — which is not available yet. Turn on “See example” to explore the layout with an example.', seeExample: 'See an example (demo mode)',
     introA: 'Instead of loose metrics, the AI calculates ', introB: 'a single score from 0 to 100', introC: ' that measures how healthy, mature and optimized your business presence on Meta is — and answers: ', introD: 'what to improve first to grow faster.',
     vsPrev: 'pts vs. previous month', heroA: 'Your Meta ecosystem is ', heroB: '. You are ahead of ', heroC: ' of ', heroD: '. The biggest levers right now are ', heroE: 'Pixel', heroF: ' and ', heroG: 'funnel', heroH: '.',
     catTitle: '🩺 Health categories', catSub: 'The overall score comes from the weighted average of these categories. Click to see the reasons and the checklist.',

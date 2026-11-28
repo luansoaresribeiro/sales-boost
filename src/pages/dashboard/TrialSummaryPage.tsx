@@ -26,7 +26,7 @@ const TX = {
     bComp: 'Concorrentes', compN: (n: number) => `${n} ${n === 1 ? 'concorrente' : 'concorrentes'}`,
     bIdeas: 'Oportunidades de conteúdo', ideasN: (n: number) => `${n} ${n === 1 ? 'ideia' : 'ideias'}`,
     bPlan: 'Plano de ação', planN: (n: number) => `${n} ${n === 1 ? 'iniciativa' : 'iniciativas'}`,
-    bTg: 'Inteligência no Telegram', tgOn: 'Conectado', tgOff: 'Ainda não conectado', see: 'Ver →', connect: 'Conectar →',
+    see: 'Ver →', connect: 'Conectar →',
     bResults: 'Resultados esperados', resultsV: (total: string, n: number) => `R$ ${total} em ${n} ${n === 1 ? 'oportunidade' : 'oportunidades'}`,
     estimate: 'Estimativa — não é garantia', waiting: 'O que ainda está esperando por você',
     contT: 'Continue o progresso do seu negócio', endsOn: (d: string) => `Seu trial termina em ${d}. `,
@@ -45,7 +45,7 @@ const TX = {
     bComp: 'Competitors', compN: (n: number) => `${n} ${n === 1 ? 'competitor' : 'competitors'}`,
     bIdeas: 'Content opportunities', ideasN: (n: number) => `${n} ${n === 1 ? 'idea' : 'ideas'}`,
     bPlan: 'Action plan', planN: (n: number) => `${n} ${n === 1 ? 'initiative' : 'initiatives'}`,
-    bTg: 'Telegram intelligence', tgOn: 'Connected', tgOff: 'Not connected yet', see: 'View →', connect: 'Connect →',
+    see: 'View →', connect: 'Connect →',
     bResults: 'Expected results', resultsV: (total: string, n: number) => `R$ ${total} across ${n} ${n === 1 ? 'opportunity' : 'opportunities'}`,
     estimate: 'Estimate — not a guarantee', waiting: 'Still waiting for you',
     contT: "Keep your business's progress going", endsOn: (d: string) => `Your trial ends on ${d}. `,
@@ -190,7 +190,7 @@ export default function TrialSummaryPage() {
           <PanelBlock icon="💡" title={tx.bIdeas} value={panel.ideas > 0 ? tx.ideasN(panel.ideas) : null} to="/dashboard/marketing-ai/dados?sub=ideias" />
           <PanelBlock icon="✅" title={tx.bPlan} value={panel.initiatives > 0 ? tx.planN(panel.initiatives) : null} to="/dashboard/marketing-ai/estrategia" />
           {panel.estimateTotal != null && (
-            <PanelBlock icon="📈" title={tx.bResults} value={tx.resultsV(panel.estimateTotal.toLocaleString(loc), panel.estimateCount)} note={tx.estimate} to="/dashboard/opportunities" />
+            <PanelBlock icon="📈" title={tx.bResults} value={tx.resultsV(panel.estimateTotal.toLocaleString(loc), panel.estimateCount)} note={tx.estimate} to="/dashboard/oportunidades" />
           )}
         </div>
       )}
