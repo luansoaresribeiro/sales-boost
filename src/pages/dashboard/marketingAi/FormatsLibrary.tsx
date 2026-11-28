@@ -3,6 +3,7 @@ import { useAuth } from '../../../contexts/AuthContext'
 import { CARD, MUTED, BORDER, D, SUPABASE_URL } from './shared'
 import FormatsGallery from './FormatsGallery'
 import { useLang } from '../../../contexts/LanguageContext'
+import { useAiPaused, AI_PAUSED_SHORT } from '../../../lib/useAiPaused'
 
 const ORANGE = '#FF6D29'
 const GREEN = '#4ade80'
@@ -41,6 +42,7 @@ export default function FormatsLibrary({ companyId }: { companyId: string }) {
   const token = session?.access_token ?? ''
   const [list, setList] = useState<Fmt[] | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const aiPaused = useAiPaused()
   const [msg, setMsg] = useState<{ key: string; ok: boolean; text: string } | null>(null)
 
   const call = (body: Record<string, unknown>) => fetch(`${SUPABASE_URL}/functions/v1/creative-generate`, {
@@ -72,6 +74,7 @@ export default function FormatsLibrary({ companyId }: { companyId: string }) {
       <div style={{ padding: '12px 16px', background: 'rgba(96,165,250,0.06)', border: '1px solid rgba(96,165,250,0.22)', borderRadius: '11px', fontSize: '11.5px', color: 'white', lineHeight: 1.6, marginBottom: '16px' }}>
         {tx.intro}
       </div>
+      {aiPaused && <div style={{ fontSize: '11.5px', color: '#f87171', marginBottom: '12px' }}>{AI_PAUSED_SHORT[lang]}</div>}
 
       {list === null ? <div style={{ fontSize: '12px', color: MUTED, marginBottom: '22px' }}>{tx.loading}</div>
         : sorted.length === 0 ? <div style={{ fontSize: '12px', color: MUTED, marginBottom: '22px' }}>{tx.none}</div> : (
@@ -86,8 +89,8 @@ export default function FormatsLibrary({ companyId }: { companyId: string }) {
               {f.producer === 'dm' ? <div style={{ fontSize: '10px', color: MUTED }}>{tx.dm}</div>
                 : f.media ? <div style={{ fontSize: '10px', color: MUTED }}>{f.media}</div> : null}
               {f.can_make && (
-                <button onClick={() => make(f)} disabled={!!busy || !token}
-                  style={{ alignSelf: 'flex-start', marginTop: 'auto', padding: '6px 12px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '11px', borderRadius: '7px', border: 'none', cursor: busy ? 'default' : 'pointer', fontFamily: D, opacity: busy && busy !== f.key ? 0.6 : 1 }}>
+                <button onClick={() => make(f)} disabled={!!busy || !token || aiPaused} title={aiPaused ? AI_PAUSED_SHORT[lang] : undefined}
+                  style={{ alignSelf: 'flex-start', marginTop: 'auto', padding: '6px 12px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '11px', borderRadius: '7px', border: 'none', cursor: busy ? 'default' : 'pointer', fontFamily: D, opacity: aiPaused ? 0.45 : busy && busy !== f.key ? 0.6 : 1 }}>
                   {busy === f.key ? tx.going : `⚡ ${tx.gen}`}
                 </button>
               )}

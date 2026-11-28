@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLang } from '../../../contexts/LanguageContext'
 import { MUTED, BORDER, D, SUPABASE_URL } from './shared'
 import { usableFormats } from '../plusOptions'
+import { useAiPaused, AI_PAUSED_SHORT } from '../../../lib/useAiPaused'
 
 const ORANGE = '#FF6D29'
 const GREEN = '#4ade80'
@@ -33,6 +34,7 @@ export default function MakeNowPicker({ token, onRequested }: { token: string; o
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const aiPaused = useAiPaused()
 
   const call = (body: Record<string, unknown>) => fetch(`${SUPABASE_URL}/functions/v1/creative-generate`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -85,12 +87,13 @@ export default function MakeNowPicker({ token, onRequested }: { token: string; o
               </select>
             </label>
           )}
-          <button onClick={go} disabled={busy || !format || !token}
-            style={{ padding: '8px 14px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '12px', borderRadius: '8px', border: 'none', cursor: busy ? 'default' : 'pointer', fontFamily: D, opacity: busy || !format ? 0.7 : 1 }}>
+          <button onClick={go} disabled={busy || !format || !token || aiPaused}
+            style={{ padding: '8px 14px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '12px', borderRadius: '8px', border: 'none', cursor: busy ? 'default' : 'pointer', fontFamily: D, opacity: busy || !format || aiPaused ? 0.5 : 1 }}>
             {busy ? t.going : t.go}
           </button>
         </div>
       )}
+      {aiPaused && <div style={{ fontSize: '11px', color: '#f87171', marginTop: '8px' }}>{AI_PAUSED_SHORT[lang]}</div>}
       {sel?.producer === 'item_video' && <div style={{ fontSize: '10px', color: MUTED, marginTop: '6px' }}>{t.video}</div>}
       {msg && <div style={{ fontSize: '11px', color: GREEN, marginTop: '8px' }}>{msg}</div>}
       {err && <div style={{ fontSize: '11px', color: '#f87171', marginTop: '8px' }}>{err}</div>}

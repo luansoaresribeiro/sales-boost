@@ -71,6 +71,7 @@ import { setupMissing } from '../_shared/setupReady.ts'
 import { parseSSConfig, type SSConfig } from '../_shared/socialSelling.ts'
 import { approvePatch, discardPatch, finishPlan, isPendingProposal, proposalOf, refreshPatch, repeatsDiscarded, type ProposalMeta } from '../_shared/strategyLock.ts'
 import { claudeBody, textOf, MODEL_WRITE } from '../_shared/aiModels.ts'
+import { aiPausedBody, aiPausedDecision, isAiPaused } from '../_shared/aiPaused.ts'
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 type SupaClient = ReturnType<typeof createClient>
@@ -1052,6 +1053,8 @@ Deno.serve(async (req) => {
       // alguma empresa individual esteja com auto_strategy=true.
       const { data: hermesCfg } = await admin.from('hermes_config').select('auto_strategy_enabled').eq('id', true).maybeSingle()
       if (hermesCfg && hermesCfg.auto_strategy_enabled === false) return json({ ok: true, dispatched: 0, results: [], skipped_reason: 'auto_strategy_enabled=false no painel Owner' })
+      // IA pausada: não despacha nada (a próxima rodada depois da volta segue normal).
+      if (aiPausedDecision(await isAiPaused(admin), 'internal') === 'skip') return json({ ok: true, dispatched: 0, results: [], skipped_reason: 'ai_paused' })
       const ROUND_LIMIT = Number(body.round_limit ?? 5)
       const WEEK_MS = 7 * 24 * 60 * 60 * 1000
       const MONTH_MS = 30 * 24 * 60 * 60 * 1000
@@ -1132,6 +1135,11 @@ Deno.serve(async (req) => {
     if (!isCron && ['generate', 'reanalyze', 'refresh'].includes(action)) {
       const noPlan = await requirePaidAccess(admin, company.id)
       if (noPlan) return noPlan
+    }
+    if (['generate', 'reanalyze', 'refresh'].includes(action)) {
+      const paused = aiPausedDecision(await isAiPaused(admin), isCron ? 'internal' : 'manual')
+      if (paused === 'skip') return json({ ok: true, skipped: 'ai_paused' })
+      if (paused === 'refuse') return json(aiPausedBody(company.language), 503)
     }
 
     if (action === 'generate') {

@@ -1202,6 +1202,10 @@ navegador automático com respostas falsas do Supabase (foi assim que este erro 
 - **Causa:** o Telegram está desligado desde 13/11, e o segredo `RESEND_API_KEY` não existia no Supabase.
 - **Correção:** o dono criou a conta no Resend e guardou a chave em Edge Functions → Secrets. O remetente `onboarding@resend.dev` só entrega para o e-mail da própria conta do Resend, que precisa ser o mesmo do dono em `user_roles`. Para mandar a outros endereços, é preciso verificar um domínio no Resend.
 
+## IA pausada: a faixa sozinha não basta (28/11)
+- **Sintoma:** com o crédito da Anthropic zerado, a A3 via a faixa "volta sozinha", e os botões "Gerar agora" ainda diziam "pedido feito". A peça nunca chegava.
+- **Causa:** só a tela lia `feature_flags.ai_paused`; nenhuma função de geração olhava o interruptor. A faixa também prometia uma volta automática que depende da recarga.
+- **Regra:** toda função nova que gasta IA chama `aiPausedDecision(await isAiPaused(admin), origem)` de `_shared/aiPaused.ts`. Pedido do dono recebe 503 `ai_paused`; agendamento pula sem erro. O teste `scripts/test-ai-paused.mjs` confere as 4 funções de conteúdo e estratégia.
 ## Porta que abre quando falta a senha (28/11)
 - **Sintoma:** a revisão de segurança achou 5 entradas abertas:
   - `enzo-daily-report` sem nenhuma senha;
