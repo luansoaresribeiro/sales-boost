@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { analyzeSocialSelling, parseSSConfig, SOCIAL_SELLING_MONTHLY_CAP } from '../_shared/socialSelling.ts'
+import { overHourlyCap } from '../_shared/webhookAuth.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -198,6 +199,13 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
     const email = data.contact_email.trim()
+
+    // Teto global por hora (28/11): e-mails descartáveis passavam pelo limite por e-mail e cada diagnóstico gasta IA/Apify.
+    const { count: hourCount } = await supabase.from('diagnostics').select('id', { count: 'exact', head: true })
+      .gte('created_at', new Date(Date.now() - 3600 * 1000).toISOString())
+    if (overHourlyCap(hourCount)) {
+      return json({ error: 'Muitos diagnósticos agora. Tente de novo em alguns minutos.' }, 429)
+    }
 
     // Proteção de custo/abuso: no máximo 3 diagnósticos por e-mail por dia
     const { count: todayCount } = await supabase

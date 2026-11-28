@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { tgFetch } from '../_shared/telegramSwitch.ts'
+import { secretMatches } from '../_shared/webhookAuth.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -167,8 +168,8 @@ Deno.serve(async (req) => {
 
   try {
     const secret = req.headers.get('x-webhook-secret')
-    const envSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET')
-    if (envSecret && secret !== envSecret) return json({ error: 'Unauthorized' }, 401)
+    // Fecha quando a variável falta (a IA daqui lê leads e posts da conta).
+    if (!secretMatches(Deno.env.get('TELEGRAM_WEBHOOK_SECRET'), secret)) return json({ error: 'Unauthorized' }, 401)
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!

@@ -1206,3 +1206,15 @@ navegador automático com respostas falsas do Supabase (foi assim que este erro 
 - **Sintoma:** com o crédito da Anthropic zerado, a A3 via a faixa "volta sozinha", e os botões "Gerar agora" ainda diziam "pedido feito". A peça nunca chegava.
 - **Causa:** só a tela lia `feature_flags.ai_paused`; nenhuma função de geração olhava o interruptor. A faixa também prometia uma volta automática que depende da recarga.
 - **Regra:** toda função nova que gasta IA chama `aiPausedDecision(await isAiPaused(admin), origem)` de `_shared/aiPaused.ts`. Pedido do dono recebe 503 `ai_paused`; agendamento pula sem erro. O teste `scripts/test-ai-paused.mjs` confere as 4 funções de conteúdo e estratégia.
+## Porta que abre quando falta a senha (28/11)
+- **Sintoma:** a revisão de segurança achou 5 entradas abertas:
+  - `enzo-daily-report` sem nenhuma senha;
+  - `whatsapp-webhook` sem a assinatura da Meta;
+  - `log-bot-event` e `telegram-chat` com `if (senha && ...)`, que deixam qualquer um entrar se a variável sumir;
+  - `run-diagnosis` limitado só por e-mail.
+- **Lembrete:** o `verify_jwt` do gateway não protege nada aqui, porque a chave pública do site já é um JWT válido.
+- **Regra:**
+  - senha interna sempre por `secretMatches` (`_shared/webhookAuth.ts`), que recusa quando a variável está vazia;
+  - webhook da Meta sempre por `verifyMetaSignature` sobre o corpo cru, antes de ler o JSON;
+  - função pública que gasta IA ou serviço pago precisa de um teto global, não só por usuário.
+- **Telegram:** `telegram-webhook` ignora tudo com `telegram_enabled=false`. Para religar, registrar o webhook com `secret_token` (🔴, mexe em segredo) e conferir o cabeçalho `X-Telegram-Bot-Api-Secret-Token`.

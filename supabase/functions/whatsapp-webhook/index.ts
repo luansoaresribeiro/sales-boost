@@ -16,6 +16,7 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadPublicTextRules, safeAutoReply } from '../_shared/compliance.ts'
+import { metaAppSecrets, verifyMetaSignature } from '../_shared/webhookAuth.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -99,7 +100,13 @@ Deno.serve(async (req) => {
     const anthropicKey = Deno.env.get('ANTHROPIC_API_KEY')
     const admin = createClient(supabaseUrl, serviceKey)
 
-    const body = await req.json().catch(() => ({})) as WhatsAppWebhookBody
+    // Só aceita o que a Meta assinou (antes: mensagem falsa disparava resposta automática paga para qualquer número).
+    const raw = await req.text()
+    if (!(await verifyMetaSignature(raw, req.headers.get('x-hub-signature-256'), metaAppSecrets(n => Deno.env.get(n))))) {
+      return new Response('Forbidden', { status: 403 })
+    }
+    let body: WhatsAppWebhookBody = {}
+    try { body = JSON.parse(raw) as WhatsAppWebhookBody } catch { /* corpo vazio */ }
 
     for (const entry of body.entry ?? []) {
       for (const change of entry.changes ?? []) {
