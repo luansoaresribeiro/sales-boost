@@ -19,6 +19,7 @@ import { autoRedoEligible, newNumbers } from '../_shared/autoRedo.ts'
 import { stripPieceTexts } from '../_shared/internalNotes.ts'
 import { beginCostOperation, trackUsage, withCostScope } from '../_shared/costScope.ts'
 import { claudeBody, textOf, MODEL_WRITE, MODEL_SUPPORT } from '../_shared/aiModels.ts'
+import { aiPausedBody, aiPausedDecision, isAiPaused } from '../_shared/aiPaused.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -290,6 +291,11 @@ Deno.serve((req) => withCostScope(async () => {
     if (!isService && ['generate', 'score', 'regenerate'].includes(action)) {
       const noPlan = await requirePaidAccess(admin, company.id)
       if (noPlan) return noPlan
+    }
+    if (['generate', 'score', 'regenerate'].includes(action)) {
+      const paused = aiPausedDecision(await isAiPaused(admin), isService ? 'internal' : 'manual')
+      if (paused === 'skip') return json({ ok: true, skipped: 'ai_paused' })
+      if (paused === 'refuse') return json(aiPausedBody(company.language), 503)
     }
 
     // ── Gerar post de teste ──────────────────────────────────────────────
