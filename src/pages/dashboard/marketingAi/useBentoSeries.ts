@@ -71,7 +71,7 @@ export function useIgSeries(companyId: string | undefined, enabled: boolean): Se
   })
 }
 
-/** Dados de EXEMPLO (só no Modo demonstração, sempre com a etiqueta "exemplo" no cartão). Determinístico por empresa. */
+/** Dados de EXEMPLO (só no Exemplo, sempre com a etiqueta "exemplo" no cartão). Determinístico por empresa. */
 export function demoBento(seed: string) {
   let h = 0
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0

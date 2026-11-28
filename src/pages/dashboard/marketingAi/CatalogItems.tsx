@@ -13,6 +13,7 @@ import CatalogItemEditor, { FieldInput } from './CatalogItemEditor'
 import VirtualStaging from './VirtualStaging'
 import { useLang } from '../../../contexts/LanguageContext'
 import { useItemUsage, dayLabel } from './useItemUsage'
+import { friendlyError } from '../../../lib/friendlyError'
 
 const TX = {
   pt: {
@@ -130,9 +131,9 @@ export default function CatalogItems({ companyId, schema, verticalKey, focusItem
         body: JSON.stringify({ item_id: itemId, ...(onlyRecipe ? { only_recipe: onlyRecipe } : {}) }),
       })
       const data = await res.json().catch(() => ({}))
-      setPackageResult({ itemId, result: res.ok ? data : { error: data.error ?? tx.errPackage } })
+      setPackageResult({ itemId, result: res.ok ? data : { error: friendlyError(data.error, tx.errPackage) } })
     } catch (e) {
-      setPackageResult({ itemId, result: { error: e instanceof Error ? e.message : tx.errPackage } })
+      setPackageResult({ itemId, result: { error: friendlyError(e, tx.errPackage) } })
     }
     setPackageBusyId(null)
   }

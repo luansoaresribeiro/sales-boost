@@ -20,9 +20,9 @@ const TX = {
   pt: {
     noReply: '⚠️ Sem resposta — risco de esfriar', drafted: '✓ Follow-up rascunhado, aguardando sua aprovação', draftBtn: 'Rascunhar follow-up', advance: 'Avançar etapa',
     realB: 'Dados reais.', realBA: ' Estes são os leads capturados de verdade (Instagram, WhatsApp e outros canais). Avançar de etapa salva no CRM na hora. A IA classifica cada lead e rascunha o follow-up — mas ', realBB: 'nada é enviado sem sua aprovação',
-    demoB: 'Modo demonstração.', demoBA: ' Estes leads são fictícios. Assim que chegar o primeiro lead real (Instagram, WhatsApp ou anúncios), o funil mostra os de verdade automaticamente.',
+    demoB: 'Exemplo.', demoBA: ' Estes leads são fictícios. Assim que chegar o primeiro lead real (Instagram, WhatsApp ou anúncios), o funil mostra os de verdade automaticamente.',
     errTitle: 'Erro ao carregar os leads', emptyTitle: 'Sem leads reais ainda', errMsg: 'A consulta ao banco falhou — veja o erro abaixo pra saber o que corrigir.',
-    emptyMsg: 'Assim que o primeiro lead chegar (Instagram, WhatsApp ou anúncios), o funil mostra os leads de verdade aqui, sozinho. Ligue o Modo demonstração pra ver o layout com exemplos.',
+    emptyMsg: 'Assim que o primeiro lead chegar (Instagram, WhatsApp ou anúncios), o funil mostra os leads de verdade aqui, sozinho. Ligue “Ver exemplo” pra ver o layout com exemplos.',
     seeExample: 'Ver exemplo (modo demonstração)', sameFunnel: 'Instagram e WhatsApp no mesmo funil — filtre pela origem.',
     leadsInFunnel: 'Leads no funil', conversion: 'Conversão', pipelineValue: 'Valor no pipeline', noReplyLbl: 'Sem resposta', empty: 'vazio',
     broker: 'Corretor', forward: 'Encaminhar por WhatsApp', forwardHint: 'Abre o seu WhatsApp com o resumo — nada é enviado por nós.', valProposal: 'Valor da proposta', valSale: 'Valor da venda', valNone: 'valor não informado', origin: 'Origem', originNone: 'Origem não registrada', originUnverified: 'Não foi possível verificar', originChecking: 'Verificando…', valInform: 'informar valor', valPh: 'Opcional, ex.: 850000', valConfirm: 'Confirmar', valSkip: 'Pular (sem valor)', valSave: 'Salvar valor', valCancel: 'Cancelar', valBad: 'Valor inválido — use só números.', valVisit: 'ao ir para Qualificado, conta como visita agendada nos Resultados',
@@ -30,9 +30,9 @@ const TX = {
   en: {
     noReply: '⚠️ No reply — risk of going cold', drafted: '✓ Follow-up drafted, awaiting your approval', draftBtn: 'Draft follow-up', advance: 'Advance stage',
     realB: 'Real data.', realBA: ' These are the leads actually captured (Instagram, WhatsApp and other channels). Advancing a stage saves to the CRM right away. The AI classifies each lead and drafts the follow-up — but ', realBB: 'nothing is sent without your approval',
-    demoB: 'Demo mode.', demoBA: ' These leads are fictional. As soon as the first real lead arrives (Instagram, WhatsApp or ads), the pipeline shows the real ones automatically.',
+    demoB: 'Example.', demoBA: ' These leads are fictional. As soon as the first real lead arrives (Instagram, WhatsApp or ads), the pipeline shows the real ones automatically.',
     errTitle: 'Error loading leads', emptyTitle: 'No real leads yet', errMsg: 'The database query failed — see the error below to know what to fix.',
-    emptyMsg: 'As soon as the first lead arrives (Instagram, WhatsApp or ads), the pipeline shows the real leads here on its own. Turn on Demo mode to see the layout with examples.',
+    emptyMsg: 'As soon as the first lead arrives (Instagram, WhatsApp or ads), the pipeline shows the real leads here on its own. Turn on “See example” to see the layout with examples.',
     seeExample: 'See an example (demo mode)', sameFunnel: 'Instagram and WhatsApp in the same pipeline — filter by source.',
     leadsInFunnel: 'Leads in pipeline', conversion: 'Conversion', pipelineValue: 'Pipeline value', noReplyLbl: 'No reply', empty: 'empty',
     broker: 'Broker', forward: 'Forward by WhatsApp', forwardHint: 'Opens your WhatsApp with the summary — nothing is sent by us.', valProposal: 'Proposal value', valSale: 'Sale value', origin: 'Source', originNone: 'Source not recorded', originUnverified: 'Could not verify', originChecking: 'Checking…', valNone: 'value not informed', valInform: 'add value', valPh: 'Optional, e.g. 850000', valConfirm: 'Confirm', valSkip: 'Skip (no value)', valSave: 'Save value', valCancel: 'Cancel', valBad: 'Invalid value — numbers only.', valVisit: 'moving to Qualified counts as a scheduled visit in Results',
