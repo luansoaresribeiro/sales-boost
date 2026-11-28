@@ -10,6 +10,7 @@
  * categoria em Configuracoes > Notificacoes (notification_prefs.daily_report).
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { secretMatches } from '../_shared/webhookAuth.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -25,6 +26,12 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey)
 
     const body = await req.json().catch(() => ({}))
+    // Sem nenhuma senha até 28/11: qualquer pessoa disparava IA para todas as contas. Agora só agendamento (cron_secret)
+    // ou chamada interna com a chave de serviço.
+    const bearer = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+    if (!secretMatches(Deno.env.get('CRON_SECRET'), body.cron_secret) && !secretMatches(serviceKey, bearer)) {
+      return json({ error: 'Unauthorized' }, 401)
+    }
     const targetCompanyId: string | undefined = body.company_id
 
     // Interruptor geral do dono (Agents Control Center) — por cima do

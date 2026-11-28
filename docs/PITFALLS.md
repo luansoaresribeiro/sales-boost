@@ -1201,3 +1201,16 @@ navegador automático com respostas falsas do Supabase (foi assim que este erro 
 - **Sintoma:** incidente crítico aberto, mas ninguém avisado. No log aparece `alerta sem canal (Telegram desligado e RESEND_API_KEY ausente)`.
 - **Causa:** o Telegram está desligado desde 13/11, e o segredo `RESEND_API_KEY` não existia no Supabase.
 - **Correção:** o dono criou a conta no Resend e guardou a chave em Edge Functions → Secrets. O remetente `onboarding@resend.dev` só entrega para o e-mail da própria conta do Resend, que precisa ser o mesmo do dono em `user_roles`. Para mandar a outros endereços, é preciso verificar um domínio no Resend.
+
+## Porta que abre quando falta a senha (28/11)
+- **Sintoma:** a revisão de segurança achou 5 entradas abertas:
+  - `enzo-daily-report` sem nenhuma senha;
+  - `whatsapp-webhook` sem a assinatura da Meta;
+  - `log-bot-event` e `telegram-chat` com `if (senha && ...)`, que deixam qualquer um entrar se a variável sumir;
+  - `run-diagnosis` limitado só por e-mail.
+- **Lembrete:** o `verify_jwt` do gateway não protege nada aqui, porque a chave pública do site já é um JWT válido.
+- **Regra:**
+  - senha interna sempre por `secretMatches` (`_shared/webhookAuth.ts`), que recusa quando a variável está vazia;
+  - webhook da Meta sempre por `verifyMetaSignature` sobre o corpo cru, antes de ler o JSON;
+  - função pública que gasta IA ou serviço pago precisa de um teto global, não só por usuário.
+- **Telegram:** `telegram-webhook` ignora tudo com `telegram_enabled=false`. Para religar, registrar o webhook com `secret_token` (🔴, mexe em segredo) e conferir o cabeçalho `X-Telegram-Bot-Api-Secret-Token`.

@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { tgFetch } from '../_shared/telegramSwitch.ts'
+import { secretMatches } from '../_shared/webhookAuth.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -94,8 +95,8 @@ Deno.serve(async (req) => {
   try {
     const { secret, bot_name, event_type, message, telegram_chat_id, company_id, data } = await req.json()
 
-    const expectedSecret = Deno.env.get('BOT_WEBHOOK_SECRET')
-    if (expectedSecret && secret !== expectedSecret) {
+    // Fecha quando a variável falta (antes: sem variável, qualquer um mandava mensagem pelo bot).
+    if (!secretMatches(Deno.env.get('BOT_WEBHOOK_SECRET'), secret)) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders })
     }
 

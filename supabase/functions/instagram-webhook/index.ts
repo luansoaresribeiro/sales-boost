@@ -12,6 +12,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadPublicTextRules, safeAutoReply } from '../_shared/compliance.ts'
 import { postDmMessage } from '../_shared/publicPageRun.ts'
+import { metaAppSecrets, verifyMetaSignature as verifySig } from '../_shared/webhookAuth.ts'
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const FB = 'https://graph.facebook.com/v21.0'
@@ -174,22 +175,7 @@ async function fetchIgDisplayName(token: string | null, igsid: string): Promise<
 // Confere o HMAC-SHA256 do corpo com o segredo do app. Aceita qualquer um dos
 // nomes de secret em uso (Instagram Login e app da Meta têm segredos próprios).
 async function verifyMetaSignature(raw: string, header: string | null): Promise<boolean> {
-  const sig = (header ?? '').trim().toLowerCase()
-  if (!sig.startsWith('sha256=')) return false
-  const secrets = ['INSTAGRAM_APP_SECRET', 'META_APP_SECRET', 'FACEBOOK_APP_SECRET']
-    .map(n => (Deno.env.get(n) ?? '').trim()).filter(Boolean)
-  const enc = new TextEncoder()
-  for (const secret of secrets) {
-    const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-    const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(raw)))
-    const hex = 'sha256=' + Array.from(mac, b => b.toString(16).padStart(2, '0')).join('')
-    if (hex.length === sig.length) {
-      let diff = 0
-      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ sig.charCodeAt(i)
-      if (diff === 0) return true
-    }
-  }
-  return false
+  return verifySig(raw, header, metaAppSecrets(n => Deno.env.get(n)))
 }
 
 async function handleDirectMessage(admin: Any, igUserId: string, m: Any) {
