@@ -26,7 +26,6 @@ assert.equal(DIAGNOSIS_MAX_PER_HOUR, 30); assert.equal(overHourlyCap(8), false);
 ok('diagnóstico grátis: teto de 30 por hora (pico real 8)')
 
 const src = (f) => readFileSync(new URL(`../supabase/functions/${f}/index.ts`, import.meta.url), 'utf8')
-assert.ok(/secretMatches\(Deno\.env\.get\('CRON_SECRET'\), body\.cron_secret\)/.test(src('enzo-daily-report'))); ok('enzo-daily-report exige senha')
 assert.ok(src('whatsapp-webhook').includes('verifyMetaSignature(raw,')); ok('whatsapp-webhook confere a assinatura antes de ler')
 assert.ok(src('instagram-webhook').includes("from '../_shared/webhookAuth.ts'")); ok('instagram-webhook usa a mesma conferência')
 for (const f of ['log-bot-event', 'telegram-chat']) {

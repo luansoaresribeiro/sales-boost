@@ -881,3 +881,14 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 
 ## Imóveis e disponibilidade (Fase 4, 2026-11-04)
 `supabase/functions/_shared/itemService.ts` é o serviço único: `listPickableItems` (fotos mínimas da ficha + disponível), `availabilityOf`, `revalidate` (status manual + link do portal, prazo de 8 s, cache de 1 h em `meta.availability.checked_at`), `rankItems` (rotação "menos usado em 21 dias") e `buildPickReason`/`saveItemPick` (motivo em `item_pick`). Ficha: `vertical_playbooks.config.availability {statuses, blocking, default, removed, labels}`. Trava de publicação em `agent-actions` `execute()`. Decisões em [DECISIONS.md](historico/DECISIONS-2026-11-01-a-09.md#2026-11-04--fase-4-imóveis-e-ativação-imóvel-indisponível-não-publica). Diverge do texto antigo "O motivo da escolha não é gravado": agora é, quando a peça é nova (peças antigas seguem "motivo não registrado").
+
+## Limpeza D1: funções e telas sem uso (28/11)
+- **Saíram do código** 14 Edge Functions que nada chamava (sem tela, sem outra função, sem agendamento no `cron.job`): `voice-tts`, `agent-tools`, `find-place`, `global-references`, `import-reviews`, `scrape-social`, `request-verification`, `owner-monitor`, `agent-chat`, `brand-compose`, `send-message`, `enzo-daily-report`, `daily-briefing`, `website-summary`.
+- **Também saíram** 20 arquivos de tela não importados (páginas antigas de agentes, reviews e posts, e abas antigas do Marketing AI).
+- **Ficaram de propósito:**
+  - `hermes-daily-scan` e `insights-collect` (têm agendamento ativo);
+  - `content-engine` (agendamento cadastrado, desligado);
+  - Telegram e Hermes (desligados, guardados por decisão do dono);
+  - toda tabela.
+- **Para apagar as cópias publicadas:** Actions → **Delete functions** (`.github/workflows/delete-functions.yml`). O botão só aceita nome que não existe mais no código.
+- **Achado:** `hermes-daily-scan` roda todo dia às 11h UTC e chama `HERMES_URL`, a VPS cancelada em 23/11. Falha sem custo. Desligar o agendamento depende do dono (🔴).
