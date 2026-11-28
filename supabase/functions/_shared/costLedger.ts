@@ -162,7 +162,6 @@ export function summarize(rows: CostRow[], fixed: FixedCost[] = [], companyNames
  * "não medido" — nunca um valor inventado. Tirar daqui quando a função passar a gravar.
  */
 export const NAO_MEDIDO: { fn: string; provider: string; what: string }[] = [
-  { fn: 'agent-chat', provider: 'anthropic', what: 'Chat com os agentes' },
   { fn: 'draft-reply', provider: 'anthropic', what: 'Rascunho de resposta' },
   { fn: 'creative-ideas', provider: 'anthropic', what: 'Ideias de conteúdo' },
   { fn: 'generate-tab-insight', provider: 'anthropic', what: 'Resumo das abas' },
@@ -170,8 +169,8 @@ export const NAO_MEDIDO: { fn: string; provider: string; what: string }[] = [
   { fn: 'telegram-chat', provider: 'anthropic', what: 'Conversa no Telegram' },
   { fn: 'analyze-reviews', provider: 'anthropic', what: 'Análise de avaliações' },
   { fn: 'generate-report / periodic-report / monthly-report', provider: 'anthropic', what: 'Relatórios' },
-  { fn: 'website-summary / site-diagnosis', provider: 'anthropic', what: 'Leitura do site' },
+  { fn: 'site-diagnosis', provider: 'anthropic', what: 'Leitura do site' },
   { fn: 'virtual-staging', provider: 'higgsfield', what: 'Mobiliar cômodo (imagem)' },
-  { fn: 'apify-sync / scrape-social', provider: 'apify', what: 'Coleta de redes sociais' },
+  { fn: 'apify-sync', provider: 'apify', what: 'Coleta de redes sociais' },
   { fn: 'whatsapp-webhook / instagram-webhook', provider: 'anthropic', what: 'Respostas automáticas' },
 ]
