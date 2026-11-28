@@ -53,6 +53,7 @@ import { studioReady } from '../_shared/tourEngine.ts'
 import { chooseTour, fetchTourCfg, planTours, previousCaptions, type TourPlan } from '../_shared/tourSlot.ts'
 import { fetchRetry, mapLimit } from '../_shared/rateLimitRetry.ts'
 import { claudeBody, textOf, MODEL_WRITE } from '../_shared/aiModels.ts'
+import { aiPausedBody, aiPausedDecision, isAiPaused } from '../_shared/aiPaused.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -1871,6 +1872,14 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey)
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
     const cronSecretEnv = Deno.env.get('CRON_SECRET')
+    // IA pausada (feature_flags.ai_paused): agendamento pula sem erro; o botão do dono recebe 503 (mais abaixo).
+    // O video_tick segue: ele só acompanha vídeos já pagos no Higgsfield, não chama a Anthropic.
+    const aiPaused = await isAiPaused(admin)
+    const isInternal = !!cronSecretEnv && body.cron_secret === cronSecretEnv
+    if (isInternal && body.action !== 'video_tick' && aiPausedDecision(aiPaused, 'internal') === 'skip') {
+      console.log('creative-generate: IA pausada, pulando', String(body.action ?? 'lote'), String(body.company_id ?? ''))
+      return json({ ok: true, skipped: 'ai_paused' })
+    }
 
     // ── Vídeos do calendário (cron a cada 5 min): o item-videos tem
     // verify_jwt, então o cron passa por aqui e encaminha com a chave de serviço.
@@ -1999,6 +2008,8 @@ Deno.serve(async (req) => {
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
     const noPlan = await requirePaidAccess(admin, company.id)
     if (noPlan) return noPlan
+    // Tudo daqui para baixo gasta IA, menos as opções do "Gerar agora" (só lê o catálogo).
+    if (body.action !== 'make_now_options' && aiPausedDecision(aiPaused, 'manual') === 'refuse') return json(aiPausedBody(company.language), 503)
 
     // Botão manual "Planejar semana agora" (Calendário da Semana) — mesma
     // lógica do cron de domingo, só que na hora, pro dono testar/adiantar.

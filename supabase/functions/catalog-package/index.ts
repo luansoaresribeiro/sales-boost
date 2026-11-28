@@ -39,6 +39,7 @@ import { allowedValues } from '../_shared/numberGuard.ts'
 import { complianceNotice, cutPublicText, publicTextPromptRule, publicTextRules, type PublicTextRules } from '../_shared/compliance.ts'
 import { claimPromptRule, captionRewritePrompt, claimCtx, claimNotice, cutClaims, cutHashtags, itemFacts, lockText } from '../_shared/claimLock.ts'
 import { claudeBody, textOf, MODEL_WRITE } from '../_shared/aiModels.ts'
+import { aiPausedBody, aiPausedDecision, isAiPaused } from '../_shared/aiPaused.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -283,6 +284,9 @@ Deno.serve((req) => withCostScope(async () => {
     if (!company) return json({ error: 'Empresa não encontrada' }, 404)
     const noPlan = await requirePaidAccess(admin, company.id)
     if (noPlan) return noPlan
+    const paused = aiPausedDecision(await isAiPaused(admin), internal ? 'internal' : 'manual')
+    if (paused === 'skip') return json({ ok: true, skipped: 'ai_paused' })
+    if (paused === 'refuse') return json(aiPausedBody(company.language), 503)
 
     const ficha = await fetchFichaConfig(admin, company.vertical_key as string | null)
     if (!ficha) return json({ error: 'Este setor não tem catálogo/pacote de conteúdo configurado.' }, 400)
