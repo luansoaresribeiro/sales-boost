@@ -145,6 +145,12 @@ vez de duplicar no CLAUDE.md.
 | 6 | Entregue à imobiliária | Data em que o lead chegou para ela | Não existe |
 | 7 | Contestação | A imobiliária contesta em [7] dias com motivo fechado: contato inválido · duplicado · não é comprador/locatário · spam | Não existe |
 
+> **Estado atual (29/11, P3):** a regra está no código (`supabase/functions/_shared/leadQualify.ts`) e roda em todo lead
+> novo. Colunas em `leads`: `delivered_at`, `valid_at`, `qualified_at`, `qualify_failed`, `in_conversation_at`, `visit_at`
+> (marcada), `visit_done_at`, `contested_at`, `contest_reason`. Os botões ficam no cartão do lead (Funil). Uma trava no banco
+> impede o login da imobiliária de marcar "qualificado" e limita a contestação a 7 dias. O "Qualificado" manual do Funil
+> continua sendo outra coisa (renomear para "Com potencial" segue pendente).
+
 **Estados separados** (dono, 10/11). Cada um tem data e quem marcou, e nenhum substitui o outro:
 
 | Estado | O que significa | Quem marca |

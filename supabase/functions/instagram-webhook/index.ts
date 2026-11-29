@@ -13,6 +13,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadPublicTextRules, safeAutoReply } from '../_shared/compliance.ts'
 import { postDmMessage } from '../_shared/publicPageRun.ts'
 import { metaAppSecrets, verifyMetaSignature as verifySig } from '../_shared/webhookAuth.ts'
+import { qualifyNewLead } from '../_shared/leadQualifyRun.ts'
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const FB = 'https://graph.facebook.com/v21.0'
@@ -200,6 +201,7 @@ async function handleDirectMessage(admin: Any, igUserId: string, m: Any) {
       company_id: company.id, name, contact: senderId, channel: 'instagram', source: 'instagram_dm', stage: 'new',
     }).select('id').single()).data
     lead = created
+    await qualifyNewLead(admin, created?.id) // P3: DM entra como lead, mas sem consentimento/origem não fica qualificado
   }
   if (!lead) return
 
@@ -273,13 +275,14 @@ async function executeAction(admin: Any, company: Any, act: Any, eventId?: strin
     }
     // 2) Lead.
     if (p.create_lead || p.action_type === 'create_lead') {
-      const { error } = await admin.from('leads').insert({
+      const { data: igLead, error } = await admin.from('leads').insert({
         company_id: company.id, name: p.ig_user ?? 'Lead do Instagram', contact: p.ig_user ?? null,
         // Imóvel da automação "Comente QUERO" (especificação de leads v2, 2026-11-12): o lead do comentário guarda o imóvel.
         item_id: typeof p.item_id === 'string' && /^[0-9a-f-]{36}$/i.test(p.item_id) ? p.item_id : null,
         channel: 'instagram', stage: 'new', notes: `Comentário: "${act.description}". ${act.agent_interpretation ?? ''}`,
-      })
+      }).select('id').single()
       if (error) leadOk = false
+      else await qualifyNewLead(admin, igLead?.id)
     }
     if (dmOk && leadOk) return await set(p.create_lead ? 'lead_created' : 'sent', 'EXECUTED', { execution_result: { dm: dmOk, lead: leadOk } })
     return await set('failed', 'FAILED', { execution_error: err || 'Falha parcial na execução.' })

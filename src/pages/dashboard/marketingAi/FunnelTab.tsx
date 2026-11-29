@@ -12,6 +12,8 @@ import { STAGE_EN, TEMP_EN } from './labels.i18n'
 import { forwardUrl, parseMoney, stampsForStage, valueColumnFor, type StageKey } from '../resultsBrokers'
 import { leadOrigin, type OriginLookups } from './leadOrigin'
 import ChannelFilter, { ChannelBadge, type ChannelFilterValue } from './ChannelFilter'
+import LeadStatusBar from './LeadStatusBar'
+import type { LeadQS } from '../../../lib/leadStatus'
 
 const ORANGE = '#FF6D29'
 const GREEN = '#4ade80'
@@ -53,8 +55,9 @@ interface Extra {
 interface Broker { id: string; name: string; phone: string }
 interface Prompt { id: string; col: 'proposal_value' | 'closed_value'; nx: StageKey | null }
 
-function LeadCard({ lead, drafted, onDraft, onAdvance, extra, broker, countryCode, itemTitle, lookups, prompt, onPrompt, onValue, onCancel }: {
+function LeadCard({ lead, drafted, onDraft, onAdvance, extra, broker, countryCode, itemTitle, lookups, prompt, onPrompt, onValue, onCancel, qs, companyId, onQs }: {
   lead: DemoLead; drafted: boolean; onDraft: () => void; onAdvance: () => void
+  qs?: LeadQS; companyId?: string; onQs?: (patch: Partial<LeadQS>) => void
   extra?: Extra; broker?: Broker; countryCode: string | null; itemTitle?: string | null; lookups?: OriginLookups; prompt: Prompt | null; onPrompt: (col: Prompt['col']) => void; onValue: (raw: string) => boolean; onCancel: () => void // onValue devolve true se o valor é inválido
 }) {
   const [val, setVal] = useState('')
@@ -118,6 +121,7 @@ function LeadCard({ lead, drafted, onDraft, onAdvance, extra, broker, countryCod
           {tx.forward}
         </a>
       )}
+      {qs && companyId && onQs && <LeadStatusBar leadId={lead.id} companyId={companyId} qs={qs} lang={lang} onChanged={onQs} />}
       {lead.noReply && !drafted && (
         <div style={{ fontSize: '9.5px', color: '#FBBF24', marginBottom: '8px' }}>{tx.noReply}</div>
       )}
@@ -159,6 +163,8 @@ export default function FunnelTab({ company }: { company: Pick<CompanyData, 'id'
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [extras, setExtras] = useState<Record<string, Extra>>({})
+  // P3: estados do lead (consulta à parte — se a migration ainda não foi aplicada, só não aparece a barra).
+  const [qsMap, setQsMap] = useState<Record<string, LeadQS>>({})
   const [brokers, setBrokers] = useState<Broker[]>([])
   const [itemTitles, setItemTitles] = useState<Record<string, string>>({})
   // Consultas da origem + quais leads elas cobrem. Lead fora de `covered` (acabou de chegar) mostra "Verificando…", nunca ausência.
@@ -184,6 +190,8 @@ export default function FunnelTab({ company }: { company: Pick<CompanyData, 'id'
       link_id: r.link_id ?? null, opportunity_id: r.opportunity_id ?? null, source: r.source ?? null,
       proposal_value: r.proposal_value ?? null, closed_value: r.closed_value ?? null, visit_at: r.visit_at ?? null, proposal_at: r.proposal_at ?? null, closed_at: r.closed_at ?? null,
     }])))
+    const qsRes = await supabase.from('leads').select('id, delivered_at, qualified_at, qualify_failed, in_conversation_at, visit_at, visit_done_at, contested_at, contest_reason').eq('company_id', company.id)
+    setQsMap(qsRes.error ? {} : Object.fromEntries(((qsRes.data ?? []) as (LeadQS & { id: string })[]).map(({ id, ...q }) => [id, q])))
     const itemIds = [...new Set(rows.map(r => r.item_id).filter((x): x is string => !!x))]
     const linkIds = [...new Set(rows.map(r => r.link_id).filter((x): x is string => !!x))]
     const oppIds = [...new Set(rows.map(r => r.opportunity_id).filter((x): x is string => !!x))]
@@ -302,6 +310,7 @@ export default function FunnelTab({ company }: { company: Pick<CompanyData, 'id'
               <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                 {colLeads.map(l => (
                   <LeadCard key={l.id} lead={l} drafted={drafted.has(l.id)} onDraft={() => draft(l.id)} onAdvance={() => advance(l.id)}
+                    qs={isReal ? qsMap[l.id] : undefined} companyId={company.id} onQs={patch => setQsMap(m => ({ ...m, [l.id]: { ...m[l.id], ...patch } }))}
                     extra={isReal ? extras[l.id] : undefined} broker={isReal ? brokers.find(b => b.id === extras[l.id]?.assigned_broker_id) : undefined} countryCode={countryCode}
                     itemTitle={isReal && extras[l.id]?.item_id ? itemTitles[extras[l.id].item_id as string] : null} lookups={lookups?.covered.has(l.id) ? lookups.lk : undefined}
                     prompt={prompt} onPrompt={col => setPrompt({ id: l.id, col, nx: null })} onValue={submitValue} onCancel={() => setPrompt(null)} />

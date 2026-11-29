@@ -13,6 +13,8 @@ export interface CommercialFunnelState {
   data: FunnelResult | null
   itemTitles: Record<string, string>
   postTitles: Record<string, string>
+  /** P3: leads qualificados na janela (sem contestação). null = sem dado (ex.: migration ainda não aplicada). */
+  qualified: number | null
   loading: boolean
   error: boolean
 }
@@ -23,9 +25,9 @@ const short = (s: string | null | undefined) => {
 }
 
 export function useCommercialFunnel(companyId?: string, enabled = true): CommercialFunnelState {
-  const [state, setState] = useState<CommercialFunnelState>({ data: null, itemTitles: {}, postTitles: {}, loading: !!companyId && enabled, error: false })
+  const [state, setState] = useState<CommercialFunnelState>({ data: null, itemTitles: {}, postTitles: {}, qualified: null, loading: !!companyId && enabled, error: false })
   useEffect(() => {
-    if (!companyId || !enabled) { setState({ data: null, itemTitles: {}, postTitles: {}, loading: false, error: false }); return }
+    if (!companyId || !enabled) { setState({ data: null, itemTitles: {}, postTitles: {}, qualified: null, loading: false, error: false }); return }
     let cancelled = false
     const since = new Date(Date.now() - FUNNEL_DAYS * DAY).toISOString()
     ;(async () => {
@@ -60,14 +62,17 @@ export function useCommercialFunnel(companyId?: string, enabled = true): Commerc
       const { data: itemRows } = itemIds.length
         ? await supabase.from('marketing_ai_knowledge').select('id, title').eq('company_id', companyId).in('id', itemIds)
         : { data: [] }
+      // Consulta à parte e tolerante: se as colunas novas ainda não existem, só o número de qualificados fica sem dado.
+      const q = await supabase.from('leads').select('id', { count: 'exact', head: true }).eq('company_id', companyId).gte('created_at', since).not('qualified_at', 'is', null).is('contested_at', null)
       if (cancelled) return
       setState({
+        qualified: q.error ? null : (q.count ?? 0),
         data: result,
         itemTitles: Object.fromEntries(((itemRows ?? []) as { id: string; title: string | null }[]).map(r => [r.id, short(r.title) || '—'])),
         postTitles: Object.fromEntries(posts.map(p => [p.id, short(p.content) || '—'])),
         loading: false, error: false,
       })
-    })().catch(() => { if (!cancelled) setState({ data: null, itemTitles: {}, postTitles: {}, loading: false, error: true }) })
+    })().catch(() => { if (!cancelled) setState({ data: null, itemTitles: {}, postTitles: {}, qualified: null, loading: false, error: true }) })
     return () => { cancelled = true }
   }, [companyId, enabled])
   return state

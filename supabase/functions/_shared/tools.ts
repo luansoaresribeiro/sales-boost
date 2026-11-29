@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { qualifyNewLead } from './leadQualifyRun.ts'
 
 export type SupaClient = ReturnType<typeof createClient>
 
@@ -88,6 +89,7 @@ export async function runTool(tu: { name: string; id: string; input: unknown }, 
   if (tu.name === 'create_lead') {
     const { data: lead, error } = await admin.from('leads').insert({ company_id: companyId, name: inp.name as string, contact: (inp.contact as string) ?? null, channel: (inp.channel as string) ?? 'manual', source: (inp.source as string) ?? null, stage: (inp.stage as string) ?? 'novo', value_estimate: inp.value_estimate ? Number(inp.value_estimate) : null, notes: (inp.notes as string) ?? null }).select('id').single()
     if (error) return { result: `Erro ao criar lead: ${error.message}`, posts: 0 }
+    await qualifyNewLead(admin, lead?.id) // P3: lead manual também passa pela regra (sem consentimento não qualifica)
     return { result: `Lead "${inp.name}" criado (ID: ${lead?.id}).`, posts: 0 }
   }
 

@@ -8,6 +8,7 @@
 import { availabilityOf, itemCfgFrom } from './itemService.ts'
 import { hasPaidAccess } from './access.ts'
 import { licenseFooter, licenseRule, licenseStatus } from './compliance.ts'
+import { qualifyNewLead } from './leadQualifyRun.ts'
 import {
   LEAD_SOURCE, LEAD_STAGE_NEW, NOT_FOUND_BODY, appendLinkOnce, clientIp, consentText, generateCode, instagramHandle, instagramUrl, isBot,
   isUuid, isValidCode, leadLimit, leadNotes, linkLine, lng, parsePublicPageConfig, publicFields, publicLink, publicPhotos,
@@ -212,6 +213,7 @@ export async function handlePublicPage(admin: Admin, action: string, body: Recor
     }).select('id').single()
     if (error || !lead) { console.error('[public_page] lead insert:', error?.message); return UNAVAILABLE }
     await logEvent(admin, live, 'lead', hash, lead.id as string)
+    await qualifyNewLead(admin, lead.id as string) // P3: lead qualificado (só o sistema marca)
     return { status: 200, body: { ok: true } }
   } catch (e) { console.error('[public_page]', action, String(e)); return UNAVAILABLE }
 }
