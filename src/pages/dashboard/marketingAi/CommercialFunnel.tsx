@@ -6,13 +6,13 @@ import { FUNNEL_DAYS, type CommercialFunnelState } from './useCommercialFunnel'
 
 // Topo do painel (dono, 2026-11-12): o resultado comercial, não quantos posts saíram. Conteúdo inspirado no print do dono
 // (4 números + funil + de onde veio), com o visual que o painel já tem. Só dado real; sem dado = "ainda sem dados".
-// "Leads recebidos" ≠ "lead qualificado" (a qualificação ainda não existe — especificação de leads v2, docs/CONVERSION.md).
+// "Leads recebidos" ≠ "lead qualificado": o qualificado (P3, regra de 24/11, docs/CONVERSION.md) aparece à parte, na dica.
 const TX = {
   pt: {
     title: 'Resultado comercial', win: `últimos ${FUNNEL_DAYS} dias`, views: 'Visualizações dos imóveis', interested: 'Interessados',
     leads: 'Leads recebidos', visits: 'Visitas agendadas', funnel: 'Funil', byItem: 'De onde veio · por imóvel', byPost: 'De onde veio · por publicação',
     viewsHint: 'aberturas da página do imóvel pelo link (não é o alcance do Instagram)', interestedHint: (c: number, m: number) => `${c} clique${c === 1 ? '' : 's'} no WhatsApp/DM · ${m} comentário${m === 1 ? '' : 's'} com interesse`,
-    leadsHint: (f: number, i: number, o: number) => `formulário ${f} · Instagram ${i}${o ? ` · outros ${o}` : ''} — ainda sem regra de qualificação`,
+    leadsHint: (f: number, i: number, o: number, q: number | null) => `formulário ${f} · Instagram ${i}${o ? ` · outros ${o}` : ''} — ${q === null ? 'qualificação ainda não medida' : `${q} ${q === 1 ? 'qualificado' : 'qualificados'}`}`,
     visitsHint: 'marcadas no Funil', none: 'ainda sem dados', loading: 'Carregando…', error: 'Não foi possível carregar agora.',
     empty: 'Os números aparecem quando a página do imóvel está no ar e as pessoas chegam pelo link (por exemplo, a DM do "Comente QUERO").',
     emptyCta: 'Ver imóveis', noPost: 'Ainda sem leads ligados a uma publicação. Começa pelas DMs do "Comente QUERO".', funnelCta: 'Abrir o Funil',
@@ -22,7 +22,7 @@ const TX = {
     title: 'Commercial results', win: `last ${FUNNEL_DAYS} days`, views: 'Property page views', interested: 'Interested',
     leads: 'Leads received', visits: 'Visits scheduled', funnel: 'Funnel', byItem: 'Where it came from · by property', byPost: 'Where it came from · by post',
     viewsHint: 'property page opens via the link (not Instagram reach)', interestedHint: (c: number, m: number) => `${c} WhatsApp/DM click${c === 1 ? '' : 's'} · ${m} interested comment${m === 1 ? '' : 's'}`,
-    leadsHint: (f: number, i: number, o: number) => `form ${f} · Instagram ${i}${o ? ` · other ${o}` : ''} — no qualification rule yet`,
+    leadsHint: (f: number, i: number, o: number, q: number | null) => `form ${f} · Instagram ${i}${o ? ` · other ${o}` : ''} — ${q === null ? 'qualification not measured yet' : `${q} qualified`}`,
     visitsHint: 'set in the Funnel', none: 'no data yet', loading: 'Loading…', error: 'Could not load right now.',
     empty: 'Numbers show up once a property page is live and people arrive through its link (e.g. the "Comment WANT" DM).',
     emptyCta: 'See properties', noPost: 'No leads tied to a post yet. It starts with the "Comment WANT" DMs.', funnelCta: 'Open the Funnel',
@@ -106,7 +106,7 @@ export default function CommercialFunnel({ lang, state, demo }: { lang: Lang; st
       <div className="cf-tiles">
         <Tile value={v(d.totals.views)} label={t.views} hint={allZero ? t.none : t.viewsHint} />
         <Tile value={v(d.totals.interested)} label={t.interested} hint={allZero ? t.none : t.interestedHint(d.interestedBy.clicks, d.interestedBy.comments)} />
-        <Tile value={v(d.totals.leads)} label={t.leads} hint={allZero ? t.none : t.leadsHint(d.leadsBy.form, d.leadsBy.instagram, d.leadsBy.other)} />
+        <Tile value={v(d.totals.leads)} label={t.leads} hint={allZero ? t.none : t.leadsHint(d.leadsBy.form, d.leadsBy.instagram, d.leadsBy.other, demo ? 18 : state.qualified)} />
         <Tile value={v(d.totals.visits)} label={t.visits} hint={allZero ? t.none : t.visitsHint} />
       </div>
       {allZero ? (
