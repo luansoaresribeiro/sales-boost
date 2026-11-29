@@ -21,4 +21,6 @@ assert.equal((iv.match(/isVideoPaused\(admin\)/g) ?? []).length, 2); assert.ok(i
 const vs = src('virtual-staging/index.ts'); assert.ok(vs.includes('isVideoPaused(admin)') && vs.includes('markVideoNoCredit')); ok('mobiliar recusa pausado e liga a pausa')
 assert.ok(src('creative-generate/index.ts').includes("if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt")); ok('tour_piece recusa antes de gastar com a legenda')
 assert.ok(readFileSync(new URL('../src/pages/dashboard/TourVirtualPage.tsx', import.meta.url), 'utf8').includes('useVideoPaused()')); ok('tela do Tour virtual mostra a pausa')
+const vc = src('_shared/videoCredit.ts'); assert.ok(!/\.upsert\(/.test(vc) && vc.includes(".update({ enabled: true")); ok('liga a pausa com update (label é obrigatório na tabela)')
+assert.ok(readFileSync(new URL('../supabase/migrations/20261129120000_video_paused.sql', import.meta.url), 'utf8').includes('(key, label, enabled)')); ok('migration grava o label')
 console.log(`\n${n} testes ok`)
