@@ -9,6 +9,7 @@ import TourBuilder from './TourBuilder'
 import TourCoverage from './TourCoverage'
 import TourExamples from './TourExamples'
 import VirtualStaging from './marketingAi/VirtualStaging'
+import { useVideoPaused, VIDEO_PAUSED_SHORT } from '../../lib/useAiPaused'
 import { CARD, MUTED, BORDER, ORANGE, D } from './marketingAi/shared'
 
 interface Photo { url: string; path: string; from?: string }
@@ -41,6 +42,7 @@ const TX = {
 export default function TourVirtualPage() {
   const { user } = useAuth()
   const { lang } = useLang()
+  const videoPaused = useVideoPaused()
   const tx = TX[lang]
   const [items, setItems] = useState<Item[] | null>(null)
   const [itemId, setItemId] = useState<string | null>(null)
@@ -111,7 +113,10 @@ export default function TourVirtualPage() {
               {/* Avatar (dono, 2026-11-11): só "em breve" — nada é gerado nem cobrado. */}
               <button disabled title={tx.avatarHelp} aria-disabled="true" style={{ ...chip(false), cursor: 'not-allowed', opacity: 0.55 }}>{tx.avatar}</button>
             </div>
-            {mode === 'tour'
+            {videoPaused && (
+              <div role="status" style={{ padding: '12px 14px', marginBottom: '14px', borderRadius: '10px', background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.4)', color: 'white', fontSize: '12.5px', lineHeight: 1.5, maxWidth: 620 }}>{VIDEO_PAUSED_SHORT[lang]}</div>
+            )}
+            {videoPaused ? null : mode === 'tour'
               ? <>{/* 1.3 (20/11): cobertura e fotos que faltam, antes de montar o tour */}<TourCoverage key={`cov-${itemId}`} itemId={itemId} onPickPart={urls => setPreset(p => ({ urls, n: (p?.n ?? 0) + 1 }))} /><TourBuilder key={itemId} itemId={itemId} preset={preset} /></>
               : current && company && (
                 <section style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '16px', maxWidth: 520 }}>

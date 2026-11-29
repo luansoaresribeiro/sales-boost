@@ -1218,3 +1218,8 @@ navegador automático com respostas falsas do Supabase (foi assim que este erro 
   - webhook da Meta sempre por `verifyMetaSignature` sobre o corpo cru, antes de ler o JSON;
   - função pública que gasta IA ou serviço pago precisa de um teto global, não só por usuário.
 - **Telegram:** `telegram-webhook` ignora tudo com `telegram_enabled=false`. Para religar, registrar o webhook com `secret_token` (🔴, mexe em segredo) e conferir o cabeçalho `X-Telegram-Bot-Api-Secret-Token`.
+
+## Higgsfield sem saldo passava em silêncio (29/11)
+- **Sintoma:** o dono disse que o tour não funcionava. O saldo do Higgsfield estava em 0. O monitor só conferia a Anthropic.
+- **Limite:** a API do Higgsfield não documenta como ler o saldo, então não dá para conferir antes.
+- **Regra:** toda chamada ao Higgsfield que recusar por saldo chama `markVideoNoCredit` (`_shared/videoCredit.ts`). A pausa vale 6 h e vence sozinha; recarregou antes, o Claude libera com `update feature_flags set enabled=false where key='video_paused'`.

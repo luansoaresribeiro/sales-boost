@@ -9,6 +9,7 @@
 //    prazo e guarda onde parou em video_tours.assembly; a próxima continua.
 import { buildHeader, clipMeta, streamBytes, type ClipMeta } from './mp4stream.ts'
 import { tusCreate, tusOffset, tusSend } from './tusUpload.ts'
+import { isCreditError } from './videoCredit.ts'
 
 export const HF_BASE = 'https://api.higgsfield.ai'
 // Kling 3.0 Standard (escolha do dono 2026-10-08). Era US$ 0,54 por 5 s no
@@ -73,6 +74,10 @@ export function failReason(raw: string | undefined | null): string {
   return `o vídeo falhou no fornecedor: ${String(raw).slice(0, 160)}`
 }
 
+// Saldo zerado visto nesta execução (videoCredit.ts): quem chamou consulta com takeCreditHit() e liga a pausa.
+let creditHit = false
+export function takeCreditHit(): boolean { const v = creditHit; creditHit = false; return v }
+
 export function hfHeaders(): Record<string, string> | null {
   const cred = (Deno.env.get('HF_CREDENTIALS') ?? '').trim()
   return cred ? { Authorization: `Key ${cred}`, 'Content-Type': 'application/json' } : null
@@ -85,7 +90,9 @@ export async function submitClip(headers: Record<string, string>, prompt: string
   const res = await fetch(`${HF_BASE}${HF_ENDPOINT}`, { method: 'POST', headers, signal: AbortSignal.timeout(30_000), body: JSON.stringify(body) })
   const out = await res.json().catch(() => ({})) as { request_id?: string; detail?: unknown }
   if (!res.ok || !out.request_id) {
-    console.log('[tour] higgsfield', res.status, JSON.stringify(out.detail ?? out).slice(0, 300))
+    const why = JSON.stringify(out.detail ?? out).slice(0, 300)
+    console.log('[tour] higgsfield', res.status, why)
+    if (res.status === 402 || isCreditError(why)) creditHit = true
     return null
   }
   return out.request_id
@@ -100,6 +107,7 @@ async function clipStatus(headers: Record<string, string>, jobRef: string): Prom
   if (['failed', 'nsfw', 'canceled'].includes(String(d.status))) {
     const why = (typeof d.error === 'string' ? d.error : JSON.stringify(d.error ?? d.detail ?? d.status)).slice(0, 400)
     console.log('[tour] higgsfield recusou', jobRef, String(d.status), why)
+    if (isCreditError(why)) creditHit = true
     return { status: String(d.status), url: null, error: String(d.status) === 'nsfw' ? 'nsfw' : why }
   }
   return { status: String(d.status ?? 'queued'), url: d.video?.url ?? null }
