@@ -891,4 +891,4 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   - Telegram e Hermes (desligados, guardados por decisão do dono);
   - toda tabela.
 - **Para apagar as cópias publicadas:** Actions → **Delete functions** (`.github/workflows/delete-functions.yml`). O botão só aceita nome que não existe mais no código.
-- **Achado:** `hermes-daily-scan` roda todo dia às 11h UTC e chama `HERMES_URL`, a VPS cancelada em 23/11. Falha sem custo. Desligar o agendamento depende do dono (🔴).
+- **`hermes-daily-scan`:** chamava `HERMES_URL` (VPS cancelada em 23/11) e falhava todo dia; o agendamento foi **desligado** em 28/11 a pedido do dono (a função continua no código).

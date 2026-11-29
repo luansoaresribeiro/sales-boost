@@ -42,11 +42,26 @@
 | Custo do grátis | A plataforma é grátis, mas cada conta custa (estratégia, mercado, posts). O custo do grátis **precisa ser controlado** e é recuperado pelo que é pago (hoje, principalmente o tour). **Regras propostas, não implementadas** até o dono aprovar o [JORNADA-DO-CLIENTE](JORNADA-DO-CLIENTE.md): teto de US$ 8/mês por conta grátis, conta parada não gera a semana inteira, estratégia completa 1×/semana, **o post do dia nunca é cortado**. | [13/11 noite, 3](#2026-11-13-noite-3--jornada-do-cliente-custo-do-grátis-onboarding-guiado-upsell-contextual-e-menu-pro) |
 | Jornada do cliente | O cliente é **guiado desde a 1ª entrada**. O upsell é **contextual**: aparece quando o cliente acabou de ver valor, só com dado real, e leva ao Pro com a função certa aberta. Conteúdo descobre o imóvel que interessa; o tour aprofunda esse imóvel até a visita. Código só depois de o dono aprovar o [JORNADA-DO-CLIENTE](JORNADA-DO-CLIENTE.md), 1 PR por item. | [13/11 noite, 3](#2026-11-13-noite-3--jornada-do-cliente-custo-do-grátis-onboarding-guiado-upsell-contextual-e-menu-pro) |
 | Liga dos Sonhos | Nunca tocar, nem ler. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
-| Testes na A3 | Para o tour: **primeiro na A3**, só leitura/análise e rascunho sem publicar; custo avisado antes, verba da Frente 1, backup antes de alterar, nada de original apagado ou sobrescrito, nada experimental em Aprovações visível à A3 sem ela concordar. O resto continua 🔴. | [20/11 tarde](#2026-11-20-tarde--testes-do-tour-primeiro-na-a3-com-condições-d3-d2-trava-do-mobiliado-e-ritmo-de-trabalho) |
+| Testes na A3 | **A3 é conta de teste** (28/11), junto com a Teste Zero e a Tespon: backup antes de cada teste; nada é apagado (no máximo arquivado); peça de teste nasce arquivada (a A3 não vê nem publica); nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo avisado antes, dentro das verbas. Teste que estraga dado continua só na Teste Zero. | [28/11](#2026-11-28--a3-vira-conta-de-teste-e-hermes-daily-scan-desligado) |
 | Evolução da plataforma | Auditoria das 7 áreas entregue em 22/11, **execução só com o OK do dono**; 2 posts/dia **não agora** (tem custo); verba de teste US$ 5. | [22/11 (2)](#2026-11-22-2--evolução-inteligente-da-plataforma-auditoria-primeiro-2-postsdia-não-agora) |
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas e objetivas** (~8 linhas): feito · em andamento · **Falta de você** (sempre no fim). Detalhe técnico fica no PR. Substitui o tamanho do relatório de 13/11 (~15 linhas). | [23/11 (3)](#2026-11-23-3--respostas-curtas-sempre-com-o-que-falta-do-dono) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-11-28 — A3 vira conta de teste e hermes-daily-scan desligado
+- **Palavras do dono:** "precisamos a partir de agora usar a conta A3 como conta de teste.. com a garantia de não perder o
+  que existe. Porque eles estão de fato utilizando a plataforma, e será uma conta com melhores dados reais". Às regras
+  propostas: "Sim e sim".
+- **Substitui** a entrada de 20/11 (tarde) sobre testes na A3 (só leitura/análise e rascunho).
+- **Regras da A3 como conta de teste:**
+  1. Backup antes de cada teste. Nada é apagado: no máximo arquivado.
+  2. Peça de teste nasce arquivada: a A3 nunca a vê em Aprovações e ela nunca é publicada.
+  3. Nenhuma mensagem, e-mail ou post para a A3 ou para os clientes dela.
+  4. Custo avisado antes, dentro das verbas que já existem.
+  5. Teste que estraga dado (apagar, mudar configuração) continua só na Teste Zero.
+- **Motivo:** a A3 usa a plataforma de verdade; é a conta com dados reais mais úteis para testar.
+- **hermes-daily-scan:** o agendamento foi **desligado** (não apagado) a pedido do dono. Ele chamava a VPS cancelada em
+  23/11 e falhava todo dia sem custo. Desfazer: `cron.alter_job(..., active := true)`.
 
 ## 2026-11-24 (3) — Relatórios dos clientes enviados pelo dono, por e-mail
 - **Palavras do dono:** "Os relatórios devem ser enviados pelo dono por e-mail" e "sim, para os clientes, começa pelo passo 1".
@@ -206,6 +221,7 @@ Growth Platform. 'Identificamos oportunidades comerciais para imobiliárias e aj
 - **Motivo:** o cliente real (A3) já informa os diferenciais e o sistema não usava a maior parte.
 
 ## 2026-11-20 (tarde) — Testes do tour primeiro na A3 (com condições), D3, D2, trava do mobiliado e ritmo de trabalho
+- *A parte "testes na A3" foi substituída em 28/11 (A3 vira conta de teste).*
 
 - **Palavras do dono:** "a partir de agora os testes que fazemos [...] vamos fazer sempre primeiro na conta A3 imóveis
   considerando o cuidado de não perdermos nenhum dado". Mostrei a regra em vigor (CLAUDE.md regra 2, 13/11: "Testes só
