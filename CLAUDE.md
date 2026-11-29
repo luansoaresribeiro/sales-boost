@@ -135,8 +135,10 @@ Pedido pontual (bug, texto de tela) não é direção: atualiza só o doc da ár
   dúvida em "o que depende de você".
 
 ## 7. Formato do relatório final (sempre)
-Português simples, **curto (~8 linhas, dono 23/11)**: feito (com a **prova** em 1 linha) · em andamento · gasto, só
-se houve · "**Docs atualizados:** …" · e **sempre no fim "Falta de você:"** em lista numerada (ou "nada").
+Português simples, **curto (~8 linhas, dono 23/11)** e em **linguagem de negócio (dono 29/11)**: o que foi feito, o que
+mudou e o que melhorou para o cliente e para a empresa, sem nome de arquivo, tabela, função ou código (o técnico fica no
+PR) · prova em 1 linha simples · em andamento · gasto, só se houve · "**Docs atualizados:** …" · e **sempre no fim
+"Falta de você:"** em lista numerada (ou "nada").
 **PR que espera a revisão do dono:** resumo de **no máximo 6 linhas** (o que mudou, por quê, impacto, o que ele precisa
 decidir); o detalhe técnico fica no PR.
 
