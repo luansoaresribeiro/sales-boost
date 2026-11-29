@@ -10,13 +10,16 @@
 // Mesma regra do frontend (src/lib/setupGate.ts → isShowcaseMode):
 //  - empresa criada antes de NEW_FLOW_FROM: sempre libera (Liga dos Sonhos, conta Sales Boost);
 //  - bloqueada pelo Owner (access_blocked_at): 402;
-//  - paga (subscription active/trialing ou stripe_subscription_id) ou liberada à mão: libera;
+//  - paga (subscription active/trialing; past_due/unpaid só até 7 dias da recusa — P4, _shared/paymentGrace.ts)
+//    ou liberada à mão: libera. Ter stripe_subscription_id sozinho NÃO libera (pagamento recusado continuava liberando);
 //  - qualquer outro caso (inclusive o "trial" de 7 dias que o claim-diagnostic ainda grava,
 //    que deixou de valer pra conta nova em 2026-10-10): 402.
 // Falha ABERTA: se a consulta der erro, libera — um erro de rede/banco nunca pode
 // trancar um cliente que paga.
 //
 // deno-lint-ignore-file no-explicit-any
+
+import { subscriptionAllows } from './paymentGrace.ts'
 
 export const NEW_FLOW_FROM = '2026-10-06T00:00:00Z'
 
@@ -31,7 +34,7 @@ export const PLAN_REQUIRED_BODY = { error: 'Disponível no plano', code: 'plan_r
 export async function hasPaidAccess(admin: any, companyId: string | null | undefined): Promise<boolean> {
   if (!companyId) return true // sem empresa não há o que cobrar aqui (a function trata o resto)
   try {
-    const { data: co, error } = await admin.from('companies').select('created_at, stripe_subscription_id, manual_access').eq('id', companyId).maybeSingle()
+    const { data: co, error } = await admin.from('companies').select('created_at, manual_access, subscription_status, payment_failed_at').eq('id', companyId).maybeSingle()
     if (error || !co) return true
     const t = co.created_at ? new Date(co.created_at as string).getTime() : NaN
     if (!Number.isFinite(t) || t < new Date(NEW_FLOW_FROM).getTime()) return true // conta antiga
@@ -44,7 +47,7 @@ export async function hasPaidAccess(admin: any, companyId: string | null | undef
     // Liberação manual do Owner vale mesmo quando o banco responde "trial"
     // (lá o trial vem antes do manual na prioridade — ex.: Tespon).
     if (co.manual_access === true) return true
-    return !!co.stripe_subscription_id
+    return subscriptionAllows(co.subscription_status as string | null, co.payment_failed_at as string | null)
   } catch (e) {
     console.error('[access] consulta falhou — liberando (falha aberta)', String(e))
     return true
