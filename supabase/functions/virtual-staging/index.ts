@@ -26,6 +26,7 @@ import { requirePaidAccess } from '../_shared/access.ts'
 import { HF_BASE, hfHeaders } from '../_shared/tourEngine.ts'
 import { capMessage, fitsCap, HF_EDIT_COST_USD } from '../_shared/spendCap.ts'
 import { checkStaging } from '../_shared/stagingCheck.ts'
+import { isCreditError, isVideoPaused, markVideoNoCredit, VIDEO_PAUSED_MESSAGE } from '../_shared/videoCredit.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -37,6 +38,7 @@ const MAX_ATTEMPTS = 2
 
 interface StagingConfig { base: string; negative: string; styles: { key: string; prompt: string }[] }
 
+let creditHit = false
 async function submit(headers: Record<string, string>, cfg: StagingConfig, style: string, photo: string): Promise<string | null> {
   const st = cfg.styles.find(s => s.key === style)
   try {
@@ -45,7 +47,12 @@ async function submit(headers: Record<string, string>, cfg: StagingConfig, style
       body: JSON.stringify({ prompt: `${cfg.base} ${st?.prompt ?? ''}`.trim().slice(0, 1500), negative_prompt: cfg.negative, image_urls: [photo], resolution: '2k', aspect_ratio: '3:4', enable_thinking: false, prompt_extend: false }),
     })
     const out = await res.json().catch(() => ({})) as { request_id?: string; detail?: unknown }
-    if (!res.ok || !out.request_id) { console.log('[staging] higgsfield', res.status, JSON.stringify(out.detail ?? out).slice(0, 300)); return null }
+    if (!res.ok || !out.request_id) {
+      const why = JSON.stringify(out.detail ?? out).slice(0, 300)
+      console.log('[staging] higgsfield', res.status, why)
+      if (res.status === 402 || isCreditError(why)) creditHit = true
+      return null
+    }
     return out.request_id
   } catch (e) { console.log('[staging] envio falhou', String(e)); return null }
 }
@@ -76,6 +83,7 @@ Deno.serve(async (req) => {
     if (!cfg?.base || !Array.isArray(cfg.styles)) return json({ error: 'Este setor não tem "mobiliar" configurado.' }, 400)
 
     if (body.action === 'start') {
+      if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
       const itemId = typeof body.item_id === 'string' ? body.item_id : ''
       const photoUrl = typeof body.photo_url === 'string' ? body.photo_url : ''
       const style = typeof body.style === 'string' && cfg.styles.some(s => s.key === body.style) ? body.style : cfg.styles[0].key
@@ -103,6 +111,7 @@ Deno.serve(async (req) => {
       const jobRef = await submit(headers, cfg, style, photoUrl)
       if (!jobRef) {
         await admin.from('virtual_staging').update({ status: 'failed' }).eq('id', row.id)
+        if (creditHit) { await markVideoNoCredit(admin, 'mobiliar cômodo'); return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503) }
         return json({ error: 'Não consegui começar agora. Tente de novo em alguns minutos.' }, 502)
       }
       await admin.from('virtual_staging').update({ job_ref: jobRef }).eq('id', row.id)

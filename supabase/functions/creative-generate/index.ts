@@ -54,6 +54,7 @@ import { chooseTour, fetchTourCfg, planTours, previousCaptions, type TourPlan } 
 import { fetchRetry, mapLimit } from '../_shared/rateLimitRetry.ts'
 import { claudeBody, textOf, MODEL_WRITE } from '../_shared/aiModels.ts'
 import { aiPausedBody, aiPausedDecision, isAiPaused } from '../_shared/aiPaused.ts'
+import { isVideoPaused, VIDEO_PAUSED_MESSAGE } from '../_shared/videoCredit.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -2020,6 +2021,7 @@ Deno.serve(async (req) => {
     // trechos pro item-videos (que confere o teto e paga). A peça nasce sem dia e vai pra Aprovações — nada sai sem o dono.
     if (body.action === 'tour_piece') {
       if (!cronSecretEnv) return json({ error: 'Configuração do servidor incompleta.' }, 503)
+      if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
       const item = typeof body.item_id === 'string' ? await getItem(admin, company.id, body.item_id) : null
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const { data: pb } = await admin.from('vertical_playbooks').select('config').eq('key', company.vertical_key ?? 'generico').eq('enabled', true).maybeSingle()

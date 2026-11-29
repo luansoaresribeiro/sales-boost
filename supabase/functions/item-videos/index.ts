@@ -1,7 +1,7 @@
 import { fetchItemCfg, ownerBlockMessage } from '../_shared/itemService.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { requirePaidAccess } from '../_shared/access.ts'
-import { advanceTour, clipPrompt, COST_PER_SECOND, estimateUsd, hfHeaders, SECONDS, studioReady, submitAll, VIDEO_BUCKET, type ClipKind, type TourRow } from '../_shared/tourEngine.ts'
+import { advanceTour, clipPrompt, COST_PER_SECOND, estimateUsd, hfHeaders, SECONDS, studioReady, submitAll, takeCreditHit, VIDEO_BUCKET, type ClipKind, type TourRow } from '../_shared/tourEngine.ts'
 import { tourCfgFrom, type TourPhoto } from '../_shared/tourPick.ts'
 import { checkPassages, MAX_PAIRS_PER_CALL } from '../_shared/passageCheck.ts'
 import { orderTour, roomOf, tourOrderCfgFrom, tourSeconds, tourSegments, withOutsideFirst, type Segment, type SegKind } from '../_shared/tourOrder.ts'
@@ -16,6 +16,7 @@ import { keepQueroNotice } from '../_shared/videoCta.ts'
 import { capMessage, fitsCap, monthSpend } from '../_shared/spendCap.ts'
 import { withDmLink } from '../_shared/publicPageRun.ts'
 import { lng } from '../_shared/publicPage.ts'
+import { isVideoPaused, markVideoNoCredit, VIDEO_PAUSED_MESSAGE } from '../_shared/videoCredit.ts'
 
 // Vídeos curtos de um imóvel do catálogo (plano pago — decisões do dono
 // 2026-10-09, docs/DECISIONS.md). O vídeo é ISCA: 1 cômodo ('room'), 2 cômodos
@@ -87,6 +88,7 @@ async function advanceVideo(admin: Admin, supabaseUrl: string, serviceKey: strin
   const endcard = v.plan?.endcard_url ? { url: v.plan.endcard_url, seconds: Number(v.plan.endcard_seconds) || 2.5 } : null
   const r = await advanceTour(admin, supabaseUrl, serviceKey, headers, await clipPrompt(admin, verticalKey, kind), v as unknown as TourRow,
     (urls) => [{ path: `plan/${v.company_id}/${v.id}.mp4`, from: 0, to: full ? urls.length : 1 }], full ? undefined : SECONDS[kind], endcard)
+  if (takeCreditHit()) await markVideoNoCredit(admin, 'andamento de um vídeo')
   if (r.status === 'completed') return await finish(r.outputs[0].path)
   if (r.status === 'failed') {
     const studio = r.reason === 'studio'
@@ -125,6 +127,7 @@ async function createPlanVideo(admin: Admin, company: { id: string; vertical_key
   const headers = hfHeaders()
   if (!headers) return { ok: false, status: 503, error: 'Geração de vídeo indisponível no momento.' }
   const clips = await submitAll(headers, await clipPrompt(admin, company.vertical_key, kind), photos, [kind === 'pair' ? { from: 0, to: 1 } : { from: 0 }], SECONDS[kind])
+  if (takeCreditHit()) await markVideoNoCredit(admin, 'pedido de vídeo')
   if (!clips[0].job_ref) return { ok: false, status: 502, error: 'Não consegui iniciar o vídeo agora. Tente de novo em alguns minutos.' }
   const { data: v, error } = await admin.from('video_tours')
     .insert({ company_id: company.id, kind: 'plan', item_id: itemId, status: 'generating', photos, clips, plan: { kind, label, ...(pieceId ? { piece_id: pieceId } : {}), ...(endcard ? { endcard_url: endcard.url, endcard_seconds: endcard.seconds } : {}) }, cost_usd: estimate })
@@ -155,6 +158,7 @@ async function createTourVideo(admin: Admin, company: { id: string; vertical_key
   // max_attempts 1: um trecho que falhou não é refeito sozinho (dono, 2026-11-11). Entrada de fora usa a instrução própria.
   const plan = segments.map(g => ({ from: g.from, ...(g.to !== undefined ? { to: g.to } : {}), prompt: g.entry ? prompts.pair_in : prompts[g.kind], seconds: SEG_SECONDS[g.kind], max_attempts: 1 }))
   const clips = await submitAll(headers, prompts.room, photos, plan)
+  if (takeCreditHit()) await markVideoNoCredit(admin, 'pedido de vídeo')
   // Nenhum trecho subiu = nada foi aceito (nada cobrado). Algum subiu: segue, e a consulta reenvia os que faltam.
   if (!clips.some(c => c.job_ref)) return { ok: false, status: 502, error: 'Não consegui iniciar o tour agora. Tente de novo em alguns minutos.' }
   const { data: v, error } = await admin.from('video_tours')
@@ -422,6 +426,7 @@ Deno.serve(async (req) => {
       if (!isCron) return json({ error: 'Gere o tour pelo menu Tour virtual.' }, 400)
       const noPlan = await requirePaidAccess(admin, company.id)
       if (noPlan) return noPlan
+      if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const blockMsg = ownerBlockMessage(item, { ...(await fetchItemCfg(admin, company.vertical_key)), minPhotos: 0 })
@@ -452,6 +457,7 @@ Deno.serve(async (req) => {
     if (body.action === 'create') {
       const noPlan = await requirePaidAccess(admin, company.id)
       if (noPlan) return noPlan
+      if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
       // Acesso liberado à mão (manual_access) conta como plano — mesma regra do hasPaidAccess. Antes, empresa liberada à mão
       // ficava com tudo menos o vídeo: o calendário planejava o tour e ele caía pra foto (Teste Zero, 2026-11-03).
       if ((!company.plan || company.plan === 'free') && company.manual_access !== true) return json({ error: 'Os vídeos do imóvel fazem parte do plano.' }, 403)
