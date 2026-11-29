@@ -42,6 +42,7 @@ interface CompanyDetail {
   trial_expires_at: string | null
   trial_cancelled_at: string | null
   subscription_status: string | null
+  payment_failed_at?: string | null
   current_period_start: string | null
   current_period_end: string | null
   subscription_cancelled_at: string | null
@@ -339,7 +340,7 @@ export default function CompanyDetailPage() {
           <button onClick={goBack} style={{ background: 'transparent', border: 'none', color: MUTED, fontSize: '18px', cursor: 'pointer', padding: '4px' }}>← Voltar</button>
           <div style={{ width: '1px', height: '20px', background: BORDER }} />
           <span style={{ fontFamily: D, fontSize: '1rem', fontWeight: 800, color: 'white' }}>{detail.business_name}</span>
-          {access && isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access }, access) && (
+          {access && isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access, subscription_status: detail.subscription_status, payment_failed_at: detail.payment_failed_at }, access) && (
             <span title="Conta nova que ainda não pagou: vê o painel em modo demonstração" style={{ fontSize: '10px', fontWeight: 700, padding: '2px 7px', borderRadius: '99px', background: 'rgba(255,109,41,0.12)', color: ORANGE, border: '1px solid rgba(255,109,41,0.3)' }}>Vitrine</span>
           )}
           {ownerEmail && <span style={{ fontSize: '12px', color: MUTED }}>✉️ {ownerEmail}</span>}
@@ -406,7 +407,7 @@ export default function CompanyDetailPage() {
           )}
 
           {access && (() => {
-            const showcase = isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access }, access)
+            const showcase = isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access, subscription_status: detail.subscription_status, payment_failed_at: detail.payment_failed_at }, access)
             const [txt, color] = access.source === 'blocked' ? ['🔴 Acesso: bloqueado', '#f87171']
               : showcase ? ['🟠 Acesso: modo demonstração (os agentes não trabalham)', ORANGE]
               : access.granted ? ['🟢 Acesso: liberado (os agentes trabalham)', '#4ade80']
@@ -416,7 +417,7 @@ export default function CompanyDetailPage() {
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             {/* Vitrine (conta nova em trial, sem pagar/liberar) conta como "granted" no banco, mas os robôs não
                 trabalham — então o botão de liberar aparece também nesse caso (2026-11-10, caso A3 Imóveis). */}
-            {access?.granted && !isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access }, access) ? (
+            {access?.granted && !isShowcaseMode({ created_at: detail.created_at, manual_access: detail.manual_access, subscription_status: detail.subscription_status, payment_failed_at: detail.payment_failed_at }, access) ? (
               <button onClick={() => setAccessState('block_access')} disabled={accessBusy}
                 style={{ padding: '10px 20px', background: 'rgba(248,113,113,0.14)', border: '1px solid rgba(248,113,113,0.4)', borderRadius: '9px', color: '#f87171', fontWeight: 700, fontSize: '13px', cursor: accessBusy ? 'default' : 'pointer' }}>
                 {accessBusy ? '...' : '🔒 Bloquear acesso'}

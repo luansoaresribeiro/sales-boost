@@ -541,7 +541,8 @@ sufixo novo, pra nenhum navegador reaproveitar o arquivo quebrado em cache).
   cron que varre empresas faz `if (!(await hasPaidAccess(admin, id))) continue`.
   Mesma regra do frontend (`isShowcaseMode`): empresa criada antes de
   2026-10-06 sempre passa; consulta com erro passa (falha aberta); conta nova só
-  passa se pagou ou foi liberada à mão (o trial de 7 dias gravado pelo
+  passa se pagou ou foi liberada à mão — "pagou" = assinatura em dia (P4, 29/11: `stripe_subscription_id` sozinho
+  não prova nada; atrasada só até 7 dias da recusa, `_shared/paymentGrace.ts`) (o trial de 7 dias gravado pelo
   `claim-diagnostic` NÃO conta). Resposta: 402 `{code:'plan_required'}`.
 - **Com o check (2026-10-13):** creative-generate, strategy-generate (generate/
   reanalyze/refresh + `cron_dispatch`), content-engine, generate-posts,

@@ -76,6 +76,17 @@ Deno.serve(async (req) => {
     return new Response('Invalid signature', { status: 400 })
   }
 
+  // P4: o mesmo evento entregue duas vezes não roda de novo (tabela stripe_events). Se o processamento falhar, o
+  // registro sai e o Stripe tenta de novo (resposta 500).
+  const { error: dupErr } = await admin.from('stripe_events').insert({ id: event.id, type: event.type })
+  if (dupErr) {
+    if ((dupErr as { code?: string }).code === '23505') {
+      return new Response(JSON.stringify({ received: true, duplicate: true }), { headers: { 'Content-Type': 'application/json' } })
+    }
+    console.error('stripe-webhook: não gravou o evento (segue sem a trava de repetição):', dupErr.message)
+  }
+  const must = (r: { error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message) }
+
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
@@ -91,7 +102,7 @@ Deno.serve(async (req) => {
         const plan = billingPlan ? 'pro' : planFromPriceId(priceId)
         const commitmentEndAt = billingPlan === 'annual_commit' ? addMonths(new Date(subscription.start_date * 1000), 12).toISOString() : null
 
-        await admin.from('companies').update({
+        must(await admin.from('companies').update({
           ...(billingPlan ? { billing_plan: billingPlan, commitment_end_at: commitmentEndAt, early_termination_fee_cents: null } : {}),
           plan,
           stripe_customer_id: session.customer as string,
@@ -100,7 +111,8 @@ Deno.serve(async (req) => {
           current_period_start: toIso(subscription.current_period_start),
           current_period_end: toIso(subscription.current_period_end),
           subscription_cancelled_at: null,
-        }).eq('id', companyId)
+          payment_failed_at: null,
+        }).eq('id', companyId))
         await logAccessEvent(admin, companyId, 'payment_confirmed', `Assinatura ${plan} confirmada via Stripe — acesso liberado automaticamente.`)
 
         // DECISAO 2026-10-08: a estrategia so nasce depois do PAGAMENTO (o
@@ -138,7 +150,7 @@ Deno.serve(async (req) => {
         const isNewPlan = !!billingPlanOf(lk)
         const activePlan = ['active', 'trialing'].includes(status) ? (isNewPlan ? 'pro' : plan) : 'free'
 
-        const { data: company } = await admin.from('companies')
+        const { data: company, error: upErr } = await admin.from('companies')
           .update({
             plan: activePlan,
             subscription_status: status,
@@ -147,8 +159,13 @@ Deno.serve(async (req) => {
           })
           .eq('stripe_subscription_id', sub.id)
           .select('id, billing_plan, commitment_end_at').maybeSingle()
+        if (upErr) throw new Error(upErr.message)
         if (company) {
           await logAccessEvent(admin, company.id, 'subscription_updated', `Status da assinatura no Stripe: ${status}.`)
+          // P4: atrasada sem a recusa registrada (evento invoice.payment_failed perdido ou desligado) → a tolerância conta daqui.
+          if (status === 'past_due' || status === 'unpaid') {
+            must(await admin.from('companies').update({ payment_failed_at: new Date().toISOString() }).eq('id', company.id).is('payment_failed_at', null))
+          }
           // Cancelamento agendado antes do fim da fidelidade -> registra a multa (sem cobrar).
           // Se o cliente desfez o cancelamento, limpa a multa registrada.
           const scheduledEnd = sub.cancel_at ?? (sub.cancel_at_period_end ? sub.current_period_end : null)
@@ -160,12 +177,37 @@ Deno.serve(async (req) => {
         break
       }
 
+      // P4: pagamento recusado → marca a 1ª recusa (a tolerância de 7 dias conta daqui; recusas seguidas não reiniciam).
+      case 'invoice.payment_failed': {
+        const inv = event.data.object as Stripe.Invoice
+        const subId = typeof inv.subscription === 'string' ? inv.subscription : inv.subscription?.id
+        if (!subId) break
+        const r = await admin.from('companies').update({ payment_failed_at: new Date().toISOString() })
+          .eq('stripe_subscription_id', subId).is('payment_failed_at', null).select('id').maybeSingle()
+        must(r)
+        if (r.data) await logAccessEvent(admin, r.data.id as string, 'payment_failed', 'Pagamento recusado no Stripe. O acesso continua por até 7 dias; depois, só visualização até pagar.')
+        break
+      }
+
+      // P4: fatura paga → limpa a recusa.
+      case 'invoice.paid': {
+        const inv = event.data.object as Stripe.Invoice
+        const subId = typeof inv.subscription === 'string' ? inv.subscription : inv.subscription?.id
+        if (!subId) break
+        const r = await admin.from('companies').update({ payment_failed_at: null })
+          .eq('stripe_subscription_id', subId).not('payment_failed_at', 'is', null).select('id').maybeSingle()
+        must(r)
+        if (r.data) await logAccessEvent(admin, r.data.id as string, 'payment_recovered', 'Pagamento confirmado no Stripe depois de uma recusa.')
+        break
+      }
+
       case 'customer.subscription.deleted': {
         const sub = event.data.object as Stripe.Subscription
-        const { data: company } = await admin.from('companies')
+        const { data: company, error: upErr } = await admin.from('companies')
           .update({ plan: 'free', stripe_subscription_id: null, subscription_status: 'canceled', subscription_cancelled_at: new Date().toISOString() })
           .eq('stripe_subscription_id', sub.id)
           .select('id, billing_plan, commitment_end_at').maybeSingle()
+        if (upErr) throw new Error(upErr.message)
         if (company) {
           await logAccessEvent(admin, company.id, 'subscription_cancelled', 'Assinatura cancelada no Stripe.')
           await applyEarlyTerminationFee(admin, company, new Date((sub.ended_at ?? sub.canceled_at ?? Math.floor(Date.now() / 1000)) * 1000), 'Assinatura anual encerrada antes do fim da fidelidade.', sub.items.data[0]?.price.unit_amount)
@@ -178,6 +220,7 @@ Deno.serve(async (req) => {
       headers: { 'Content-Type': 'application/json' },
     })
   } catch (err) {
+    await admin.from('stripe_events').delete().eq('id', event.id) // deixa o Stripe tentar de novo
     return new Response(String(err), { status: 500 })
   }
 })

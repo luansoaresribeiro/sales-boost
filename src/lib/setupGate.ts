@@ -9,10 +9,11 @@
 // Vale só pra contas criadas a partir de NEW_FLOW_FROM — as antigas (Liga dos
 // Sonhos, conta Sales Boost) continuam como estavam.
 import type { AccessInfo } from '../contexts/CompanyContext'
+import { subscriptionAllows } from './paymentGrace'
 
 export const NEW_FLOW_FROM = '2026-10-06T00:00:00Z'
 
-type CompanyLike = { created_at?: string | null; stripe_subscription_id?: string | null; manual_access?: boolean | null } | null
+type CompanyLike = { created_at?: string | null; manual_access?: boolean | null; subscription_status?: string | null; payment_failed_at?: string | null } | null
 
 function isNewAccount(company: CompanyLike): boolean {
   if (!company?.created_at) return false // sem data confiável: não mexe em ninguém
@@ -25,7 +26,8 @@ function isNewAccount(company: CompanyLike): boolean {
 // gravado (ex.: Tespon) apareceria como "trial" — e a liberação do Owner
 // tem que valer sempre (só o bloqueio vence ela, e ele já foi checado antes).
 const hasPaidAccess = (company: CompanyLike, access: AccessInfo | null) =>
-  !!company?.stripe_subscription_id || company?.manual_access === true || access?.source === 'paid' || access?.source === 'manual'
+  company?.manual_access === true || access?.source === 'paid' || access?.source === 'manual'
+  || subscriptionAllows(company?.subscription_status, company?.payment_failed_at) // P4: em dia, ou até 7 dias da recusa
 
 // Conta nova que ainda não pagou (nem foi liberada à mão / bloqueada) = "modo vitrine".
 // Mesma regra do servidor (_shared/access.ts → hasPaidAccess).
