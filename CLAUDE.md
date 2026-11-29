@@ -30,8 +30,8 @@
 
 ## 3. Regras invioláveis
 1. Nada vai ao público sem aprovação do dono (post, DM, resposta, anúncio).
-2. **Liga dos Sonhos:** nunca tocar, nem ler. Testes nas contas de teste (Teste Zero, Tespon) e, para o tour, **primeiro na
-   A3** nas condições do [DECISIONS](docs/DECISIONS.md) (20/11): só leitura/análise e rascunho, com backup, custo avisado antes.
+2. **Liga dos Sonhos:** nunca tocar, nem ler. Contas de teste: Teste Zero, Tespon e **A3** (28/11), esta nas condições do
+   [DECISIONS](docs/DECISIONS.md): backup antes, nada apagado, peça de teste nasce arquivada, nada enviado à A3, custo avisado.
 3. Nunca publicar em Instagram real sem aprovação explícita. Isso inclui @getsaleboost; uso em teste só nas condições do
    [DECISIONS](docs/DECISIONS.md).
 4. Foto de imóvel é sempre real. A IA de imagem ou vídeo nunca escreve texto (texto só via `render-format` ou legenda).
@@ -69,8 +69,8 @@
   - apagar ou desligar funcionalidade, infraestrutura, dado ou credencial;
   - migration que altera ou apaga dado, ou que muda RLS;
   - autenticação, secrets, domínio, DNS, painel da Meta, crons novos ou alterados;
-  - **ação direta na A3** (cliente real): dados, mensagens, conta. Exceção 🟢 (20/11): ler/analisar os imóveis e gerar
-    tour/peça só em rascunho, nas condições do DECISIONS;
+  - **ação direta na A3** (cliente real) fora das condições de conta de teste (28/11): apagar, mudar configuração,
+    mensagens, conta, ou peça visível a ela;
   - começar frente nova.
 - **Pedido 🔴:** O que vou fazer · Por quê · O que pode dar errado · Como desfazer · **"Posso seguir?"** — e esperar.
 - **Decisão que peço ao dono:** sempre dizer o que falta, por que precisamos, as alternativas (com custo e prazo) e qual
