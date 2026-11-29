@@ -38,7 +38,8 @@ export async function isVideoPaused(admin: Admin): Promise<boolean> {
 export async function markVideoNoCredit(admin: Admin, where: string): Promise<void> {
   try {
     if (await isVideoPaused(admin)) return
-    await admin.from('feature_flags').upsert({ key: 'video_paused', enabled: true, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+    // A linha existe (migration 20261129120000; `label` é obrigatório na tabela), então só atualiza.
+    await admin.from('feature_flags').update({ enabled: true, updated_at: new Date().toISOString() }).eq('key', 'video_paused')
     const { sendOwnerEmail } = await import('./ownerEmail.ts')
     await sendOwnerEmail(admin, '⚠️ Higgsfield sem saldo: tour e mobiliar pausados',
       `O Higgsfield recusou um pedido por falta de saldo (${where}).\n\n` +
