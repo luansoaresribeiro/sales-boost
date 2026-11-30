@@ -43,4 +43,6 @@ for (const f of ['insights-collect', 'monitor-web-mentions', 'analyze-reviews', 
 ok('análises extras (insights, menções, avaliações, concorrentes, site, coleta) só para quem paga')
 const oc = readFileSync('supabase/functions/_shared/opportunityCron.ts', 'utf8')
 assert.ok(oc.includes("hasFeatureAccess(admin, c.id, 'opportunities')") && oc.includes('dispatch && paid')); ok('agendamento: grátis acha oportunidades, mas plano e posts só para quem paga')
+const cg = readFileSync('supabase/functions/creative-generate/index.ts', 'utf8')
+assert.ok(cg.includes(".in('id', candidates).eq('auto_strategy', true)")); ok('posts da semana pulam conta com o automático desligado (contas de teste)')
 console.log(`\n${n} ok`)
