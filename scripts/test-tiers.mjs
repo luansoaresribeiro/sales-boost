@@ -11,7 +11,7 @@ ok('grátis: notícias, oportunidades e estratégia liberadas')
 for (const f of ['posts', 'publish', 'analyses', 'reports', 'other']) assert.ok(!featureAllowed(false, f) && featureAllowed(true, f), f)
 ok('posts, publicação, análises e relatórios só no plano pago')
 for (const f of ['addon_tour', 'addon_staging', 'addon_campaign']) assert.ok(FEATURE_LEVEL[f] === 'addon' && !featureAllowed(false, f) && featureAllowed(true, f), f)
-ok('Additional Services só com o plano pago')
+ok('Additional Services marcados como addon (a compra avulsa é conferida em addonCredit)')
 assert.equal(readFileSync('supabase/functions/_shared/tiers.ts', 'utf8'), readFileSync('src/lib/tiers.ts', 'utf8')); ok('regra da tela = regra do servidor (cópia idêntica)')
 
 // Servidor de verdade, com banco falso: conta nova sem pagar.

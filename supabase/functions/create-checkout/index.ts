@@ -1,5 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
+import { hasPaidAccess } from '../_shared/access.ts'
+import { ADDON_KINDS, type AddonKind, addonLookupKey } from '../_shared/addonCredit.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,8 +45,9 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userErr } = await userClient.auth.getUser()
     if (userErr || !user) return json({ error: 'Unauthorized' }, 401)
 
-    const { plan, success_url, cancel_url } = await req.json()
-    if (typeof plan !== 'string' || !TIERS.padrao.keys[plan]) return json({ error: 'Plano inválido.' }, 400)
+    const { plan, addon, success_url, cancel_url } = await req.json()
+    const isAddon = typeof addon === 'string' && ADDON_KINDS.includes(addon as AddonKind)
+    if (!isAddon && (typeof plan !== 'string' || !TIERS.padrao.keys[plan])) return json({ error: 'Plano inválido.' }, 400)
 
     const admin = createClient(supabaseUrl, serviceKey)
     const stripe = new Stripe(stripeKey, { apiVersion: '2024-06-20' })
@@ -56,6 +59,36 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
+
+    // Serviço adicional avulso (dono, 30/11 (4)): qualquer conta compra 1 tour ou 1 cômodo mobiliado, pagamento único.
+    // Quem tem o plano pago em dia paga o preço de assinante. O uso é gravado pelo stripe-webhook (addon_purchases).
+    if (isAddon) {
+      const kind = addon as AddonKind
+      const member = await hasPaidAccess(admin, company.id)
+      const { data: acc } = await admin.from('companies').select('access_blocked_at, subscription_status').eq('id', company.id).maybeSingle()
+      if (acc?.access_blocked_at) return json({ error: 'Conta bloqueada.' }, 403)
+      const isMember = member && ['active', 'trialing'].includes(String(acc?.subscription_status ?? ''))
+      const found = await stripe.prices.list({ lookup_keys: [addonLookupKey(kind, isMember)], active: true, limit: 1 })
+      const addonPrice = found.data[0]
+      if (!addonPrice) return json({ error: 'Preço do serviço não encontrado no Stripe.' }, 503)
+      let cust = company.stripe_customer_id
+      if (!cust) {
+        const c = await stripe.customers.create({ email: user.email, name: company.business_name, metadata: { company_id: company.id, user_id: user.id } })
+        cust = c.id
+        await admin.from('companies').update({ stripe_customer_id: cust }).eq('id', company.id)
+      }
+      const site = Deno.env.get('SITE_URL') ?? 'https://getsaleboost.com'
+      const s = await stripe.checkout.sessions.create({
+        customer: cust,
+        mode: 'payment',
+        line_items: [{ price: addonPrice.id, quantity: 1 }],
+        client_reference_id: company.id,
+        success_url: success_url ?? `${site}/dashboard/tour-virtual?addon=ok`,
+        cancel_url: cancel_url ?? `${site}/dashboard/tour-virtual`,
+        metadata: { company_id: company.id, addon: kind, member: isMember ? 'true' : 'false' },
+      })
+      return json({ url: s.url })
+    }
 
     const { data: bt } = await admin.from('business_types').select('plan_tier').eq('label', company.business_type ?? '').maybeSingle()
     const tier = TIERS[(bt?.plan_tier === 'corretor' ? 'corretor' : 'padrao') as Tier]

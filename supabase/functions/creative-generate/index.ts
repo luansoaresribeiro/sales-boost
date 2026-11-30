@@ -23,7 +23,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { weeklyMixPlan, weekSlots, fetchFormatCatalog, fetchFormatAliases, fetchContentRules, ensureMinVideos, labelMix, familyOf, inWeeklyPlan, type ContentPlan } from '../_shared/formatCatalog.ts'
 import { fetchMarketItems, buildMarketContext, cleanMarketContext, type MarketContext } from '../_shared/marketContext.ts'
 import { applyQueroLock, buildSlotIntent, cleanIntent, withMarketContext, cleanLabels, dropUnknownPilar, fetchSSPillars, intentBlock, type SlotIntent } from '../_shared/slotIntent.ts'
-import { hasPaidAccess, requirePaidAccess } from '../_shared/access.ts'
+import { hasPaidAccess, NEW_FLOW_FROM, requirePaidAccess } from '../_shared/access.ts'
+import { ADDON_REQUIRED_MESSAGE, addonStatus } from '../_shared/addonCredit.ts'
 import { fitsCap, HF_EDIT_COST_USD, logPhotoRetouch } from '../_shared/spendCap.ts'
 import { privateFieldKeys } from '../_shared/nearbyPlaces.ts'
 import { loadLessons, lessonsBlock, relearn } from '../_shared/contentLessons.ts'
@@ -2008,8 +2009,16 @@ Deno.serve(async (req) => {
     const { data: companyRow } = await admin.from('companies').select(COMPANY_SELECT).eq('user_id', user.id).maybeSingle()
     const company = companyRow as Company | null
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
-    const noPlan = await requirePaidAccess(admin, company.id)
-    if (noPlan) return noPlan
+    // Tour avulso (dono, 30/11 (4)): qualquer conta com tour comprado (ou liberada à mão) gera o tour, mesmo sem a
+    // mensalidade; o uso é pego no item-videos, antes de gastar com o vídeo. O resto continua exigindo o plano.
+    if (body.action === 'tour_piece') {
+      const st = await addonStatus(admin, company.id, 'tour', NEW_FLOW_FROM)
+      if (st.blocked) return json({ error: 'Disponível no plano', code: 'plan_required' }, 402)
+      if (!st.exempt && st.available < 1) return json({ error: ADDON_REQUIRED_MESSAGE.tour, code: 'addon_required', kind: 'tour' }, 402)
+    } else {
+      const noPlan = await requirePaidAccess(admin, company.id)
+      if (noPlan) return noPlan
+    }
     // Tudo daqui para baixo gasta IA, menos as opções do "Gerar agora" (só lê o catálogo).
     if (body.action !== 'make_now_options' && aiPausedDecision(aiPaused, 'manual') === 'refuse') return json(aiPausedBody(company.language), 503)
 
