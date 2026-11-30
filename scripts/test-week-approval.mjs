@@ -68,7 +68,7 @@ t('a cópia da tela bate com o servidor', () => {
 })
 t('agent-actions: aprovar a semana passa pelo pagamento, grava quem aprovou e agenda (nunca AUTO_APPROVED)', () => {
   const src = readFileSync(new URL('../supabase/functions/agent-actions/index.ts', import.meta.url), 'utf8')
-  assert.match(src, /action === 'approve_week'\) \{\n\s*const noPlan = await requirePaidAccess/)
+  assert.match(src, /action === 'approve_week'\) \{\n\s*if \(!\(await isContentPostsOn\(admin\)\)\) return json\(contentPostsOffBody\(body\.lang\), 409\)\n\s*const noPlan = await requirePaidAccess/)
   const fn = src.slice(src.indexOf('async function approveWeek'), src.indexOf('async function unscheduleWeek'))
   assert.match(fn, /parseWeekIds\(rawIds\)/)
   assert.match(fn, /\.eq\('company_id', companyId\)\.in\('id', ids\)/)

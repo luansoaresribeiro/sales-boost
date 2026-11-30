@@ -21,6 +21,7 @@
  * Autenticado por JWT do dono (verifica dono da company). A escrita real é
  * feita com service role — ninguém forja aprovação/execução direto no banco.
  */
+import { CONTENT_POSTS_OFF, contentPostsOffBody, isContentPostsOn } from '../_shared/contentPosts.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { parseButton, verifyButton, type ButtonKind, type ButtonOp } from '../_shared/telegramButtons.ts'
 import { requirePaidAccess } from '../_shared/access.ts'
@@ -52,8 +53,11 @@ Deno.serve(async (req) => {
     // Cron (agendamentos vencidos): única exceção ao JWT do dono.
     if (body.action === 'run_scheduled') {
       if (!cronSecretEnv || body.cron_secret !== cronSecretEnv) return json({ error: 'Unauthorized' }, 401)
+      // Virada 30/11 (5): publicação desligada — nada agendado sai (as ações ficam como estão; religar volta a publicar).
+      if (!(await isContentPostsOn(admin))) return json({ ok: true, skipped: CONTENT_POSTS_OFF.code })
       return await runScheduled(admin)
     }
+    if (body.action === 'telegram_decide' && !(await isContentPostsOn(admin))) return json(contentPostsOffBody('pt'), 409)
     // Botão "Aprovar" do Telegram: sem JWT, mas com assinatura do próprio
     // servidor presa ao item + chat do dono (ver _shared/telegramButtons.ts).
     if (body.action === 'telegram_decide') return await telegramDecide(admin, body)
@@ -74,6 +78,7 @@ Deno.serve(async (req) => {
     // Rede de segurança de pagamento: só as ações que criam/aprovam/reexecutam
     // (publicar/enviar). list/reject/cancel/edit/unschedule seguem livres.
     if (action === 'propose' || action === 'approve' || action === 'retry' || action === 'approve_week') {
+      if (!(await isContentPostsOn(admin))) return json(contentPostsOffBody(body.lang), 409)
       const noPlan = await requirePaidAccess(admin, company_id)
       if (noPlan) return noPlan
     }

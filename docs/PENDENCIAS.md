@@ -19,7 +19,7 @@
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|
   | V1 | Prova na A3: mobiliado + vídeo vazio → mobiliado (foto que o dono mandou) e 1 tour completo | Agente | recarga do Higgsfield | quadros conferidos, nada inventado; o que passar vira exemplo no Tour virtual | ⏳ |
-  | V2 | Desligar posts diários e publicação (interruptor, sem apagar); menu sem Aprovações/calendário | Agente | — | plano de domingo, "Gerar agora" e publicação param; religar volta tudo | ⏳ |
+  | V2 | Desligar posts diários e publicação (interruptor, sem apagar); menu sem Aprovações/calendário | Agente | — | plano de domingo, "Gerar agora" e publicação param; religar volta tudo | 🧪 30/11: interruptor `feature_flags.content_posts` (`_shared/contentPosts.ts`, `scripts/test-content-posts.mjs`); creative-generate (menos tour/vídeo), catalog-package e publicação/aprovação no agent-actions param; menu sem Aprovações. ✅ quando o interruptor for desligado no banco depois do deploy e o domingo não gerar posts |
   | V3 | Créditos mensais de vídeo no plano de R$ 199 | Agente + dono (X) | V1 (custo medido) | assinatura paga dá X créditos; uso desconta; tela mostra o saldo | ⏳ |
   | V4 | Reel curto do imóvel (15–30 s, encerramento com marca e preço) + tela "Estúdio de vídeos" | Agente | V1 | 1 reel na A3 conferido e baixável | ⏳ |
   | V5 | Vídeo de oportunidade (a oportunidade escolhe imóvel e ângulo; texto só no encerramento/legenda, com fonte) | Agente | V4 | 1 vídeo de oportunidade na A3, sem número inventado | ⏳ |
