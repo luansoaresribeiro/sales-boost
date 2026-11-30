@@ -10,15 +10,16 @@ import { setAddonCredits } from '../../lib/showcaseGuard'
 import { finalPriceCents, videoXp } from '../../lib/videoXp'
 import { CARD, MUTED, BORDER, ORANGE, SUPABASE_URL } from './marketingAi/shared'
 
-export type AddonKind = 'tour' | 'staging'
-export const ADDON_PRICE: Record<AddonKind, { full: number; member: number }> = { tour: { full: 97, member: 67 }, staging: { full: 19, member: 12 } }
+export type AddonKind = 'tour' | 'staging' | 'creative'
+// Criativo de oferta (dono, 30/11 (8)): R$ 9; assinante R$ 6 nos extras (1 por semana já vem no plano).
+export const ADDON_PRICE: Record<AddonKind, { full: number; member: number }> = { tour: { full: 97, member: 67 }, staging: { full: 19, member: 12 }, creative: { full: 9, member: 6 } }
 const NEW_FLOW_FROM = '2026-10-06T00:00:00Z'
 
-export type AddonState = { loading: boolean; exempt: boolean; member: boolean; tour: number; staging: number; xp: number }
+export type AddonState = { loading: boolean; exempt: boolean; member: boolean; tour: number; staging: number; creative: number; xp: number }
 
 export function useAddonCredits(reloadKey = 0): AddonState {
   const { user } = useAuth()
-  const [st, setSt] = useState<AddonState>({ loading: true, exempt: false, member: false, tour: 0, staging: 0, xp: 0 })
+  const [st, setSt] = useState<AddonState>({ loading: true, exempt: false, member: false, tour: 0, staging: 0, creative: 0, xp: 0 })
   useEffect(() => {
     if (!user) return
     let off = false
@@ -36,7 +37,7 @@ export function useAddonCredits(reloadKey = 0): AddonState {
       ])
       const list = (rows ?? []) as { kind: AddonKind }[]
       const xp = videoXp((tours.count ?? 0) + (staging.count ?? 0), dl.count ?? 0, member)
-      const next = { loading: false, exempt, member, tour: list.filter(r => r.kind === 'tour').length, staging: list.filter(r => r.kind === 'staging').length, xp }
+      const next = { loading: false, exempt, member, tour: list.filter(r => r.kind === 'tour').length, staging: list.filter(r => r.kind === 'staging').length, creative: list.filter(r => r.kind === 'creative').length, xp }
       if (!off) { setSt(next); setAddonCredits({ tour: next.tour, staging: next.staging }) }
     })()
     return () => { off = true }
@@ -47,12 +48,12 @@ export function useAddonCredits(reloadKey = 0): AddonState {
 const TX = {
   pt: {
     tag: 'SERVIÇOS ADICIONAIS · COMPRA AVULSA', note: (m: boolean) => m ? 'Preço de assinante. Pagamento único, sem mensalidade extra.' : 'Pagamento único — não precisa assinar a mensalidade. Assinantes pagam menos.',
-    tour: 'Tour do imóvel inteiro', tourD: 'Caminhada contínua só com as fotos reais.', staging: 'Mobiliar 1 cômodo', stagingD: 'Móveis ilustrativos na foto de um cômodo vazio.',
+    tour: 'Tour do imóvel inteiro', tourD: 'Caminhada contínua só com as fotos reais.', staging: 'Mobiliar 1 cômodo', stagingD: 'Móveis ilustrativos na foto de um cômodo vazio.', creative: 'Criativo de oferta', creativeD: 'Imagem de oferta do imóvel na sua marca. Assinante: 1 por semana incluso.',
     have: (n: number) => n > 0 ? `Você tem ${n} disponível${n === 1 ? '' : 'is'}` : '', buy: 'Comprar', opening: 'Abrindo…', err: 'Não consegui abrir o pagamento.', paid: 'Pagamento recebido. Seu serviço já está disponível.',
   },
   en: {
     tag: 'ADDITIONAL SERVICES · ONE-OFF', note: (m: boolean) => m ? 'Subscriber price. One-time payment, no extra monthly fee.' : 'One-time payment — no subscription needed. Subscribers pay less.',
-    tour: 'Whole-property tour', tourD: 'A continuous walk made only from the real photos.', staging: 'Furnish 1 room', stagingD: 'Illustrative furniture on an empty room photo.',
+    tour: 'Whole-property tour', tourD: 'A continuous walk made only from the real photos.', staging: 'Furnish 1 room', stagingD: 'Illustrative furniture on an empty room photo.', creative: 'Offer creative', creativeD: 'An offer image of the listing in your brand. Subscribers: 1 per week included.',
     have: (n: number) => n > 0 ? `You have ${n} available` : '', buy: 'Buy', opening: 'Opening…', err: 'Could not open the payment.', paid: 'Payment received. Your service is ready to use.',
   },
 } as const
@@ -112,6 +113,7 @@ export default function AddonShop({ state }: { state: AddonState }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
         {card('tour', t.tour, t.tourD, state.tour)}
         {card('staging', t.staging, t.stagingD, state.staging)}
+        {card('creative', t.creative, t.creativeD, state.creative)}
       </div>
     </div>
   )

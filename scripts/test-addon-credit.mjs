@@ -5,7 +5,7 @@ import { ADDON_PRICE_CENTS, addonExempt, addonLookupKey, claimAddon, addonStatus
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 const FROM = '2026-10-06T00:00:00Z'
 
-assert.deepEqual(ADDON_PRICE_CENTS, { tour: { full: 9700, member: 6700 }, staging: { full: 1900, member: 1200 } }); ok('preços do dono: tour 97/67, mobiliar 19/12')
+assert.deepEqual(ADDON_PRICE_CENTS.tour, { full: 9700, member: 6700 }); assert.deepEqual(ADDON_PRICE_CENTS.staging, { full: 1900, member: 1200 }); ok('preços do dono: tour 97/67, mobiliar 19/12')
 assert.equal(addonLookupKey('tour', false), 'sb_addon_tour'); assert.equal(addonLookupKey('tour', true), 'sb_addon_tour_member')
 assert.equal(addonLookupKey('staging', true), 'sb_addon_staging_member'); ok('lookup_keys iguais aos do Stripe')
 assert.ok(addonExempt({ manual_access: true, created_at: '2026-11-20T00:00:00Z' }, FROM)); ok('liberada à mão não paga por uso')

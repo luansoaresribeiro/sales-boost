@@ -12,19 +12,20 @@ import { useNavigate } from 'react-router-dom'
 import { useShowcase, PLANS_PATH } from '../../contexts/ShowcaseContext'
 import VirtualStaging from './marketingAi/VirtualStaging'
 import AddonShop, { useAddonCredits } from './AddonShop'
+import OfferCreative from './OfferCreative'
 import { useVideoPaused, VIDEO_PAUSED_SHORT } from '../../lib/useAiPaused'
 import { CARD, MUTED, BORDER, ORANGE, D } from './marketingAi/shared'
 
 interface Photo { url: string; path: string; from?: string }
 interface Item { id: string; title: string; cover: string | null; photos: number; real: Photo[]; staged: Photo[] }
-type Mode = 'tour' | 'staging'
+type Mode = 'tour' | 'staging' | 'creative'
 
 const TX = {
   pt: {
     title: 'Tour virtual',
     sub: 'Escolha o imóvel e gere um tour completo: a câmera começa de fora e passa pelos cômodos na ordem certa. Tudo a partir das fotos reais do imóvel. O tour pronto vai pra Aprovações — nada sai sem você.',
     pick: '1. Escolha o imóvel', none: 'Nenhum imóvel com fotos ainda. Cadastre em Meus imóveis.', photos: (n: number) => `${n} foto${n === 1 ? '' : 's'}`,
-    mode: '2. O que você quer gerar?', tour: '🎬 Tour completo', staging: '🛋️ Mobiliar cômodo vazio',
+    mode: '2. O que você quer gerar?', tour: '🎬 Tour completo', staging: '🛋️ Mobiliar cômodo vazio', creative: '🖼️ Criativo de oferta',
     avatar: '🧑 Avatar apresentando · EM BREVE', avatarHelp: 'Em breve: com algumas fotos e um vídeo curto seu, o Sales Boost vai criar vídeos com você apresentando cada imóvel — sem precisar gravar toda vez. Você aprova antes de qualquer vídeo ir ao ar.',
     stagingHelp: 'Escolha a foto real de um cômodo vazio e o estilo. A IA só coloca móveis — paredes, janelas, piso e vista ficam como na foto. A foto real nunca é trocada.',
     stagingRule: 'A foto mobiliada entra nos carrosséis deste imóvel junto das fotos reais e sempre com o aviso "Imagem mobiliada virtualmente — os móveis são ilustrativos". Esse aviso é conferido de novo na hora de publicar, mesmo se a legenda for editada. Ela nunca entra no tour.',
@@ -34,7 +35,7 @@ const TX = {
     title: 'Virtual tour',
     sub: 'Pick the property and generate a full tour: the camera starts outside and goes through the rooms in the right order. All from the property\'s real photos. The finished tour goes to Approvals — nothing goes out without you.',
     pick: '1. Pick the property', none: 'No property with photos yet. Add one in My properties.', photos: (n: number) => `${n} photo${n === 1 ? '' : 's'}`,
-    mode: '2. What do you want to generate?', tour: '🎬 Full tour', staging: '🛋️ Furnish an empty room',
+    mode: '2. What do you want to generate?', tour: '🎬 Full tour', staging: '🛋️ Furnish an empty room', creative: '🖼️ Offer creative',
     avatar: '🧑 Avatar presenting · COMING SOON', avatarHelp: 'Coming soon: with a few photos and a short video of you, Sales Boost will create videos of you presenting each property — no need to record every time. You approve before any video goes live.',
     stagingHelp: 'Pick the real photo of an empty room and the style. The AI only adds furniture — walls, windows, floor and view stay as in the photo. The real photo is never replaced.',
     stagingRule: 'The furnished photo goes into this property\'s carousels next to the real photos and always with the "virtually furnished — furniture is illustrative" notice. That notice is checked again at publishing time, even if the caption was edited. It never goes into the tour.',
@@ -55,7 +56,8 @@ export default function TourVirtualPage() {
   const [company, setCompany] = useState<{ id: string; vertical_key: string | null } | null>(null)
   const [reload, setReload] = useState(0)
   const [preset, setPreset] = useState<{ urls: string[]; n: number } | null>(null)
-  const addons = useAddonCredits()
+  const [shopKey, setShopKey] = useState(0)
+  const addons = useAddonCredits(shopKey)
 
   useEffect(() => {
     if (!user) return
@@ -81,7 +83,7 @@ export default function TourVirtualPage() {
 
   // Adicionais avulsos (dono, 30/11 (4)): qualquer conta compra tour e mobiliar, sem precisar da mensalidade. Conta
   // grátis SEM nada comprado vê os exemplos e a loja; com tour ou cômodo comprado, usa a página normal.
-  if (freeTier && (addons.loading || (addons.tour + addons.staging === 0 && !addons.exempt))) {
+  if (freeTier && (addons.loading || (addons.tour + addons.staging + addons.creative === 0 && !addons.exempt))) {
     const ad = lang === 'en'
       ? { tag: 'ADDITIONAL SERVICE', t: 'Virtual tour of the whole property', b: 'A continuous walk through the property, made only from its real photos — no invented rooms or doors. Buy it one-off below, no subscription needed.', cta: 'See the paid plan' }
       : { tag: 'SERVIÇO ADICIONAL', t: 'Tour virtual do imóvel inteiro', b: 'Uma caminhada contínua pelo imóvel, feita só com as fotos reais dele — sem inventar cômodo nem porta. Compre avulso aqui embaixo, sem precisar assinar.', cta: 'Ver o plano pago' }
@@ -143,13 +145,16 @@ export default function TourVirtualPage() {
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '18px' }}>
               <button onClick={() => setMode('tour')} aria-pressed={mode === 'tour'} style={chip(mode === 'tour')}>{tx.tour}</button>
               <button onClick={() => setMode('staging')} aria-pressed={mode === 'staging'} style={chip(mode === 'staging')}>{tx.staging}</button>
+              <button onClick={() => setMode('creative')} aria-pressed={mode === 'creative'} style={chip(mode === 'creative')}>{tx.creative}</button>
               {/* Avatar (dono, 2026-11-11): só "em breve" — nada é gerado nem cobrado. */}
               <button disabled title={tx.avatarHelp} aria-disabled="true" style={{ ...chip(false), cursor: 'not-allowed', opacity: 0.55 }}>{tx.avatar}</button>
             </div>
-            {videoPaused && (
+            {/* Criativo de oferta (30/11 (8)): sem Higgsfield, funciona mesmo com o vídeo pausado. */}
+            {mode === 'creative' && <OfferCreative key={`oc-${itemId}`} itemId={itemId} onUsed={() => setShopKey(n => n + 1)} />}
+            {mode !== 'creative' && videoPaused && (
               <div role="status" style={{ padding: '12px 14px', marginBottom: '14px', borderRadius: '10px', background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.4)', color: 'white', fontSize: '12.5px', lineHeight: 1.5, maxWidth: 620 }}>{VIDEO_PAUSED_SHORT[lang]}</div>
             )}
-            {videoPaused ? null : mode === 'tour'
+            {mode === 'creative' || videoPaused ? null : mode === 'tour'
               ? <>{/* 1.3 (20/11): cobertura e fotos que faltam, antes de montar o tour */}<TourCoverage key={`cov-${itemId}`} itemId={itemId} onPickPart={urls => setPreset(p => ({ urls, n: (p?.n ?? 0) + 1 }))} /><TourBuilder key={itemId} itemId={itemId} preset={preset} /></>
               : current && company && (
                 <section style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '16px', maxWidth: 520 }}>
