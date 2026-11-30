@@ -11,8 +11,9 @@
 - **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
   revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
 - **Modelo em 3 níveis (dono, 30/11):** **Grátis** = inteligência e planejamento (sem posts prontos); **Plano pago**
-  (mensalidade, preço do checkout atual) = mais inteligência e análises + posts diários a partir das oportunidades;
-  **Additional Services** (tour, mobiliar, campanha) = só para quem paga, cobrados à parte, preço a definir.
+  (**R$ 199/mês**, sem fidelidade) = mais inteligência e análises + posts diários a partir das oportunidades;
+  **Additional Services** = **qualquer conta compra**, com ou sem mensalidade: tour R$ 97 (assinante R$ 67), mobiliar
+  R$ 19 por cômodo (assinante R$ 12), campanha "em breve" (dono, 30/11 (4)).
   Lead qualificado e Boosts: sem preço, em aberto. A lista dos adicionais é do dono. Detalhe:
   [SALES-BOOST §7](docs/SALES-BOOST.md) e [JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
