@@ -70,6 +70,17 @@ Deno.serve(async (req) => {
     if (body.action === 'record_event') {
       const eventType = body.event_type
       if (!eventType) return json({ error: 'event_type obrigatorio' }, 400)
+      // Vídeo baixado (30/11 (7)): só conta vídeo PRONTO desta conta, e 1 vez por vídeo (chave fixada no servidor) —
+      // senão o desconto do nível poderia ser inflado.
+      if (eventType === 'video_downloaded') {
+        const vid = String(body.entity_id ?? '')
+        const [t, s] = await Promise.all([
+          admin.from('video_tours').select('id').eq('id', vid).eq('company_id', companyId).eq('status', 'completed').maybeSingle(),
+          admin.from('virtual_staging').select('id').eq('id', vid).eq('company_id', companyId).eq('video_status', 'completed').maybeSingle(),
+        ])
+        if (!t.data && !s.data) return json({ ok: true, skipped: 'vídeo não encontrado ou não pronto' })
+        body.dedupe_key = `video_downloaded:${vid}`
+      }
       const { data: rule } = await admin.from('progress_gp_rules').select('gp, active').eq('event_type', eventType).maybeSingle()
       if (!rule || !rule.active) return json({ ok: true, skipped: 'evento sem regra ativa' })
 

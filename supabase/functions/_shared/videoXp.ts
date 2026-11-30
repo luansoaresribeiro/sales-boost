@@ -41,3 +41,14 @@ export function discountPct(subscriber: boolean, xp: number): number {
 export function priceWithDiscount(fullCents: number, pct: number): number {
   return Math.round(fullCents * (100 - Math.max(0, Math.min(MAX_DISCOUNT_PCT, pct))) / 100)
 }
+
+/**
+ * Preço final (centavos) de uma geração avulsa: assinante parte do preço de assinante (R$ 67 / R$ 12, decisão 30/11 (4));
+ * o nível tira mais `extraPct` do preço CHEIO; nunca abaixo de 40% de desconto sobre o cheio (teto).
+ */
+export function finalPriceCents(fullCents: number, memberCents: number, subscriber: boolean, xp: number): number {
+  const base = subscriber ? memberCents : fullCents
+  const price = base - Math.round(fullCents * levelOf(xp).level.extraPct / 100)
+  const floor = Math.round(fullCents * (100 - MAX_DISCOUNT_PCT) / 100)
+  return Math.max(price, floor)
+}

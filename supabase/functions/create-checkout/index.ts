@@ -1,7 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { hasPaidAccess } from '../_shared/access.ts'
-import { ADDON_KINDS, type AddonKind, addonLookupKey } from '../_shared/addonCredit.ts'
+import { ADDON_KINDS, ADDON_PRICE_CENTS, type AddonKind, addonLookupKey } from '../_shared/addonCredit.ts'
+import { finalPriceCents } from '../_shared/videoXp.ts'
+import { companyVideoXp } from '../_shared/videoXpData.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -71,6 +73,14 @@ Deno.serve(async (req) => {
       const found = await stripe.prices.list({ lookup_keys: [addonLookupKey(kind, isMember)], active: true, limit: 1 })
       const addonPrice = found.data[0]
       if (!addonPrice) return json({ error: 'Preço do serviço não encontrado no Stripe.' }, 503)
+      // Desconto do nível (XP de vídeo, dono 30/11 (7)): preço calculado no servidor, teto de 40% sobre o cheio.
+      const { xp } = await companyVideoXp(admin, company.id)
+      const p = ADDON_PRICE_CENTS[kind]
+      const unitCents = finalPriceCents(p.full, p.member, isMember, xp)
+      const productId = typeof addonPrice.product === 'string' ? addonPrice.product : addonPrice.product.id
+      const lineItem = unitCents === addonPrice.unit_amount
+        ? { price: addonPrice.id, quantity: 1 }
+        : { price_data: { currency: 'brl', product: productId, unit_amount: unitCents }, quantity: 1 }
       let cust = company.stripe_customer_id
       if (!cust) {
         const c = await stripe.customers.create({ email: user.email, name: company.business_name, metadata: { company_id: company.id, user_id: user.id } })
@@ -81,11 +91,11 @@ Deno.serve(async (req) => {
       const s = await stripe.checkout.sessions.create({
         customer: cust,
         mode: 'payment',
-        line_items: [{ price: addonPrice.id, quantity: 1 }],
+        line_items: [lineItem],
         client_reference_id: company.id,
         success_url: success_url ?? `${site}/dashboard/tour-virtual?addon=ok`,
         cancel_url: cancel_url ?? `${site}/dashboard/tour-virtual`,
-        metadata: { company_id: company.id, addon: kind, member: isMember ? 'true' : 'false' },
+        metadata: { company_id: company.id, addon: kind, member: isMember ? 'true' : 'false', xp: String(xp) },
       })
       return json({ url: s.url })
     }
