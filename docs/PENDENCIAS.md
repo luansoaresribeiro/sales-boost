@@ -25,7 +25,11 @@
   | V4 | Gerações bonitas: **vídeo de apresentação da empresa**, **criativo de oferta (imagem)**, **reel de oferta** + tela "Estúdio" para gerar e baixar | Agente | V1 | 1 de cada na A3, conferido e baixável | ⏳ |
   | V7 | Aprendizado: baixou/refez/descartou vira melhoria das instruções do Higgsfield e da escolha de peça | Agente | V4 | registro por geração + instrução ajustada com base nos dados | ⏳ |
   | V5 | Vídeo de oportunidade (a oportunidade escolhe imóvel e ângulo; texto só no encerramento/legenda, com fonte) | Agente | V4 | 1 vídeo de oportunidade na A3, sem número inventado | ⏳ |
-  | V6 | Painel e site falam "vídeos profissionais + inteligência" | Agente | V4 | bundle no ar | ⏳ |
+  | V6 | Painel e site falam "vídeos profissionais + inteligência" | Agente | V4 | bundle no ar | 🧪 30/11: hero e seções do site (PT/EN) e painel de exemplo reescritos; SALES-BOOST, PRODUCT e JORNADA atualizados. ✅ com o bundle no ar |
+  | V8 | Painel = Estúdio de vídeos (pauta, vídeos do mês, XP e desconto, atalhos) + menu novo + pop-ups inteligentes | Agente | — | print no ar; nenhum pop-up/sino fala de post, cupom ou Instagram | ⏳ |
+  | V9 | XP por vídeo + desconto por nível (teto 40%) no checkout | Agente | V8 | teste dos níveis; checkout cobra o preço com desconto | ⏳ |
+  | V10 | Desligar raspagem Apify e Relatórios (sem apagar) | Agente | — | chamada de teste responde "pulado"; crons pausados; Relatórios fora do menu | ⏳ |
+  | V11 | Avatar no fluxo de geração (modelo e custo conferidos no Higgsfield) | Agente | Higgsfield com saldo | 1 vídeo com avatar na A3, com consentimento | ⏳ |
 
 - **Frentes abertas** ([decisão 13/11, tarde](DECISIONS.md#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo)):
   - **Frente 1 — Tour do imóvel inteiro;**

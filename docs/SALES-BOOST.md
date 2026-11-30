@@ -26,24 +26,23 @@
 > **Virada de 30/11 (5) ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)):**
 > o Sales Boost vende a **tecnologia** — vídeos profissionais automáticos do imóvel (tour inteiro, mobiliado, reel,
 > vídeo de oportunidade) — com a **inteligência de mercado** dizendo qual vídeo fazer e por quê. Não publica mais posts
-> nem depende do resultado no Instagram. Medida de sucesso: vídeo entregue e usado. O texto abaixo continua valendo para
-> a inteligência; onde fala de posts e publicação, vale esta nota.
+> nem depende do resultado no Instagram. Medida de sucesso: vídeo entregue e usado. Texto reescrito em 30/11 (6).
 
-O Sales Boost é uma **plataforma de inteligência e execução comercial para imobiliárias**. A pergunta central que orienta
-o produto é:
+O Sales Boost é a **tecnologia de vídeo profissional e de inteligência de mercado para imobiliárias**. A pergunta central
+que orienta o produto é:
 
-> **"Quais oportunidades comerciais existem e o que devemos fazer para aproveitá-las?"**
+> **"Qual imóvel merece atenção agora e qual vídeo vai ajudar a vendê-lo?"**
 
-A plataforma ajuda a imobiliária a identificar oportunidades relevantes no seu mercado, entender o que merece atenção,
-transformar isso em decisões e executar as ações para aproveitá-las. A medida de sucesso é comercial: **mais visitas aos
-imóveis**, nunca a quantidade de posts. Visita garantida nunca é prometida.
+A imobiliária gera, **baixa** e usa onde quiser: tour virtual do imóvel inteiro, cômodo vazio virando mobiliado em vídeo,
+vídeo de apresentação da empresa, criativo e reel de oferta. Nada sai da plataforma sozinho: sem conexão com redes, sem
+post automático. A inteligência de mercado diz por onde começar (Pauta de vendas). A medida de sucesso é o **vídeo
+entregue e usado**. Visita garantida nunca é prometida.
 
 Em uma frase, o princípio que orienta a empresa: *"We don't just help real estate agencies create content. We help them
 identify opportunities and turn them into action."*
 
-O Sales Boost **não é** uma agência de marketing, nem um gerador de posts com IA, nem uma plataforma de tours virtuais.
-Conteúdo, vídeo e tour são **instrumentos de execução** dentro de um sistema que começa na leitura do mercado e termina
-no aprendizado com os resultados.
+O Sales Boost **não é** uma agência (não vende resultado nem publica por você). É a tecnologia na mão da imobiliária,
+com uma camada de inteligência que nenhuma ferramenta genérica de vídeo tem.
 
 ## 2. O problema que resolvemos
 Imobiliárias recebem informação o tempo todo: movimentos do mercado, novos empreendimentos e lançamentos, tendências
@@ -76,17 +75,17 @@ O produto é organizado em cinco etapas encadeadas. Cada uma alimenta a seguinte
 | **1. Market Intelligence** | Monitora notícias e sinais do mercado da região da imobiliária, com fonte e data, e filtra o que é fraco (patrocinado, guia, ocorrência isolada). | ✅ coleta diária com fonte; sinais por empresa |
 | **2. Opportunity Engine** | Avalia se um sinal é uma oportunidade comercial **real para aquela imobiliária**, cruzando com os imóveis dela. | ✅ oportunidades com evidência e trava contra afirmação sem fonte; 🔨 qualidade em validação |
 | **3. Strategy Agent** | Transforma oportunidades e o contexto da imobiliária em estratégia: o que fazer, por que, para quem e com qual objetivo. | ✅ estratégia ativa por empresa, com mix semanal |
-| **4. Activation** | Converte a decisão em ação: plano semanal de posts com foto real, pacotes do imóvel, tour virtual, mobiliado, campanhas. | ✅ 1 post por dia com aprovação humana; 🔨 conteúdo por objetivo comercial, incluindo captação de imóveis com proprietários ([AUDITORIA-CONTEUDO](AUDITORIA-CONTEUDO.md), aprovada em 23/11); ✅ tour contínuo (cobertura parcial); 🔨 tour do imóvel inteiro |
-| **5. Results & Learning** | Acompanha o que aconteceu (visualizações da página do imóvel, interessados, leads, visitas, publicações, alcance) e usa os aprendizados nas próximas decisões. | ✅ funil comercial e "da produção ao resultado" com fonte; ✅ lições aplicadas aos próximos posts; 🔨 lead qualificado |
+| **4. Estúdio de vídeo** | Gera o vídeo/criativo que a decisão pede, só com fotos reais, para baixar: tour do imóvel inteiro, mobiliado em vídeo, apresentação da empresa, criativo e reel de oferta. | ✅ tour contínuo (cobertura parcial) e mobiliado; 🔨 vídeo do mobiliado (pronto, sem prova), apresentação, criativo, reel. Posts e publicação desligados em 30/11 |
+| **5. Aprendizado** | Cada vídeo baixado, refeito ou descartado melhora as instruções do próximo; mais vídeos = mais XP = mais desconto. | 🔨 em construção (30/11) |
 
 **Sinal ≠ tendência ≠ oportunidade.** Um **sinal** é um fato com fonte (ex.: uma notícia de lançamento num bairro). Uma
 **tendência** é um padrão que se repete em vários sinais. Uma **oportunidade comercial** só existe quando há contexto,
 justificativa, relevância para o negócio, um público ou imóvel envolvido, uma ação possível e evidência que sustente a
 recomendação. O Opportunity Engine não cria oportunidade sem essas partes.
 
-**Regras que valem em todas as etapas:** nada vai ao público sem aprovação humana; foto de imóvel é sempre real; nunca se
-inventa número (preço, metragem, mercado, resultado); o que é de cada setor vive na ficha (`vertical_playbooks`), não no
-código; registro do corretor (CRECI no Brasil) obrigatório para publicar.
+**Regras que valem em todas as etapas:** nada sai da plataforma sozinho (o cliente baixa); foto de imóvel é sempre real e a
+IA nunca escreve texto na imagem; nunca se inventa número (preço, metragem, mercado, resultado); o que é de cada setor vive
+na ficha (`vertical_playbooks`), não no código.
 
 ## 5. Produtos: um ecossistema integrado
 
@@ -103,11 +102,10 @@ cômodos), **mobiliado virtual** de cômodo vazio (sempre com o aviso de imagem 
 - 🔨 tour do **imóvel inteiro**, em partes, com conferência de destino de cada passagem.
 - É também uma **fonte de receita transacional** em estudo: serviço por imóvel ou por pacote de produção (seção 7).
 
-### AI-Powered Activation
-Ferramentas de IA que transformam a estratégia em material: legendas, carrosséis com foto real, peças por imóvel com
-ângulos diferentes a cada vez, cards de dúvida frequente conferidos em fonte oficial, nota de qualidade antes de chegar
-ao dono. São **instrumentos de execução**, não o propósito da empresa. Hoje o plano automático publica no máximo **1 post
-por dia**, sempre com aprovação.
+### Criativos e vídeos de oferta (30/11)
+Criativo de oferta (imagem com foto real, marca e preço pelo nosso modelo de arte), reel de oferta e vídeo de apresentação
+da imobiliária. "Tem que ser bonito": qualidade antes de quantidade. 🔨 em construção. Os posts diários e a publicação no
+Instagram foram desligados em 30/11 (código guardado).
 
 ## 6. Diferencial
 O diferencial não é "usar IA". É **conectar cinco elementos** que normalmente ficam separados:
@@ -126,9 +124,9 @@ inteligência e execução comercial ao lado delas (🔭 integrações com CRM a
 ## 7. Modelo de negócio (3 níveis, dono 30/11)
 | Nível | Para quem | O que recebe |
 |---|---|---|
-| **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado, oportunidades, estratégia e o planejamento da semana (temas e ideias de cada post, com o motivo). Os posts prontos aparecem bloqueados. |
+| **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado e oportunidades. Pode comprar qualquer geração avulsa. |
 | **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, **desconto em todas as gerações** e a **Pauta de vendas semanal** (3 imóveis para empurrar e por quê + 1 criativo de oferta pronto por semana). Posts diários, publicação e conexão com a Meta: desligados (30/11 (5) e (6)). |
-| **Additional Services** | Qualquer conta, com ou sem mensalidade, cobrados à parte (30/11) | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo (assinante R$ 12) · campanha paga "em breve" (ainda só lê o Meta Ads). |
+| **Gerações avulsas** | Qualquer conta, com ou sem mensalidade | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo, com vídeo (assinante R$ 12) · apresentação, criativo e reel: preço a definir quando existirem. **Nível (XP) dá desconto extra:** Prata +5%, Ouro +10%, Diamante +15%, teto de 40% somado ao de assinante. |
 
 - **Preço do plano (dono, 30/11):** R$ 199 por mês, preço único para imobiliária e corretor, sem fidelidade, sem anual e sem cupom.
 - **Preço dos adicionais (dono, 30/11, pela recomendação do agente):** preço por serviço, com desconto para quem assina. Custo medido: tour do imóvel inteiro (8 fotos) ~US$ 3,53; mobiliar ~US$ 0,11 por cômodo.
@@ -143,11 +141,16 @@ essas decisões em ações comerciais mensuráveis.
 O objetivo não é produzir mais conteúdo por produzir. É ajudar a imobiliária a aproveitar melhor as oportunidades que já
 existem no mercado dela.
 
-🔭 Faz parte da visão, e **ainda não existe**: agendamento de visita pela plataforma, qualificação de lead com regra
-definida, criação e impulsionamento de anúncios (hoje só leitura do Meta Ads), integração com CRMs, Boosts, avatar e
-mobiliado em vídeo.
+🔭 Faz parte da visão, e **ainda não existe**: avatar do corretor apresentando o imóvel (a conferir no fornecedor de vídeo),
+motor próprio de vídeo e integração com CRMs.
 
-## 9. O que mudou neste documento (23/11/2026)
+## 9. O que mudou neste documento
+**30/11/2026 (5) e (6):** o produto passa a ser a tecnologia de vídeo + inteligência; posts diários, publicação e conexão
+com a Meta desligados (sem apagar); medida de sucesso = vídeo entregue e usado; plano pago = desconto em todas as gerações
++ Pauta de vendas semanal; raspagem Apify e Relatórios desligados (as notícias do mercado ficam); XP por vídeo com desconto
+por nível.
+
+**23/11/2026:**
 - **Posicionamento:** "Sales Boost — Real Estate Opportunity & Growth Platform" e a frase "Identificamos oportunidades
   comerciais para imobiliárias e ajudamos a transformá-las em ações" **substituem** o posicionamento "Technology Partner
   for Real Estate" (13/11) **e** o slogan "gerando mais visitas para o seu imóvel" (10/11). A visita continua sendo a
