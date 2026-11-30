@@ -25,10 +25,10 @@
   - **Boosts: em aberto.** Não confundir com o preço do tour; a unidade comercial é validada nas conversas;
   - **hipóteses novas (23/11):** assinatura recorrente, planos com limites e pacotes premium de produção — nada decidido;
   - **anúncios pagos:** voltaram à plataforma como **Campanha** (grupo Pro do menu, 13/11 noite); se entram no preço está em aberto. Criar ou impulsionar anúncio pelo Sales Boost ainda não existe (só leitura do Meta Ads).
-- **Menu Pro e custo do grátis (dono, 13/11 noite, 3):** "Pro" **não é um plano**; é o menu das funções pagas com Boosts
-  (a lista é o dono que define). A plataforma é grátis, mas cada conta custa; esse custo é controlado e recuperado pelo
-  que é pago (hoje, o tour). O cliente é guiado desde a 1ª entrada e recebe oferta só no contexto, com dado real.
-  Proposta completa, ainda não implementada: [JORNADA-DO-CLIENTE.md](JORNADA-DO-CLIENTE.md).
+- **3 níveis (dono, 30/11; substitui o "Pro não é plano" de 13/11):** **Grátis** = inteligência e planejamento (semana em
+  temas, post bloqueado); **Plano pago** = mais inteligência e análises + posts diários das oportunidades; **Additional
+  Services** = tour, mobiliar, campanha, só para quem paga, cobrados à parte (preço a definir). Detalhe e itens N1–N4:
+  [SALES-BOOST §7](SALES-BOOST.md) · [PENDENCIAS](PENDENCIAS.md).
 - **Prioridade:**
   - **estratégica:** construir o sistema de inteligência e geração de demanda;
   - **validação comercial:** sem prazo e sem bloquear trabalho técnico; bloqueia só preço do tour, Boosts, preço de lead e Fase 4 (13/11, tarde);
