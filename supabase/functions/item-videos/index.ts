@@ -1,6 +1,7 @@
 import { fetchItemCfg, ownerBlockMessage } from '../_shared/itemService.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { requirePaidAccess } from '../_shared/access.ts'
+import { hasPaidAccess, NEW_FLOW_FROM, requirePaidAccess } from '../_shared/access.ts'
+import { ADDON_REQUIRED_MESSAGE, addonStatus, claimAddon, releaseAddon } from '../_shared/addonCredit.ts'
 import { advanceTour, clipPrompt, COST_PER_SECOND, estimateUsd, hfHeaders, SECONDS, studioReady, submitAll, takeCreditHit, VIDEO_BUCKET, type ClipKind, type TourRow } from '../_shared/tourEngine.ts'
 import { tourCfgFrom, type TourPhoto } from '../_shared/tourPick.ts'
 import { checkPassages, MAX_PAIRS_PER_CALL } from '../_shared/passageCheck.ts'
@@ -290,6 +291,14 @@ Deno.serve(async (req) => {
     }
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
     const publicVideo = (path: string) => admin.storage.from(VIDEO_BUCKET).getPublicUrl(path).data.publicUrl
+    // Preparar o tour (ordem, ligações, ambientes) gasta pouca IA: entra quem assina, quem tem tour comprado ou conta
+    // liberada à mão. Conta grátis sem tour comprado vê o pedido de compra (dono, 30/11 (4)).
+    const tourPrepGate = async (cid: string): Promise<Response | null> => {
+      const st = await addonStatus(admin, cid, 'tour', NEW_FLOW_FROM)
+      if (st.blocked) return json({ error: 'Disponível no plano', code: 'plan_required' }, 402)
+      if (st.exempt || st.available > 0 || await hasPaidAccess(admin, cid)) return null
+      return json({ error: ADDON_REQUIRED_MESSAGE.tour, code: 'addon_required', kind: 'tour' }, 402)
+    }
 
     const loadItem = async (id: unknown) => {
       if (typeof id !== 'string') return null
@@ -326,8 +335,8 @@ Deno.serve(async (req) => {
     // Fotos de ligação (dono, 2026-11-11): a IA de visão diz, par a par, se a ligação entre as fotos aparece (porta,
     // abertura, escada). Guardado no imóvel; cada par só é conferido uma vez (~US$ 0,005).
     if (body.action === 'check_passages') {
-      const noPlan = await requirePaidAccess(admin, company.id)
-      if (noPlan) return noPlan
+      const noTour = await tourPrepGate(company.id)
+      if (noTour) return noTour
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const own = new Set(((item.meta?.photos ?? []) as { url: string }[]).map(p => p.url))
@@ -340,8 +349,8 @@ Deno.serve(async (req) => {
     // Frente 1, item 1.1: ambientes físicos (fotos do mesmo cômodo juntas; "Quarto 2" ≠ "Quarto 3"). IA de visão uma vez
     // por conjunto de fotos (~US$ 0,30, guardado em meta.spaces); `force` refaz.
     if (body.action === 'group_spaces') {
-      const noPlan = await requirePaidAccess(admin, company.id)
-      if (noPlan) return noPlan
+      const noTour = await tourPrepGate(company.id)
+      if (noTour) return noTour
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const { data: pb } = await admin.from('vertical_playbooks').select('config').eq('key', company.vertical_key ?? 'generico').eq('enabled', true).maybeSingle()
@@ -388,8 +397,8 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'map_links') {
-      const noPlan = await requirePaidAccess(admin, company.id)
-      if (noPlan) return noPlan
+      const noTour = await tourPrepGate(company.id)
+      if (noTour) return noTour
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const r = await ensureLinks(admin, Deno.env.get('ANTHROPIC_API_KEY') ?? '', company.id, item.id, { maxUsd: Number(body.max_usd ?? DEFAULT_MAX_USD), force: body.force === true, dryRun: body.dry_run === true })
@@ -399,8 +408,8 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'plan_tour') {
-      const noPlan = await requirePaidAccess(admin, company.id)
-      if (noPlan) return noPlan
+      const noTour = await tourPrepGate(company.id)
+      if (noTour) return noTour
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
       const anthropicKey = Deno.env.get('ANTHROPIC_API_KEY') ?? ''
@@ -424,8 +433,9 @@ Deno.serve(async (req) => {
     if (body.action === 'create' && body.kind === 'tour') {
       // Só pelo servidor (creative-generate tour_piece já fez a peça, a legenda e o encerramento).
       if (!isCron) return json({ error: 'Gere o tour pelo menu Tour virtual.' }, 400)
-      const noPlan = await requirePaidAccess(admin, company.id)
-      if (noPlan) return noPlan
+      // Adicional avulso (dono, 30/11 (4)): pega 1 tour comprado antes de gastar; volta se o tour nem começou.
+      const addon = await addonStatus(admin, company.id, 'tour', NEW_FLOW_FROM)
+      if (addon.blocked) return json({ error: 'Disponível no plano', code: 'plan_required' }, 402)
       if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
       const item = await loadItem(body.item_id)
       if (!item) return json({ error: 'Imóvel não encontrado.' }, 404)
@@ -449,7 +459,13 @@ Deno.serve(async (req) => {
       const rooms = withOutsideFirst(photos.map(u => roomOf(meta.get(u) as never, tcfg)), tcfg.opening_rooms, ocfg.opening_candidates, body.outside_first === true)
       // Zero cortes (dono, 2026-11-11): `cuts` de tela antiga é ignorado.
       const { segments } = tourSegments(rooms, tcfg.adjacent_rooms, tcfg.opening_rooms)
+      let purchaseId: string | null = null
+      if (!addon.exempt) {
+        purchaseId = await claimAddon(admin, company.id, 'tour', `tour:${pieceId ?? item.id}`)
+        if (!purchaseId) return json({ error: ADDON_REQUIRED_MESSAGE.tour, code: 'addon_required', kind: 'tour' }, 402)
+      }
       const r = await createTourVideo(admin, company, item.id, photos, segments, pieceId, endcard)
+      if (!r.ok && !r.paid) await releaseAddon(admin, purchaseId) // o tour não começou: o tour comprado volta
       if (!r.ok) return json({ error: r.error, ...(r.cap ? { status: 'cap_reached' } : {}) }, r.status)
       return json({ status: 'processing', video_id: r.video_id })
     }

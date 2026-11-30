@@ -22,7 +22,8 @@
  *     sobe no nosso Storage, igual a qualquer foto do catálogo)
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { requirePaidAccess } from '../_shared/access.ts'
+import { NEW_FLOW_FROM } from '../_shared/access.ts'
+import { ADDON_REQUIRED_MESSAGE, addonStatus, claimAddon, releaseAddon } from '../_shared/addonCredit.ts'
 import { HF_BASE, hfHeaders } from '../_shared/tourEngine.ts'
 import { capMessage, fitsCap, HF_EDIT_COST_USD } from '../_shared/spendCap.ts'
 import { checkStaging } from '../_shared/stagingCheck.ts'
@@ -72,8 +73,10 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Unauthorized' }, 401)
     const { data: company } = await admin.from('companies').select('id, vertical_key').eq('user_id', user.id).maybeSingle()
     if (!company) return json({ error: 'Empresa não encontrada' }, 404)
-    const noPlan = await requirePaidAccess(admin, company.id as string)
-    if (noPlan) return noPlan
+    // Adicional avulso (dono, 30/11 (4)): qualquer conta não bloqueada entra; o "start" pega 1 cômodo comprado (ou é
+    // conta liberada à mão / antiga, que não paga por uso).
+    const addon = await addonStatus(admin, company.id as string, 'staging', NEW_FLOW_FROM)
+    if (addon.blocked) return json({ error: 'Disponível no plano', code: 'plan_required' }, 402)
     const headers = hfHeaders()
     if (!headers) return json({ error: 'Mobiliar está indisponível no momento.' }, 503)
 
@@ -98,19 +101,26 @@ Deno.serve(async (req) => {
       if ((count ?? 0) >= MONTHLY_CAP) return json({ error: `Você já usou as ${MONTHLY_CAP} fotos mobiliadas deste mês.`, code: 'cap' }, 429)
       const spend = await fitsCap(admin, company.id, HF_EDIT_COST_USD)
       if (!spend.ok) return json({ error: capMessage(spend.spend.cap_usd), code: 'cap' }, 429)
+      let purchaseId: string | null = null
+      if (!addon.exempt) {
+        purchaseId = await claimAddon(admin, company.id as string, 'staging', `staging:${itemId}`)
+        if (!purchaseId) return json({ error: ADDON_REQUIRED_MESSAGE.staging, code: 'addon_required', kind: 'staging' }, 402)
+      }
 
       // Grava ANTES de enviar (e reconta): dois cliques ao mesmo tempo não
       // furam o teto do mês.
       const { data: row, error } = await admin.from('virtual_staging').insert({ company_id: company.id, item_id: item.id, source_url: photoUrl, style }).select('id').single()
-      if (error) return json({ error: 'Não consegui começar agora.' }, 500)
+      if (error) { await releaseAddon(admin, purchaseId); return json({ error: 'Não consegui começar agora.' }, 500) }
       const { count: after } = await admin.from('virtual_staging').select('id', { count: 'exact', head: true }).eq('company_id', company.id).gte('created_at', monthStart)
       if ((after ?? 0) > MONTHLY_CAP) {
+        await releaseAddon(admin, purchaseId)
         await admin.from('virtual_staging').update({ status: 'failed' }).eq('id', row.id)
         return json({ error: `Você já usou as ${MONTHLY_CAP} fotos mobiliadas deste mês.`, code: 'cap' }, 429)
       }
       const jobRef = await submit(headers, cfg, style, photoUrl)
       if (!jobRef) {
         await admin.from('virtual_staging').update({ status: 'failed' }).eq('id', row.id)
+        await releaseAddon(admin, purchaseId) // nada foi gerado: o cômodo comprado volta
         if (creditHit) { await markVideoNoCredit(admin, 'mobiliar cômodo'); return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503) }
         return json({ error: 'Não consegui começar agora. Tente de novo em alguns minutos.' }, 502)
       }

@@ -60,6 +60,15 @@ const ALLOWED_WRITE_TABLES = new Set([
   'marketing_ai_knowledge', 'brand_dna', 'marketing_ai_config',
 ])
 
+// Adicionais avulsos (dono, 30/11 (4)): conta grátis com tour/cômodo COMPRADO pode gerar mesmo em vitrine. A tela de
+// Tour virtual informa quantos usos a conta tem (AddonShop → useAddonCredits); o servidor confere de novo.
+let addonCredits = { tour: 0, staging: 0 }
+export function setAddonCredits(c: { tour: number; staging: number }) { addonCredits = c }
+const ADDON_PASS: Record<string, { kind: 'tour' | 'staging'; actions: string[] }> = {
+  'creative-generate': { kind: 'tour', actions: ['tour_piece'] },
+  'item-videos': { kind: 'tour', actions: ['plan_tour'] },
+}
+
 export const planRequired = () => ({ error: getCurrentLang() === 'en' ? 'Available on a paid plan' : 'Disponível no plano', code: 'plan_required' }) as const
 
 function readBody(body: BodyInit | null | undefined): Record<string, unknown> {
@@ -74,9 +83,11 @@ export function shouldBlock(url: string, method: string, body: BodyInit | null |
   const fn = path.match(/^\/functions\/v1\/([a-z0-9-]+)/)
   if (fn) {
     if (!(fn[1] in PAID_FUNCTIONS)) return false
+    const b = readBody(body)
+    const pass = ADDON_PASS[fn[1]]
+    if (pass && addonCredits[pass.kind] > 0 && pass.actions.includes(String(b.action ?? ''))) return false
     const rule = PAID_FUNCTIONS[fn[1]]
     if (rule === null) return true
-    const b = readBody(body)
     if (rule.exceptActions) return !rule.exceptActions.includes(String(b.action ?? ''))
     if (rule.actions) return rule.actions.includes(String(b.action ?? ''))
     if (rule.bodyFlag) return !!b[rule.bodyFlag]

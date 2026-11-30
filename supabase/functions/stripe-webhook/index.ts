@@ -93,6 +93,18 @@ Deno.serve(async (req) => {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
         const companyId = session.client_reference_id
+        // Serviço adicional avulso (dono, 30/11 (4)): pagamento único pago = 1 uso. A sessão é única na tabela, então
+        // o mesmo pagamento nunca vira dois usos.
+        if (companyId && session.mode === 'payment' && (session.metadata?.addon === 'tour' || session.metadata?.addon === 'staging')) {
+          if (session.payment_status !== 'paid') break
+          const ins = await admin.from('addon_purchases').insert({
+            company_id: companyId, kind: session.metadata.addon, amount_cents: session.amount_total ?? 0,
+            member_price: session.metadata?.member === 'true', stripe_session_id: session.id,
+          })
+          if (ins.error && (ins.error as { code?: string }).code !== '23505') throw new Error(ins.error.message)
+          if (!ins.error) await logAccessEvent(admin, companyId, 'addon_purchased', `Serviço adicional comprado: ${session.metadata.addon === 'tour' ? '1 tour' : '1 cômodo mobiliado'} (R$ ${((session.amount_total ?? 0) / 100).toFixed(2)}).`)
+          break
+        }
         if (!companyId || session.mode !== 'subscription') break
 
         const subscription = await stripe.subscriptions.retrieve(session.subscription as string)

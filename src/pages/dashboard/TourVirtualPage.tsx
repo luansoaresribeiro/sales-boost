@@ -11,6 +11,7 @@ import TourExamples from './TourExamples'
 import { useNavigate } from 'react-router-dom'
 import { useShowcase, PLANS_PATH } from '../../contexts/ShowcaseContext'
 import VirtualStaging from './marketingAi/VirtualStaging'
+import AddonShop, { useAddonCredits } from './AddonShop'
 import { useVideoPaused, VIDEO_PAUSED_SHORT } from '../../lib/useAiPaused'
 import { CARD, MUTED, BORDER, ORANGE, D } from './marketingAi/shared'
 
@@ -54,6 +55,7 @@ export default function TourVirtualPage() {
   const [company, setCompany] = useState<{ id: string; vertical_key: string | null } | null>(null)
   const [reload, setReload] = useState(0)
   const [preset, setPreset] = useState<{ urls: string[]; n: number } | null>(null)
+  const addons = useAddonCredits()
 
   useEffect(() => {
     if (!user) return
@@ -77,12 +79,12 @@ export default function TourVirtualPage() {
     background: on ? 'rgba(255,109,41,0.14)' : 'rgba(255,255,255,0.03)', border: `1px solid ${on ? 'rgba(255,109,41,0.55)' : BORDER}`, color: on ? ORANGE : 'white',
   })
 
-  // Três níveis (30/11): o tour é um Additional Service, só para quem tem o plano pago (cobrado à parte). No grátis a
-  // página mostra os exemplos reais e explica como contratar — sem montar nem gerar nada.
-  if (freeTier) {
+  // Adicionais avulsos (dono, 30/11 (4)): qualquer conta compra tour e mobiliar, sem precisar da mensalidade. Conta
+  // grátis SEM nada comprado vê os exemplos e a loja; com tour ou cômodo comprado, usa a página normal.
+  if (freeTier && (addons.loading || (addons.tour + addons.staging === 0 && !addons.exempt))) {
     const ad = lang === 'en'
-      ? { tag: 'ADDITIONAL SERVICE', t: 'Virtual tour of the whole property', b: 'A continuous walk through the property, made only from its real photos — no invented rooms or doors. It is an additional service for paid-plan clients, charged separately.', cta: 'See the paid plan' }
-      : { tag: 'SERVIÇO ADICIONAL', t: 'Tour virtual do imóvel inteiro', b: 'Uma caminhada contínua pelo imóvel, feita só com as fotos reais dele — sem inventar cômodo nem porta. É um serviço adicional para quem tem o plano pago, cobrado à parte.', cta: 'Ver o plano pago' }
+      ? { tag: 'ADDITIONAL SERVICE', t: 'Virtual tour of the whole property', b: 'A continuous walk through the property, made only from its real photos — no invented rooms or doors. Buy it one-off below, no subscription needed.', cta: 'See the paid plan' }
+      : { tag: 'SERVIÇO ADICIONAL', t: 'Tour virtual do imóvel inteiro', b: 'Uma caminhada contínua pelo imóvel, feita só com as fotos reais dele — sem inventar cômodo nem porta. Compre avulso aqui embaixo, sem precisar assinar.', cta: 'Ver o plano pago' }
     return (
       <div>
         <div style={{ padding: '28px 32px 24px', borderBottom: `1px solid ${BORDER}` }}>
@@ -94,8 +96,9 @@ export default function TourVirtualPage() {
             <div style={{ fontSize: '10.5px', fontWeight: 800, color: ORANGE, letterSpacing: '0.06em', marginBottom: '4px' }}>{ad.tag}</div>
             <div style={{ fontSize: '15px', fontWeight: 800, color: 'white', marginBottom: '6px' }}>{ad.t}</div>
             <div style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.6, marginBottom: '12px', maxWidth: 640 }}>{ad.b}</div>
-            <button onClick={() => navigate(PLANS_PATH)} style={{ padding: '10px 18px', background: ORANGE, color: '#000', fontWeight: 800, fontSize: '13px', border: 'none', borderRadius: '10px', cursor: 'pointer', fontFamily: 'inherit' }}>{ad.cta}</button>
+            <button onClick={() => navigate(PLANS_PATH)} style={{ padding: '8px 14px', background: 'transparent', color: ORANGE, fontWeight: 700, fontSize: '12.5px', border: `1px solid ${ORANGE}`, borderRadius: '10px', cursor: 'pointer', fontFamily: 'inherit' }}>{ad.cta}</button>
           </div>
+          <AddonShop state={addons} />
           <TourExamples verticalKey={company?.vertical_key ?? null} />
         </div>
       </div>
@@ -111,6 +114,7 @@ export default function TourVirtualPage() {
       <div style={{ padding: '24px 32px', maxWidth: 900 }}>
         {/* B (dono, 19–20/11): exemplos reais antes da lista de imóveis */}
         <TourExamples verticalKey={company?.vertical_key ?? null} />
+        <AddonShop state={addons} />
         <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '10px' }}>{tx.pick}</div>
         {items === null ? <div style={{ color: MUTED, fontSize: '13px' }}>{tx.loading}</div>
           : items.length === 0 ? <div style={{ color: MUTED, fontSize: '13px', padding: '14px', border: `1px dashed ${BORDER}`, borderRadius: '12px' }}>{tx.none}</div>

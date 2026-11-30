@@ -3,7 +3,8 @@
 //  - Grátis (conta nova sem pagar): inteligência e planejamento — notícias do mercado, oportunidades e estratégia.
 //  - Plano pago: tudo do grátis + posts prontos, publicação, análises extras (concorrentes, avaliações, menções,
 //    insights, diagnóstico do site), relatórios e o resto que gasta.
-//  - Additional Services (tour, mobiliar, campanha): só com o plano pago; a cobrança à parte vem depois (preço a definir).
+//  - Additional Services (tour, mobiliar, campanha): compra avulsa por qualquer conta (dono, 30/11 (4)) — quem decide é
+//    _shared/addonCredit.ts (uso comprado), não featureAllowed; aqui ficam marcados como 'addon' só para o mapa.
 // Quem é "pago" continua sendo decidido em _shared/access.ts (assinatura em dia, liberação manual, conta antiga).
 
 export type Feature =
