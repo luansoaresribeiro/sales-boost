@@ -560,6 +560,11 @@ sufixo novo, pra nenhum navegador reaproveitar o arquivo quebrado em cache).
   generate-image (só service/cron/owner da plataforma chegam nela — cliente toma
   403 antes); render-format sem `generate_bg` (o kit grátis precisa desenhar o
   texto do criativo e isso não custa nada).
+- **Três níveis (30/11):** função de **inteligência e planejamento** (notícias, oportunidades, estratégia) usa
+  `requireFeatureAccess(admin, id, 'strategy' | 'opportunities' | 'market_intel')` / `hasFeatureAccess` — roda também na
+  conta grátis (só a bloqueada fica de fora). Todo o resto continua com `requirePaidAccess`. A lista do que é de qual
+  nível fica num lugar só: `_shared/tiers.ts` (cópia idêntica em `src/lib/tiers.ts`). Agendamento de análise extra
+  (insights, menções, avaliações, concorrentes, diagnóstico do site) **pula quem não paga**.
 - **Espelho na tela:** `PAID_FUNCTIONS` em `src/lib/showcaseGuard.ts` precisa
   acompanhar essa lista — function nova que gasta entra nos dois lados. Escrita
   direta nova do supabase client numa tabela que NÃO é dado da empresa é

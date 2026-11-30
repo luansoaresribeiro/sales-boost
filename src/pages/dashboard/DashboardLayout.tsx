@@ -278,7 +278,9 @@ function DashboardShell() {
   // conta antiga sem assinatura (ex.: cliente de antes do fluxo novo) não
   // ganha estratégia/calendário sozinha (regra do dono: "liga quando pagar").
   const paid = !!company?.stripe_subscription_id || company?.manual_access === true
-  useFirstStrategy(paid ? company?.id ?? null : null, readOnly)
+  // Três níveis (30/11): a conta nova grátis (readOnly = ainda não pagou) também ganha a 1ª estratégia — estratégia é
+  // do grátis. Conta antiga sem plano continua sem estratégia automática (regra "liga quando pagar").
+  useFirstStrategy(paid || readOnly ? company?.id ?? null : null, false)
   const [mobileOpen, setMobileOpen] = useState(false)
   useEffect(() => { if (!isMobile) setMobileOpen(false) }, [isMobile])
   // Painel aberto → baixa as outras páginas em segundo plano (navegador ocioso): trocar de aba fica instantâneo.

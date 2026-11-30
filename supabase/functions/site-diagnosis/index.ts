@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { hasPaidAccess } from '../_shared/access.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -173,6 +174,7 @@ Deno.serve(async (req) => {
 
       let ran = 0, skipped = 0
       for (const company of (companies ?? []) as (CompanyRow & { telegram_chat_id: number | null; notification_prefs: Record<string, boolean> | null })[]) {
+        if (!(await hasPaidAccess(admin, company.id))) { skipped++; continue } // três níveis (30/11): análise extra é do plano pago
         try {
           const { data: lastDiag } = await admin
             .from('diagnostics')

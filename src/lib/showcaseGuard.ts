@@ -20,11 +20,12 @@
 
 // null = bloqueia a function inteira; lista = só essas `action` (ou o teste do corpo).
 import { getCurrentLang } from '../contexts/LanguageContext'
-type Rule = null | { actions?: string[]; bodyFlag?: string }
+type Rule = null | { actions?: string[]; bodyFlag?: string; exceptActions?: string[] }
 
 const PAID_FUNCTIONS: Record<string, Rule> = {
   'creative-generate': null,
-  'strategy-generate': { actions: ['generate', 'reanalyze', 'refresh'] },
+  // Três níveis (30/11): estratégia, oportunidades e notícias são do GRÁTIS (inteligência e planejamento) — não entram
+  // aqui; 'strategy-generate' e 'detect-opportunities' saíram da lista e o 'marketing-ai' libera só 'run_opportunities'.
   'content-engine': null,
   'generate-posts': null,
   'content-image': { actions: ['generate', 'variations'] },
@@ -35,14 +36,13 @@ const PAID_FUNCTIONS: Record<string, Rule> = {
   'format-fill': null,
   'content-test': { actions: ['generate', 'score', 'regenerate'] },
   'catalog-package': null,
-  'marketing-ai': null,
+  'marketing-ai': { exceptActions: ['run_opportunities'] },
   'agent-actions': { actions: ['propose', 'approve', 'retry', 'approve_week'] },
   'publish-instagram': null,
   'draft-reply': null,
   'reply-google-review': null,
   'creative-ideas': null,
   'map-competitors': null,
-  'detect-opportunities': null,
   'generate-tab-insight': null,
   'content-intelligence': null,
   'generate-report': null,
@@ -77,6 +77,7 @@ export function shouldBlock(url: string, method: string, body: BodyInit | null |
     const rule = PAID_FUNCTIONS[fn[1]]
     if (rule === null) return true
     const b = readBody(body)
+    if (rule.exceptActions) return !rule.exceptActions.includes(String(b.action ?? ''))
     if (rule.actions) return rule.actions.includes(String(b.action ?? ''))
     if (rule.bodyFlag) return !!b[rule.bodyFlag]
     return false

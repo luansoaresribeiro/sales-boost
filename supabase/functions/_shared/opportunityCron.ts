@@ -17,7 +17,7 @@
 // Busca que falhou há < 6 h não é tentada de novo (e não ocupa vaga das 3 empresas).
 // Cabe nos 150 s: poucas empresas por chamada e nenhum trabalho de IA novo depois de 40 s (uma chamada à IA leva
 // no máx. 100 s). O que sobrar fica para a próxima chamada do agendamento.
-import { hasPaidAccess } from './access.ts'
+import { hasFeatureAccess, hasPaidAccess } from './access.ts'
 import { runOpportunities, type Llm } from './opportunityRun.ts'
 import { MAX_PLANS_PER_DAY } from './opportunityPlan.ts'
 import { createOpportunityPlan } from './opportunityPlanRun.ts'
@@ -66,7 +66,9 @@ export async function cronOpportunities(admin: Admin, llm: Llm, started = Date.n
   for (const c of (companies ?? []) as { id: string; vertical_key: string | null; language: string | null }[]) {
     if (worked >= COMPANIES_PER_CALL || !aiWindowOpen()) break
     try {
-      if (!(await hasPaidAccess(admin, c.id))) continue // conta vitrine: cron não gasta IA
+      // Três níveis (30/11): achar oportunidades é do grátis; plano e peças (posts) só para quem paga.
+      if (!(await hasFeatureAccess(admin, c.id, 'opportunities'))) continue
+      const paid = await hasPaidAccess(admin, c.id)
       const { data: pb } = await admin.from('vertical_playbooks').select('config').eq('key', c.vertical_key ?? '').eq('enabled', true).maybeSingle()
       const pbCfg = pb?.config as { opportunity_fields?: { location?: string }; public_page?: unknown } | null
       if (!pbCfg?.opportunity_fields?.location) continue // setor sem o motor
@@ -88,7 +90,7 @@ export async function cronOpportunities(admin: Admin, llm: Llm, started = Date.n
         else sum.ran++
         did = true
       }
-      for (const o of (pending ?? []) as { id: string }[]) {
+      for (const o of (paid ? pending ?? [] : []) as { id: string }[]) {
         if (!aiWindowOpen()) break
         const r = await createOpportunityPlan(admin, c.id, o.id, llm, { trigger: 'cron' })
         if (r.code !== 'failures' && r.code !== 'daily_limit') did = true // pular por falhas/limite não ocupa vaga das 3
@@ -96,7 +98,7 @@ export async function cronOpportunities(admin: Admin, llm: Llm, started = Date.n
         if (r.code === 'daily_limit') break // limite do dia desta empresa: o resto fica pra amanhã
       }
       // Peças dos planos aprovados (rede de segurança): só despacha ao creative-generate, sem IA aqui — não ocupa vaga das 3 empresas.
-      if (dispatch) {
+      if (dispatch && paid) {
         for (const o of (needPieces ?? []) as { id: string }[]) {
           const r = await generateOpportunityPieces(admin, c.id, o.id, dispatch)
           if (r.ok && !r.reused && (r.dispatched ?? 0) > 0) sum.pieces += r.dispatched ?? 0

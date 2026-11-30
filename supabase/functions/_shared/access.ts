@@ -20,6 +20,7 @@
 // deno-lint-ignore-file no-explicit-any
 
 import { subscriptionAllows } from './paymentGrace.ts'
+import { type Feature, featureAllowed, FEATURE_LEVEL } from './tiers.ts'
 
 export const NEW_FLOW_FROM = '2026-10-06T00:00:00Z'
 
@@ -57,6 +58,26 @@ export async function hasPaidAccess(admin: any, companyId: string | null | undef
 // Devolve null (libera) ou uma Response 402 pronta pra retornar da function.
 export async function requirePaidAccess(admin: any, companyId: string | null | undefined): Promise<Response | null> {
   if (await hasPaidAccess(admin, companyId)) return null
+  return new Response(JSON.stringify(PLAN_REQUIRED_BODY), {
+    status: 402,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}
+
+// Três níveis (30/11): função do nível GRÁTIS (inteligência e planejamento) roda para qualquer conta que não esteja
+// bloqueada; o resto exige o plano pago (hasPaidAccess). Mesma falha aberta.
+export async function hasFeatureAccess(admin: any, companyId: string | null | undefined, feature: Feature): Promise<boolean> {
+  if (FEATURE_LEVEL[feature] !== 'free') return hasPaidAccess(admin, companyId)
+  if (!companyId) return true
+  try {
+    const { data: co, error } = await admin.from('companies').select('access_blocked_at').eq('id', companyId).maybeSingle()
+    if (error || !co) return true
+    return featureAllowed(false, feature) && !co.access_blocked_at
+  } catch { return true }
+}
+
+export async function requireFeatureAccess(admin: any, companyId: string | null | undefined, feature: Feature): Promise<Response | null> {
+  if (await hasFeatureAccess(admin, companyId, feature)) return null
   return new Response(JSON.stringify(PLAN_REQUIRED_BODY), {
     status: 402,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
