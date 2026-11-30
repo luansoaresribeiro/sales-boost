@@ -47,3 +47,16 @@ export const VIDEO_PAUSED_SHORT = {
   pt: 'O tour e o mobiliar estão pausados por um problema nosso, já sendo resolvido. Nada foi cobrado. Tente de novo mais tarde.',
   en: 'Tour and furnishing are paused due to an issue on our side, already being fixed. Nothing was charged. Please try again later.',
 } as const
+
+// Posts diários e publicação (dono, 30/11 (5)): desligados pelo interruptor feature_flags.content_posts. Sem a linha =
+// ligado (mesma regra do servidor, _shared/contentPosts.ts). O menu esconde Aprovações quando está desligado.
+export function useContentPostsOn(): boolean {
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    let alive = true
+    void supabase.from('feature_flags').select('enabled').eq('key', 'content_posts').maybeSingle()
+      .then(({ data }) => { if (alive) setOn((data as { enabled?: boolean } | null)?.enabled !== false) })
+    return () => { alive = false }
+  }, [])
+  return on
+}

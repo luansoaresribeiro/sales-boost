@@ -19,6 +19,7 @@
  * por planWeekForCompany em creative-generate, pra o cron semanal não
  * empilhar mais conteúdo em cima do que o pacote já agendou.
  */
+import { CONTENT_POSTS_OFF, contentPostsOffBody, isContentPostsOn } from '../_shared/contentPosts.ts'
 import { coverRoomsWithMarks, hookLine, itemMarks, markedPhoto, strengthsCfgFrom, type StrengthsCfg } from '../_shared/strengths.ts'
 import { captionExtrasLine, captionFieldsFrom, type CaptionField } from '../_shared/captionFields.ts'
 import { angleLine, angleOfBrief, audienceOf, itemAnglesCfgFrom, pickAngle, type ItemAnglesCfg } from '../_shared/itemMemory.ts'
@@ -253,6 +254,12 @@ Deno.serve((req) => withCostScope(async () => {
     const admin = createClient(supabaseUrl, serviceKey)
 
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
+    // Virada 30/11 (5): posts do imóvel desligados (o vídeo do imóvel segue pelo Tour virtual).
+    if (!(await isContentPostsOn(admin))) {
+      const cron = Deno.env.get('CRON_SECRET')
+      if (cron && body.cron_secret === cron) return json({ ok: true, skipped: CONTENT_POSTS_OFF.code })
+      return json(contentPostsOffBody(body.lang), 409)
+    }
     const item_id = typeof body.item_id === 'string' ? body.item_id : ''
     const only_recipe = typeof body.only_recipe === 'string' ? body.only_recipe : null
     // Dia fixo (modo calendário): a peça cai no dia que a estratégia

@@ -19,6 +19,7 @@
  *     marketing_ai_config.auto_daily_test = true — o botão da Área de
  *     Testes liga isso, e auto_daily_test_image decide se gera imagem junto.
  */
+import { CONTENT_POSTS_OFF, contentPostsAllows, contentPostsOffBody, isContentPostsOn } from '../_shared/contentPosts.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { weeklyMixPlan, weekSlots, fetchFormatCatalog, fetchFormatAliases, fetchContentRules, ensureMinVideos, labelMix, familyOf, inWeeklyPlan, type ContentPlan } from '../_shared/formatCatalog.ts'
 import { fetchMarketItems, buildMarketContext, cleanMarketContext, type MarketContext } from '../_shared/marketContext.ts'
@@ -1878,6 +1879,11 @@ Deno.serve(async (req) => {
     // O video_tick segue: ele só acompanha vídeos já pagos no Higgsfield, não chama a Anthropic.
     const aiPaused = await isAiPaused(admin)
     const isInternal = !!cronSecretEnv && body.cron_secret === cronSecretEnv
+    // Virada 30/11 (5): posts diários desligados. Só o vídeo do imóvel segue (video_tick, tour_piece).
+    if (!contentPostsAllows(await isContentPostsOn(admin), body.action)) {
+      if (isInternal) return json({ ok: true, skipped: CONTENT_POSTS_OFF.code })
+      return json(contentPostsOffBody(body.lang), 409)
+    }
     if (isInternal && body.action !== 'video_tick' && aiPausedDecision(aiPaused, 'internal') === 'skip') {
       console.log('creative-generate: IA pausada, pulando', String(body.action ?? 'lote'), String(body.company_id ?? ''))
       return json({ ok: true, skipped: 'ai_paused' })

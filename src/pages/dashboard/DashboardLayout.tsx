@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
+import { useContentPostsOn } from '../../lib/useAiPaused'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
@@ -33,7 +34,7 @@ const iconStroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, str
 type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean; badge?: number }
 type NavSection = { section?: string; accent?: boolean; items: NavItem[] }
 
-function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: boolean; marketingAi: boolean }, businessName: string | null, approvalsCount = 0, catalogLabel: string | null = null): NavSection[] {
+function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: boolean; marketingAi: boolean }, businessName: string | null, approvalsCount = 0, catalogLabel: string | null = null, postsOn = true): NavSection[] {
   return [
     // O nome cadastrado da empresa aparece aqui no lugar de "Marketing AI" —
     // é a porta de entrada do Growth OS dessa empresa.
@@ -70,10 +71,11 @@ function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: bool
     // Central do dono (2026-11-10, pedido do dono): Aprovações + Relatórios juntos num menu só (Relatórios saiu do topo).
     {
       section: T.layout.sections.owner, accent: true,
-      items: [{
+      // Virada 30/11 (5): posts e publicação desligados → Aprovações sai do menu (a página continua existindo).
+      items: [...(postsOn ? [{
         to: '/dashboard/aprovacoes', label: T.layout.nav.approvals, badge: approvalsCount,
         icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>,
-      }, {
+      }] : []), {
         to: '/dashboard/relatorios', label: T.layout.nav.reports,
         icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>,
       }, {
@@ -166,7 +168,8 @@ function SidebarInner({ isMobile, open, onNavigate, onClose, approvalsCount }: {
   }, [cVertical])
   // Lido a cada desenho: segue o idioma da tela (PT/EN).
   const catalogLabel = catalogSchema === undefined ? null : (catalogSchema?.catalogLabel ?? T.layout.nav.catalog)
-  const navSections = makeNavSections(T, flags, company?.business_name ?? null, approvalsCount, catalogLabel).filter(s => s.items.length > 0)
+  const postsOn = useContentPostsOn()
+  const navSections = makeNavSections(T, flags, company?.business_name ?? null, approvalsCount, catalogLabel, postsOn).filter(s => s.items.length > 0)
   const bottomItems = makeBottomItems(T)
 
   const handleSignOut = async () => { await signOut(); navigate('/') }
