@@ -78,13 +78,17 @@ export default function TourCoverage({ itemId, onPickPart }: { itemId: string; o
 
   const load = useCallback(async () => {
     const r = await call({ action: 'coverage', item_id: itemId, lang })
-    setCov(r.status === 200 ? r.data as unknown as Cov : { total: 0, linked: 0, spaces: [], todo: [], error: String(r.data.error ?? tx.err) })
+    // Imóvel sem o mapa de ambientes: o servidor manda só `needs` (sem `spaces`/`todo`). Completa com listas vazias para
+    // a tela mostrar o botão "Identificar ambientes" em vez de quebrar (A3, 30/11: 8 de 9 imóveis sem mapa). No `needs: links`
+    // o servidor manda `spaces` como NÚMERO (quantos ambientes) — por isso o Array.isArray.
+    const d = r.data as Partial<Cov>
+    setCov(r.status === 200 ? { total: 0, linked: 0, ...d, spaces: Array.isArray(d.spaces) ? d.spaces : [], todo: Array.isArray(d.todo) ? d.todo : [] } as Cov : { total: 0, linked: 0, spaces: [], todo: [], error: String(r.data.error ?? tx.err) })
   }, [itemId, lang, tx.err])
   useEffect(() => { void load() }, [load])
   useEffect(() => {
     if (!cov || cov.needs || cov.error) return
     let off = false
-    void call({ action: 'plan_parts', item_id: itemId, allow_probable: withProbable }).then(r => { if (!off && r.status === 200 && !r.data.needs) setParts(r.data as unknown as Parts) })
+    void call({ action: 'plan_parts', item_id: itemId, allow_probable: withProbable }).then(r => { if (!off && r.status === 200 && !r.data.needs && Array.isArray(r.data.parts)) setParts(r.data as unknown as Parts) })
     return () => { off = true }
   }, [cov, itemId, withProbable])
 
@@ -113,7 +117,7 @@ export default function TourCoverage({ itemId, onPickPart }: { itemId: string; o
   const box = { background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '16px', marginBottom: '18px' }
   if (!cov) return <section style={box}><div style={{ color: MUTED, fontSize: '13px' }}>{tx.loading}</div></section>
   const pct = cov.total ? Math.round((cov.linked / cov.total) * 100) : 0
-  const areas = [...new Set(cov.spaces.map(s => s.area))]
+  const areas = [...new Set((cov.spaces ?? []).map(s => s.area))]
   const color = (s: Status) => (s === 'linked' ? GREEN : s === 'probable' ? AMBER : MUTED)
 
   return (
