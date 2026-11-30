@@ -10,7 +10,7 @@ import TrialStatusWidget from './TrialStatusWidget'
 import BusinessContextButton from './BusinessContextButton'
 import PendenciasBell from './PendenciasBell'
 import { ShowcaseProvider, useShowcase } from '../../contexts/ShowcaseContext'
-import { ShowcaseBanner, CouponModal } from './ShowcaseUi'
+import { ShowcaseBanner } from './ShowcaseUi'
 import { AiPausedBanner } from './AiPausedBanner'
 import { usePendencias } from '../../lib/usePendencias'
 import { importDiagnosisAnswers } from '../../lib/onboardingV2'
@@ -148,6 +148,10 @@ function SidebarInner({ isMobile, open, onNavigate, onClose, approvalsCount }: {
   const { lang } = useLang()
   const T = d[lang]
   const { company } = useCompany()
+  // Três níveis (30/11): selo do nível no lugar do antigo "Plano Free". Conta antiga sem plano: sem selo.
+  const { readOnly: freeTier } = useShowcase()
+  const paidTier = !!company?.stripe_subscription_id || company?.manual_access === true
+  const planLabel = freeTier ? (lang === 'en' ? 'Free plan' : 'Plano grátis') : paidTier ? (lang === 'en' ? 'Paid plan' : 'Plano pago') : null
   const flags = { agentesMenu: company?.agent_enabled ?? false, marketingAi: company?.marketing_ai_enabled ?? true }
 
   // Rótulo da aba do catálogo: vem da ficha do setor (vocabulary.catalog); ficha sem catálogo = "Catálogo"/"Catalog" genérico.
@@ -214,7 +218,7 @@ function SidebarInner({ isMobile, open, onNavigate, onClose, approvalsCount }: {
           <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: 'rgba(255,109,41,0.18)', border: '1px solid rgba(255,109,41,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, color: ORANGE, flexShrink: 0 }}>{userInitial}</div>
           <div style={{ flex: 1, overflow: 'hidden' }}>
             <div style={{ fontSize: '12px', color: 'white', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{userEmail}</div>
-            <div style={{ fontSize: '10px', color: MUTED, marginTop: '1px' }}>{T.layout.planFree}</div>
+            {planLabel && <div style={{ fontSize: '10px', color: MUTED, marginTop: '1px' }}>{planLabel}</div>}
           </div>
         </div>
         <button onClick={handleSignOut}
@@ -323,7 +327,6 @@ function DashboardShell() {
       </div>
       {!readOnly && <TrialStartModal />}
       {!readOnly && <ProgressPopup />}
-      <CouponModal />
       {company && <BusinessContextButton />}
     </>
   )
