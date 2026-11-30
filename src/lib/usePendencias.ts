@@ -3,6 +3,10 @@ import { useLocation } from 'react-router-dom'
 import { supabase } from './supabase'
 import { useRealtime } from './useRealtime'
 import { useCompany } from '../contexts/CompanyContext'
+
+// Virada 30/11 (5)/(6): posts, aprovação e Meta desligados — o sino não cobra mais nada disso.
+const POSTS_ON = false
+const META_ON = false
 import { useLang } from '../contexts/LanguageContext'
 import { bi, fetchCatalogSchema, fetchOnboardingQuestions } from './verticalPlaybook'
 import { isShowcaseMode } from './setupGate'
@@ -44,10 +48,10 @@ const PT = {
   igExpires: (d: number) => `Instagram expira em ${d} ${d === 1 ? 'dia' : 'dias'}`,
   igExpiresHint: 'Reconecte antes de vencer pra não parar as publicações.',
   settingsInt: 'Configurações · Integrações',
-  photosHint: (n: number, min: number) => `Faltam fotos: ${n} de ${min}. São elas que viram os posts.`,
+  photosHint: (n: number, min: number) => `Faltam fotos: ${n} de ${min}. São elas que viram os vídeos.`,
   addPhotos: 'Adicionar fotos',
   firstItem: (item: string) => `Cadastre seu primeiro ${item}`,
-  firstItemHint: (min: number) => `Com pelo menos ${min} fotos reais — são elas que viram os posts e vídeos.`,
+  firstItemHint: (min: number) => `Com pelo menos ${min} fotos reais — são elas que viram os vídeos.`,
   questions: (n: number) => `${n} ${n === 1 ? 'pergunta' : 'perguntas'} do seu negócio sem resposta`,
   eg: 'Ex.: ', questionsHint: 'Quanto mais a IA souber do seu negócio, melhor ela decide.',
   settingsUnd: 'Configurações · Entendimento do negócio',
@@ -69,10 +73,10 @@ const EN: typeof PT = {
   igExpires: (d: number) => `Instagram expires in ${d} ${d === 1 ? 'day' : 'days'}`,
   igExpiresHint: 'Reconnect before it expires so publishing keeps running.',
   settingsInt: 'Settings · Integrations',
-  photosHint: (n: number, min: number) => `Missing photos: ${n} of ${min}. They become the posts.`,
+  photosHint: (n: number, min: number) => `Missing photos: ${n} of ${min}. They become the videos.`,
   addPhotos: 'Add photos',
   firstItem: (item: string) => `Add your first ${item}`,
-  firstItemHint: (min: number) => `With at least ${min} real photos — they become the posts and videos.`,
+  firstItemHint: (min: number) => `With at least ${min} real photos — they become the videos.`,
   questions: (n: number) => `${n} ${n === 1 ? 'question' : 'questions'} about your business unanswered`,
   eg: 'E.g.: ', questionsHint: 'The more the AI knows about your business, the better it decides.',
   settingsUnd: 'Settings · Business understanding',
@@ -120,7 +124,8 @@ export function usePendencias() {
         const queued = new Set(((q.data ?? []) as { ref_id: string }[]).map(r => r.ref_id))
         const ready = ((v.data ?? []) as { id: string }[]).filter(r => !queued.has(r.id)).length
         approvalsN = (a.count ?? 0) + (c.count ?? 0) + ready
-        if (approvalsN > 0) out.push({
+        // Posts e aprovação desligados (dono, 30/11 (5)): o sino não pede mais aprovação.
+        if (approvalsN > 0 && POSTS_ON) out.push({
           id: 'aprovacoes', kind: 'aprovacoes', tone: 'amber',
           title: t.pending(approvalsN),
           hint: t.pendingHint, destino: t.approvals, to: '/dashboard/aprovacoes',
@@ -146,7 +151,8 @@ export function usePendencias() {
         } catch { /* sem a coluna de validade: só avisa de "não conectado" */ }
 
         const igTo = '/dashboard/settings?tab=conexoes'
-        if (!data.instagram_user_id) {
+        // Meta desligada (dono, 30/11 (6)): o sino não pede mais Instagram.
+        if (!META_ON) { /* nada */ } else if (!data.instagram_user_id) {
           out.push({ id: 'ig-conectar', kind: 'instagram', tone: 'red', title: t.connectIg, hint: t.connectIgHint, destino: t.settingsConn, to: igTo })
         } else if (expiresAt) {
           const left = new Date(expiresAt).getTime() - Date.now()

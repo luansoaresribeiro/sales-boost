@@ -30,5 +30,6 @@ const hook = readFileSync(new URL('../src/pages/dashboard/marketingAi/useContent
 assert.match(hook, /not\('approved_by', 'is', null\)/); assert.match(hook, /\['archived', 'rejected'\]\.includes/)
 assert.doesNotMatch(hook, /channel\(|useRealtime/); ok('aprovado = uma pessoa aprovou e a peça não foi arquivada; sem canal em tempo real')
 const hub = readFileSync(new URL('../src/pages/dashboard/MarketingAiHubPage.tsx', import.meta.url), 'utf8')
-assert.match(hub, /\{!demoMode && <ContentPipeline/); ok('fora do modo demonstração')
+// 30/11 (7): o painel virou Estúdio de vídeos; a faixa "da produção ao resultado" saiu do painel (código guardado).
+assert.ok(!hub.includes('<ContentPipeline')); ok('faixa de posts fora do painel (virada 30/11)')
 console.log(`\n${n} ok`)

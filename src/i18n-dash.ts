@@ -4,8 +4,8 @@ export const d = {
       subtitle: 'Painel de inteligência',
       planFree: 'Plano Free',
       signOut: 'Sair da conta',
-      sections: { meetings: 'Reuniões', sales: 'Vendas', marketing: 'Agente Geral', competitors: 'Concorrentes', marketingAi: 'Marketing AI', progress: 'Progresso', owner: 'Central do dono', pro: 'Serviços adicionais' },
-      nav: { overview: 'Visão Geral', reports: 'Relatórios', catalog: 'Catálogo', sales: 'Vendas', posts: 'Agente Geral', competitors: 'Concorrentes', integrations: 'Integrações', settings: 'Configurações', approvals: 'Aprovações', opportunities: 'Oportunidades', marketingAi: 'Marketing AI', agents: 'Agentes', progress: 'Business Progress', tour: 'Tour virtual', campaign: 'Campanha' },
+      sections: { meetings: 'Reuniões', sales: 'Vendas', marketing: 'Agente Geral', competitors: 'Concorrentes', marketingAi: 'Marketing AI', progress: 'Progresso', owner: 'Central do dono', pro: 'Estúdio' },
+      nav: { overview: 'Visão Geral', reports: 'Relatórios', catalog: 'Catálogo', sales: 'Vendas', posts: 'Agente Geral', competitors: 'Concorrentes', integrations: 'Integrações', settings: 'Configurações', approvals: 'Aprovações', opportunities: 'Oportunidades', marketingAi: 'Marketing AI', agents: 'Inteligência', progress: 'Nível e desconto', tour: 'Estúdio de vídeos', campaign: 'Campanha' },
     },
     common: {
       loading: 'Carregando...',
@@ -267,8 +267,8 @@ export const d = {
       subtitle: 'Intelligence Panel',
       planFree: 'Free Plan',
       signOut: 'Sign out',
-      sections: { meetings: 'Meetings', sales: 'Sales', marketing: 'General Agent', competitors: 'Competitors', marketingAi: 'Marketing AI', progress: 'Progress', owner: 'Owner hub', pro: 'Additional services' },
-      nav: { overview: 'Overview', reports: 'Reports', catalog: 'Catalog', sales: 'Sales', posts: 'General Agent', competitors: 'Competitors', integrations: 'Integrations', settings: 'Settings', approvals: 'Approvals', opportunities: 'Opportunities', marketingAi: 'Marketing AI', agents: 'Agents', progress: 'Business Progress', tour: 'Virtual tour', campaign: 'Campaign' },
+      sections: { meetings: 'Meetings', sales: 'Sales', marketing: 'General Agent', competitors: 'Competitors', marketingAi: 'Marketing AI', progress: 'Progress', owner: 'Owner hub', pro: 'Studio' },
+      nav: { overview: 'Overview', reports: 'Reports', catalog: 'Catalog', sales: 'Sales', posts: 'General Agent', competitors: 'Competitors', integrations: 'Integrations', settings: 'Settings', approvals: 'Approvals', opportunities: 'Opportunities', marketingAi: 'Marketing AI', agents: 'Intelligence', progress: 'Level & discount', tour: 'Video studio', campaign: 'Campaign' },
     },
     common: {
       loading: 'Loading...',
