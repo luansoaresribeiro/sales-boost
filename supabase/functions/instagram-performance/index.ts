@@ -10,6 +10,7 @@
  *
  * Também historiza snapshots (isolados por company_id) pra comparar períodos.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const cors = {
@@ -76,6 +77,7 @@ function igMetric(insights: any, name: string): number | null {
 }
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'json'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!

@@ -10,6 +10,7 @@
  *
  * POST { company_id } com o login do dono → { url } (N1, 2026-11-11). A tela abre a url.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { ownerOfCompany, signState, stateSecret } from '../_shared/oauthState.ts'
 
@@ -30,6 +31,7 @@ const SCOPES = [
 ]
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'redirect'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   // N1 (2026-11-11): o início exige o login do dono e confere que a empresa é dele. O link antigo

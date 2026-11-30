@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useMetaOn } from '../../../lib/useAiPaused'
 import { useAuth } from '../../../contexts/AuthContext'
 import { supabase } from '../../../lib/supabase'
 import { useSearchParams } from 'react-router-dom'
@@ -63,6 +64,7 @@ function buildGscAuthUrl(companyId: string): string {
 }
 
 export default function IntegrationsTab() {
+  const metaOn = useMetaOn()
   const { user, session } = useAuth()
   // N1 (2026-11-11): o botão pede ao servidor o link assinado (com o login) e só então abre a Meta.
   const connectOAuth = (fn: OAuthStartFn) => (e: { preventDefault: () => void }) => {
@@ -312,6 +314,12 @@ export default function IntegrationsTab() {
     setMetaAdsAccount(null)
   }
 
+  // Meta desligada (dono, 30/11 (6)): nada de conectar Instagram, WhatsApp ou anúncios. As conexões antigas ficam guardadas.
+  if (!metaOn) {
+    return <div style={{ padding: '16px', background: CARD, border: '1px solid rgba(255,109,41,0.25)', borderRadius: '14px', color: 'white', fontSize: '13px', lineHeight: 1.6 }}>
+      {lang === 'en' ? 'The Meta connection (Instagram, WhatsApp and ads) was turned off. Sales Boost now generates videos and creatives for you to download and use anywhere.' : 'A conexão com a Meta (Instagram, WhatsApp e anúncios) foi desligada. O Sales Boost agora gera vídeos e criativos para você baixar e usar onde quiser.'}
+    </div>
+  }
   if (loading) {
     return <div style={{ color: MUTED, fontSize: '14px' }}>{X.loading}</div>
   }

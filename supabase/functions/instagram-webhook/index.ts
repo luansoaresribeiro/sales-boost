@@ -9,6 +9,7 @@
  * GET  — verificação do webhook da Meta (hub.challenge).
  * POST — evento de comentário. Idempotente por comment id.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadPublicTextRules, safeAutoReply } from '../_shared/compliance.ts'
 import { postDmMessage } from '../_shared/publicPageRun.ts'
@@ -21,6 +22,7 @@ const FB = 'https://graph.facebook.com/v21.0'
 type Any = any
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'webhook'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const url = new URL(req.url)
 

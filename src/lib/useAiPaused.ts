@@ -60,3 +60,16 @@ export function useContentPostsOn(): boolean {
   }, [])
   return on
 }
+
+// Conexão com a Meta (dono, 30/11 (6)): desligada pelo interruptor feature_flags.meta_enabled. Sem a linha = ligada
+// (mesma regra do servidor, _shared/metaOff.ts). O menu tira a Campanha e Configurações mostra o aviso.
+export function useMetaOn(): boolean {
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    let alive = true
+    void supabase.from('feature_flags').select('enabled').eq('key', 'meta_enabled').maybeSingle()
+      .then(({ data }) => { if (alive) setOn((data as { enabled?: boolean } | null)?.enabled !== false) })
+    return () => { alive = false }
+  }, [])
+  return on
+}

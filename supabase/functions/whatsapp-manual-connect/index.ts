@@ -11,6 +11,7 @@
  *
  * POST autenticado (JWT do dono) — body: { waba_id, phone_number_id, access_token }
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const cors = {
@@ -20,6 +21,7 @@ const cors = {
 const FB = 'https://graph.facebook.com/v21.0'
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'json'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const authHeader = req.headers.get('Authorization')

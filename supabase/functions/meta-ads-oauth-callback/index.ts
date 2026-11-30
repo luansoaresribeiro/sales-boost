@@ -2,6 +2,7 @@
  * meta-ads-oauth-callback — recebe o code do Facebook, troca por token,
  * lista as contas de anuncios e salva a principal na empresa.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { STATE_ERROR, stateSecret, stillOwner, verifyState } from '../_shared/oauthState.ts'
 
@@ -12,6 +13,7 @@ const cors = {
 const META_API = 'https://graph.facebook.com/v21.0'
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'redirect'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   const url = new URL(req.url)
