@@ -1,5 +1,10 @@
 # Jornada do cliente — custo do grátis, onboarding guiado, upsell contextual e telas
 
+> **Virada de 30/11 (5) e (6):** posts diários, aprovação, publicação, Instagram/Meta e Relatórios foram desligados (sem
+> apagar). A jornada agora é: entra grátis → vê a inteligência e a Pauta de vendas → gera e baixa vídeos (avulso ou com
+> desconto de assinante) → sobe de nível com XP e ganha mais desconto. Onde este documento fala de posts, aprovação,
+> Instagram ou leads, vale esta nota; a nova jornada do painel está na PENDENCIAS (frente "Vídeo como produto").
+
 > **Atualização 30/11 (dono):** o modelo agora tem 3 níveis — Grátis (inteligência e planejamento), Plano pago (posts
 > diários + mais análises) e Additional Services (o que estava no "Pro": tour, mobiliar, campanha). As partes deste
 > documento sobre "Pro não é plano", custo do grátis com posts e aviso neutro "Boosts em breve" estão substituídas; ver

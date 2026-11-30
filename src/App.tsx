@@ -485,19 +485,19 @@ function HowItWorksSection({ lang }: { lang: Lang }) {
 ══════════════════════════════════════════════════ */
 const MOCK = {
   pt: {
-    menu: ['Painel', 'Oportunidades', 'Estratégia', 'Imóveis', 'Aprovações'],
-    score: 'Resumo da semana · exemplo', lang: 'PT ▾', login: 'Entrar', vsPrev: 'Growth Score: nota de 0 a 100 do diagnóstico grátis', watermark: 'OPORTUNIDADES',
-    tags: ['Mercado', 'Oportunidade', 'Estratégia', 'Post para aprovar'],
-    items: [['Apto. Leblon', 'post para aprovar', '#FFB05A'], ['Casa Barra da Tijuca', 'tour em rascunho', '#4ade80'], ['Cobertura Ipanema', 'falta foto da varanda', '#f87171']],
-    card1: ['Sinal do mercado', 'Lançamento no bairro', 'com fonte e data'], card2: ['Oportunidade', 'Mostrar o imóvel pela vista', 'aguardando sua avaliação'],
+    menu: ['Painel', 'Estúdio', 'Inteligência', 'Imóveis', 'Nível'],
+    score: 'Resumo da semana · exemplo', lang: 'PT ▾', login: 'Entrar', vsPrev: 'Growth Score: nota de 0 a 100 do diagnóstico grátis', watermark: 'ESTÚDIO',
+    tags: ['Mercado', 'Pauta da semana', 'Tour virtual', 'Mobiliado'],
+    items: [['Apto. Leblon', 'tour pronto para baixar', '#4ade80'], ['Casa Barra da Tijuca', 'mobiliado em produção', '#FFB05A'], ['Cobertura Ipanema', 'falta foto da varanda', '#f87171']],
+    card1: ['Sinal do mercado', 'Lançamento no bairro', 'com fonte e data'], card2: ['Pauta de vendas', 'Fazer o tour do Apto. Leblon', 'motivo: lançamento no bairro'],
     stamp: 'Exemplo ilustrativo',
   },
   en: {
-    menu: ['Dashboard', 'Opportunities', 'Strategy', 'Listings', 'Approvals'],
-    score: 'Weekly summary · example', lang: 'EN ▾', login: 'Sign in', vsPrev: 'Growth Score: the 0–100 score from the free diagnosis', watermark: 'OPPORTUNITIES',
-    tags: ['Market', 'Opportunity', 'Strategy', 'Post to approve'],
-    items: [['Leblon apartment', 'post to approve', '#FFB05A'], ['Barra da Tijuca house', 'tour in draft', '#4ade80'], ['Ipanema penthouse', 'balcony photo missing', '#f87171']],
-    card1: ['Market signal', 'New launch in the neighborhood', 'with source and date'], card2: ['Opportunity', 'Show the property by its view', 'waiting for your review'],
+    menu: ['Dashboard', 'Studio', 'Intelligence', 'Listings', 'Level'],
+    score: 'Weekly summary · example', lang: 'EN ▾', login: 'Sign in', vsPrev: 'Growth Score: the 0–100 score from the free diagnosis', watermark: 'STUDIO',
+    tags: ['Market', 'Weekly agenda', 'Virtual tour', 'Furnished'],
+    items: [['Leblon apartment', 'tour ready to download', '#4ade80'], ['Barra da Tijuca house', 'furnishing in production', '#FFB05A'], ['Ipanema penthouse', 'balcony photo missing', '#f87171']],
+    card1: ['Market signal', 'New launch in the neighborhood', 'with source and date'], card2: ['Sales agenda', 'Make the Leblon apartment tour', 'reason: new launch nearby'],
     stamp: 'Illustrative example',
   },
 } as const

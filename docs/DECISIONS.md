@@ -48,6 +48,16 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-11-30 (7) — Adaptar tudo à geração: painel, XP com desconto, avatar, Apify e Relatórios fora
+
+- Dono: "dashboard com o que vale a pena ser mostrado da geração de vídeo, talvez a quantidade de XP também do business game… o avatar deve estar como opção no fluxo da geração do Higgsfield… no business progress, quanto mais vídeos mais XP… e mais desconto… pop ups inteligentes deve estar funcionando de forma certa. Podemos apagar o reports… o Flow dos agentes deve ser conectado ao Higgsfield então podemos desligar o webscraper… o documento da empresa, a hero do site… tudo."
+- Respostas do dono (30/11):
+  - **Coleta da web:** desligar **só a raspagem Apify** (Instagram, avaliações, menções, concorrentes), sem apagar; as **notícias do mercado (Tavily) ficam** (alimentam a Pauta de vendas).
+  - **Relatórios:** **tirar do menu e desligar, sem apagar dados** (tabelas guardadas).
+  - **XP e desconto:** cada vídeo gerado e baixado dá XP; o nível dá desconto extra — Bronze 0%, Prata +5%, Ouro +10%, Diamante +15% — somado ao de assinante, **teto de 40%**; vale para todos; assinante ganha XP em dobro.
+  - **Avatar:** opção no fluxo de geração do Higgsfield (o agente confere modelo e custo antes; consentimento de imagem obrigatório).
+- **Site e documento:** hero e seções do site e o SALES-BOOST reescritos para "vídeos profissionais do seu imóvel, prontos para baixar — e a inteligência que diz qual fazer" (30/11).
+
 ## 2026-11-30 (6) — Produto de geração: desconto do assinante, Pauta de vendas e Meta desligada
 
 - Dono: "eu quero vídeos de apresentação da empresa comercial, tour virtual, criativos bonitos de oferta mas tem que ser bonito!! … se você paga a mensalidade tem desconto em todas essas gerações e mais alguma coisa … então não utilizaríamos conexão Meta mais e nada que saia da plataforma, o cliente simplesmente salva a geração … mas aproveitaríamos todo o fluxo de aprendizado dentro da plataforma para melhorar a inteligência de geração de vídeo e do prompt para o Higgsfield."

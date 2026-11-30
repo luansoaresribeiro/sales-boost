@@ -6,6 +6,13 @@
 
 ## Estado atual em uma tela (atualizado 2026-11-13, com as decisões do dono do mesmo dia)
 
+> **Virada de 30/11 (5) e (6) — vale acima do resto desta seção:** o produto é a **tecnologia de vídeo profissional +
+> inteligência de mercado**; o cliente gera e baixa (tour, mobiliado em vídeo, apresentação, criativo e reel de oferta).
+> Posts diários, publicação, conexão com a Meta, raspagem Apify e Relatórios estão **desligados, sem apagar**. Plano
+> pago R$ 199 = desconto em todas as gerações + Pauta de vendas semanal; XP por vídeo dá desconto por nível. Onde as
+> linhas abaixo falam de posts, aprovação, Instagram, leads ou visita como medida de sucesso, vale esta nota.
+> Fonte: [SALES-BOOST](SALES-BOOST.md) e [DECISIONS 30/11 (6)](DECISIONS.md#2026-11-30-6--produto-de-geração-desconto-do-assinante-pauta-de-vendas-e-meta-desligada).
+>
 > Resumo do que vale HOJE. O resumo de 02/11 e as seções antigas estão no [histórico](historico/PRODUCT-ate-2026-11-12.md).
 > Decisões tema a tema: [Decisões em vigor](DECISIONS.md#decisões-em-vigor).
 
