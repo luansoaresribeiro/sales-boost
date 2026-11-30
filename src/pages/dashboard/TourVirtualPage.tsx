@@ -8,6 +8,8 @@ import { supabase } from '../../lib/supabase'
 import TourBuilder from './TourBuilder'
 import TourCoverage from './TourCoverage'
 import TourExamples from './TourExamples'
+import { useNavigate } from 'react-router-dom'
+import { useShowcase, PLANS_PATH } from '../../contexts/ShowcaseContext'
 import VirtualStaging from './marketingAi/VirtualStaging'
 import { useVideoPaused, VIDEO_PAUSED_SHORT } from '../../lib/useAiPaused'
 import { CARD, MUTED, BORDER, ORANGE, D } from './marketingAi/shared'
@@ -44,6 +46,8 @@ export default function TourVirtualPage() {
   const { lang } = useLang()
   const videoPaused = useVideoPaused()
   const tx = TX[lang]
+  const { readOnly: freeTier } = useShowcase()
+  const navigate = useNavigate()
   const [items, setItems] = useState<Item[] | null>(null)
   const [itemId, setItemId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>('tour')
@@ -72,6 +76,31 @@ export default function TourVirtualPage() {
     minHeight: 40, padding: '9px 16px', borderRadius: '99px', fontSize: '13px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
     background: on ? 'rgba(255,109,41,0.14)' : 'rgba(255,255,255,0.03)', border: `1px solid ${on ? 'rgba(255,109,41,0.55)' : BORDER}`, color: on ? ORANGE : 'white',
   })
+
+  // Três níveis (30/11): o tour é um Additional Service, só para quem tem o plano pago (cobrado à parte). No grátis a
+  // página mostra os exemplos reais e explica como contratar — sem montar nem gerar nada.
+  if (freeTier) {
+    const ad = lang === 'en'
+      ? { tag: 'ADDITIONAL SERVICE', t: 'Virtual tour of the whole property', b: 'A continuous walk through the property, made only from its real photos — no invented rooms or doors. It is an additional service for paid-plan clients, charged separately.', cta: 'See the paid plan' }
+      : { tag: 'SERVIÇO ADICIONAL', t: 'Tour virtual do imóvel inteiro', b: 'Uma caminhada contínua pelo imóvel, feita só com as fotos reais dele — sem inventar cômodo nem porta. É um serviço adicional para quem tem o plano pago, cobrado à parte.', cta: 'Ver o plano pago' }
+    return (
+      <div>
+        <div style={{ padding: '28px 32px 24px', borderBottom: `1px solid ${BORDER}` }}>
+          <h1 style={{ fontFamily: D, fontSize: '1.5rem', fontWeight: 800, color: 'white', letterSpacing: '-0.02em', marginBottom: '4px' }}>{tx.title}</h1>
+          <p style={{ color: MUTED, fontSize: '13px', lineHeight: 1.55, maxWidth: 720 }}>{tx.sub}</p>
+        </div>
+        <div style={{ padding: '24px 32px', maxWidth: 900 }}>
+          <div style={{ padding: '16px', marginBottom: '20px', background: 'rgba(255,109,41,0.08)', border: '1px solid rgba(255,109,41,0.3)', borderRadius: '12px' }}>
+            <div style={{ fontSize: '10.5px', fontWeight: 800, color: ORANGE, letterSpacing: '0.06em', marginBottom: '4px' }}>{ad.tag}</div>
+            <div style={{ fontSize: '15px', fontWeight: 800, color: 'white', marginBottom: '6px' }}>{ad.t}</div>
+            <div style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.6, marginBottom: '12px', maxWidth: 640 }}>{ad.b}</div>
+            <button onClick={() => navigate(PLANS_PATH)} style={{ padding: '10px 18px', background: ORANGE, color: '#000', fontWeight: 800, fontSize: '13px', border: 'none', borderRadius: '10px', cursor: 'pointer', fontFamily: 'inherit' }}>{ad.cta}</button>
+          </div>
+          <TourExamples verticalKey={company?.vertical_key ?? null} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div>
