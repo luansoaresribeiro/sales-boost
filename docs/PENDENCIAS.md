@@ -14,6 +14,17 @@
 
 ## Painel (atualizar a cada item)
 
+- **VIRADA 30/11 (5) — frente "Vídeo como produto"** ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)): vender a tecnologia (vídeos profissionais automáticos) + inteligência; posts diários e publicação desligados (sem apagar). Substitui a Frente de conteúdo. Ordem:
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | V1 | Prova na A3: mobiliado + vídeo vazio → mobiliado (foto que o dono mandou) e 1 tour completo | Agente | recarga do Higgsfield | quadros conferidos, nada inventado; o que passar vira exemplo no Tour virtual | ⏳ |
+  | V2 | Desligar posts diários e publicação (interruptor, sem apagar); menu sem Aprovações/calendário | Agente | — | plano de domingo, "Gerar agora" e publicação param; religar volta tudo | ⏳ |
+  | V3 | Créditos mensais de vídeo no plano de R$ 199 | Agente + dono (X) | V1 (custo medido) | assinatura paga dá X créditos; uso desconta; tela mostra o saldo | ⏳ |
+  | V4 | Reel curto do imóvel (15–30 s, encerramento com marca e preço) + tela "Estúdio de vídeos" | Agente | V1 | 1 reel na A3 conferido e baixável | ⏳ |
+  | V5 | Vídeo de oportunidade (a oportunidade escolhe imóvel e ângulo; texto só no encerramento/legenda, com fonte) | Agente | V4 | 1 vídeo de oportunidade na A3, sem número inventado | ⏳ |
+  | V6 | Painel e site falam "vídeos profissionais + inteligência" | Agente | V4 | bundle no ar | ⏳ |
+
 - **Frentes abertas** ([decisão 13/11, tarde](DECISIONS.md#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo)):
   - **Frente 1 — Tour do imóvel inteiro;**
   - **Frente de conteúdo**, em paralelo.

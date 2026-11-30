@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **Sistema de inteligência e geração de demanda comercial para imobiliárias.** A medida de sucesso é a visita ao imóvel. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+| Identidade (operacional) | **Tecnologia de vídeo profissional automático + inteligência de mercado para imobiliárias** (30/11 (5)): o cliente gera e baixa o vídeo do imóvel; a inteligência diz qual vídeo fazer, de qual imóvel e por quê. Medida de sucesso: **vídeo entregue e usado** (substitui "visita ao imóvel", 13/11 e 23/11). | [30/11 (5)](#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -47,6 +47,23 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-11-30 (5) — Virada: vender a tecnologia (vídeos profissionais automáticos), não o resultado
+
+- Dono: "ao invés de ter esses posts diários soltos, fazer a dependência do Higgsfield maior e começar a fazer vídeos ultra profissionais e automatizados… talvez eu deva fazer algo sem pensar em ser agência e depender do resultado mas em vender a tecnologia em si… não teríamos mais o post sendo aprovado e indo para o Instagram."
+- Respostas do dono (30/11):
+  - **Posts diários e publicação no Instagram: desligar, sem apagar** (interruptor; dá para religar, como o Telegram).
+  - **Inteligência de mercado: fica, como diferencial** — passa a dizer qual vídeo fazer, de qual imóvel e por quê.
+  - **Cobrança: mensalidade com créditos de vídeo** — os R$ 199/mês incluem X vídeos no mês (X proposto pelo agente com a margem, decisão do dono); o que passar é compra avulsa (já no ar).
+  - **Vídeos, nesta ordem de prova:** tour do imóvel inteiro, mobiliar (vídeo vazio → mobiliado), reel curto do imóvel, vídeo de oportunidade.
+- **Substitui:**
+  - a medida de sucesso "visita ao imóvel" (13/11, 23/11) → **vídeo entregue e usado**;
+  - os "posts diários a partir das oportunidades" no plano pago ([30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services));
+  - o fluxo aprovação → publicação no Instagram (o código fica guardado);
+  - a "Frente de conteúdo" (13/11) → **frente "Vídeo como produto"** (V1–V6 na PENDENCIAS).
+- **Motivo (agente, com dado):** o caminho post → aprovação → Instagram é o mais frágil (A3: 12 peças paradas, 4 publicadas; publicação presa na Meta; 0 lead e 0 visita). O vídeo pronto é algo que nós controlamos.
+- **Cuidado registrado:** a fidelidade do vídeo precisa estar provada antes de virar o produto (tour: 5 de 7 passagens fiéis no teste grande; prova final V1 na A3).
+- Verba de teste da frente nova pedida ao dono: até US$ 10 (V1 até US$ 5; V4/V5 até US$ 5).
 
 ## 2026-11-30 (4) — Preços: R$ 199 por mês e adicionais para qualquer conta
 
