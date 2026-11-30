@@ -2,6 +2,7 @@
  * meta-ads-insights — puxa os numeros REAIS da conta de anuncios (30 dias).
  * Body: { company_id }. Se nao conectado, devolve { connected: false }.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const cors = {
@@ -19,6 +20,7 @@ const n = (v) => Number(v ?? 0)
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'json'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL'), anonKey = Deno.env.get('SUPABASE_ANON_KEY')

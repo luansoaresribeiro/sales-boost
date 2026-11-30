@@ -10,6 +10,7 @@
  * Usa FACEBOOK_APP_ID / FACEBOOK_APP_SECRET (produto "Facebook Login for
  * Business"), diferente do INSTAGRAM_APP_ID/SECRET do login direto do Instagram.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { STATE_ERROR, stateSecret, stillOwner, verifyState } from '../_shared/oauthState.ts'
 
@@ -22,6 +23,7 @@ const FB_VERSION = 'v21.0'
 interface FbPage { id: string; name?: string; access_token?: string; instagram_business_account?: { id: string } }
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'redirect'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   const url = new URL(req.url)

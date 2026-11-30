@@ -14,6 +14,7 @@
  * é conversa ao vivo com um cliente, não conteúdo público. Nunca inventa
  * dado que não esteja no contexto real da empresa.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { loadPublicTextRules, safeAutoReply } from '../_shared/compliance.ts'
 import { metaAppSecrets, verifyMetaSignature } from '../_shared/webhookAuth.ts'
@@ -76,6 +77,7 @@ Responda como quem atende esse negócio de verdade — direto, educado, em portu
 }
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'webhook'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   const url = new URL(req.url)

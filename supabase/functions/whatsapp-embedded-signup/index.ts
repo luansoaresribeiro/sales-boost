@@ -12,6 +12,7 @@
  *
  * POST autenticado (JWT do próprio cliente) — body: { code, waba_id?, phone_number_id? }
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const cors = {
@@ -47,6 +48,7 @@ async function discoverWabaAndPhone(
 }
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'json'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   try {

@@ -10,6 +10,7 @@
  * Usa INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET (produto Instagram), não os do
  * Facebook. Não precisa de Página do Facebook.
  */
+import { metaOffResponse } from '../_shared/metaOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { STATE_ERROR, stateSecret, stillOwner, verifyState } from '../_shared/oauthState.ts'
 
@@ -31,6 +32,7 @@ function parseJsonSafeIds<T>(raw: string): T {
 }
 
 Deno.serve(async (req) => {
+  { const metaOff = await metaOffResponse(req, 'redirect'); if (metaOff) return metaOff } // Meta desligada (dono, 30/11 (6))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   const url = new URL(req.url)
