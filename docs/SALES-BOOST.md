@@ -23,6 +23,12 @@
 > **Legenda usada neste documento:** ✅ existe e está em uso · 🔨 em desenvolvimento · 🔭 visão (ainda não existe).
 
 ## 1. O que é o Sales Boost
+> **Virada de 30/11 (5) ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)):**
+> o Sales Boost vende a **tecnologia** — vídeos profissionais automáticos do imóvel (tour inteiro, mobiliado, reel,
+> vídeo de oportunidade) — com a **inteligência de mercado** dizendo qual vídeo fazer e por quê. Não publica mais posts
+> nem depende do resultado no Instagram. Medida de sucesso: vídeo entregue e usado. O texto abaixo continua valendo para
+> a inteligência; onde fala de posts e publicação, vale esta nota.
+
 O Sales Boost é uma **plataforma de inteligência e execução comercial para imobiliárias**. A pergunta central que orienta
 o produto é:
 
@@ -121,7 +127,7 @@ inteligência e execução comercial ao lado delas (🔭 integrações com CRM a
 | Nível | Para quem | O que recebe |
 |---|---|---|
 | **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado, oportunidades, estratégia e o planejamento da semana (temas e ideias de cada post, com o motivo). Os posts prontos aparecem bloqueados. |
-| **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises (concorrentes, avaliações, menções, desempenho), **posts diários prontos a partir das oportunidades**, publicação com aprovação e relatórios. |
+| **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises, **créditos mensais de vídeo** (quantidade a definir pelo dono) e relatórios. **Posts diários e publicação: desligados em 30/11 (5).** |
 | **Additional Services** | Qualquer conta, com ou sem mensalidade, cobrados à parte (30/11) | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo (assinante R$ 12) · campanha paga "em breve" (ainda só lê o Meta Ads). |
 
 - **Preço do plano (dono, 30/11):** R$ 199 por mês, preço único para imobiliária e corretor, sem fidelidade, sem anual e sem cupom.
