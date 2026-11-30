@@ -30,6 +30,11 @@ const TX = {
   },
 } as const
 
+// Baixar dá XP (1 vez por vídeo; o servidor confere que o vídeo é desta conta e está pronto).
+export function markDownload(companyId: string, videoId: string) {
+  return supabase.functions.invoke('business-progress', { body: { action: 'record_event', company_id: companyId, event_type: 'video_downloaded', entity_id: videoId, source: 'estudio' } }).catch(() => null)
+}
+
 export function useStudioData(companyId: string | undefined): State | null {
   const [st, setSt] = useState<State | null>(null)
   useEffect(() => {
@@ -131,7 +136,7 @@ export default function StudioHome({ companyId }: { companyId: string }) {
               <li key={v.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'white' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 99, background: statusColor(v.status), flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label} · <span style={{ color: MUTED }}>{statusLabel(v.status)}</span></span>
-                {v.url && <a href={v.url} download target="_blank" rel="noreferrer" style={{ color: ORANGE, fontWeight: 700, textDecoration: 'none' }}>{t.download}</a>}
+                {v.url && <a href={v.url} download target="_blank" rel="noreferrer" onClick={() => void markDownload(companyId, v.id)} style={{ color: ORANGE, fontWeight: 700, textDecoration: 'none' }}>{t.download}</a>}
               </li>
             ))}
           </ul>
