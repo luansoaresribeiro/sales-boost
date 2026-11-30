@@ -25,14 +25,14 @@ const AUTO_WINDOW_MS = 1500
 
 const TX = {
   pt: {
-    title: 'Disponível no plano',
-    body: 'Isso é o Sales Boost trabalhando de verdade (criar com IA, publicar, enviar). Escolha um plano pra liberar. Enquanto isso você pode ver todo o painel e editar os dados do seu negócio.',
-    plans: 'Ver planos', later: 'Agora não',
+    title: 'Faz parte do plano pago',
+    body: 'No plano grátis você recebe a inteligência do seu mercado, as oportunidades e o planejamento. Com o plano pago, o Sales Boost cria os posts prontos todo dia, publica com a sua aprovação e faz as análises extras. Tour virtual, mobiliado e campanha são serviços adicionais para quem tem o plano.',
+    plans: 'Ver o plano pago', later: 'Agora não',
   },
   en: {
-    title: 'Available on the plan',
-    body: 'This is Sales Boost working for real (creating with AI, publishing, sending). Pick a plan to unlock it. Meanwhile you can browse the whole dashboard and edit your business details.',
-    plans: 'See plans', later: 'Not now',
+    title: 'Part of the paid plan',
+    body: 'On the free plan you get your market intelligence, opportunities and planning. On the paid plan, Sales Boost creates ready posts every day, publishes with your approval and runs the extra analyses. Virtual tour, virtual staging and campaigns are additional services for plan holders.',
+    plans: 'See the paid plan', later: 'Not now',
   },
 } as const
 

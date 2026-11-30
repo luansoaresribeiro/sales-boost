@@ -19,16 +19,16 @@ const COUPON_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
 const TX = {
   pt: {
-    banner: 'Você está vendo o painel em modo demonstração — escolha um plano pra usar de verdade',
-    plans: 'Ver planos',
+    banner: 'Plano grátis: sua inteligência de mercado, oportunidades e estratégia já estão rodando. Com o plano pago, os posts saem prontos todo dia.',
+    plans: 'Ver o plano pago',
     cT: (c: string) => `🎟️ Você ganhou um cupom de ${c}`,
     cB: (c: string, first: string, monthly: string) => `${c} de desconto no 1º mês do plano: você paga ${first} no primeiro mês e depois ${monthly}/mês. Sem fidelidade.`,
     cLeft: (d: number, h: number) => d > 0 ? `Válido por mais ${d} ${d === 1 ? 'dia' : 'dias'} e ${h} h.` : `Válido por mais ${h} h.`,
     cGo: 'Usar meu cupom', cLater: 'Depois',
   },
   en: {
-    banner: 'You are viewing the dashboard in demo mode — pick a plan to use it for real',
-    plans: 'See plans',
+    banner: 'Free plan: your market intelligence, opportunities and strategy are already running. On the paid plan, posts come out ready every day.',
+    plans: 'See the paid plan',
     cT: (c: string) => `🎟️ You got a ${c} coupon`,
     cB: (c: string, first: string, monthly: string) => `${c} off the 1st month of the plan: you pay ${first} for the first month, then ${monthly}/month. No commitment.`,
     cLeft: (d: number, h: number) => d > 0 ? `Valid for ${d} more ${d === 1 ? 'day' : 'days'} and ${h} h.` : `Valid for ${h} more hours.`,

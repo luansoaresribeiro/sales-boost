@@ -15,6 +15,8 @@ import { useRealtime } from '../../../lib/useRealtime'
 import { PieceChips } from './PieceLabels'
 import { useItemUsage } from './useItemUsage'
 import { useFormatName } from '../../../lib/formatNames'
+import { useNavigate } from 'react-router-dom'
+import { useShowcase, PLANS_PATH } from '../../../contexts/ShowcaseContext'
 
 const ORANGE = '#FF6D29'
 const GREEN = '#4ade80'
@@ -33,6 +35,7 @@ const TX = {
     surf: { feed: 'Feed', stories: 'Stories', reels: 'Vídeo', dm: 'DM' } as Record<string, string>, also: 'Também nesta semana:',
     loose: 'Peças avulsas (fora do calendário)',
     planning: 'Criando as peças...', planNow: '🗓️ Criar as peças da próxima semana agora', thisWeek: 'Esta semana', nextWeek: 'Próxima semana',
+    slotLocked: '🔒 Com o plano, sai pronto', freeTitle: 'Sua semana já está planejada', freeBody: 'No plano grátis você vê o que a sua estratégia planejou para cada dia: o tema e o objetivo de cada post. Com o plano pago, o Sales Boost cria cada post pronto, com foto real e nota de qualidade, para você só aprovar.', freeCta: 'Ver o plano pago',
   },
   en: {
     errPlan: 'Error planning the week', planned: (n: number) => `✅ ${n} piece(s) being created — they show up on the calendar in a few minutes (refresh the page).`, todo: 'The strategy also asks for this week (this depends on you):', perWeek: (n: number) => `${n}x`, loading: 'Loading...', empty: 'empty',
@@ -43,6 +46,7 @@ const TX = {
     surf: { feed: 'Feed', stories: 'Stories', reels: 'Video', dm: 'DM' } as Record<string, string>, also: 'Also this week:',
     loose: 'Loose pieces (outside the calendar)',
     planning: 'Creating the pieces...', planNow: '🗓️ Create next week\'s pieces now', thisWeek: 'This week', nextWeek: 'Next week',
+    slotLocked: '🔒 Ready-made on the plan', freeTitle: 'Your week is already planned', freeBody: 'On the free plan you see what your strategy planned for each day: the theme and goal of each post. On the paid plan, Sales Boost creates every post ready, with real photos and a quality score, so you only approve.', freeCta: 'See the paid plan',
   },
 } as const
 const KIND_ICON: Record<string, string> = { organico: '📝', stories: '📖', campanhas: '🎯' }
@@ -60,6 +64,8 @@ const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
 
 export default function WeeklyCalendarTab({ companyId }: { companyId: string }) {
   const { lang } = useLang()
+  const { readOnly: freeTier } = useShowcase()
+  const navigate = useNavigate()
   const t = TX[lang]
   const DAY_LABEL = DAY_LABELS[lang]
   const { session } = useAuth()
@@ -163,7 +169,8 @@ export default function WeeklyCalendarTab({ companyId }: { companyId: string }) 
   const slotsByDay = groupSlotsByDay(mix, todayIso, today)
   const dmItems = mix.filter(m => m.producer === 'dm')
   const openSlots = (iso: string, dayItems: Item[]): WeekSlot[] => openSlotsForDay(slotsByDay[iso], dayItems, formatMeta)
-  const slotWho = (sl: WeekSlot) => sl.producer === 'post' ? t.slotAuto
+  // Três níveis (30/11): no grátis o dia mostra o tema planejado e o cadeado (o post pronto é do plano pago).
+  const slotWho = (sl: WeekSlot) => freeTier ? t.slotLocked : sl.producer === 'post' ? t.slotAuto
     : sl.producer === 'item_video' ? t.slotVideo
     : formatMeta[sl.format]?.recipe ? `${t.slotAuto} · ${t.slotItem}` : t.slotItem
 
@@ -228,7 +235,7 @@ export default function WeeklyCalendarTab({ companyId }: { companyId: string }) 
       <div style={{ marginBottom: '16px' }}>
         <div style={{ fontSize: '15px', fontWeight: 800, color: 'white', marginBottom: '3px' }}>{t.title}</div>
         <div style={{ fontSize: '11.5px', color: MUTED, lineHeight: 1.55, maxWidth: '760px' }}>
-          {t.introA}<strong style={{ color: 'white' }}>{t.introB}</strong>{t.introC}
+          {t.introA}<strong style={{ color: 'white' }}>{t.introB}</strong>{freeTier ? '.' : t.introC}
         </div>
         {mix.length === 0 && (
           <div style={{ fontSize: '11.5px', color: MUTED, marginTop: '8px' }}>
@@ -246,6 +253,15 @@ export default function WeeklyCalendarTab({ companyId }: { companyId: string }) 
           vem da estratégia, não de ideia solta (pedido do dono). */}
       {(
         <>
+          {freeTier ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', padding: '12px 14px', background: 'rgba(255,109,41,0.08)', border: '1px solid rgba(255,109,41,0.3)', borderRadius: '10px', marginBottom: '18px' }}>
+            <div style={{ flex: '1 1 260px' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'white', marginBottom: '3px' }}>{t.freeTitle}</div>
+              <div style={{ fontSize: '11px', color: MUTED, lineHeight: 1.55 }}>{t.freeBody}</div>
+            </div>
+            <button onClick={() => navigate(PLANS_PATH)} style={{ padding: '9px 16px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '12px', borderRadius: '9px', border: 'none', cursor: 'pointer', fontFamily: D }}>{t.freeCta}</button>
+          </div>
+          ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px', padding: '10px 14px', background: 'rgba(255,255,255,0.02)', border: `1px solid ${BORDER}`, borderRadius: '10px', marginBottom: '18px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
               <button onClick={toggleAuto} disabled={!autoLoaded}
@@ -262,6 +278,7 @@ export default function WeeklyCalendarTab({ companyId }: { companyId: string }) 
               {planning ? t.planning : t.planNow}
             </button>
           </div>
+          )}
           {err && <div style={{ color: '#f87171', fontSize: '11.5px', marginBottom: '12px' }}>{err}</div>}
           {msg && <div style={{ color: GREEN, fontSize: '11.5px', marginBottom: '12px' }}>{msg}</div>}
           {todo.length > 0 && (
@@ -277,7 +294,7 @@ export default function WeeklyCalendarTab({ companyId }: { companyId: string }) 
           <Week label={t.nextWeek} days={nextWeek} />
           <div style={{ marginBottom: '20px' }}>
               <div style={{ fontSize: '11px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>{t.loose}</div>
-              <MakeNowPicker token={token} onRequested={() => { void load() }} />
+              {!freeTier && <MakeNowPicker token={token} onRequested={() => { void load() }} />}
               {loose.length > 0 && <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {loose.map(it => {
                   const status = scheduledIds.has(it.id) ? 'scheduled' : it.status === 'draft' && it.quality_score != null ? 'review' : it.status
