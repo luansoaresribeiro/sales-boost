@@ -38,12 +38,13 @@ export async function monthSpend(admin: Any, companyId: string): Promise<MonthSp
     admin.from('video_tours').select('cost_usd').eq('company_id', companyId).eq('kind', 'plan').gte('created_at', since),
     // Pedido de mobiliar que chegou na Higgsfield (job_ref) — com ou sem sucesso,
     // cada envio (attempts, inclui a nova tentativa automática) foi cobrado.
-    admin.from('virtual_staging').select('attempts').eq('company_id', companyId).not('job_ref', 'is', null).gte('created_at', since),
+    admin.from('virtual_staging').select('attempts, video_cost_usd').eq('company_id', companyId).not('job_ref', 'is', null).gte('created_at', since),
     admin.from('agent_performance').select('task_key, cost_usd').eq('company_id', companyId).in('task_key', ['image_generation', 'photo_retouch', 'market_news_search', 'market_intel_apify']).gte('created_at', since),
   ])
   const sum = (rows: { cost_usd: number | string | null }[]) => rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0)
   const rows = (perf ?? []) as { task_key: string; cost_usd: number | string | null }[]
-  const videos = sum(vids ?? [])
+  // Vídeo "vazio → mobiliado" (30/11) entra como vídeo.
+  const videos = sum(vids ?? []) + ((staging ?? []) as { video_cost_usd: number | string | null }[]).reduce((s, r) => s + Number(r.video_cost_usd || 0), 0)
   const images = sum(rows.filter(r => r.task_key === 'image_generation'))
   const staged = ((staging ?? []) as { attempts: number | null }[]).reduce((s, r) => s + Math.max(1, Number(r.attempts || 1)), 0)
   const edits = staged + rows.filter(r => r.task_key === 'photo_retouch').length

@@ -17,6 +17,8 @@
  * Ações (POST, JWT do dono):
  *   { action: 'start', item_id, photo_url, style } → { id }
  *   { action: 'status', id }                       → { status, ready }
+ *   { action: 'video', id }                        → vídeo "vazio → mobiliado" (30/11), só de foto já aprovada
+ *   { action: 'video_status', id }                 → { video_status, video_url }
  *   { action: 'result', id }                       → bytes da imagem pronta
  *     (o link da Higgsfield expira e não libera CORS; a tela recorta 4:5 e
  *     sobe no nosso Storage, igual a qualquer foto do catálogo)
@@ -24,7 +26,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { NEW_FLOW_FROM } from '../_shared/access.ts'
 import { ADDON_REQUIRED_MESSAGE, addonStatus, claimAddon, releaseAddon } from '../_shared/addonCredit.ts'
-import { HF_BASE, hfHeaders } from '../_shared/tourEngine.ts'
+import { clipStatus, COST_PER_SECOND, HF_BASE, hfHeaders, submitClip, takeCreditHit, VIDEO_BUCKET } from '../_shared/tourEngine.ts'
 import { capMessage, fitsCap, HF_EDIT_COST_USD } from '../_shared/spendCap.ts'
 import { checkStaging } from '../_shared/stagingCheck.ts'
 import { isCreditError, isVideoPaused, markVideoNoCredit, VIDEO_PAUSED_MESSAGE } from '../_shared/videoCredit.ts'
@@ -37,7 +39,13 @@ const ENDPOINT = '/alibaba/qwen-image-3/edit'
 const MONTHLY_CAP = Number(Deno.env.get('VIRTUAL_STAGING_MONTHLY_CAP') ?? '10') || 10
 const MAX_ATTEMPTS = 2
 
-interface StagingConfig { base: string; negative: string; styles: { key: string; prompt: string }[] }
+interface StagingConfig { base: string; negative: string; styles: { key: string; prompt: string }[]; video_prompt?: string }
+
+// Vídeo "vazio → mobiliado" (dono, 30/11): o primeiro quadro é a foto REAL do cômodo vazio e o último é a foto
+// mobiliada que já passou na conferência de arquitetura. Câmera parada: só os móveis aparecem. A instrução vem da ficha
+// (virtual_staging.video_prompt, regra 6); este é só o padrão genérico.
+const STAGING_VIDEO_SECONDS = 5
+const DEFAULT_VIDEO_PROMPT = 'Static locked-off camera, no camera movement. The furniture gradually appears in the empty room until it matches the last image. Walls, windows, doors, floor, ceiling, lighting and the view stay exactly as in the first image. Do not add, remove or move any architectural element. No people, no text.'
 
 let creditHit = false
 async function submit(headers: Record<string, string>, cfg: StagingConfig, style: string, photo: string): Promise<string | null> {
@@ -154,6 +162,44 @@ Deno.serve(async (req) => {
         await admin.from('virtual_staging').update({ attempts: row.attempts + 1, job_ref: again ?? row.job_ref, status: again ? 'processing' : 'failed' }).eq('id', row.id)
       }
       return json({ ok: true, status: 'processing', ready: false })
+    }
+
+    if (body.action === 'video') {
+      if (row.status !== 'completed' || row.arch_check?.ok !== true || !row.result_url) return json({ error: 'O vídeo só sai de uma foto mobiliada aprovada.' }, 409)
+      if (row.video_status === 'processing' || row.video_status === 'completed') return json({ ok: true, video_status: row.video_status, video_url: row.video_url })
+      if (await isVideoPaused(admin)) return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503)
+      const cost = STAGING_VIDEO_SECONDS * COST_PER_SECOND
+      const spend = await fitsCap(admin, company.id as string, cost)
+      if (!spend.ok) return json({ error: capMessage(spend.spend.cap_usd), code: 'cap' }, 429)
+      const ref = await submitClip(headers, cfg.video_prompt ?? DEFAULT_VIDEO_PROMPT, row.source_url, row.result_url, STAGING_VIDEO_SECONDS)
+      if (!ref) {
+        if (takeCreditHit()) { await markVideoNoCredit(admin, 'vídeo do mobiliado'); return json({ error: VIDEO_PAUSED_MESSAGE.pt, code: 'video_paused' }, 503) }
+        return json({ error: 'Não consegui começar o vídeo agora. Nada foi cobrado — tente de novo em alguns minutos.' }, 502)
+      }
+      await admin.from('virtual_staging').update({ video_job_ref: ref, video_status: 'processing', video_cost_usd: cost }).eq('id', row.id)
+      return json({ ok: true, video_status: 'processing' })
+    }
+
+    if (body.action === 'video_status') {
+      if (row.video_status !== 'processing' || !row.video_job_ref) return json({ ok: true, video_status: row.video_status ?? null, video_url: row.video_url ?? null })
+      const st = await clipStatus(headers, row.video_job_ref)
+      if (!st) return json({ ok: true, video_status: 'processing' })
+      if (st.status === 'completed' && st.url) {
+        // O link da Higgsfield expira: guarda o mp4 no nosso Storage.
+        const mp4 = await fetch(st.url, { signal: AbortSignal.timeout(60_000) })
+        if (!mp4.ok) return json({ ok: true, video_status: 'processing' })
+        const path = `staging/${company.id}/${row.id}.mp4`
+        const up = await admin.storage.from(VIDEO_BUCKET).upload(path, new Uint8Array(await mp4.arrayBuffer()), { contentType: 'video/mp4', upsert: true })
+        if (up.error) return json({ ok: true, video_status: 'processing' })
+        const url = admin.storage.from(VIDEO_BUCKET).getPublicUrl(path).data.publicUrl
+        await admin.from('virtual_staging').update({ video_status: 'completed', video_url: url }).eq('id', row.id)
+        return json({ ok: true, video_status: 'completed', video_url: url })
+      }
+      if (['failed', 'nsfw', 'canceled'].includes(st.status)) {
+        await admin.from('virtual_staging').update({ video_status: 'failed' }).eq('id', row.id)
+        return json({ ok: true, video_status: 'failed' })
+      }
+      return json({ ok: true, video_status: 'processing' })
     }
 
     if (body.action === 'result') {
