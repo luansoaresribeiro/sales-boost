@@ -1,5 +1,11 @@
 # Jornada do cliente — custo do grátis, onboarding guiado, upsell contextual e telas
 
+> **Atualização 30/11 (dono):** o modelo agora tem 3 níveis — Grátis (inteligência e planejamento), Plano pago (posts
+> diários + mais análises) e Additional Services (o que estava no "Pro": tour, mobiliar, campanha). As partes deste
+> documento sobre "Pro não é plano", custo do grátis com posts e aviso neutro "Boosts em breve" estão substituídas; ver
+> [DECISIONS 30/11](DECISIONS.md#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) e os itens N1–N4 da
+> [PENDENCIAS](PENDENCIAS.md).
+
 > **Status:** **aprovado pelo dono em 16/11** (J0), com as respostas da seção 5. O código entra em 1 PR por item. Depois da
 > aprovação, o código entra em **1 PR por item**, na ordem da seção 6.
 > **Decisões de origem:** [DECISIONS — 13/11 (noite, 3)](DECISIONS.md#2026-11-13-noite-3--jornada-do-cliente-custo-do-grátis-onboarding-guiado-upsell-contextual-e-menu-pro).

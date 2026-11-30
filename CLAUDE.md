@@ -10,11 +10,11 @@
   content. We help them identify opportunities and turn them into action."*
 - **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
   revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
-- **Modelo em validação, sem preço decidido:** plataforma grátis + tour pago (US$ 15 é hipótese) + lead qualificado.
-  Assinatura, planos com limites e pacotes premium: **hipóteses novas** (23/11), nada decidido.
-  **Boosts:** em aberto. **Anúncio pago:** voltou à plataforma (Campanha, grupo Pro, 13/11 noite); entrar no preço está em aberto.
-- **Pro não é plano:** é o menu das funções pagas com Boosts; **a lista é do dono, não mexer**. O grátis tem custo controlado
-  e o cliente é guiado, com oferta só no contexto ([JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md), em aprovação).
+- **Modelo em 3 níveis (dono, 30/11):** **Grátis** = inteligência e planejamento (sem posts prontos); **Plano pago**
+  (mensalidade, preço do checkout atual) = mais inteligência e análises + posts diários a partir das oportunidades;
+  **Additional Services** (tour, mobiliar, campanha) = só para quem paga, cobrados à parte, preço a definir.
+  Lead qualificado e Boosts: sem preço, em aberto. A lista dos adicionais é do dono. Detalhe:
+  [SALES-BOOST §7](docs/SALES-BOOST.md) e [JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
 
 ## 2. Direção atual

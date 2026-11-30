@@ -117,21 +117,18 @@ pergunta anterior: **qual oportunidade comercial merece nossa atenção e como p
 O Sales Boost **não pretende substituir** CRMs nem ferramentas especializadas. Pode atuar como uma camada complementar de
 inteligência e execução comercial ao lado delas (🔭 integrações com CRM ainda não existem).
 
-## 7. Modelo de negócio (hipóteses em validação)
-**Nenhum preço está decidido.** O modelo é tratado como uma arquitetura que pode combinar:
+## 7. Modelo de negócio (3 níveis, dono 30/11)
+| Nível | Para quem | O que recebe |
+|---|---|---|
+| **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado, oportunidades, estratégia e o planejamento da semana (temas e ideias de cada post, com o motivo). Os posts prontos aparecem bloqueados. |
+| **Plano pago** (mensalidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises (concorrentes, avaliações, menções, desempenho), **posts diários prontos a partir das oportunidades**, publicação com aprovação e relatórios. |
+| **Additional Services** | Só quem tem o plano pago, cobrados à parte | Tour virtual do imóvel, mobiliado virtual e campanha paga. Preço a definir ("pedir orçamento" até lá). |
 
-| Componente | Situação |
-|---|---|
-| Plataforma de uso livre, com custo controlado por conta | **Hipótese em validação hoje** (com o tour pago) |
-| Serviço transacional por imóvel (tour virtual, mobiliado) | **Hipótese em validação hoje** — US$ 15 por tour é hipótese, não preço |
-| Lead qualificado | Hipótese; sem preço até existir definição e medição |
-| Assinatura recorrente da plataforma | Hipótese nova (23/11), não decidida |
-| Planos com limites e capacidades diferentes | Hipótese nova (23/11), não decidida |
-| Pacotes premium de produção e apresentação do imóvel | Hipótese nova (23/11), não decidida |
-| Boosts (unidade de uso das funções pagas) | Em aberto |
-
-As decisões de preço dependem da validação comercial com imobiliárias e do custo real medido de servir cada cliente (a
-plataforma já mede o custo por cliente, funcionalidade e operação).
+- **Preço do plano:** o do checkout atual, por enquanto (pode mudar).
+- **Ainda em aberto:**
+  - preço dos Additional Services e de lead qualificado;
+  - se os adicionais usam Boosts ou preço por serviço.
+- **Os números de preço não são promessa de resultado;** visita garantida nunca é prometida.
 
 ## 8. Visão de longo prazo
 O Sales Boost pretende ser a **infraestrutura de inteligência e execução comercial** das imobiliárias: permitir que a
