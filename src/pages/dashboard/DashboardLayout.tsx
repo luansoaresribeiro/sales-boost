@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { d } from '../../i18n-dash'
-import ProgressPopup from './marketingAi/ProgressPopup'
+import SmartPopup from './SmartPopup'
 import TrialStartModal from './TrialStartModal'
 import TrialStatusWidget from './TrialStatusWidget'
 import BusinessContextButton from './BusinessContextButton'
@@ -332,7 +332,8 @@ function DashboardShell() {
         </main>
       </div>
       {!readOnly && <TrialStartModal />}
-      {!readOnly && <ProgressPopup />}
+      {/* Pop-up inteligente (30/11 (7)) no lugar do ProgressPopup diário de posts/leads. Também na conta grátis. */}
+      <SmartPopup />
       {company && <BusinessContextButton />}
     </>
   )

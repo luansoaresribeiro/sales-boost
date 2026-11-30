@@ -26,12 +26,12 @@ const AUTO_WINDOW_MS = 1500
 const TX = {
   pt: {
     title: 'Faz parte do plano pago',
-    body: 'No plano grátis você recebe a inteligência do seu mercado, as oportunidades e o planejamento. Com o plano pago, o Sales Boost cria os posts prontos todo dia, publica com a sua aprovação e faz as análises extras. Tour virtual, mobiliado e campanha são serviços adicionais para quem tem o plano.',
+    body: 'No plano grátis você recebe a inteligência do seu mercado e pode comprar qualquer vídeo avulso. Com o plano pago (R$ 199/mês) você tem desconto em todas as gerações e a Pauta de vendas da semana, com 1 criativo de oferta pronto.',
     plans: 'Ver o plano pago', later: 'Agora não',
   },
   en: {
     title: 'Part of the paid plan',
-    body: 'On the free plan you get your market intelligence, opportunities and planning. On the paid plan, Sales Boost creates ready posts every day, publishes with your approval and runs the extra analyses. Virtual tour, virtual staging and campaigns are additional services for plan holders.',
+    body: 'On the free plan you get your market intelligence and can buy any video one-off. On the paid plan (R$ 199/month) you get a discount on every generation and the weekly Sales Agenda, with 1 ready offer creative.',
     plans: 'See the paid plan', later: 'Not now',
   },
 } as const
