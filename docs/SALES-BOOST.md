@@ -127,7 +127,7 @@ inteligência e execução comercial ao lado delas (🔭 integrações com CRM a
 | Nível | Para quem | O que recebe |
 |---|---|---|
 | **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado, oportunidades, estratégia e o planejamento da semana (temas e ideias de cada post, com o motivo). Os posts prontos aparecem bloqueados. |
-| **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises, **créditos mensais de vídeo** (quantidade a definir pelo dono) e relatórios. **Posts diários e publicação: desligados em 30/11 (5).** |
+| **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, **desconto em todas as gerações** e a **Pauta de vendas semanal** (3 imóveis para empurrar e por quê + 1 criativo de oferta pronto por semana). Posts diários, publicação e conexão com a Meta: desligados (30/11 (5) e (6)). |
 | **Additional Services** | Qualquer conta, com ou sem mensalidade, cobrados à parte (30/11) | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo (assinante R$ 12) · campanha paga "em breve" (ainda só lê o Meta Ads). |
 
 - **Preço do plano (dono, 30/11):** R$ 199 por mês, preço único para imobiliária e corretor, sem fidelidade, sem anual e sem cupom.
