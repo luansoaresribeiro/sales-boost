@@ -11,10 +11,10 @@
   content. We help them identify opportunities and turn them into action."*
 - **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
   revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
-- **Modelo em 3 níveis (dono, 30/11):** **Grátis** = inteligência e planejamento (sem posts prontos); **Plano pago**
-  (**R$ 199/mês**, sem fidelidade) = mais inteligência e análises + posts diários a partir das oportunidades;
-  **Additional Services** = **qualquer conta compra**, com ou sem mensalidade: tour R$ 97 (assinante R$ 67), mobiliar
-  R$ 19 por cômodo (assinante R$ 12), campanha "em breve" (dono, 30/11 (4)).
+- **Modelo (dono, 30/11 (6)):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = desconto em todas as
+  gerações + **Pauta de vendas semanal** (3 imóveis para empurrar + 1 criativo de oferta pronto por semana);
+  **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa, tour + mobiliado, criativo de oferta, reel.
+  Nada sai da plataforma (o cliente baixa); **sem conexão com a Meta**. Tem que ser bonito.
   Lead qualificado e Boosts: sem preço, em aberto. A lista dos adicionais é do dono. Detalhe:
   [SALES-BOOST §7](docs/SALES-BOOST.md) e [JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
