@@ -63,7 +63,7 @@
   - a "Frente de conteúdo" (13/11) → **frente "Vídeo como produto"** (V1–V6 na PENDENCIAS).
 - **Motivo (agente, com dado):** o caminho post → aprovação → Instagram é o mais frágil (A3: 12 peças paradas, 4 publicadas; publicação presa na Meta; 0 lead e 0 visita). O vídeo pronto é algo que nós controlamos.
 - **Cuidado registrado:** a fidelidade do vídeo precisa estar provada antes de virar o produto (tour: 5 de 7 passagens fiéis no teste grande; prova final V1 na A3).
-- Verba de teste da frente nova pedida ao dono: até US$ 10 (V1 até US$ 5; V4/V5 até US$ 5).
+- **Verba de teste da frente nova: aprovada pelo dono em 30/11 ("verba aprovada"): até US$ 10** (V1 até US$ 5; V4/V5 até US$ 5).
 
 ## 2026-11-30 (4) — Preços: R$ 199 por mês e adicionais para qualquer conta
 
