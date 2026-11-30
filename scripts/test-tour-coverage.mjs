@@ -70,3 +70,11 @@ console.log('ok — cobertura do tour: só confirmada conta, fotos que faltam co
   assert.ok(m.includes("not (config->'tour' ? 'examples')") && m.includes("'staging', null"))
   console.log('ok — exemplos do Tour virtual: da ficha, antes da lista, mobiliado sem exemplo inventado')
 }
+
+// Tela não quebra com imóvel sem mapa (A3, 30/11: "Cannot read properties of undefined (reading 'map')").
+{
+  const src = readFileSync('src/pages/dashboard/TourCoverage.tsx', 'utf8')
+  assert.ok(src.includes('Array.isArray(d.spaces) ? d.spaces : []') && src.includes('Array.isArray(d.todo) ? d.todo : []'))
+  assert.ok(src.includes('Array.isArray(r.data.parts)'))
+  console.log('ok — cobertura sem mapa (needs) vira lista vazia e o botão aparece, sem derrubar a tela')
+}
