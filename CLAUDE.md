@@ -1,8 +1,9 @@
 # Sales Boost — manual de bordo
 
 ## 1. Quem somos
-- **Definição operacional (a que os agentes usam):** sistema de inteligência e geração de demanda comercial para
-  imobiliárias. A medida de sucesso é a **visita ao imóvel**, não a quantidade de posts.
+- **Definição operacional (dono, 30/11 (5)):** **tecnologia de vídeo profissional automático + inteligência de mercado**
+  para imobiliárias. O cliente gera e baixa o vídeo; a inteligência diz qual vídeo fazer e por quê. Medida de sucesso:
+  **vídeo entregue e usado** (substitui "visita ao imóvel"). Posts diários e publicação no Instagram: desligados, sem apagar.
 - **Posicionamento (dono, 23/11):** "Sales Boost — Real Estate Opportunity & Growth Platform": "Identificamos oportunidades
   comerciais para imobiliárias e ajudamos a transformá-las em ações." Visita garantida nunca é prometida. Documento
   institucional: [docs/SALES-BOOST.md](docs/SALES-BOOST.md), **fonte oficial de verdade**: site, documentação de produto e
@@ -20,9 +21,9 @@
 
 ## 2. Direção atual
 - **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial.
-- **Frentes abertas (dono, 13/11):** **Frente 1 — Tour do imóvel inteiro** e, em paralelo, **Frente de conteúdo**
-  (1 post por dia → catálogo editorial → formatos aprovados → tela simples, junto com a Frente 4). Depois, nesta ordem:
-  motor próprio de vídeo → sair da VPS (Telegram já desligado em 13/11, sem apagar) → experiência do usuário.
+- **Frente aberta (dono, 30/11 (5)): "Vídeo como produto"** — V1 prova (tour + mobiliado na A3) → V2 desligar posts e
+  publicação → V3 créditos mensais → V4 reel curto + Estúdio de vídeos → V5 vídeo de oportunidade → V6 painel e site.
+  Substitui a Frente de conteúdo (13/11); a Frente 1 (tour) entra nela.
 - **Dois produtos separados:** o **agente de conteúdo** cuida dos posts e da estratégia editorial; o **tour do imóvel
   inteiro** tem fluxo e modelo comercial próprios.
 - **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): preço do tour, Boosts, preço
@@ -64,7 +65,7 @@
   - **Na dúvida, é 🔴.**
 - 🔴 **Para e pede aprovação antes:**
   - **gasto externo além da verba aprovada** (Higgsfield/Kling, IA paga em teste, API, fornecedor ou nuvem nova).
-    **Verbas (13/11):** Frente 1 até US$ 15; Frente de conteúdo até US$ 2. Fora delas, US$ 0 sem aprovação;
+    **Verbas (13/11):** Frente 1 até US$ 15; Frente de conteúdo até US$ 2; **Vídeo como produto (30/11, a aprovar): até US$ 10**. Fora delas, US$ 0 sem aprovação;
   - mudar direção, preço ou regra comercial, ou qualquer coisa que contradiga o DECISIONS;
   - publicar ou enviar em conta real (Instagram, DM, e-mail, WhatsApp, Telegram);
   - apagar ou desligar funcionalidade, infraestrutura, dado ou credencial;
@@ -86,7 +87,7 @@ Quando o dono disser "continue a frente atual", ou pedir qualquer tarefa:
 0. **Se o pedido traz direção nova:** aplicar primeiro a seção 6 (registrar e conferir conflito com as decisões em
    vigor). Só depois executar.
 1. Ler este arquivo e o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
-2. **Achar o próximo item ⏳ de uma frente aberta** (Frente 1 ou Frente de conteúdo) que seja do Agente e tenha as
+2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Vídeo como produto", V1–V6) que seja do Agente e tenha as
    dependências ✅.
    - Se não houver, reportar o que está bloqueado e o que depende do dono, e parar.
 3. **Ler a seção do item** no [docs/PLANO-TOUR-COMPLETO.md](docs/PLANO-TOUR-COMPLETO.md) e os docs da área.
