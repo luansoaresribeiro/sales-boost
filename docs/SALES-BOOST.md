@@ -121,13 +121,12 @@ inteligência e execução comercial ao lado delas (🔭 integrações com CRM a
 | Nível | Para quem | O que recebe |
 |---|---|---|
 | **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado, oportunidades, estratégia e o planejamento da semana (temas e ideias de cada post, com o motivo). Os posts prontos aparecem bloqueados. |
-| **Plano pago** (mensalidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises (concorrentes, avaliações, menções, desempenho), **posts diários prontos a partir das oportunidades**, publicação com aprovação e relatórios. |
-| **Additional Services** | Só quem tem o plano pago, cobrados à parte | Tour virtual do imóvel, mobiliado virtual e campanha paga. Preço a definir ("pedir orçamento" até lá). |
+| **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, com mais inteligência e mais análises (concorrentes, avaliações, menções, desempenho), **posts diários prontos a partir das oportunidades**, publicação com aprovação e relatórios. |
+| **Additional Services** | Qualquer conta, com ou sem mensalidade, cobrados à parte (30/11) | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo (assinante R$ 12) · campanha paga "em breve" (ainda só lê o Meta Ads). |
 
-- **Preço do plano:** o do checkout atual, por enquanto (pode mudar).
-- **Ainda em aberto:**
-  - preço dos Additional Services e de lead qualificado;
-  - se os adicionais usam Boosts ou preço por serviço.
+- **Preço do plano (dono, 30/11):** R$ 199 por mês, preço único para imobiliária e corretor, sem fidelidade, sem anual e sem cupom.
+- **Preço dos adicionais (dono, 30/11, pela recomendação do agente):** preço por serviço, com desconto para quem assina. Custo medido: tour do imóvel inteiro (8 fotos) ~US$ 3,53; mobiliar ~US$ 0,11 por cômodo.
+- **Ainda em aberto:** preço de lead qualificado; Boosts.
 - **Os números de preço não são promessa de resultado;** visita garantida nunca é prometida.
 
 ## 8. Visão de longo prazo

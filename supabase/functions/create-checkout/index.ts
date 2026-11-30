@@ -12,8 +12,9 @@ const corsHeaders = {
 // valores da tela estão em src/lib/pricing.ts. Secret: STRIPE_SECRET_KEY.
 type Tier = 'padrao' | 'corretor'
 const TIERS: Record<Tier, { keys: Record<string, string>; coupon: string; annual: string }> = {
-  padrao: { keys: { monthly: 'sb_monthly', annual_commit: 'sb_annual_commit' }, coupon: 'SB_PRIMEIRO_MES', annual: 'R$ 1.449' },
-  corretor: { keys: { monthly: 'sb_monthly_corretor', annual_commit: 'sb_annual_commit_corretor' }, coupon: 'SB_PRIMEIRO_MES_CORRETOR', annual: 'R$ 597' },
+  // Dono, 30/11: plano pago único de R$ 199/mês, sem fidelidade, para imobiliária e corretor; sem anual e sem cupom.
+  padrao: { keys: { monthly: 'sb_monthly_199' }, coupon: '', annual: '' },
+  corretor: { keys: { monthly: 'sb_monthly_199' }, coupon: '', annual: '' },
 }
 const COUPON_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
     // Cupom do 1º mês: só no mensal, só se a oferta foi vista há no máximo 7 dias
     // (conferido aqui, no servidor) e só pra quem nunca assinou antes.
     const shownAt = company.coupon_offer_shown_at ? new Date(company.coupon_offer_shown_at).getTime() : NaN
-    const couponValid = plan === 'monthly' && !company.billing_plan
+    const couponValid = !!tier.coupon && plan === 'monthly' && !company.billing_plan
       && Number.isFinite(shownAt) && shownAt <= Date.now() && Date.now() - shownAt <= COUPON_WINDOW_MS
 
     const session = await stripe.checkout.sessions.create({

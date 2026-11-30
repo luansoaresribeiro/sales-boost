@@ -22,9 +22,10 @@ function earlyTerminationFeeCents(effectiveEnd: Date, commitmentEnd: Date, month
   return Math.round(0.3 * months * monthlyCents)
 }
 
-// Planos novos (todas as faixas): sb_monthly[_corretor], sb_annual_commit[_corretor].
+// Planos novos (todas as faixas): sb_monthly[_corretor], sb_annual_commit[_corretor], sb_monthly_199 (30/11).
 function billingPlanOf(lookupKey: string | null | undefined): 'monthly' | 'annual_commit' | null {
-  const base = String(lookupKey ?? '').replace(/_corretor$/, '')
+  // sb_monthly_199 = plano único de R$ 199/mês (dono, 30/11).
+  const base = String(lookupKey ?? '').replace(/_corretor$/, '').replace(/_199$/, '')
   return base === 'sb_annual_commit' ? 'annual_commit' : base === 'sb_monthly' ? 'monthly' : null
 }
 

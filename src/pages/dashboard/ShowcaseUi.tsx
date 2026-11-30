@@ -81,7 +81,7 @@ export function CouponModal() {
     return () => { alive = false }
   }, [readOnly, company?.id, dismissed])
 
-  if (!readOnly || dismissed || msLeft === null || msLeft <= 0) return null
+  if (!readOnly || dismissed || msLeft === null || msLeft <= 0 || price.coupon <= 0) return null
   const t = TX[lang]
   const c = brl(price.coupon, lang)
   const later = () => { try { sessionStorage.setItem(DISMISS_KEY, '1') } catch { /* sem sessionStorage: só fecha agora */ } setDismissed(true) }

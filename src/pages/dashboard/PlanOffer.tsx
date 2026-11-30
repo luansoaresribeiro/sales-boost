@@ -1,4 +1,5 @@
-// Escolha do plano + checkout (Stripe, via create-checkout) + cupom do 1º mês.
+// Plano pago (R$ 199/mês, sem fidelidade — dono 30/11) + checkout (Stripe, via create-checkout). O plano anual e o
+// cupom saíram em 30/11; o código do cupom fica parado (coupon = 0 em lib/pricing.ts).
 // Usado no resumo do trial (contas antigas) e na página /gratis (contas novas
 // antes de pagar). O cupom só vale se a oferta foi vista há no máximo 7 dias
 // (companies.coupon_offer_shown_at — o servidor confere de novo no checkout).
@@ -73,7 +74,7 @@ export default function PlanOffer({ title, intro, cancelPath, refreshKey = 0, id
   }, [company?.id, refreshKey])
 
   const couponMsLeft = couponShownAt ? new Date(couponShownAt).getTime() + COUPON_WINDOW_MS - Date.now() : 0
-  const couponActive = couponMsLeft > 0 && couponMsLeft <= COUPON_WINDOW_MS
+  const couponActive = price.coupon > 0 && couponMsLeft > 0 && couponMsLeft <= COUPON_WINDOW_MS
 
   const startCheckout = async (plan: BillingPlan) => {
     if (!session) return
@@ -107,8 +108,6 @@ export default function PlanOffer({ title, intro, cancelPath, refreshKey = 0, id
         <PlanCard title={tx.pMonthly} price={p.monthly} per={tx.perMonth} note={tx.pMonthlyNote}
           extra={couponActive ? <><span style={{ display: 'inline-block', padding: '4px 10px', borderRadius: 99, background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.4)', color: '#4ade80', fontWeight: 800, marginBottom: 6 }}>{tx.couponBadge(p)}</span><br /><strong style={{ color: '#4ade80' }}>{tx.couponLine(p)}</strong><br />{tx.couponLeft(Math.floor(couponMsLeft / 86400000), Math.floor((couponMsLeft % 86400000) / 3600000))}</> : undefined}
           btn={checkoutLoading === 'monthly' ? tx.opening : tx.chooseMonthly} disabled={!!checkoutLoading} onClick={() => couponActive ? setCouponModal(true) : void startCheckout('monthly')} />
-        <PlanCard title={tx.pAnnual} price={p.annual} per={tx.perMonth} note={tx.pAnnualNote} warn={tx.annualClause(p)}
-          btn={checkoutLoading === 'annual_commit' ? tx.opening : tx.chooseAnnual} disabled={!!checkoutLoading} onClick={() => startCheckout('annual_commit')} />
       </div>
 
       {couponModal && (

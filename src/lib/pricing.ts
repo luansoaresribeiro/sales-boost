@@ -1,4 +1,6 @@
-// Preços por tipo de negócio (decisão do dono 2026-10-11, docs/DECISIONS.md).
+// Preço do plano pago (dono, 30/11: "199 reais por mês"): preço único, mensal, sem fidelidade, igual para
+// imobiliária e corretor; sem cupom. As duas faixas continuam no tipo só para não mexer em quem as usa.
+// Antes (decisão do dono 2026-10-11): preços por tipo de negócio — substituído em 30/11 (docs/DECISIONS.md).
 // A faixa vem de business_types.plan_tier (pelo tipo escolhido no cadastro).
 // Os mesmos valores estão no Stripe (lookup_keys em create-checkout) — mudar
 // aqui sem mudar lá deixa a tela mentindo.
@@ -8,8 +10,8 @@ import { supabase } from './supabase'
 export type PlanTier = 'padrao' | 'corretor'
 
 export const PRICING: Record<PlanTier, { monthly: number; annual: number; coupon: number }> = {
-  padrao: { monthly: 2449, annual: 1449, coupon: 1000 }, // imobiliária
-  corretor: { monthly: 797, annual: 597, coupon: 200 },
+  padrao: { monthly: 199, annual: 199, coupon: 0 }, // imobiliária
+  corretor: { monthly: 199, annual: 199, coupon: 0 },
 }
 
 // R$2.449 (pt) / R$2,449 (en)
