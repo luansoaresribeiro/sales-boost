@@ -1,3 +1,4 @@
+import StudioHome from './StudioHome'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../contexts/LanguageContext'
@@ -9,14 +10,8 @@ import { mapStage, type LeadRow } from './marketingAi/salesReal'
 import type { LeadStageKey } from './marketingAi/salesDemo'
 import { MUTED, BORDER, D, SUPABASE_URL } from './marketingAi/shared'
 import { useStrategySummary } from './marketingAi/useStrategySummary'
-import HubBento from './marketingAi/HubBento'
-import CommercialFunnel from './marketingAi/CommercialFunnel'
-import { useCommercialFunnel } from './marketingAi/useCommercialFunnel'
-import ContentPipeline from './marketingAi/ContentPipeline'
-import { useContentPipeline } from './marketingAi/useContentPipeline'
 import { useDecisionKpis } from './marketingAi/useDecisionKpis'
 import { useFlowSummary } from './marketingAi/useFlowSummary'
-import { useAttention } from './marketingAi/useAttention'
 import { cardModels } from './marketingAi/HubAgentCards'
 import HubAgentLights from './marketingAi/HubAgentLights'
 import { MODULES, AGENT_ORDER } from './marketingAi/agentModules'
@@ -181,12 +176,9 @@ export default function MarketingAiHubPage() {
   const { summary: strategySummary, loading: strategyLoading, error: strategyError } = useStrategySummary(company?.id)
   const flow = useFlowSummary(company?.id)
   const { kpis: realKpis, loading: kpisLoading } = useDecisionKpis(company?.id)
-  const funnel = useCommercialFunnel(company?.id, !demoMode)
-  const production = useContentPipeline(company?.id, !demoMode)
   // Não chamar usePendencias() aqui: ele abre um canal realtime com nome fixo e o DashboardLayout já abre o mesmo —
   // a 2ª inscrição derruba a tela inteira ("cannot add postgres_changes callbacks after subscribe()", 2026-10-30).
   const decisionDemo = useMemo(() => (company && demoMode ? buildDecisionDemo(company.id) : null), [company, demoMode])
-  const attention = useAttention(company?.id, realKpis, kpisLoading, decisionDemo)
 
   if (!company || !demo) {
     return <div style={{ padding: '48px', color: MUTED, fontSize: '14px' }}>{t.loading}</div>
@@ -213,7 +205,7 @@ export default function MarketingAiHubPage() {
           <p style={{ color: MUTED, fontSize: '13px' }}>{t.sub}</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <button onClick={() => navigate('/dashboard/aprovacoes')}
+          <button onClick={() => navigate('/dashboard/settings')}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '8px 14px', background: CARD, border: `1px solid ${BORDER}`, borderRadius: '10px', cursor: 'pointer', fontFamily: D, color: MUTED, fontSize: '12px', fontWeight: 700 }}
             onMouseEnter={e => { e.currentTarget.style.color = ORANGE; e.currentTarget.style.borderColor = 'rgba(255,109,41,0.3)' }}
             onMouseLeave={e => { e.currentTarget.style.color = MUTED; e.currentTarget.style.borderColor = BORDER }}>
@@ -226,20 +218,9 @@ export default function MarketingAiHubPage() {
         </div>
       </div>
 
-      {/* Resultado comercial no topo (dono, 2026-11-12): visualizações → interessados → leads → visitas, e de onde veio. */}
-      {/* Etapa B (dono, 23/11): da produção ao resultado, cada número com a fonte; fora do modo demonstração. */}
-      {!demoMode && <ContentPipeline lang={lang} loading={production.loading || funnel.loading}
-        input={{ ...production.data, instagramConnected: !!company.instagram_user_id, leads: funnel.error ? null : funnel.data?.totals.leads ?? null, visits: funnel.error ? null : funnel.data?.totals.visits ?? null }} />}
-      <CommercialFunnel lang={lang} state={funnel} demo={demoMode} />
-
-      {/* Bento do topo (C.1, 2026-11-07): próxima ação, aprovações, 4 indicadores, mercado, oportunidades, direcionamento e
-          receita/ROAS/funil — mesmos hooks e números de antes (AttentionBlock/DecisionKpis seguem no código, sem uso aqui). A
-          receita soma o que já é real (leads → funil, Instagram, Meta Ads, insights_reports); sem peça real fica borrada — nunca 0 fingido. */}
-      <HubBento lang={lang} companyId={company.id} kpis={kpis} kpisLoading={kpisLoading} demo={demoMode} attention={attention} flow={flow}
-        strategyName={strategySummary?.name ?? (demoMode ? (lang === 'en' ? 'Example strategy' : 'Estratégia de exemplo') : null)}
-        strategyObjective={stratObjective} strategyLoading={!demoMode && strategyLoading} strategyError={!demoMode && strategyError} />
-      {/* Painel-resumo (receita/ROAS/funil agregado, DataVeil + GrowthCommandCenter) saiu do topo a pedido do dono em 2026-11-13:
-          o "Resultado comercial" acima mostra o funil com dado real. Os componentes continuam no código, sem uso aqui. */}
+      {/* Painel = Estúdio de vídeos (dono, 30/11 (7)): pauta da semana, vídeos do mês, nível/desconto e atalhos de geração.
+          Saíram do painel (código guardado): funil comercial, "da produção ao resultado" e o bento com aprovações. */}
+      <StudioHome companyId={company.id} />
 
       <div style={{ padding: '10px 32px 32px' }}>
         {/* Os 5 cartões dos agentes e a fábrica 3D moraram aqui até C.2 (2026-11-07); agora ficam na aba Agentes. Aqui só a linha
