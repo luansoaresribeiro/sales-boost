@@ -27,6 +27,7 @@
  * plataforma (ver auditoria do Executor). Isso vale mesmo quando o Hermes
  * decide "generate_content" — o resultado é sempre rascunho.
  */
+import { apifyTokenIfOn } from '../_shared/apifyOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { hasPaidAccess, requireFeatureAccess } from '../_shared/access.ts'
 import { runOpportunities } from '../_shared/opportunityRun.ts'
@@ -667,7 +668,7 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? anonKey
     const anthropicKey = Deno.env.get('ANTHROPIC_API_KEY')
-    const apifyToken = Deno.env.get('APIFY_TOKEN') ?? null
+    const apifyToken = (await apifyTokenIfOn()) || null // raspagem Apify desligada (dono, 30/11 (7))
     const replicateKey = Deno.env.get('REPLICATE_API_KEY') ?? null
     const cronSecretEnv = Deno.env.get('CRON_SECRET')
     // Mesma VPS externa do módulo Agentes (hermes-proxy) — Strategy Intelligence

@@ -12,6 +12,7 @@
  * Roda sozinho (cron semanal, `cron_secret`) além do refresh manual — o
  * cliente não precisa clicar em nada pra ideias novas aparecerem.
  */
+import { apifyOffResponse } from '../_shared/apifyOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { hasPaidAccess, requirePaidAccess } from '../_shared/access.ts'
 import { dropIgnoredTitles } from '../_shared/trendIgnore.ts'
@@ -218,6 +219,7 @@ Retorne APENAS um JSON array, sem texto antes ou depois:
 }
 
 Deno.serve(async (req) => {
+  { const apifyOff = await apifyOffResponse(req); if (apifyOff) return apifyOff } // raspagem Apify desligada (dono, 30/11 (7))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!

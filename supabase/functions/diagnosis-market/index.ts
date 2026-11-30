@@ -17,6 +17,7 @@
  * mensal MARKET_SCAN_MONTHLY_CAP. Sem APIFY_TOKEN → "indisponível", a página
  * mostra só a parte de sempre.
  */
+import { apifyTokenIfOn } from '../_shared/apifyOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { advanceMarket, feedCompany, initialMarket, marketHashtags, MARKET_SCAN_MONTHLY_CAP, type MarketData } from '../_shared/marketScan.ts'
 
@@ -102,7 +103,7 @@ Deno.serve(async (req) => {
     if (!diag) return json({ error: 'Diagnóstico não encontrado.' }, 404)
 
     let m = (diag.market_data ?? null) as MarketData | null
-    const token = (Deno.env.get('APIFY_TOKEN') ?? '').trim()
+    const token = await apifyTokenIfOn() // raspagem Apify desligada = indisponível (dono, 30/11 (7))
 
     if (!m) {
       if (Date.now() - Date.parse(diag.created_at) > FRESH_MS) return json(publicView(null))

@@ -1,3 +1,4 @@
+import { apifyOffResponse } from '../_shared/apifyOff.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { hasPaidAccess } from '../_shared/access.ts'
 
@@ -65,6 +66,7 @@ async function syncMentions(
 // já é coberta pelo apify-sync, que faz isso junto com todo o resto. Esta
 // função é só o gatilho automático (1x por semana por empresa, sem clique).
 Deno.serve(async (req) => {
+  { const apifyOff = await apifyOffResponse(req); if (apifyOff) return apifyOff } // raspagem Apify desligada (dono, 30/11 (7))
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   try {

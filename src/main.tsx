@@ -24,7 +24,6 @@ const ResetPasswordPage = lazyPage(() => import('./pages/auth/PasswordPages.tsx'
 const GscCallbackPage = lazyPage(() => import('./pages/auth/GscCallbackPage.tsx'))
 const GbpCallbackPage = lazyPage(() => import('./pages/auth/GbpCallbackPage.tsx'))
 const DashboardLayout = lazyPage(() => import('./pages/dashboard/DashboardLayout.tsx'))
-const ReportsPage = lazyPage(() => import('./pages/dashboard/ReportsPage.tsx'), 'dashboard')
 const DiagnosticsPage = lazyPage(() => import('./pages/dashboard/DiagnosticsPage.tsx'), 'dashboard')
 const InsightsPage = lazyPage(() => import('./pages/dashboard/InsightsPage.tsx'), 'dashboard')
 const SettingsPage = lazyPage(() => import('./pages/dashboard/SettingsPage.tsx'), 'dashboard')
@@ -39,7 +38,6 @@ const TrialSummaryPage = lazyPage(() => import('./pages/dashboard/TrialSummaryPa
 const AccessBlockedPage = lazyPage(() => import('./pages/dashboard/AccessBlockedPage.tsx'), 'dashboard')
 const MarketingAiSectionPage = lazyPage(() => import('./pages/dashboard/MarketingAiSectionPage.tsx'), 'dashboard')
 const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx'), 'dashboard')
-const ReportPage = lazyPage(() => import('./pages/dashboard/ReportPage.tsx'), 'dashboard')
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
 const CompanyDetailPage = lazyPage(() => import('./pages/owner/CompanyDetailPage.tsx'))
 const ProspectsPage = lazyPage(() => import('./pages/owner/ProspectsPage.tsx'))
@@ -68,12 +66,11 @@ const LoadRetry = ({ onRetry }: { onRetry: () => void }) => {
   )
 }
 
-// Página inicial do dashboard: cai no Marketing AI (agente principal). Se o
-// owner desligou o Marketing AI dessa empresa, cai em Relatórios (que inclui o histórico de atividades).
+// Página inicial do dashboard: cai no painel (Relatórios saiu em 30/11 (7)).
 function DashboardIndex() {
-  const { company, loading } = useCompany()
+  const { loading } = useCompany()
   if (loading) return <Spinner />
-  return <Navigate to={company?.marketing_ai_enabled === false ? '/dashboard/relatorios' : '/dashboard/marketing-ai'} replace />
+  return <Navigate to="/dashboard/marketing-ai" replace />
 }
 
 function ClientRoute({ children }: { children: React.ReactNode }) {
@@ -162,8 +159,9 @@ function RouterRoot() {
       >
         <Route index element={<DashboardIndex />} />
         {/* Relatórios (07/11): relatórios em destaque + histórico de atividades. A rota antiga redireciona. */}
-        <Route path="relatorios" element={<ReportsPage />} />
-        <Route path="atividades" element={<Navigate to="/dashboard/relatorios" replace />} />
+        {/* Relatórios fora (dono, 30/11 (7)): as rotas antigas levam ao painel; os dados ficam guardados. */}
+        <Route path="relatorios" element={<Navigate to="/dashboard/marketing-ai" replace />} />
+        <Route path="atividades" element={<Navigate to="/dashboard/marketing-ai" replace />} />
         <Route path="diagnostico" element={<DiagnosticsPage />} />
         <Route path="insights" element={<InsightsPage />} />
         <Route path="integrations" element={<Navigate to="/dashboard/marketing-ai/conexoes" replace />} />
@@ -186,7 +184,7 @@ function RouterRoot() {
         <Route path="opportunities" element={<GrowthOpportunitiesPage />} />
         <Route path="concorrentes" element={<Navigate to="/dashboard/marketing-ai/dados" replace />} />
         <Route path="aprovacoes" element={<ApprovalsPage />} />
-        <Route path="relatorio" element={<ReportPage />} />
+        <Route path="relatorio" element={<Navigate to="/dashboard/marketing-ai" replace />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
 
