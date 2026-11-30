@@ -45,8 +45,14 @@
 | Testes na A3 | **A3 é conta de teste** (28/11), junto com a Teste Zero e a Tespon: backup antes de cada teste; nada é apagado (no máximo arquivado); peça de teste nasce arquivada (a A3 não vê nem publica); nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo avisado antes, dentro das verbas. Teste que estraga dado continua só na Teste Zero. | [28/11](#2026-11-28--a3-vira-conta-de-teste-e-hermes-daily-scan-desligado) |
 | Evolução da plataforma | Auditoria das 7 áreas entregue em 22/11, **execução só com o OK do dono**; 2 posts/dia **não agora** (tem custo); verba de teste US$ 5. | [22/11 (2)](#2026-11-22-2--evolução-inteligente-da-plataforma-auditoria-primeiro-2-postsdia-não-agora) |
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
-| Respostas ao dono | **Curtas e objetivas** (~8 linhas): feito · em andamento · **Falta de você** (sempre no fim). Detalhe técnico fica no PR. Substitui o tamanho do relatório de 13/11 (~15 linhas). | [23/11 (3)](#2026-11-23-3--respostas-curtas-sempre-com-o-que-falta-do-dono) |
+| Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-11-29 — Respostas em linguagem de negócio
+- **Dono:** "preciso que você use uma linguagem um pouco mais de negócios, um pouco mais clara comigo, não uma linguagem tão técnica… A parte técnica eu confio em você… quando você me dá os resumos, eu preciso entender o que foi feito, o que foi mudado, o que foi melhorado."
+- **Regra:** os resumos ao dono falam do **efeito no negócio** (o que o cliente ganha, que risco saiu, quanto custa), não do código. Sem nome de arquivo, tabela, função, status técnico ou sigla sem explicação. A prova vem em 1 linha simples ("testado na conta de teste: funcionou"). O detalhe técnico continua no PR.
+- **Motivo:** o dono precisa decidir com eficiência; o técnico fica com o agente.
+- **Atualiza** a de 23/11 (3) (respostas curtas): o tamanho e o "Falta de você" continuam.
 
 ## 2026-11-28 — A3 vira conta de teste e hermes-daily-scan desligado
 - **Palavras do dono:** "precisamos a partir de agora usar a conta A3 como conta de teste.. com a garantia de não perder o
