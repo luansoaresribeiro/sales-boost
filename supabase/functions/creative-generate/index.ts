@@ -1953,7 +1953,8 @@ Deno.serve(async (req) => {
       const candidates = ((stratRows ?? []) as { company_id: string; content_plan: ContentPlan | null }[])
         .filter(r => !off.has(r.company_id) && (r.content_plan?.weekly_mix?.length ?? 0) > 0).map(r => r.company_id)
       if (candidates.length) {
-        const { data: paidRows } = await admin.from('companies').select('id').in('id', candidates).or('stripe_subscription_id.not.is.null,manual_access.eq.true')
+        // auto_strategy=false = conta com o automático desligado (dono, 30/11: contas de teste sem custo em segundo plano).
+        const { data: paidRows } = await admin.from('companies').select('id').in('id', candidates).eq('auto_strategy', true).or('stripe_subscription_id.not.is.null,manual_access.eq.true')
         for (const r of (paidRows ?? []) as { id: string }[]) ids.add(r.id)
       }
       const configs = [...ids].map(company_id => ({ company_id }))
