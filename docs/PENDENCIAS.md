@@ -132,7 +132,7 @@
 
 | ID | Item | Resp. | Prior. | Depende de | Pronto quando | Status |
 |---|---|---|---|---|---|---|
-| E0 | Liberar o Tim Reyes (Boynton Beach, FL) | Agente | P0 | — | `manual_access=true`, `language='en'`, `auto_strategy=false` (SQL) | ✅ 17/11 (SQL): liberado; em 17/11 à noite, já na ficha dos EUA (`business_type` "Realtor (EUA)" → `imoveis_us`, `language=en`, `auto_strategy=true`) |
+| E0 | Liberar o Tim Reyes (Boynton Beach, FL) | Agente | P0 | — | `manual_access=true`, `language='en'`, `auto_strategy=false` (SQL) | ✅ 17/11 (SQL): liberado (30/11: o dono decidiu manter); em 17/11 à noite, já na ficha dos EUA (`business_type` "Realtor (EUA)" → `imoveis_us`, `language=en`, `auto_strategy=true`) |
 | E1 | **Ficha dos EUA** (`imoveis_us`): textos e perguntas em inglês; licença estadual do corretor no lugar do CRECI; frases proibidas de Fair Housing; fontes de notícias dos EUA; a ficha é escolhida pela cidade/país do cadastro, e não só pelo tipo de negócio | Agente | P0 | plano aprovado pelo dono | O Tim gera 1 post em inglês sobre o mercado dele, sem CRECI nem conteúdo do Rio; depois disso, religar os agendamentos dele | ✅ 17/11: ficha `imoveis_us` aplicada (#185 + #186). **Prova:** a Teste Zero foi posta nos EUA só durante o teste e gerou o post `ea685bd8`, com legenda em inglês, "$3,000,000", slides "Bedrooms / Price / The details", sem CRECI e nota 92. Depois a conta voltou para o Rio e o post foi arquivado. Fica para depois: perguntas do cadastro próprias dos EUA e escolha da ficha pelo país |
 | E2 | Revisão jurídica dos EUA (Fair Housing, licença, divulgação) | Dono | P1 | — | Parecer registrado no DECISIONS | ⏳ risco aceito em 17/11, sem prazo |
 

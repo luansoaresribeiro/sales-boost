@@ -48,6 +48,13 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-11-30 (3) — Tim Reyes mantido, Ana Souza bloqueada
+
+- Dono, ao responder a revisão semanal: Tim Reyes "manter"; Ana Souza "bloquear".
+- **Tim Reyes:** segue liberado (`manual_access=true`), na ficha dos EUA, com o automático ligado.
+- **Ana Souza:** bloqueada em 30/11 (`access_blocked_at`, motivo "Bloqueado a pedido do dono (30/11)", registro em `access_audit_log`) e com o automático desligado (`auto_strategy=false`), para não gerar custo em segundo plano. Nada foi apagado. Desfazer: botão "Liberar" na ficha da empresa no Owner.
+- O preço dos serviços adicionais (N4) chega depois que o dono reconectar o Stripe.
+
 ## 2026-11-30 (2) — Contas de teste com o automático desligado
 - **Dono:** "estou pensando em bloquear todas as outras (pois eram de teste) e deixar só a A3, se elas ficam ativas elas rodam e tem custo em segundo plano". Escolheu a opção 1: **desligar só o automático** da Tespon e da Teste Zero, sem bloquear.
 - **Feito:** `auto_strategy=false` nas duas, o que para notícias, oportunidades e estratégia automáticas. Os posts da semana passam a respeitar a mesma chave. As contas continuam abertas para teste manual.
