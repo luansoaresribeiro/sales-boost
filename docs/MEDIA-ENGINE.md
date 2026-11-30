@@ -5,7 +5,10 @@
 >   - Tour virtual contínuo (menu Tour virtual, caminhada Kling entre fotos reais, conferência de ligação v4). Cobre só parte do imóvel: 8 de 22 ambientes na Tespon.
 >   - Estúdio de vídeo no GitHub Actions desde 23/11 (acabamento 9:16 + encerramento, rodada a cada 10 min, modo fila `studio_queue`). A VPS foi desligada (servidor `revoked`, nada apagado).
 >   - Mobiliar uma foto (`virtual-staging`).
-> - **Só especificado:** mobiliamento em vídeo, tour do imóvel inteiro (Frente 1) e motor próprio de vídeo (Frente 2). Ver
+> - **Mobiliamento em vídeo (30/11, código pronto, sem prova):** vídeo curto "vazio → mobiliado" com câmera parada, do
+>   primeiro quadro = foto real ao último = foto mobiliada aprovada pela conferência de arquitetura (`virtual-staging`, ação `video`).
+>   Espera a recarga do Higgsfield para o 1º teste.
+> - **Só especificado:** tour do imóvel inteiro (Frente 1) e motor próprio de vídeo (Frente 2). Ver
 >   [PLANO-TOUR-COMPLETO.md](PLANO-TOUR-COMPLETO.md).
 > - **Fora do modelo** (13/11): criativo para anúncio pago. A parte "(2) Criativos de anúncio" abaixo fica como histórico.
 > - O aviso "Nada disto está implementado ainda", logo abaixo, é de antes de out/2026 e fica como registro.
