@@ -28,7 +28,7 @@
  * decide "generate_content" — o resultado é sempre rascunho.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { hasPaidAccess, requirePaidAccess } from '../_shared/access.ts'
+import { hasPaidAccess, requireFeatureAccess } from '../_shared/access.ts'
 import { runOpportunities } from '../_shared/opportunityRun.ts'
 import { approveOpportunityPlan, decideOpportunity } from '../_shared/opportunityPlanRun.ts'
 import { cronOpportunities, runInBackground } from '../_shared/opportunityCron.ts'
@@ -734,7 +734,8 @@ Deno.serve(async (req) => {
 
     const { data: company } = await admin.from('companies').select('id, business_name, business_type, city, instagram_url, goal').eq('user_id', user.id).maybeSingle()
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
-    const noPlan = await requirePaidAccess(admin, company.id)
+    // Três níveis (30/11): achar oportunidades é do grátis; o resto do Marketing AI exige o plano pago.
+    const noPlan = await requireFeatureAccess(admin, company.id, body.action === 'run_opportunities' ? 'opportunities' : 'other')
     if (noPlan) return noPlan
 
     const action = body.action as string

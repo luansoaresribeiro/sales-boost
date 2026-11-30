@@ -5,7 +5,7 @@
 // interruptor geral hermes_config.auto_strategy_enabled + hasPaidAccess + ficha com market_intel e opportunity_fields.location.
 // O interruptor "tavily" de insight_sources é checado dentro de collectMarketNews. Até 2 empresas COM trabalho por chamada e
 // nenhuma coleta nova depois de 40 s (responde em segundo plano; a chamada do agendamento é curta).
-import { hasPaidAccess } from './access.ts'
+import { hasFeatureAccess } from './access.ts'
 import { collectMarketNews, type NewsOpts, type NewsResult } from './marketNewsRun.ts'
 import { parseIntelConfig } from './marketIntel.ts'
 import { recordRun, reclassifySignals, sameAsLastReclassify, type ReclassifyResult } from './marketIntelRuns.ts'
@@ -34,7 +34,7 @@ export async function cronMarketIntel(
   for (const c of (companies ?? []) as { id: string; vertical_key: string | null; language: string | null; city?: string | null }[]) {
     if (worked >= MI_COMPANIES_PER_CALL || !windowOpen()) break
     try {
-      if (!(await hasPaidAccess(admin, c.id))) continue // conta vitrine: cron não gasta
+      if (!(await hasFeatureAccess(admin, c.id, 'market_intel'))) continue // três níveis (30/11): inteligência é do grátis
       const { data: pb } = await admin.from('vertical_playbooks').select('config').eq('key', c.vertical_key ?? '').eq('enabled', true).maybeSingle()
       const pbCfg = pb?.config as { opportunity_fields?: { location?: string }; market_intel?: unknown } | null
       if (!pbCfg?.opportunity_fields?.location || !pbCfg.market_intel) continue // setor sem o motor / sem coleta

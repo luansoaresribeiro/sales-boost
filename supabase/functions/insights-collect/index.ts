@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { hasPaidAccess } from '../_shared/access.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -126,6 +127,7 @@ Deno.serve(async (req) => {
       const { data: companies } = await admin.from('companies').select(FIELDS).eq('active', true)
       let processed = 0, inserted = 0
       for (const c of (companies ?? []) as Company[]) {
+        if (!(await hasPaidAccess(admin, c.id))) continue // três níveis (30/11): análise extra é do plano pago
         try { const r = await collectForCompany(admin, c, env, force); processed++; inserted += r.inserted } catch (e) { console.error('insights-collect', c.id, e) }
       }
       return json({ ok: true, cron: true, processed, inserted })

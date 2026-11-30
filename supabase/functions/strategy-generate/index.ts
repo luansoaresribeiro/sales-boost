@@ -66,7 +66,7 @@ import { answerContextBlock } from '../_shared/answerContext.ts'
 import { fetchLearning, learningPromptBlock, learningHighlights } from '../_shared/learning.ts'
 import { logAiCost, anthropicCostUsd, breakdownOf, cachedContent, totalTokens, type Usage } from '../_shared/aiCost.ts'
 import { cleanBudgetText, fetchContentRules, fetchFormatCatalog, formatCatalogBlock, sanitizeContentPlan, type ContentPlan } from '../_shared/formatCatalog.ts'
-import { hasPaidAccess, requirePaidAccess } from '../_shared/access.ts'
+import { hasFeatureAccess, requireFeatureAccess } from '../_shared/access.ts'
 import { setupMissing } from '../_shared/setupReady.ts'
 import { parseSSConfig, type SSConfig } from '../_shared/socialSelling.ts'
 import { approvePatch, discardPatch, finishPlan, isPendingProposal, proposalOf, refreshPatch, repeatsDiscarded, type ProposalMeta } from '../_shared/strategyLock.ts'
@@ -1066,7 +1066,7 @@ Deno.serve(async (req) => {
 
       for (const c of (companies ?? [])) {
         if (dispatched >= ROUND_LIMIT) break
-        if (!(await hasPaidAccess(admin, c.id as string))) continue // conta vitrine: cron não gasta IA
+        if (!(await hasFeatureAccess(admin, c.id as string, 'strategy'))) continue // três níveis (30/11): estratégia é do grátis
         const { data: activeStrategy } = await admin.from('marketing_ai_strategies')
           .select('id, last_reanalyzed_at, last_refreshed_at')
           .eq('company_id', c.id).eq('kind', 'main').eq('status', 'active').maybeSingle()
@@ -1133,7 +1133,7 @@ Deno.serve(async (req) => {
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
     // Só as ações que gastam IA, e só no caminho do usuário (cron já filtrado no despachante).
     if (!isCron && ['generate', 'reanalyze', 'refresh'].includes(action)) {
-      const noPlan = await requirePaidAccess(admin, company.id)
+      const noPlan = await requireFeatureAccess(admin, company.id, 'strategy')
       if (noPlan) return noPlan
     }
     if (['generate', 'reanalyze', 'refresh'].includes(action)) {

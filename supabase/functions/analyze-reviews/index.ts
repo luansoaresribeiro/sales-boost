@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { hasPaidAccess } from '../_shared/access.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -119,6 +120,7 @@ Deno.serve(async (req) => {
       const { data: companies } = await supabase.from('companies').select('id').eq('active', true)
       let totalAnalyzed = 0, totalPending = 0
       for (const c of companies ?? []) {
+        if (!(await hasPaidAccess(supabase, c.id as string))) continue // três níveis (30/11): análise extra é do plano pago
         try {
           const r = await analyzeForCompany(supabase, c.id, anthropicKey)
           totalAnalyzed += r.analyzed

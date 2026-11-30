@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { hasPaidAccess, requirePaidAccess } from '../_shared/access.ts'
+import { hasFeatureAccess, requireFeatureAccess } from '../_shared/access.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -279,7 +279,7 @@ Deno.serve(async (req) => {
       let total = 0
       for (const company of companies ?? []) {
         try {
-          if (!(await hasPaidAccess(admin, company.id as string))) continue // conta vitrine: cron não roda
+          if (!(await hasFeatureAccess(admin, company.id as string, 'opportunities'))) continue // três níveis (30/11): grátis
           const newOpportunities = await detectForCompany(company as Company, admin)
           total += newOpportunities.length
           // Only sends when something genuinely new shows up — a daily message
@@ -309,7 +309,7 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (!company) return json({ error: 'Empresa não encontrada.' }, 404)
-    const noPlan = await requirePaidAccess(admin, company.id)
+    const noPlan = await requireFeatureAccess(admin, company.id, 'opportunities')
     if (noPlan) return noPlan
 
     const newOpportunities = await detectForCompany(company as Company, admin)

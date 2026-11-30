@@ -58,6 +58,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'start') {
+      // O kit grátis terminou em 17/10 (trial-video KIT_ENDED); chamada direta não começa mais um kit pago.
+      if (!tour) return json({ error: 'O presente do diagnóstico terminou.' }, 410)
       if (tour) return json({ status: 'started' })
       if (age > START_MS) return json({ error: 'Este diagnóstico é antigo.' }, 410)
       // A(s) foto(s) têm que estar lá (e não podem ser enormes).
