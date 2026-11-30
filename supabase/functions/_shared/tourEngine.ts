@@ -98,7 +98,7 @@ export async function submitClip(headers: Record<string, string>, prompt: string
   return out.request_id
 }
 
-async function clipStatus(headers: Record<string, string>, jobRef: string): Promise<{ status: string; url: string | null; error?: string } | null> {
+export async function clipStatus(headers: Record<string, string>, jobRef: string): Promise<{ status: string; url: string | null; error?: string } | null> {
   const res = await fetch(`${HF_BASE}/requests/${encodeURIComponent(jobRef)}/status`, { headers, signal: AbortSignal.timeout(20_000) })
   if (!res.ok) { console.log('[tour] status http', res.status); return null }
   const d = await res.json() as { status?: string; video?: { url?: string }; error?: unknown; detail?: unknown }

@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { useLang } from '../../contexts/LanguageContext'
 import { CARD, MUTED, BORDER } from './marketingAi/shared'
 
-interface Examples { tour?: { video_url?: string; poster?: string } | null; staging?: { before?: string; after?: string } | null }
+interface Examples { tour?: { video_url?: string; poster?: string } | null; staging?: { before?: string; after?: string; video_url?: string; poster?: string } | null }
 
 const TX = {
   pt: {
@@ -58,7 +58,10 @@ export default function TourExamples({ verticalKey }: { verticalKey: string | nu
         </div>
         <div style={card}>
           <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '8px' }}>{tx.staging}</div>
-          {ex.staging?.before && ex.staging?.after ? (
+          {/* Vídeo "vazio → mobiliado" (dono, 30/11): quando a ficha tiver, ele vem antes do par de fotos. */}
+          {ex.staging?.video_url
+            ? <video src={ex.staging.video_url} poster={ex.staging.poster} controls muted playsInline preload="none" style={media} />
+            : ex.staging?.before && ex.staging?.after ? (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
               {[[ex.staging.before, tx.before], [ex.staging.after, tx.after]].map(([src, label]) => (
                 <figure key={label} style={{ margin: 0 }}>

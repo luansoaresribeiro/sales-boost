@@ -20,6 +20,8 @@ const TX = {
     before: 'Antes (real)', after: 'Depois (virtual)', use: '✅ Usar no imóvel', discard: 'Descartar', saving: 'Salvando...',
     note: 'Custa por foto (conta no limite do mês). A foto real nunca é trocada: a mobiliada fica separada e todo post que usar ela avisa na legenda que os móveis são ilustrativos.',
     staged: 'Mobiliadas (virtual)', remove: 'Remover', close: 'Fechar', planRequired: 'Disponível no plano.',
+    video: '🎬 Fazer o vídeo: vazio → mobiliado', videoWorking: 'Fazendo o vídeo... (leva 2–4 minutos)', videoFailed: 'O vídeo não saiu desta vez.',
+    videoNote: 'Câmera parada: começa na foto real e termina na foto mobiliada aprovada. Confira antes de usar.',
   },
   en: {
     open: '🛋️ Furnish an empty room', pick: 'Pick the real photo of the empty room:', style: 'Style:',
@@ -28,6 +30,8 @@ const TX = {
     before: 'Before (real)', after: 'After (virtual)', use: '✅ Use on the listing', discard: 'Discard', saving: 'Saving...',
     note: 'Paid per photo (counts toward the monthly limit). The real photo is never replaced: the furnished one is kept apart and every post that uses it says in the caption that the furniture is illustrative.',
     staged: 'Furnished (virtual)', remove: 'Remove', close: 'Close', planRequired: 'Available on the plan.',
+    video: '🎬 Make the video: empty → furnished', videoWorking: 'Making the video... (takes 2–4 minutes)', videoFailed: 'The video did not come out this time.',
+    videoNote: 'Static camera: starts on the real photo and ends on the approved furnished photo. Check it before using.',
   },
 } as const
 
@@ -50,6 +54,9 @@ export default function VirtualStaging({ itemId, companyId, verticalKey, photos,
   const [result, setResult] = useState<{ blob: Blob; preview: string } | null>(null)
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
+  // Vídeo "vazio → mobiliado" (dono, 30/11): do pedido já aprovado (doneId).
+  const [doneId, setDoneId] = useState<string | null>(null)
+  const [video, setVideo] = useState<{ status: string; url?: string | null } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -77,7 +84,7 @@ export default function VirtualStaging({ itemId, companyId, verticalKey, photos,
           const res = await call({ action: 'result', id: jobId })
           if (!res.ok) throw new Error()
           const blob = await processImageTo4x5(new File([await res.blob()], 'mobiliada.png'))
-          if (alive) { setResult({ blob, preview: URL.createObjectURL(blob) }); setJobId(null) }
+          if (alive) { setResult({ blob, preview: URL.createObjectURL(blob) }); setDoneId(jobId); setVideo(null); setJobId(null) }
           return
         }
         if (r.status === 'failed') { setErr(r.rejected?.length ? tx.rejected(r.rejected.join('; ')) : tx.failed); setJobId(null); return }
@@ -88,6 +95,27 @@ export default function VirtualStaging({ itemId, companyId, verticalKey, photos,
     return () => { alive = false; clearTimeout(timer) }
   }, [jobId]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!doneId || video?.status !== 'processing') return
+    let alive = true
+    const timer = setTimeout(async () => {
+      try {
+        const r = await (await call({ action: 'video_status', id: doneId })).json() as { video_status?: string; video_url?: string | null }
+        if (alive) setVideo({ status: r.video_status ?? 'processing', url: r.video_url })
+      } catch { if (alive) setVideo({ status: 'processing' }) }
+    }, 8000)
+    return () => { alive = false; clearTimeout(timer) }
+  }, [doneId, video]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const makeVideo = async () => {
+    if (!doneId) return
+    setErr('')
+    const res = await call({ action: 'video', id: doneId })
+    const r = await res.json().catch(() => ({})) as { video_status?: string; video_url?: string | null; error?: string }
+    if (!res.ok) { setErr(r.error ?? tx.videoFailed); return }
+    setVideo({ status: r.video_status ?? 'processing', url: r.video_url })
+  }
+
   if (!styles.length || !photos.length) return null
 
   const start = async () => {
@@ -95,7 +123,7 @@ export default function VirtualStaging({ itemId, companyId, verticalKey, photos,
     setErr(''); setResult(null)
     const res = await call({ action: 'start', item_id: itemId, photo_url: photo, style })
     const r = await res.json().catch(() => ({})) as { id?: string; error?: string; code?: string }
-    if (res.status === 402 || r.code === 'plan_required') { setErr(tx.planRequired); return }
+    if (r.code === 'plan_required') { setErr(tx.planRequired); return }
     if (!res.ok || !r.id) { setErr(r.error ?? tx.failed); return }
     setJobId(r.id)
   }
@@ -168,6 +196,16 @@ export default function VirtualStaging({ itemId, companyId, verticalKey, photos,
                 <button onClick={use} disabled={saving} style={{ flex: 1, padding: '6px', background: ORANGE, color: '#000', border: 'none', borderRadius: '6px', fontWeight: 700, fontSize: '10.5px', cursor: 'pointer', fontFamily: D }}>{saving ? tx.saving : tx.use}</button>
                 <button onClick={() => setResult(null)} disabled={saving} style={{ padding: '6px 8px', background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, borderRadius: '6px', fontSize: '10.5px', cursor: 'pointer', fontFamily: D }}>{tx.discard}</button>
               </div>
+              {doneId && (
+                <div style={{ marginTop: '8px' }}>
+                  {video?.status === 'completed' && video.url
+                    ? <video src={video.url} controls muted playsInline style={{ width: '100%', borderRadius: '6px', background: '#000' }} />
+                    : <button onClick={makeVideo} disabled={video?.status === 'processing'} style={{ width: '100%', padding: '6px', background: 'transparent', border: `1px solid ${PURPLE}`, color: PURPLE, borderRadius: '6px', fontWeight: 700, fontSize: '10.5px', cursor: video?.status === 'processing' ? 'wait' : 'pointer', fontFamily: D }}>
+                        {video?.status === 'processing' ? tx.videoWorking : video?.status === 'failed' ? `${tx.videoFailed} ${tx.video}` : tx.video}
+                      </button>}
+                  <div style={{ fontSize: '9.5px', color: MUTED, marginTop: '4px', lineHeight: 1.45 }}>{tx.videoNote}</div>
+                </div>
+              )}
             </div>
           ) : (
             <button onClick={start} disabled={!photo || !!jobId} style={{ width: '100%', padding: '6px', background: photo && !jobId ? 'rgba(167,139,250,0.15)' : 'transparent', border: `1px solid ${PURPLE}`, color: PURPLE, borderRadius: '6px', fontWeight: 700, fontSize: '10.5px', cursor: photo && !jobId ? 'pointer' : 'default', fontFamily: D }}>
