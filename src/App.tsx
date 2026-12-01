@@ -6,6 +6,9 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { t, type Lang } from './i18n'
 import { useLang } from './contexts/LanguageContext'
 import logo from './assets/logo.png'
+import HeroPhone from './landing/HeroPhone'
+import StudioLaptop from './landing/StudioLaptop'
+import PricingSection from './landing/PricingSection'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
@@ -133,51 +136,6 @@ function Navbar({ lang, setLang, onDiagClick }: { lang: Lang; setLang: (l: Lang)
 ══════════════════════════════════════════════════ */
 const HERO_DARK = '#240A02'
 
-function HeroPhone({ tx }: { tx: (typeof t)['pt']['hero'] }) {
-  return (
-    <div className="relative">
-      <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '380px', maxWidth: '120vw', height: '480px', background: 'radial-gradient(ellipse,rgba(175,60,0,0.55) 0%,rgba(210,95,0,0.28) 45%,transparent 72%)', pointerEvents: 'none', zIndex: -1 }} />
-      <div style={{ width: '234px', height: '468px', borderRadius: '50px', background: '#100600', border: '2.5px solid rgba(255,255,255,0.1)', boxShadow: '0 50px 120px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.07)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: '3px', borderRadius: '47px', background: BG, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '12px', marginBottom: '8px' }}>
-            <div style={{ width: '76px', height: '20px', borderRadius: '12px', background: '#100600' }} />
-          </div>
-          <div style={{ padding: '0 20px 10px' }}>
-            <div style={{ fontSize: '8px', color: 'rgba(255,255,255,0.27)', letterSpacing: '0.13em', textTransform: 'uppercase' }}>{tx.month}</div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'white', marginTop: '2px' }}>{tx.reportTitle}</div>
-          </div>
-          <div style={{ margin: '0 16px 12px', padding: '12px 14px', borderRadius: '14px', background: 'rgba(255,109,41,0.1)', border: '1px solid rgba(255,109,41,0.2)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <div style={{ fontSize: '8px', color: 'rgba(255,109,41,0.6)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '4px' }}>{tx.scoreLabel}</div>
-                <div style={{ fontFamily: D, fontSize: '2.5rem', fontWeight: 900, color: ORANGE, lineHeight: 1 }}>87</div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.4)' }}>↑ +12 pts</div>
-                <div style={{ fontSize: '8px', color: 'rgba(255,255,255,0.22)', marginTop: '2px' }}>{tx.vsPrev}</div>
-              </div>
-            </div>
-            <div style={{ marginTop: '8px', height: '3px', borderRadius: '99px', background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
-              <div style={{ width: '87%', height: '100%', borderRadius: '99px', background: `linear-gradient(90deg,${ORANGE},#FFB05A)` }} />
-            </div>
-          </div>
-          {tx.reportItems.map((item, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 20px', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-              <span style={{ fontSize: '11px', flexShrink: 0 }}>{item.icon}</span>
-              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)' }}>{item.text}</span>
-            </div>
-          ))}
-          <div style={{ padding: '12px 16px 0' }}>
-            <div style={{ padding: '9px', borderRadius: '11px', background: 'rgba(255,109,41,0.1)', border: '1px solid rgba(255,109,41,0.22)', textAlign: 'center' }}>
-              <span style={{ fontSize: '9px', fontWeight: 700, color: ORANGE }}>{tx.reportCta}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function HeroInfo({ label, value }: { label: string; value: string }) {
   return (
     <div className="hero-meta">
@@ -228,9 +186,9 @@ function HeroSection({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => voi
           <div className="order-1 lg:order-none">
             <div className="hero-kicker" style={{ fontSize: '13px', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', fontWeight: 500 }}>{tx.kicker}</div>
             <h1 className="mt-5" style={{ fontFamily: D, letterSpacing: '-0.035em', lineHeight: 0.92 }}>
-              <span className="hero-line block" style={{ fontSize: 'clamp(1.75rem,2.6vw,3.1rem)', fontWeight: 800, color: '#FFEFE2', marginBottom: '0.3em' }}>{tx.headlineLight}</span>
+              <span className="hero-line block" style={{ fontSize: 'clamp(1.15rem,1.7vw,1.9rem)', fontWeight: 700, color: '#FFEFE2', marginBottom: '0.45em', letterSpacing: '-0.01em' }}>{tx.headlineLight}</span>
               {tx.headline.map((line, i) => (
-                <span key={i} className="hero-line block" style={{ fontSize: 'clamp(3.1rem,4.9vw,6rem)', fontWeight: 800, color: HERO_DARK }}>{line}</span>
+                <span key={i} className="hero-line block" style={{ fontSize: 'clamp(2.5rem,4.9vw,6rem)', fontWeight: 800, color: HERO_DARK }}>{line}</span>
               ))}
             </h1>
             <p className="hero-desc mt-6 max-w-[34rem]" style={{ fontSize: 'clamp(1rem,1.15vw,1.2rem)', lineHeight: 1.55, color: 'rgba(255,255,255,0.95)' }}>{tx.lead}</p>
@@ -240,9 +198,7 @@ function HeroSection({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => voi
           </div>
 
           <div className="order-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:order-none lg:mt-auto lg:grid-cols-1 lg:gap-y-7">
-            <HeroInfo label={tx.project[0]} value={tx.project[1]} />
-            <HeroInfo label={tx.typeLabel} value={tx.typeValue} />
-            <HeroInfo label={tx.location} value={`${tx.date}, ${tx.year}`} />
+            {tx.meta.map(([l, v]) => <HeroInfo key={l} label={l} value={v} />)}
           </div>
         </div>
 
@@ -483,25 +439,6 @@ function HowItWorksSection({ lang }: { lang: Lang }) {
 /* ══════════════════════════════════════════════════
    SHOWCASE  — laptop slides from right + parallax
 ══════════════════════════════════════════════════ */
-const MOCK = {
-  pt: {
-    menu: ['Painel', 'Estúdio', 'Inteligência', 'Imóveis', 'Nível'],
-    score: 'Resumo da semana · exemplo', lang: 'PT ▾', login: 'Entrar', vsPrev: 'Growth Score: nota de 0 a 100 do diagnóstico grátis', watermark: 'ESTÚDIO',
-    tags: ['Mercado', 'Pauta da semana', 'Tour virtual', 'Mobiliado'],
-    items: [['Apto. Leblon', 'tour pronto para baixar', '#4ade80'], ['Casa Barra da Tijuca', 'mobiliado em produção', '#FFB05A'], ['Cobertura Ipanema', 'falta foto da varanda', '#f87171']],
-    card1: ['Sinal do mercado', 'Lançamento no bairro', 'com fonte e data'], card2: ['Pauta de vendas', 'Fazer o tour do Apto. Leblon', 'motivo: lançamento no bairro'],
-    stamp: 'Exemplo ilustrativo',
-  },
-  en: {
-    menu: ['Dashboard', 'Studio', 'Intelligence', 'Listings', 'Level'],
-    score: 'Weekly summary · example', lang: 'EN ▾', login: 'Sign in', vsPrev: 'Growth Score: the 0–100 score from the free diagnosis', watermark: 'STUDIO',
-    tags: ['Market', 'Weekly agenda', 'Virtual tour', 'Furnished'],
-    items: [['Leblon apartment', 'tour ready to download', '#4ade80'], ['Barra da Tijuca house', 'furnishing in production', '#FFB05A'], ['Ipanema penthouse', 'balcony photo missing', '#f87171']],
-    card1: ['Market signal', 'New launch in the neighborhood', 'with source and date'], card2: ['Sales agenda', 'Make the Leblon apartment tour', 'reason: new launch nearby'],
-    stamp: 'Illustrative example',
-  },
-} as const
-
 const FOOTER_TX = {
   pt: { menu: 'Menu', start: 'Começar', privacy: 'Política de Privacidade', terms: 'Termos de Uso' },
   en: { menu: 'Menu', start: 'Get started', privacy: 'Privacy Policy', terms: 'Terms of Use' },
@@ -509,7 +446,6 @@ const FOOTER_TX = {
 
 function ShowcaseSection({ lang }: { lang: Lang }) {
   const tx = t[lang].showcase
-  const mk = MOCK[lang]
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -547,77 +483,7 @@ function ShowcaseSection({ lang }: { lang: Lang }) {
         </div>
 
         <div className="laptop-wrapper mx-auto mb-14" style={{ maxWidth: '860px', perspective: '1400px' }}>
-          <div style={{ transform: 'rotateX(3.5deg)', transformOrigin: 'bottom center' }}>
-            <div style={{ background: 'linear-gradient(180deg,#232325 0%,#2C2C2E 100%)', borderRadius: '14px 14px 0 0', border: '1px solid rgba(255,255,255,0.09)', borderBottom: 'none', padding: '10px 10px 0', boxShadow: '0 -8px 60px rgba(0,0,0,0.7), 0 0 100px rgba(255,109,41,0.12)' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '7px' }}>
-                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#0A0A0A', boxShadow: '0 0 0 1.5px rgba(255,255,255,0.1), inset 0 0 3px rgba(100,200,255,0.15)' }} />
-              </div>
-              <div style={{ borderRadius: '7px', overflow: 'hidden', height: '500px', display: 'flex', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.5)' }}>
-                <div style={{ width: '200px', flexShrink: 0, background: '#0D0D0F', borderRight: '1px solid rgba(255,255,255,0.05)', padding: '22px 14px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '26px' }}>
-                    <div style={{ width: '28px', height: '28px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
-                      <img src={logo} alt="Sales Boost" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
-                    <span style={{ fontWeight: 700, color: 'white', fontSize: '12px' }}>SalesBoost</span>
-                  </div>
-                  {mk.menu.map((item, i) => (
-                    <div key={item} style={{ padding: '8px 12px', borderRadius: '8px', fontSize: '11px', color: i === 0 ? ORANGE : 'rgba(255,255,255,0.4)', background: i === 0 ? 'rgba(255,109,41,0.1)' : 'transparent', fontWeight: i === 0 ? 600 : 400 }}>{item}</div>
-                  ))}
-                  <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {mk.items.map(([name, stars, color]) => ({ name, stars, color })).map((r) => (
-                      <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)' }}>
-                        <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(255,109,41,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', color: ORANGE, fontWeight: 700, flexShrink: 0 }}>{r.name[0]}</div>
-                        <div style={{ flex: 1, overflow: 'hidden' }}>
-                          <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</div>
-                          <div style={{ fontSize: '8px', color: r.color, marginTop: '1px', letterSpacing: '0.04em' }}>{r.stars}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(145deg,#1E0800 0%,#6B2000 22%,#B84A00 44%,#D97018 62%,#F0A040 80%,#FAC870 100%)' }} />
-                  <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 28% 38%, rgba(255,220,130,0.18) 0%, transparent 55%)' }} />
-                  <div style={{ position: 'relative', zIndex: 1, padding: '26px 28px', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-                      <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{mk.score}</div>
-                      <div style={{ display: 'flex', gap: '5px' }}>
-                        {[mk.lang, mk.login].map((b) => (
-                          <div key={b} style={{ padding: '4px 10px', borderRadius: '6px', background: 'rgba(0,0,0,0.22)', fontSize: '8px', color: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.1)' }}>{b}</div>
-                        ))}
-                      </div>
-                    </div>
-                    <div style={{ fontFamily: D, fontSize: '9rem', fontWeight: 900, color: 'white', lineHeight: 0.82, letterSpacing: '-0.04em' }}>87</div>
-                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.52)', marginTop: '10px' }}>{mk.vsPrev}</div>
-                    <div aria-hidden style={{ position: 'absolute', bottom: '-18px', left: '14px', fontFamily: D, fontSize: '7.5rem', fontWeight: 900, color: 'rgba(0,0,0,0.14)', lineHeight: 1, whiteSpace: 'nowrap', pointerEvents: 'none', userSelect: 'none' }}>{mk.watermark}</div>
-                    <div style={{ marginTop: 'auto', marginBottom: '8px', alignSelf: 'flex-start', position: 'relative', zIndex: 2, fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'white', background: 'rgba(0,0,0,0.4)', padding: '3px 8px', borderRadius: '5px' }}>{mk.stamp}</div>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', position: 'relative', zIndex: 2 }}>
-                      {mk.tags.map((tag) => (
-                        <div key={tag} style={{ padding: '5px 13px', borderRadius: '99px', fontSize: '10px', color: 'white', fontWeight: 500, background: 'rgba(0,0,0,0.24)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.13)' }}>{tag}</div>
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ position: 'absolute', right: '18px', top: '18px', width: '155px', display: 'flex', flexDirection: 'column', gap: '8px', zIndex: 2 }}>
-                    <div style={{ padding: '11px 13px', borderRadius: '11px', background: 'rgba(0,0,0,0.28)', backdropFilter: 'blur(14px)', border: '1px solid rgba(255,255,255,0.1)' }}>
-                      <div style={{ fontSize: '7px', color: 'rgba(255,255,255,0.45)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{mk.card1[0]}</div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'white', marginBottom: '2px' }}>{mk.card1[1]}</div>
-                      <div style={{ fontSize: '9px', color: ORANGE }}>{mk.card1[2]}</div>
-                    </div>
-                    <div style={{ padding: '11px 13px', borderRadius: '11px', background: 'rgba(0,0,0,0.28)', backdropFilter: 'blur(14px)', border: '1px solid rgba(255,255,255,0.1)' }}>
-                      <div style={{ fontSize: '7px', color: 'rgba(255,255,255,0.45)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{mk.card2[0]}</div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'white', marginBottom: '2px' }}>{mk.card2[1]}</div>
-                      <div style={{ fontSize: '9px', color: '#f87171' }}>{mk.card2[2]}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div style={{ background: 'linear-gradient(180deg,#2C2C2E 0%,#3A3A3C 50%,#2C2C2E 100%)', height: '4px', border: '1px solid rgba(255,255,255,0.06)', borderTop: 'none' }} />
-            <div style={{ width: '108%', marginLeft: '-4%', background: 'linear-gradient(180deg,#2C2C2E 0%,#1C1C1E 100%)', borderRadius: '0 0 12px 12px', height: '22px', border: '1px solid rgba(255,255,255,0.07)', borderTop: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ width: '90px', height: '5px', borderRadius: '99px', background: 'rgba(255,255,255,0.07)' }} />
-            </div>
-            <div style={{ width: '116%', marginLeft: '-8%', background: '#1A1A1C', borderRadius: '0 0 8px 8px', height: '7px', border: '1px solid rgba(255,255,255,0.04)', borderTop: 'none' }} />
-          </div>
+          <StudioLaptop lang={lang} />
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
@@ -709,7 +575,7 @@ function IcpSection({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => void
   }, [])
 
   return (
-    <section ref={sectionRef} id="pricing" className="relative overflow-hidden py-32 px-6" style={{ background: '#100C0A' }}>
+    <section ref={sectionRef} id="para-quem" className="relative overflow-hidden py-32 px-6" style={{ background: '#100C0A' }}>
       <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'linear-gradient(90deg,transparent,rgba(255,109,41,0.1),transparent)' }} />
       <Glow w={600} h={400} opacity={0.1} top="50%" left="50%" />
       <div className="relative z-10 max-w-5xl mx-auto">
@@ -865,6 +731,7 @@ export default function App() {
       <FeaturesSection lang={lang} />
       <HowItWorksSection lang={lang} />
       <ShowcaseSection lang={lang} />
+      <PricingSection lang={lang} onStart={goDiag} />
       <StatementSection lang={lang} onDiagClick={goDiag} />
       <IcpSection lang={lang} onDiagClick={goDiag} />
       <DiagnosticSection lang={lang} onStart={goDiag} />
