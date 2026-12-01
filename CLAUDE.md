@@ -2,7 +2,8 @@
 
 ## 1. Quem somos
 - **Definição operacional (dono, 30/11 (5)):** **tecnologia de vídeo profissional automático + inteligência de mercado**
-  para imobiliárias. O cliente gera e baixa o vídeo; a inteligência diz qual vídeo fazer e por quê. Medida de sucesso:
+  para negócios que vendem um espaço ou produto com foto real — **imobiliárias e hospedagem (Airbnb, hotel) agora**;
+  e-commerce, depois fitness e turismo, **em ordem** (dono, 01/12). O cliente gera e baixa o vídeo; a inteligência diz qual vídeo fazer e por quê. Medida de sucesso:
   **vídeo entregue e usado** (substitui "visita ao imóvel"). Posts diários e publicação no Instagram: desligados, sem apagar.
 - **Posicionamento (dono, 23/11):** "Sales Boost — Real Estate Opportunity & Growth Platform": "Identificamos oportunidades
   comerciais para imobiliárias e ajudamos a transformá-las em ações." Visita garantida nunca é prometida. Documento
@@ -11,6 +12,8 @@
   content. We help them identify opportunities and turn them into action."*
 - **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
   revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
+- **Segmentos (dono, 01/12):** cada segmento é uma ficha (só muda o catálogo: "Meus imóveis", "Minhas acomodações"…);
+  o próximo só abre quando o anterior tiver 1 cliente pagante. Site: 1 página por segmento.
 - **Modelo (dono, 30/11 (6)):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = desconto em todas as
   gerações + **Pauta de vendas semanal** (3 imóveis para empurrar + 1 criativo de oferta pronto por semana);
   **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa, tour + mobiliado, criativo de oferta, reel.

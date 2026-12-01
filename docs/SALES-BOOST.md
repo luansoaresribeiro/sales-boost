@@ -56,7 +56,17 @@ de divulgação sem direção.
 O Sales Boost resolve essa desconexão entre **informação → oportunidade → estratégia → execução → resultado**.
 
 ## 3. Para quem é
-Foco principal: **imobiliárias com equipes de corretores e operação comercial** que precisam identificar oportunidades e
+**Segmentos (dono, 01/12):** o que une os clientes é vender algo **visual que já tem foto real** — um **espaço** ou um
+**produto**. A abertura é **em ordem**, e o próximo segmento só abre quando o anterior tiver 1 cliente pagante:
+1. **Imobiliárias** (hoje) e **hospedagem** — Airbnb / aluguel por temporada e hotel/pousada (mesmo tour, mobiliado e
+   criativo de oferta; muda a ficha);
+2. **e-commerce** (criativo e reel de produto; sem tour);
+3. **fitness** e **turismo** (por último: fitness vende aula e pessoas, o tour ajuda menos).
+
+Cada segmento tem a sua versão da plataforma (a ficha muda o catálogo: "Meus imóveis", "Minhas acomodações", "Meus
+produtos"…) e a sua página no site.
+
+Foco do segmento imobiliário: **imobiliárias com equipes de corretores e operação comercial** que precisam identificar oportunidades e
 transformá-las em ações. Em especial:
 - imobiliárias pequenas e médias;
 - equipes de corretores independentes;

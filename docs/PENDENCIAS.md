@@ -14,6 +14,13 @@
 
 ## Painel (atualizar a cada item)
 
+- **SEGMENTOS 01/12** ([decisão](DECISIONS.md#2026-12-01--segmentos-novos-abertos-em-ordem-imobiliária--hospedagem-agora)): abertos em ordem.
+  | # | Item | Quem | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | S1 | **Hospedagem** (Airbnb + hotel): ficha `hospedagem` (catálogo "Minhas acomodações", diária, comodidades, sem CRECI), tipos de negócio apontando para ela, página `/hospedagem` | Agente | este PR aprovado | conta de teste cai na ficha, menu mostra "Minhas acomodações", criativo sai com a diária; página no ar | ⏳ |
+  | S2 | **E-commerce** ("Meus produtos", criativo e reel de produto, sem tour) | Agente | 1 cliente pagante de hospedagem | conta de teste gera criativo de produto | ⏸ |
+  | S3 | **Fitness e turismo** | Agente | 1 cliente pagante de e-commerce | — | ⏸ |
+
 - **VIRADA 30/11 (5) — frente "Vídeo como produto"** ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)): vender a tecnologia (vídeos profissionais automáticos) + inteligência; posts diários e publicação desligados (sem apagar). Substitui a Frente de conteúdo. Ordem:
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
