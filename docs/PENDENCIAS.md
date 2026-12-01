@@ -20,6 +20,15 @@
   | S1 | **Hospedagem** (Airbnb + hotel): ficha `hospedagem` (catálogo "Minhas acomodações", diária, comodidades, sem CRECI), tipos de negócio apontando para ela, página `/hospedagem` | Agente | este PR aprovado | conta de teste cai na ficha, menu mostra "Minhas acomodações", criativo sai com a diária; página no ar | ⏳ |
   | S2 | **E-commerce** ("Meus produtos", criativo e reel de produto, sem tour) | Agente | 1 cliente pagante de hospedagem | conta de teste gera criativo de produto | ⏸ |
   | S3 | **Fitness e turismo** | Agente | 1 cliente pagante de e-commerce | — | ⏸ |
+- **DEPOIS DOS SEGMENTOS — Produção audiovisual sob demanda** ([visão 01/12 (2)](DECISIONS.md#2026-12-01-2--visão-camada-de-inteligência-e-produção-audiovisual-seguir-depois-dos-segmentos)): **não esquecer (dono)**. Plano para aprovação antes do código, a partir do que já existe (fichas, catálogo de formatos, aprendizado V7, motor Higgsfield).
+  | # | Item | Depende de |
+  |---|---|---|
+  | P1 | Briefing do negócio guiado (público, posicionamento, diferenciais, objetivo) reaproveitando o cadastro/diagnóstico | S1 |
+  | P2 | Biblioteca de formatos comerciais por segmento, na ficha (ex.: hotel: Room Reveal, Experience Showcase) | P1 |
+  | P3 | Propostas criativas (conceito + roteiro) para o cliente aprovar antes de gerar | P2 |
+  | P4 | Roteiro → prompts com contexto → modelo de vídeo escolhido pelo sistema (o cliente nunca escolhe a IA) | P3 + Higgsfield |
+  | P5 | Dados de produção: o que funcionou por segmento/formato/modelo vira melhoria (amplia o V7) | P4 |
+  | P6 | Decisão do dono: quem opera (empresa, cliente ou híbrido) | dono |
 
 - **VIRADA 30/11 (5) — frente "Vídeo como produto"** ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)): vender a tecnologia (vídeos profissionais automáticos) + inteligência; posts diários e publicação desligados (sem apagar). Substitui a Frente de conteúdo. Ordem:
 

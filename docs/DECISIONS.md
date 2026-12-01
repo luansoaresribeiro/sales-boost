@@ -48,6 +48,26 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-01 (2) — Visão: camada de inteligência e produção audiovisual (seguir depois dos segmentos)
+
+- Dono: "E depois vamos seguir com isso okay? Não esqueça!!" — sobre a visão (texto colado pelo dono, 01/12): não vender
+  acesso à IA nem ser agência de vídeo, e sim **capacidade de produção audiovisual sob demanda**: "Transformamos as
+  informações do seu negócio em conteúdo audiovisual profissional, utilizando inteligência artificial para criar produções
+  personalizadas, sem a complexidade e os custos de uma produção tradicional."
+- **Fluxo do cliente:** conta sobre a empresa (nome, local, público, posicionamento, diferenciais, fotos, objetivo) →
+  escolhe o objetivo (vender, divulgar, apresentar, lançar, promover) → escolhe o estilo (cinematográfico, UGC, lifestyle,
+  comercial, institucional) → recebe propostas criativas → aprova e gera. O cliente **nunca escolhe o modelo de IA**.
+- **As 5 camadas:** inteligência do negócio · inteligência criativa (melhor conceito) · **biblioteca de formatos
+  comerciais por segmento** (ex.: hotel: "Luxury Room Reveal", "Experience Showcase") · prompts com o contexto do cliente ·
+  motor de produção (Higgsfield e outros modelos).
+- **Ativos difíceis de copiar:** conhecimento vertical (as fichas), **dados de produção** (qual briefing + roteiro +
+  referência + modelo dá o melhor resultado) e **fluxo próprio** com controle de qualidade e revisão.
+- **Cuidados:** direito de uso e autorização de imagem; fidelidade às características reais do imóvel/produto (regra 4);
+  consistência visual.
+- **Quando:** depois da abertura dos segmentos (S1 hospedagem). Nada começa sem o plano aprovado pelo dono.
+- **Em aberto (dono):** quem opera a inteligência — a empresa, o cliente sozinho ou **híbrido** (a empresa controla a
+  criação e a produção; o cliente pede, acompanha e aprova). O texto colado recomenda o híbrido.
+
 ## 2026-12-01 — Segmentos novos, abertos em ordem (imobiliária + hospedagem agora)
 
 - Dono: "acredito que nosso ICP ideal vai ser, além da imobiliária, Airbnbs, e-commerces, fitness, hotelaria e turismo…
