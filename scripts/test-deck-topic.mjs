@@ -53,7 +53,8 @@ assert.equal(parseTopicAnswer('leve', tcfg), 'leve'); assert.equal(parseTopicAns
 ok('resposta da IA fora da lista = leve')
 
 // ── dicas liberadas ──────────────────────────────────────────────────────────────────────
-const NOW = Date.parse('2026-10-26T12:00:00Z'), FUT = '2026-12-01T00:00:00Z', PAST = '2026-09-01T00:00:00Z'
+// FUT bem no futuro: o 01/12/2026 virou passado em 01/12 e quebrou o teste.
+const NOW = Date.parse('2026-10-26T12:00:00Z'), FUT = '2099-12-01T00:00:00Z', PAST = '2026-09-01T00:00:00Z'
 const mk = (id, title, content, category, check, used = 0) => ({ id, title, content, meta: { category, used_count: used, ...(check ? { check } : {}) } })
 const chk = (status, next = FUT, url = 'https://www.gov.br/receitafederal/pt-br') => ({ status, has_facts: status !== 'geral', checked_at: '2026-10-01T00:00:00Z', next_check_at: status === 'geral' || status === 'aprovada_dono' ? null : next, ...(status === 'conferida' || status === 'corrigida' ? { source_url: url } : {}) })
 const T1 = mk('t1', 'Quanto é o ITBI no Rio?', 'O ITBI no Rio de Janeiro é de 3% sobre o valor do imóvel. Ele é pago antes da escritura.', 'impostos', chk('conferida'), 2)
