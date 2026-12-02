@@ -14,14 +14,14 @@ type Section = FeedbackSection
 
 const SECTION_LABEL: Record<'pt' | 'en', Record<Section, string>> = {
   pt: {
-    dados: 'na Inteligência de Mercado', estrategia: 'no Agente de Estratégia',
-    content: 'na Ativação', conversao: 'em Resultados e Aprendizado',
-    opportunities: 'no Motor de Oportunidades', catalogo: 'no Catálogo',
+    dados: 'no Radar do Mercado', estrategia: 'na Pauta de Vendas',
+    content: 'no Diretor de Criação', conversao: 'no Aprendizado',
+    opportunities: 'em Oportunidades', catalogo: 'no Catálogo',
   },
   en: {
-    dados: 'in Market Intelligence', estrategia: 'in the Strategy Agent',
-    content: 'in Activation', conversao: 'in Results & Learning',
-    opportunities: 'in the Opportunity Engine', catalogo: 'in the Catalog',
+    dados: 'in Market Radar', estrategia: 'in the Sales Agenda',
+    content: 'in the Creative Director', conversao: 'in Learning',
+    opportunities: 'in Opportunities', catalogo: 'in the Catalog',
   },
 }
 const TX = {

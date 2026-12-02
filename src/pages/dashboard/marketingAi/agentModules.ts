@@ -1,4 +1,5 @@
-// Os 5 componentes do fluxo do Growth OS (textos dos cartões). Saiu do hub (MarketingAiHubPage) na aba Agentes (C.2, 2026-11-07)
+// Os 5 agentes da aba Inteligência (nomes novos, dono 02/12: Radar do Mercado → Oportunidades → Pauta de Vendas →
+// Diretor de Criação → Aprendizado). Os 5 componentes do fluxo do Growth OS (textos dos cartões). Saiu do hub (MarketingAiHubPage) na aba Agentes (C.2, 2026-11-07)
 // pra que a tela Agentes e o hub leiam do mesmo lugar. 1 Inteligência de Mercado (observa) → 2 Motor de Oportunidades (prioriza)
 // → 3 Estratégia (direciona) → 4 Ativação (produz) → 5 Resultados e Aprendizado (mede e volta pra estratégia).
 // As seções (dados / estrategia / content / conversao) são as mesmas de antes; a 2 abre a tela Oportunidades.
@@ -10,20 +11,26 @@ export const AGENT_ORDER: AgentKey[] = ['data', 'opportunities', 'strategy', 'co
 
 export const MODULES: Record<'pt' | 'en', Record<AgentKey, ModuleDef>> = {
   pt: {
-    data: { section: 'dados', title: 'Inteligência de Mercado', desc: 'Coleta os sinais do mercado sozinho, todo dia: notícias, lançamentos, obras e turismo dos bairros dos seus imóveis e da cidade, sempre com a fonte e a data (aba Insights e evidências). Também: concorrentes e tendências do Instagram, lugares perto e dicas conferidas. Para cadastrar um imóvel: botão + laranja → Adicionar imóvel.', icon: '📊' },
-    opportunities: { section: '', path: '/dashboard/opportunities', title: 'Motor de Oportunidades', desc: 'Cruza o mercado com os seus dados e aponta onde há negócio: imóvel sem divulgação, procura sem resposta, mudança no bairro. Roda sozinho; você aprova ou descarta.', icon: '💡' },
-    strategy: { section: 'estrategia', title: 'Agente de Estratégia', desc: 'Define público, oferta, mensagem e ação comercial: a estratégia da conta e o plano de cada oportunidade aprovada — e direciona a Ativação.', icon: '🧭' },
-    content: { section: 'content', title: 'Ativação', desc: 'Produz o que vai para a rua: calendário da semana (feed e stories) vindo da estratégia, peças das oportunidades, a página do imóvel com link rastreável e as conversas (atendimento e respostas a comentários/DMs). Nada sai sem a sua aprovação.', icon: '✍️' },
-    conversion: { section: 'conversao', title: 'Resultados e Aprendizado', desc: 'Mede e aprende: funil de vendas (leads, visitas e vendas, com a origem e o corretor de cada lead), desempenho dos posts, a memória do que funcionou, experimentos e relatórios. O que funcionou volta para a próxima estratégia.', icon: '🔀' },
+    data: { section: 'dados', title: 'Radar do Mercado', desc: 'Lê o mercado sozinho, todo dia: notícias, lançamentos, obras e turismo dos bairros dos seus imóveis e da cidade, sempre com a fonte e a data. É daqui que sai o motivo de cada vídeo. Para cadastrar um imóvel: botão + laranja → Adicionar imóvel.', icon: '📡' },
+    opportunities: { section: '', path: '/dashboard/opportunities', title: 'Oportunidades', desc: 'Cruza o mercado com os seus imóveis e aponta onde há negócio: imóvel parado, procura no bairro, mudança perto. Você aprova ou descarta.', icon: '💡' },
+    strategy: { section: 'estrategia', title: 'Pauta de Vendas', desc: 'Decide o foco da semana: quais 3 imóveis empurrar, por quê e com qual vídeo ou criativo.', icon: '🧭' },
+    content: { section: 'content', title: 'Diretor de Criação', desc: 'Escolhe o formato certo para cada imóvel (tour, cômodo mobiliado, criativo de oferta) e manda gerar no Estúdio, só com as fotos reais. Você gera, baixa e usa onde quiser.', icon: '🎬' },
+    conversion: { section: 'conversao', title: 'Aprendizado', desc: 'Acompanha o que você baixou, refez ou descartou e os interessados que chegaram, e usa isso para o próximo vídeo sair melhor.', icon: '🔀' },
   },
   en: {
-    data: { section: 'dados', title: 'Market Intelligence', desc: 'Collects market signals on its own, every day: news, launches, works and tourism in your listings\' neighborhoods and the city, always with source and date (Insights and evidence tab). Also: competitors and Instagram trends, nearby places and verified tips. To add a listing: orange + button → Add listing.', icon: '📊' },
-    opportunities: { section: '', path: '/dashboard/opportunities', title: 'Opportunity Engine', desc: 'Crosses the market with your data and points to where the business is: unpromoted listings, unanswered demand, neighborhood changes. Runs on its own; you approve or dismiss.', icon: '💡' },
-    strategy: { section: 'estrategia', title: 'Strategy Agent', desc: 'Sets audience, offer, message and sales action: the account strategy and the plan for each approved opportunity — and guides Activation.', icon: '🧭' },
-    content: { section: 'content', title: 'Activation', desc: 'Produces what goes out: the weekly calendar (feed and stories) from the strategy, opportunity pieces, the listing page with a tracked link and conversations (customer service and comment/DM replies). Nothing goes out without your approval.', icon: '✍️' },
-    conversion: { section: 'conversao', title: 'Results & Learning', desc: 'Measures and learns: sales pipeline (leads, visits and sales, with each lead\'s source and assigned agent), post performance, the memory of what worked, experiments and reports. What worked feeds the next strategy.', icon: '🔀' },
+    data: { section: 'dados', title: 'Market Radar', desc: 'Reads the market on its own, every day: news, launches, works and tourism in your listings\' neighborhoods and the city, always with source and date. This is where the reason for each video comes from. To add a listing: orange + button → Add listing.', icon: '📡' },
+    opportunities: { section: '', path: '/dashboard/opportunities', title: 'Opportunities', desc: 'Crosses the market with your listings and points to where the business is: stale listings, demand in the neighborhood, changes nearby. You approve or dismiss.', icon: '💡' },
+    strategy: { section: 'estrategia', title: 'Sales Agenda', desc: 'Sets the week\'s focus: which 3 listings to push, why and with which video or creative.', icon: '🧭' },
+    content: { section: 'content', title: 'Creative Director', desc: 'Picks the right format for each listing (tour, furnished room, offer creative) and has it generated in the Studio, only from real photos. You generate, download and use it anywhere.', icon: '🎬' },
+    conversion: { section: 'conversao', title: 'Learning', desc: 'Tracks what you downloaded, redid or discarded and the leads that came in, and uses it to make the next video better.', icon: '🔀' },
   },
 }
+
+/** Nome de cada agente num lugar só (dono, 02/12): telas, fábrica, feedback e demo leem daqui. */
+export const AGENT_NAMES = {
+  pt: { data: 'Radar do Mercado', opportunities: 'Oportunidades', strategy: 'Pauta de Vendas', content: 'Diretor de Criação', conversion: 'Aprendizado' },
+  en: { data: 'Market Radar', opportunities: 'Opportunities', strategy: 'Sales Agenda', content: 'Creative Director', conversion: 'Learning' },
+} as const
 
 export const BADGES = {
   pt: { data: '1 · Observa', opportunities: '2 · Prioriza', strategy: '3 · Direciona', content: '4 · Ativa', conversion: '5 · Mede e aprende' },

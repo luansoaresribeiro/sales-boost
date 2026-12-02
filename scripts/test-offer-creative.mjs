@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 // Roda: node --experimental-strip-types scripts/test-offer-creative.mjs
 // Criativo de oferta (dono, 30/11 (8)): só dado real do cadastro; 1 por semana incluso para assinante; R$ 9 / R$ 6.
-import { creativeFields, creativePayment, dealOf, isoWeekStart, CREATIVE_SIZES } from '../supabase/functions/_shared/offerCreative.ts'
-import { ADDON_PRICE_CENTS, ADDON_KINDS, addonLookupKey } from '../supabase/functions/_shared/addonCredit.ts'
+import { creativeFields, creativePayment, dealOf, isoWeekStart, monthStart, CREATIVE_SIZES } from '../supabase/functions/_shared/offerCreative.ts'
+import { ADDON_PRICE_CENTS, ADDON_KINDS, addonLookupKey, INCLUDED_FOR_MEMBERS } from '../supabase/functions/_shared/addonCredit.ts'
 import { finalPriceCents } from '../supabase/functions/_shared/videoXp.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 const cfg = { deal_field: 'venda_ou_aluguel', sale_values: ['venda'], rent_values: ['aluguel'], tag_sale: { pt: 'À venda', en: 'For sale' }, tag_rent: { pt: 'Para alugar', en: 'For rent' }, rent_suffix: { pt: '/mês', en: '/mo' }, cta: { pt: 'Agende sua visita', en: 'Book a visit' } }
@@ -36,4 +36,6 @@ assert.deepEqual(ADDON_PRICE_CENTS.presentation, { full: 14700, member: 9700 });
 assert.ok(ADDON_KINDS.includes('creative') && !ADDON_KINDS.includes('reel') && !ADDON_KINDS.includes('avatar')); ok('só vende o que já existe no Estúdio')
 assert.equal(addonLookupKey('creative', true), 'sb_addon_creative_member'); ok('lookup_key do criativo')
 assert.equal(finalPriceCents(900, 600, true, 0), 600); assert.equal(finalPriceCents(900, 600, false, 1500), 810); assert.equal(finalPriceCents(900, 600, true, 4000), 540); ok('nível tira mais, teto 40%')
+assert.equal(monthStart(new Date('2026-12-31T23:59:00Z')).toISOString(), '2026-12-01T00:00:00.000Z'); ok('avatar: o mês começa no dia 1')
+assert.deepEqual(INCLUDED_FOR_MEMBERS.avatar, { per: 'month', count: 1 }); assert.deepEqual(INCLUDED_FOR_MEMBERS.creative, { per: 'week', count: 1 }); ok('assinante: 1 avatar por mês e 1 criativo por semana (dono 02/12 e 30/11)')
 console.log(`\n${n} ok`)

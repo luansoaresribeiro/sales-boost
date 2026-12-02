@@ -24,8 +24,8 @@ const GOAL_EN: Record<string, string> = {
 const TX = {
   pt: {
     loadingGoals: 'Carregando objetivos…', noStrat: 'Nenhuma estratégia ativa ainda',
-    noStratP: 'Os objetivos aparecem aqui assim que o Agente de Estratégia criar a estratégia principal.',
-    openStrat: 'Abrir Agente de Estratégia →', viewEdit: 'Ver e editar →', noGoals: 'Nenhuma meta registrada nessa estratégia ainda.',
+    noStratP: 'Os objetivos aparecem aqui assim que a Pauta de Vendas criar a estratégia principal.',
+    openStrat: 'Abrir Pauta de Vendas →', viewEdit: 'Ver e editar →', noGoals: 'Nenhuma meta registrada nessa estratégia ainda.',
     base: 'Base', unknown: 'desconhecido', goal: 'Meta', progress: 'Progresso',
     fail: 'Falha ao ativar', already: 'Esse boost já estava ativo.', boost: 'Boost',
     activated: (name: string, h: number) => `✓ ${name} ativado por ${h}h!`, errActivate: 'Erro ao ativar boost',
@@ -38,8 +38,8 @@ const TX = {
   },
   en: {
     loadingGoals: 'Loading goals…', noStrat: 'No active strategy yet',
-    noStratP: 'Goals show up here as soon as the Strategy Agent creates the main strategy.',
-    openStrat: 'Open Strategy Agent →', viewEdit: 'View and edit →', noGoals: 'No goals recorded in this strategy yet.',
+    noStratP: 'Goals show up here as soon as the Sales Agenda creates the main strategy.',
+    openStrat: 'Open Sales Agenda →', viewEdit: 'View and edit →', noGoals: 'No goals recorded in this strategy yet.',
     base: 'Baseline', unknown: 'unknown', goal: 'Target', progress: 'Progress',
     fail: 'Failed to activate', already: 'That boost was already active.', boost: 'Boost',
     activated: (name: string, h: number) => `✓ ${name} activated for ${h}h!`, errActivate: 'Error activating boost',

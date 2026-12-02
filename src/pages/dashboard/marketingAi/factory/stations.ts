@@ -28,7 +28,7 @@ const LAMP: Record<StateKind, { color: number; glow: number }> = {
   queued: { color: ORANGE, glow: 1 }, late: { color: ORANGE, glow: 1.7 }, recent: { color: 0xe8e2d8, glow: 0.7 }, failed: { color: RED, glow: 0.3 },
 }
 
-export const STATION_NAMES = { pt: ['Inteligência de Mercado', 'Motor de Oportunidades', 'Agente de Estratégia', 'Ativação', 'Resultados e Aprendizado'], en: ['Market Intelligence', 'Opportunity Engine', 'Strategy Agent', 'Activation', 'Results & Learning'] }
+export const STATION_NAMES = { pt: ['Radar do Mercado', 'Oportunidades', 'Pauta de Vendas', 'Diretor de Criação', 'Aprendizado'], en: ['Market Radar', 'Opportunities', 'Sales Agenda', 'Creative Director', 'Learning'] }
 
 function plateTexture(n: number, name: string): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = 640; c.height = 170
