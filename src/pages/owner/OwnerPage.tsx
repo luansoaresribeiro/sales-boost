@@ -32,23 +32,19 @@ interface Company {
   manual_access?: boolean
   access_status_label: 'Active' | 'Trial' | 'Expired' | 'Suspended' | 'Cancelled' | null
   delete_lock?: string | null // motivo pra não poder excluir em lote (owner-companies)
+  // Modelo novo (dono, 02/12): plano, Estúdio e nível — owner-companies/_shared/ownerStudio.ts.
+  studio?: { plan: 'blocked' | 'subscriber' | 'manual' | 'free'; videos_total: number; videos_month: number; creatives_month: number; downloads: number; xp: number; level: string; last_generation_at: string | null; addons_bought: number; addon_revenue_cents: number } | null
 }
 
-const ACCESS_META: Record<string, { color: string; dot: string }> = {
-  Active: { color: '#4ade80', dot: '🟢' },
-  Trial: { color: '#60a5fa', dot: '🔵' },
-  Expired: { color: '#f87171', dot: '🔴' },
-  Suspended: { color: '#f87171', dot: '🔴' },
-  Cancelled: { color: '#BABABA', dot: '⚪' },
+const PLAN_META: Record<string, { label: string; color: string }> = {
+  subscriber: { label: 'Assinante', color: '#4ade80' }, manual: { label: 'Liberado à mão', color: '#60a5fa' },
+  free: { label: 'Grátis', color: '#BABABA' }, blocked: { label: 'Bloqueado', color: '#f87171' },
 }
-const ACCESS_SOURCE_LABEL: Record<string, string> = { paid: 'Paid', trial: 'Trial', manual: 'Manual access', blocked: 'Blocked', none: 'No active subscription' }
+const LEVEL_LABEL: Record<string, string> = { bronze: '🥉 Bronze', prata: '🥈 Prata', ouro: '🥇 Ouro', diamante: '💎 Diamante' }
 
-function scoreColor(s: number) {
-  return s >= 75 ? '#4ade80' : s >= 50 ? '#FBBF24' : '#f87171'
-}
 
 export default function OwnerPage() {
-  const { session, signOut } = useAuth()
+  const { session } = useAuth()
   const navigate = useNavigate()
   const [companies, setCompanies] = useState<Company[]>([])
   const [loading, setLoading] = useState(true)
@@ -100,7 +96,6 @@ export default function OwnerPage() {
     } catch { window.alert('Não foi possível liberar agora. Tente pela ficha da empresa.') }
     setGranting(null)
   }
-  const handleSignOut = async () => { await signOut(); navigate('/') }
 
   const filtered = companies.filter(c =>
     (c.business_name ?? '').toLowerCase().includes(search.toLowerCase()) ||
@@ -123,61 +118,16 @@ export default function OwnerPage() {
   const selectedItems = companies.filter(c => selected.has(rowKey(c))).map(c => c.id
     ? { id: c.id, name: c.business_name ?? c.user_email, email: c.user_email, kind: 'company' as const }
     : { id: c.user_id, name: c.user_email, email: c.user_email, kind: 'login' as const })
-  const COLS = '36px 2fr 1fr 1fr 130px 80px 80px 100px'
+  const COLS = '36px 2fr 1.1fr 120px 110px 100px 110px 90px'
 
   return (
     <div style={{ minHeight: '100vh', background: BG }}>
-      {/* Top bar */}
-      <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: ORANGE, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#000', fontWeight: 900, fontSize: '11px' }}>SB</span>
-          </div>
-          <div>
-            <span style={{ fontFamily: D, fontSize: '1rem', fontWeight: 800, color: 'white' }}>SalesBoost</span>
-            <span style={{ fontSize: '11px', marginLeft: '10px', padding: '2px 8px', background: 'rgba(255,109,41,0.1)', borderRadius: '99px', border: '1px solid rgba(255,109,41,0.2)', color: ORANGE }}>Painel do Dono</span>
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button
-            onClick={() => navigate('/owner/prospects')}
-            style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}
-          >
-            🎯 Leads
-          </button>
-          <button
-            onClick={() => navigate('/owner/health')}
-            style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}
-          >
-            🛡️ Saúde
-          </button>
-          <button
-            onClick={() => navigate('/owner/costs')}
-            style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}
-          >
-            💲 Custos
-          </button>
-          <button
-            onClick={() => navigate('/owner/settings')}
-            style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}
-          >
-            ⚙️ Configurações
-          </button>
-          <button
-            onClick={handleSignOut}
-            style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}
-          >
-            Sair
-          </button>
-        </div>
-      </div>
-
       <div style={{ padding: '32px' }}>
         {/* Header */}
         <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
           <div>
             <h1 style={{ fontFamily: D, fontSize: '1.8rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', marginBottom: '4px' }}>
-              Todas as Empresas
+              Clientes
             </h1>
             <p style={{ color: MUTED, fontSize: '14px' }}>
               {loading ? 'Carregando...' : `${companies.length} empresa${companies.length !== 1 ? 's' : ''} cadastrada${companies.length !== 1 ? 's' : ''}`}
@@ -195,9 +145,9 @@ export default function OwnerPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '28px' }}>
           {[
             { label: 'Total', value: companies.length, color: ORANGE },
-            { label: 'Ativos', value: companies.filter(c => c.active !== false).length, color: '#4ade80' },
-            { label: 'Com diagnóstico', value: companies.filter(c => c.health_score != null).length, color: '#A78BFA' },
-            { label: 'Score médio', value: (() => { const withScore = companies.filter(c => c.health_score != null); return withScore.length ? Math.round(withScore.reduce((a, c) => a + c.health_score!, 0) / withScore.length) : '—' })(), color: '#FBBF24' },
+            { label: 'Assinantes', value: companies.filter(c => c.studio?.plan === 'subscriber').length, color: '#4ade80' },
+            { label: 'Vídeos no mês', value: companies.reduce((a, c) => a + (c.studio?.videos_month ?? 0), 0), color: '#A78BFA' },
+            { label: 'Criativos no mês', value: companies.reduce((a, c) => a + (c.studio?.creatives_month ?? 0), 0), color: '#FBBF24' },
           ].map(s => (
             <div key={s.label} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '20px 22px' }}>
               <div style={{ fontSize: '11px', color: MUTED, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '10px' }}>{s.label}</div>
@@ -261,16 +211,15 @@ export default function OwnerPage() {
               <input type="checkbox" aria-label="Selecionar todas as empresas visíveis que podem ser excluídas" checked={allVisibleSelected} disabled={!visibleSelectable.length}
                 onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(visibleSelectable.map(rowKey)))} style={{ width: 16, height: 16, cursor: 'pointer' }} />
               <span>Empresa</span>
-              <span>Tipo</span>
-              <span>Cidade</span>
-              <span>Acesso</span>
+              <span>Tipo · cidade</span>
               <span>Plano</span>
-              <span>Score</span>
+              <span>Vídeos (mês/total)</span>
+              <span>Nível</span>
+              <span>Última geração</span>
               <span>Cadastro</span>
             </div>
 
             {filtered.map((c, i) => {
-              const am = c.access_status_label ? ACCESS_META[c.access_status_label] : null
               return (
               <div
                 key={c.user_id}
@@ -315,29 +264,23 @@ export default function OwnerPage() {
                 </div>
                 <div style={{ fontSize: '12px', color: MUTED }}>
                   {c.business_type ?? '—'}
-                  {c.profile_type && <div style={{ fontSize: '10.5px', marginTop: '2px', color: c.profile_type === 'pessoal' ? '#a78bfa' : 'rgba(255,255,255,0.55)' }}>{c.profile_type === 'pessoal' ? 'Perfil pessoal' : 'Perfil profissional'}</div>}
+                  <div style={{ fontSize: '10.5px', marginTop: '2px', color: 'rgba(255,255,255,0.55)' }}>{c.city ?? '—'}</div>
                 </div>
-                <div style={{ fontSize: '12px', color: MUTED }}>{c.city ?? '—'}</div>
                 <div>
-                  {am ? (
+                  {c.studio ? (
                     <div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: am.color }}>{am.dot} {c.access_status_label}</div>
-                      <div style={{ fontSize: '9.5px', color: MUTED }}>{ACCESS_SOURCE_LABEL[c.access_source ?? 'none']}</div>
+                      <div style={{ fontSize: '11.5px', fontWeight: 700, color: PLAN_META[c.studio.plan].color }}>{PLAN_META[c.studio.plan].label}</div>
+                      {c.studio.addons_bought > 0 && <div style={{ fontSize: '9.5px', color: MUTED }}>{c.studio.addons_bought} avulso{c.studio.addons_bought === 1 ? '' : 's'} · R$ {(c.studio.addon_revenue_cents / 100).toFixed(0)}</div>}
                     </div>
                   ) : <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.2)' }}>—</span>}
                 </div>
-                <div>
-                  <span style={{ fontSize: '10px', padding: '3px 8px', borderRadius: '99px', background: 'rgba(255,109,41,0.1)', color: ORANGE, fontWeight: 700, border: '1px solid rgba(255,109,41,0.2)' }}>
-                    {c.plan ?? 'free'}
-                  </span>
+                <div style={{ fontSize: '12.5px', color: 'white', fontWeight: 700 }}>{c.studio ? `${c.studio.videos_month} / ${c.studio.videos_total}` : '—'}
+                  {c.studio && c.studio.creatives_month > 0 && <div style={{ fontSize: '9.5px', color: MUTED, fontWeight: 400 }}>+{c.studio.creatives_month} criativo{c.studio.creatives_month === 1 ? '' : 's'}</div>}
                 </div>
-                <div>
-                  {c.health_score != null ? (
-                    <span style={{ fontSize: '14px', fontWeight: 800, color: scoreColor(c.health_score), fontFamily: D }}>{c.health_score}</span>
-                  ) : (
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.2)' }}>—</span>
-                  )}
+                <div style={{ fontSize: '11.5px', color: 'white' }}>{c.studio ? LEVEL_LABEL[c.studio.level] ?? c.studio.level : '—'}
+                  {c.studio && <div style={{ fontSize: '9.5px', color: MUTED }}>{c.studio.xp} XP</div>}
                 </div>
+                <div style={{ fontSize: '11px', color: MUTED }}>{c.studio?.last_generation_at ? new Date(c.studio.last_generation_at).toLocaleDateString('pt-BR') : '—'}</div>
                 <div style={{ fontSize: '11px', color: MUTED }}>
                   {c.created_at ? new Date(c.created_at).toLocaleDateString('pt-BR') : '—'}
                 </div>

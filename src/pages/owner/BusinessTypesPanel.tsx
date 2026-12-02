@@ -7,10 +7,10 @@ const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 
-interface BizType { id: string; label: string; sort: number; enabled: boolean }
+interface BizType { id: string; label: string; sort: number; enabled: boolean; vertical_key: string | null }
 interface ToolInterest { tool_id: string; tool_name: string; count: number }
 
-// Interruptor GERAL da estrategia automatica (Hermes independente) --
+// Interruptor GERAL da inteligência automática (tabela antiga hermes_config; nome na tela atualizado em 02/12) --
 // desligado, nenhuma empresa dispara nada sozinha, mesmo com o interruptor
 // individual (em cada empresa, na pagina de detalhe) ligado.
 function AutoStrategyGlobalToggle() {
@@ -32,8 +32,8 @@ function AutoStrategyGlobalToggle() {
   if (loading) return null
   return (
     <div style={{ marginBottom: '28px' }}>
-      <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>🧭 Estratégia automática (Hermes independente)</div>
-      <div style={{ fontSize: '11.5px', color: MUTED, marginBottom: '10px' }}>Interruptor GERAL — desligado, nenhuma empresa dispara nada sozinha (mesmo as com o interruptor individual ligado). O ajuste por empresa fica na página de detalhe dela.</div>
+      <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>🧭 Inteligência automática (geral)</div>
+      <div style={{ fontSize: '11.5px', color: MUTED, marginBottom: '10px' }}>Interruptor GERAL do Radar do Mercado, das Oportunidades e da Pauta de Vendas — desligado, nenhuma empresa dispara nada sozinha (mesmo as com o interruptor individual ligado). O ajuste por empresa fica na página de detalhe dela.</div>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '11px 14px', borderRadius: '9px', border: `1px solid ${enabled ? 'rgba(255,109,41,0.3)' : BORDER}`, background: enabled ? 'rgba(255,109,41,0.05)' : 'rgba(255,255,255,0.02)', cursor: 'pointer' }}>
         <input type="checkbox" checked={enabled} disabled={saving} onChange={e => toggle(e.target.checked)} style={{ width: '16px', height: '16px', accentColor: ORANGE }} />
         <span style={{ fontSize: '13px', fontWeight: 600, color: 'white' }}>{enabled ? 'Ligado — despachante diário ativo' : 'Desligado — nada roda sozinho, pra empresa nenhuma'}</span>
@@ -51,7 +51,7 @@ export default function BusinessTypesPanel() {
   const [interest, setInterest] = useState<ToolInterest[]>([])
 
   const load = async () => {
-    const { data } = await supabase.from('business_types').select('id, label, sort, enabled').order('sort')
+    const { data } = await supabase.from('business_types').select('id, label, sort, enabled, vertical_key').order('sort')
     setTypes((data as BizType[] | null) ?? [])
     setLoading(false)
   }
@@ -120,6 +120,8 @@ export default function BusinessTypesPanel() {
                 onBlur={e => { if (e.target.value.trim() && e.target.value.trim() !== t.label) rename(t.id, e.target.value) }}
                 style={{ flex: 1, padding: '7px 10px', background: 'rgba(255,255,255,0.03)', border: `1px solid ${BORDER}`, borderRadius: '8px', color: 'white', fontSize: '13px', fontFamily: D, outline: 'none' }}
               />
+              {/* Segmento = a ficha que esse tipo de negócio usa (dono, 01/12: cada segmento é uma ficha). */}
+              <span title="Segmento (ficha) que esse tipo de negócio usa" style={{ fontSize: '11px', color: MUTED, padding: '4px 8px', border: `1px solid ${BORDER}`, borderRadius: '99px', whiteSpace: 'nowrap' }}>{t.vertical_key ?? 'generico'}</span>
               <button onClick={() => toggle(t)} title={t.enabled ? 'Desligar' : 'Ligar'}
                 style={{ padding: '6px 12px', background: t.enabled ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.04)', border: `1px solid ${t.enabled ? 'rgba(74,222,128,0.3)' : BORDER}`, borderRadius: '8px', color: t.enabled ? '#4ade80' : MUTED, fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: D, flexShrink: 0 }}>
                 {t.enabled ? '✓ Ativo' : 'Inativo'}

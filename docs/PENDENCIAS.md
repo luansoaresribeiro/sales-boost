@@ -14,6 +14,9 @@
 
 ## Painel (atualizar a cada item)
 
+- **O1 — Painel do dono no modelo novo (dono, 02/12)** 🧪: menu fixo; Visão geral com receita do mês (assinaturas + avulsos), clientes por plano, vídeos/criativos/downloads do mês e interruptores; lista de clientes com plano, vídeos, nível e última geração; ficha com "Estúdio e compras"; Saúde só com o essencial (Hermes, Telegram, Meta, VPS desligados no monitor, sem apagar); Configurações sem Telegram/VPS e com o segmento de cada tipo de negócio. ✅ com o bundle no ar e os números da Visão geral batendo com o SQL.
+- **Inteligência com nomes novos (02/12)** 🧪: Radar do Mercado · Oportunidades · Pauta de Vendas · Diretor de Criação · Aprendizado. ✅ com o bundle no ar.
+
 - **VIRADA 30/11 (5) — frente "Vídeo como produto"** ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)): vender a tecnologia (vídeos profissionais automáticos) + inteligência; posts diários e publicação desligados (sem apagar). Substitui a Frente de conteúdo. Ordem:
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
