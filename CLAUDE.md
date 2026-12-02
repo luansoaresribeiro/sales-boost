@@ -1,31 +1,30 @@
 # Sales Boost — manual de bordo
 
 ## 1. Quem somos
-- **Definição operacional (dono, 30/11 (5)):** **tecnologia de vídeo profissional automático + inteligência de mercado**
-  para imobiliárias. O cliente gera e baixa o vídeo; a inteligência diz qual vídeo fazer e por quê. Medida de sucesso:
-  **vídeo entregue e usado** (substitui "visita ao imóvel"). Posts diários e publicação no Instagram: desligados, sem apagar.
+- **Direção final (dono, 02/12, "não vou mudar mais"):** o Sales Boost transforma o conhecimento do negócio imobiliário em
+  **estratégia por imóvel → conteúdo → oportunidades**, aprendendo com os resultados. **Não vendemos créditos de IA; vendemos
+  resultados comerciais.** O cliente aprova, **baixa** (legenda pronta) e publica ele mesmo; sem Meta. Posts automáticos e
+  publicação no Instagram: desligados, sem apagar.
 - **Posicionamento (dono, 23/11):** "Sales Boost — Real Estate Opportunity & Growth Platform": "Identificamos oportunidades
   comerciais para imobiliárias e ajudamos a transformá-las em ações." Visita garantida nunca é prometida. Documento
   institucional: [docs/SALES-BOOST.md](docs/SALES-BOOST.md), **fonte oficial de verdade**: site, documentação de produto e
   estratégia comercial derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create
   content. We help them identify opportunities and turn them into action."*
-- **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
-  revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
-- **Modelo (dono, 30/11 (6)):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = desconto em todas as
-  gerações + **Pauta de vendas semanal** (3 imóveis para empurrar + 1 criativo de oferta pronto por semana);
-  **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa, tour + mobiliado, criativo de oferta, reel.
-  Nada sai da plataforma (o cliente baixa); **sem conexão com a Meta**. Tem que ser bonito.
-  Lead qualificado e Boosts: sem preço, em aberto. A lista dos adicionais é do dono. Detalhe:
-  [SALES-BOOST §7](docs/SALES-BOOST.md) e [JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md).
+- **ICP (02/12):** imobiliárias pequenas (2 a 10 corretores) e corretores autônomos com carteira ativa, Brasil (Rio) e EUA
+  (ficha `imoveis_us`, aberto em 17/11 sem revisão jurídica). Outros segmentos **só depois do piloto**.
+- **Modelo (dono, 02/12):** **Grátis** (sem mensalidade) = inteligência + estratégia por imóvel + 2 gerações baratas;
+  **avulso** para qualquer conta; **Pro R$ 199/mês** = continuidade + franquia + preço de assinante + 1 avatar/mês. Preços
+  atuais, **editáveis pelo painel do dono**; oferta na hora de gerar, antes de gastar. Detalhe: [SALES-BOOST §7](docs/SALES-BOOST.md).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
 
 ## 2. Direção atual
 - **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial.
-- **Frente aberta (dono, 30/11 (5)): "Vídeo como produto"** — V1 prova (tour + mobiliado na A3) → V2 desligar posts e
-  publicação → V3 créditos mensais → V4 reel curto + Estúdio de vídeos → V5 vídeo de oportunidade → V6 painel e site.
-  Substitui a Frente de conteúdo (13/11); a Frente 1 (tour) entra nela.
-- **Dois produtos separados:** o **agente de conteúdo** cuida dos posts e da estratégia editorial; o **tour do imóvel
-  inteiro** tem fluxo e modelo comercial próprios.
+- **Frente aberta (dono, 02/12): "Do imóvel à oportunidade"** — PR 1 estratégia por imóvel → PR 2 peça em modo baixar
+  (estados, qualidade, versões) → PR 3 consumo/idempotência → PR 4 preço versionado + oferta + checkout → PR 5 oportunidades
+  e aprendizado → piloto (2–3 imobiliárias). Pauta semanal, novos formatos e publicação automática só depois de validar.
+  Substitui "Vídeo como produto" (30/11 (5)); os itens de vídeo (V1, V11) entram como peças quando houver saldo no Higgsfield.
+- **Um fluxo só para o cliente (02/12):** estratégia e peças (criativo, carrossel, tour, mobiliado) vivem no mesmo fluxo
+  do imóvel; o tour mantém motor e cobrança próprios. Os agentes são etapas internas, não telas que o cliente precisa aprender.
 - **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): preço do tour, Boosts, preço
   de lead e Fase 4. Não citar o assunto nos relatórios até o dono retomar.
 - **Próximo item e quem espera o quê:** [docs/PENDENCIAS.md](docs/PENDENCIAS.md) (topo).
@@ -65,7 +64,7 @@
   - **Na dúvida, é 🔴.**
 - 🔴 **Para e pede aprovação antes:**
   - **gasto externo além da verba aprovada** (Higgsfield/Kling, IA paga em teste, API, fornecedor ou nuvem nova).
-    **Verbas (13/11):** Frente 1 até US$ 15; Frente de conteúdo até US$ 2; **Vídeo como produto (30/11, a aprovar): até US$ 10**. Fora delas, US$ 0 sem aprovação;
+    **Verbas (13/11):** Frente 1 até US$ 15; Frente de conteúdo até US$ 2; **Vídeo como produto (30/11): até US$ 10** (vale para os vídeos da frente nova). Fora delas, US$ 0 sem aprovação;
   - mudar direção, preço ou regra comercial, ou qualquer coisa que contradiga o DECISIONS;
   - publicar ou enviar em conta real (Instagram, DM, e-mail, WhatsApp, Telegram);
   - apagar ou desligar funcionalidade, infraestrutura, dado ou credencial;
@@ -87,7 +86,7 @@ Quando o dono disser "continue a frente atual", ou pedir qualquer tarefa:
 0. **Se o pedido traz direção nova:** aplicar primeiro a seção 6 (registrar e conferir conflito com as decisões em
    vigor). Só depois executar.
 1. Ler este arquivo e o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
-2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Vídeo como produto", V1–V6) que seja do Agente e tenha as
+2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Do imóvel à oportunidade", PR 1–5) que seja do Agente e tenha as
    dependências ✅.
    - Se não houver, reportar o que está bloqueado e o que depende do dono, e parar.
 3. **Ler a seção do item** no [docs/PLANO-TOUR-COMPLETO.md](docs/PLANO-TOUR-COMPLETO.md) e os docs da área.

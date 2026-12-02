@@ -13,13 +13,13 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **Tecnologia de vídeo profissional automático + inteligência de mercado para imobiliárias** (30/11 (5)): o cliente gera e baixa o vídeo do imóvel; a inteligência diz qual vídeo fazer, de qual imóvel e por quê. Medida de sucesso: **vídeo entregue e usado** (substitui "visita ao imóvel", 13/11 e 23/11). | [30/11 (5)](#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado) |
+| Identidade (operacional) | **Direção final (dono, 02/12 — "não vou mudar mais"):** o Sales Boost transforma o conhecimento do negócio imobiliário em **estratégia por imóvel → conteúdo → oportunidades**, aprendendo com os resultados. **Não vendemos créditos de IA; vendemos resultados comerciais.** Não competimos com o Higgsfield em gerar vídeo. Substitui "tecnologia de vídeo + inteligência" (30/11 (5)). | [02/12 (2)](#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
-| Mercado | **Brasil (principalmente o Rio, em português) e EUA, aberto em 17/11** sem a revisão jurídica (risco aceito pelo dono). A ficha dos EUA ainda não existe (E1); até ela, conta dos EUA sem agendamentos automáticos. | [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) · substitui [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+| Mercado | **ICP (02/12):** imobiliárias pequenas (2 a 10 corretores) e corretores autônomos com carteira ativa, Brasil (Rio) e EUA. Hospedagem, e-commerce, fitness e turismo **só depois do piloto** (substitui "hospedagem agora", 01/12). | [02/12 (2)](#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas) · [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) |
 | Idioma | O setor define o idioma: `imoveis_rio` = português. Idioma ≠ país ≠ regras. **Toda tela tem a troca PT/EN** (16/11): diagnóstico, cadastro, entrada, páginas legais e painel. Texto novo nasce nos dois idiomas, inclusive na ficha. **O idioma dos posts é escolhido no cadastro** (`companies.language`, padrão = idioma da tela) e todos os agentes o seguem (16/11). | [16/11 noite, 2](#2026-11-16-noite-2--idioma-dos-posts-escolhido-no-cadastro) · [16/11](#2026-11-16--aprovações-do-dono-tradução-pten-em-todas-as-telas-a3-avisada) · [02/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-02--idioma-pelo-setor-a-ficha-diz-o-idioma-padrão) · [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--plataforma-internacional-idioma--país--regras-dono) |
-| Modelo de negócio | **30/11 (6):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = **desconto em todas as gerações** + **Pauta de vendas semanal** (3 imóveis para empurrar e por quê + 1 criativo de oferta pronto por semana); **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa (R$ 147/97), tour virtual (R$ 97/67) + mobiliado (R$ 19/12), criativo de oferta (R$ 9; assinante 1 por semana incluso, extras R$ 6), reel de oferta (R$ 39/27), avatar até 15 s (R$ 49/34; foto real + consentimento + voz pronta; **assinante: 1 por mês incluso**, [02/12](#2026-12-02--avatar-incluso-no-plano-e-nomes-novos-da-aba-inteligência)), com o desconto do nível (teto 40%) ([30/11 (8)](#2026-11-30-8--preços-das-gerações-novas-e-regra-do-avatar)). Nada sai da plataforma: o cliente baixa. Sem conexão com a Meta. Substitui os créditos de vídeo (30/11 (5)). | [30/11 (6)](#2026-11-30-6--produto-de-geração-desconto-do-assinante-pauta-de-vendas-e-meta-desligada) |
+| Modelo de negócio | **02/12:** **Grátis** (sem mensalidade) = inteligência + estratégia por imóvel + **2 gerações baratas** (criativo ou carrossel), sem avatar; **avulso** (pay-per-use) para qualquer conta; **Pro R$ 199/mês** = continuidade (estratégias da carteira, franquia, preço de assinante, 1 avatar/mês). **Preços atuais mantidos, mas editáveis pelo painel do dono** (não no código). Oferta mostrada **na hora de gerar** (avulso × Pro, economia), antes de gastar com a geração. Cliente **aprova e baixa** (legenda pronta) e publica ele mesmo; sem Meta. Substitui 30/11 (6). | [02/12 (2)](#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas) · [30/11 (8)](#2026-11-30-8--preços-das-gerações-novas-e-regra-do-avatar) |
 | Preço do tour | **Hipótese** de US$ 15 por tour, não é decisão. Um imóvel grande custa ~US$ 14 (estimado). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 | Lead | **Lead qualificado = os critérios 1–6 do [CONVERSION.md](CONVERSION.md)** (aprovado em 24/11; 30 dias para duplicado, contestação em 7 dias). Sem preço até haver medição. | [10/11](#2026-11-10--novo-modelo-cenários-de-tour-lead-sem-preço-e-portões-da-fase-4-dono) |
 | Boosts | **Em aberto**, sem código de cobrança. Com os 3 níveis (30/11) a cobrança é a mensalidade + os Additional Services cobrados à parte; se os adicionais serão em Boosts ou por serviço, é decisão do dono depois. | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
@@ -48,6 +48,67 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-02 (2) — Direção final: do imóvel à oportunidade; ICP imobiliárias pequenas
+
+- Dono (02/12): "este direcionamento… acredito que é o nosso direcionamento final e que não vou mudar mais" — "o sistema
+  que transforma o conhecimento de uma empresa sobre o próprio negócio em conteúdo que ajuda a atrair clientes"; "não
+  precisa competir com a Higgsfield"; diferencial em 3 camadas: **inteligência de negócio**, **execução especializada**
+  (estratégia → formatos → conteúdo sem o cliente saber IA) e **aprendizado comercial** (o que gera visita, mensagem,
+  oportunidade). "Não venda créditos de IA, venda resultados comerciais."
+- **Respostas do dono (02/12):**
+  - **ICP:** só imobiliárias agora (2 a 10 corretores e autônomos com carteira ativa). **Substitui** a abertura de
+    hospedagem agora (01/12); outros segmentos depois do piloto.
+  - **Publicação:** o cliente **aprova e baixa** com a legenda pronta e publica ele mesmo; sem Meta.
+  - **Grátis:** 2 gerações **baratas** (estratégia + criativo/carrossel); tour e mobiliado sempre pagos.
+  - **Preços:** os atuais, **editáveis pelo painel do dono**.
+- **Experiência:** cadastrar imóvel → **estratégia de divulgação** (ângulo, para quem, por quê, peças sugeridas) →
+  benefício do formato → "Gerar" → **oferta** (incluso / avulso × Pro, economia) → pagamento ou franquia → geração →
+  revisar, aprovar, baixar → **oportunidades** (visualizações, contatos, visitas) → aprendizado.
+- **Plano revisado pelo dono (02/12):** ordem PR 1 estratégia por imóvel → PR 2 peça em modo baixar (máquina de estados,
+  qualidade, versões) → PR 3 livro de consumo/idempotência/devolução → PR 4 preço versionado + cotação + checkout →
+  PR 5 oportunidades e aprendizado → piloto (2–3 imobiliárias) → Pauta semanal só depois de provar uso. Detalhe:
+  [PENDENCIAS](PENDENCIAS.md) (frente "Do imóvel à oportunidade").
+- **Hipótese a provar:** "uma imobiliária pequena consegue cadastrar seus imóveis, receber estratégias de divulgação
+  úteis, gerar e publicar conteúdos com facilidade e perceber valor suficiente para continuar pagando".
+- **Substituídos (só nestes pontos):** identidade "vídeo como produto" (30/11 (5)); grátis "só inteligência" e o modelo de
+  30/11 (6); segmentos "hospedagem agora" (01/12). A visão de produção sob demanda (01/12 (2)) **vale**, dentro desta direção.
+
+## 2026-12-01 (2) — Visão: camada de inteligência e produção audiovisual (seguir depois dos segmentos)
+
+- Dono: "E depois vamos seguir com isso okay? Não esqueça!!" — sobre a visão (texto colado pelo dono, 01/12): não vender
+  acesso à IA nem ser agência de vídeo, e sim **capacidade de produção audiovisual sob demanda**: "Transformamos as
+  informações do seu negócio em conteúdo audiovisual profissional, utilizando inteligência artificial para criar produções
+  personalizadas, sem a complexidade e os custos de uma produção tradicional."
+- **Fluxo do cliente:** conta sobre a empresa (nome, local, público, posicionamento, diferenciais, fotos, objetivo) →
+  escolhe o objetivo (vender, divulgar, apresentar, lançar, promover) → escolhe o estilo (cinematográfico, UGC, lifestyle,
+  comercial, institucional) → recebe propostas criativas → aprova e gera. O cliente **nunca escolhe o modelo de IA**.
+- **As 5 camadas:** inteligência do negócio · inteligência criativa (melhor conceito) · **biblioteca de formatos
+  comerciais por segmento** (ex.: hotel: "Luxury Room Reveal", "Experience Showcase") · prompts com o contexto do cliente ·
+  motor de produção (Higgsfield e outros modelos).
+- **Ativos difíceis de copiar:** conhecimento vertical (as fichas), **dados de produção** (qual briefing + roteiro +
+  referência + modelo dá o melhor resultado) e **fluxo próprio** com controle de qualidade e revisão.
+- **Cuidados:** direito de uso e autorização de imagem; fidelidade às características reais do imóvel/produto (regra 4);
+  consistência visual.
+- **Quando:** depois da abertura dos segmentos (S1 hospedagem). Nada começa sem o plano aprovado pelo dono.
+- **Em aberto (dono):** quem opera a inteligência — a empresa, o cliente sozinho ou **híbrido** (a empresa controla a
+  criação e a produção; o cliente pede, acompanha e aprova). O texto colado recomenda o híbrido.
+
+## 2026-12-01 — Segmentos novos, abertos em ordem (imobiliária + hospedagem agora)
+
+> **Substituído em 02/12** na ordem: ICP só imobiliárias; outros segmentos depois do piloto ([02/12 (2)](#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas)).
+
+- Dono: "acredito que nosso ICP ideal vai ser, além da imobiliária, Airbnbs, e-commerces, fitness, hotelaria e turismo…
+  precisamos que a plataforma tenha uma versão para cada tipo… na versão da imobiliária a única tab diferente vai ser a dos
+  imóveis, e a dos outros segmentos, como e-commerce, vai ser 'produtos'."
+- Opinião do agente (pedida pelo dono): concorda em parte — o que une é vender algo visual com foto real (espaço ou
+  produto); riscos: nenhum cliente pagante ainda, fitness vende aula/pessoas, e-commerce não usa tour.
+- **Respostas do dono (01/12):**
+  - **Abrir em ordem:** agora imobiliária + **hospedagem** (Airbnb e hotel); depois **e-commerce**; por último **fitness e
+    turismo**. Um segmento novo só abre quando o anterior tiver **1 cliente pagante**.
+  - **Site:** publicar o de imobiliária e depois **1 página por segmento** (ex.: `/hospedagem`).
+- **Como:** cada segmento é uma ficha (`vertical_playbooks`, regra 6) escolhida pelo tipo de negócio; o catálogo muda de
+  nome pela ficha. Nada de código por segmento.
+- **Substitui** o público "para imobiliárias" de 30/11 (5) (só a parte do público; o resto vale).
 ## 2026-12-02 — Avatar incluso no plano e nomes novos da aba Inteligência
 
 - **Avatar (dono, 02/12):** a exclusividade do plano pago inclui o avatar grátis até certo ponto — escolha do dono: **1 vídeo
