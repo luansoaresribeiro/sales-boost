@@ -14,13 +14,25 @@
 
 ## Painel (atualizar a cada item)
 
-- **SEGMENTOS 01/12** ([decisão](DECISIONS.md#2026-12-01--segmentos-novos-abertos-em-ordem-imobiliária--hospedagem-agora)): abertos em ordem.
+- **FRENTE ATUAL 02/12 — "Do imóvel à oportunidade"** ([direção final](DECISIONS.md#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas)). Hipótese: uma imobiliária pequena cadastra imóveis, recebe estratégias úteis, gera e publica conteúdo com facilidade e quer continuar pagando. **Próximo item do agente: PR 1.**
+  | # | Item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|
+  | PR 1 | **Estratégia por imóvel**: objeto versionado (fatos com origem, o que falta, `input_sig`, edição do cliente), sem cobrança; bloco "Estratégia de divulgação" no imóvel | — | 5 imóveis da A3 com 100% dos números/características batendo com o cadastro (SQL); reabrir a tela não chama a IA de novo; correção do cliente persiste; teste de acesso cruzado | ⏳ |
+  | PR 2 | **Peça em modo baixar**: `content_pieces` + `operations` (idempotente), máquina de estados no banco, qualidade (factual determinística, comercial, visual, técnica), versões, aprovar e baixar com legenda + link `/p/` por peça | PR 1 | estratégia → carrossel → aprovar → baixar em < 3 min na A3; teste de integração do fluxo; nenhuma chamada à Meta | ⏳ |
+  | PR 3 | **Consumo**: reserva atômica, idempotência, devolução nas falhas assíncronas (tour/mobiliado), reserva do teto de gasto | PR 2 | testes de concorrência e falha; nenhuma compra usada sem geração entregue/rodando | ⏳ |
+  | PR 4 | **Preço versionado + cotação + oferta na hora de gerar + checkout pela cotação** + estorno e pagamento assíncrono + tela "Preços e planos" do dono | PR 3 | valor cobrado = cotação; webhook repetido ignorado; mudar preço não muda histórico | ⏳ |
+  | PR 5 | **Oportunidades e aprendizado**: atribuição pelo link da peça, métricas com origem ("não medido" quando faltar), feedback estruturado | PR 2 | lead pelo link de uma peça aparece naquela peça e naquele imóvel | ⏳ |
+  | Piloto | 2–3 imobiliárias pequenas (dono conversa; agente prepara roteiro e métricas) | PR 1+2+5 | ≥ 2 imobiliárias publicam ≥ 3 peças e dizem que pagariam para continuar | ⏳ |
+  | PR 6+ | Pauta semanal idempotente, cadastro começando pelo imóvel, site com a promessa nova | piloto | — | ⏸ |
+  - **Decisões do dono pendentes (não bloqueiam o PR 1):** limite de estratégias no grátis (proposta: 10 imóveis ativos); as 2 gerações grátis (proposta: criativo/carrossel, 1 vez por conta); franquia do Pro (proposta: 30 peças baratas/mês + 1 avatar, renova no ciclo do Stripe); câmbio e margem mínima; teste do Pro (desligado até definir); piloto com acesso liberado à mão ou já pagando; arquivos públicos vs. privados.
+
+- **SEGMENTOS 01/12 — adiados em 02/12 (ICP só imobiliárias até o piloto)** ([decisão](DECISIONS.md#2026-12-01--segmentos-novos-abertos-em-ordem-imobiliária--hospedagem-agora)): abertos em ordem.
   | # | Item | Quem | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|
   | S1 | **Hospedagem** (Airbnb + hotel): ficha `hospedagem` (catálogo "Minhas acomodações", diária, comodidades, sem CRECI), tipos de negócio apontando para ela, página `/hospedagem` | Agente | este PR aprovado | conta de teste cai na ficha, menu mostra "Minhas acomodações", criativo sai com a diária; página no ar | ⏳ |
   | S2 | **E-commerce** ("Meus produtos", criativo e reel de produto, sem tour) | Agente | 1 cliente pagante de hospedagem | conta de teste gera criativo de produto | ⏸ |
   | S3 | **Fitness e turismo** | Agente | 1 cliente pagante de e-commerce | — | ⏸ |
-- **DEPOIS DOS SEGMENTOS — Produção audiovisual sob demanda** ([visão 01/12 (2)](DECISIONS.md#2026-12-01-2--visão-camada-de-inteligência-e-produção-audiovisual-seguir-depois-dos-segmentos)): **não esquecer (dono)**. Plano para aprovação antes do código, a partir do que já existe (fichas, catálogo de formatos, aprendizado V7, motor Higgsfield).
+- **Produção audiovisual sob demanda (visão 01/12, vale dentro da direção final; entra pelos PR 1–5)** ([visão 01/12 (2)](DECISIONS.md#2026-12-01-2--visão-camada-de-inteligência-e-produção-audiovisual-seguir-depois-dos-segmentos)): **não esquecer (dono)**. Plano para aprovação antes do código, a partir do que já existe (fichas, catálogo de formatos, aprendizado V7, motor Higgsfield).
   | # | Item | Depende de |
   |---|---|---|
   | P1 | Briefing do negócio guiado (público, posicionamento, diferenciais, objetivo) reaproveitando o cadastro/diagnóstico | S1 |
@@ -29,6 +41,8 @@
   | P4 | Roteiro → prompts com contexto → modelo de vídeo escolhido pelo sistema (o cliente nunca escolhe a IA) | P3 + Higgsfield |
   | P5 | Dados de produção: o que funcionou por segmento/formato/modelo vira melhoria (amplia o V7) | P4 |
   | P6 | Decisão do dono: quem opera (empresa, cliente ou híbrido) | dono |
+- **O1 — Painel do dono no modelo novo (dono, 02/12)** 🧪: menu fixo; Visão geral com receita do mês (assinaturas + avulsos), clientes por plano, vídeos/criativos/downloads do mês e interruptores; lista de clientes com plano, vídeos, nível e última geração; ficha com "Estúdio e compras"; Saúde só com o essencial (Hermes, Telegram, Meta, VPS desligados no monitor, sem apagar); Configurações sem Telegram/VPS e com o segmento de cada tipo de negócio. ✅ com o bundle no ar e os números da Visão geral batendo com o SQL.
+- **Inteligência com nomes novos (02/12)** 🧪: Radar do Mercado · Oportunidades · Pauta de Vendas · Diretor de Criação · Aprendizado. ✅ com o bundle no ar.
 
 - **VIRADA 30/11 (5) — frente "Vídeo como produto"** ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)): vender a tecnologia (vídeos profissionais automáticos) + inteligência; posts diários e publicação desligados (sem apagar). Substitui a Frente de conteúdo. Ordem:
 
@@ -45,7 +59,7 @@
   | V8 | Painel = Estúdio de vídeos (pauta, vídeos do mês, XP e desconto, atalhos) + menu novo + pop-ups inteligentes | Agente | — | print no ar; nenhum pop-up/sino fala de post, cupom ou Instagram | 🧪 30/11: painel = Estúdio (pauta da semana, vídeos do mês com baixar, nível/XP/desconto, atalhos); menu "Estúdio de vídeos", "Inteligência", "Nível e desconto"; pop-up inteligente (1 por sessão: subiu de nível, vídeo pronto, pauta nova) no lugar do diário; sino sem aprovação/Instagram; modal da vitrine com o modelo novo. Regra de XP em `videoXp.ts` (`scripts/test-video-xp.mjs`). ✅ com print/bundle no ar |
   | V9 | XP por vídeo + desconto por nível (teto 40%) no checkout | Agente | V8 | teste dos níveis; checkout cobra o preço com desconto | 🧪 30/11: preço final calculado no servidor (`finalPriceCents`: assinante parte de R$ 67/12, nível tira +5/10/15% do cheio, teto 40%) e cobrado com `price_data`; loja mostra o preço do nível; baixar dá 20 XP (só vídeo pronto da conta, 1 vez por vídeo; regra `video_downloaded` aplicada). ✅ com 1 checkout de teste mostrando o preço certo |
   | V10 | Desligar raspagem Apify e Relatórios (sem apagar) | Agente | — | chamada de teste responde "pulado"; crons pausados; Relatórios fora do menu | 🧪 30/11: interruptor `feature_flags.apify_enabled` (`_shared/apifyOff.ts`, `scripts/test-apify-off.mjs`) em apify-sync, menções, concorrentes, mapa de concorrentes, ideias por hashtag, diagnóstico de mercado e marketing-ai; notícias (Tavily) ficam; prospecção interna do dono (`find-sales-leads`) fica. Relatórios fora do menu e rotas levam ao painel. ✅ depois do interruptor desligado, crons pausados e chamada de teste "pulado" |
-  | V11 | Avatar no fluxo de geração (modelo e custo conferidos no Higgsfield) | Agente | Higgsfield com saldo | 1 vídeo com avatar na A3, com consentimento | ⏳ regra decidida 30/11 (8): foto real do corretor + consentimento + voz pronta; R$ 49/34 |
+  | V11 | Avatar no fluxo de geração (modelo e custo conferidos no Higgsfield) | Agente | Higgsfield com saldo | 1 vídeo com avatar na A3, com consentimento | ⏳ regra decidida 30/11 (8): foto real do corretor + consentimento + voz pronta; R$ 49/34; **assinante 1 por mês incluso (02/12)**, regra pronta em `INCLUDED_FOR_MEMBERS` |
 
 - **Frentes abertas** ([decisão 13/11, tarde](DECISIONS.md#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo)):
   - **Frente 1 — Tour do imóvel inteiro;**

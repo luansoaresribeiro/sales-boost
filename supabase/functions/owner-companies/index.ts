@@ -1,8 +1,11 @@
 /**
  * owner-companies — Lista TODOS os usuários registrados (com ou sem empresa)
  * Usado pelo painel do dono para monitorar cadastros e conceder trial.
+ * Modelo novo (dono, 02/12): cada cliente traz `studio` (plano, vídeos, criativos, downloads, nível, avulsos) e a resposta
+ * traz `overview` (receita do mês, assinantes, vídeos do mês) e `flags` (interruptores) — regra em _shared/ownerStudio.ts.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { companyStudio, overview } from '../_shared/ownerStudio.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -38,6 +41,18 @@ Deno.serve(async (req) => {
       .select('id, user_id, business_name, business_type, profile_type, city, website_url, plan, active, created_at, trial_expires_at, trial_cancelled_at, stripe_subscription_id, subscription_status, current_period_end, manual_access, access_blocked_at, agent_enabled, delete_protected')
 
     const companyByUserId = Object.fromEntries((companies ?? []).map(c => [c.user_id, c]))
+    // Estúdio e receita (dono, 02/12): só linhas prontas/pagas; poucas colunas.
+    const [tours, staging, creatives, downloads, addons, flags] = await Promise.all([
+      admin.from('video_tours').select('company_id, created_at').eq('kind', 'plan').eq('status', 'completed').limit(5000),
+      admin.from('virtual_staging').select('company_id, created_at').eq('video_status', 'completed').limit(5000),
+      admin.from('offer_creatives').select('company_id, created_at, downloaded_at').limit(5000),
+      admin.from('progress_events').select('company_id, created_at').eq('event_type', 'video_downloaded').limit(5000),
+      admin.from('addon_purchases').select('company_id, status, amount_cents, created_at').limit(5000),
+      admin.from('feature_flags').select('key, enabled'),
+    ])
+    const rows = { tours: tours.data ?? [], staging: staging.data ?? [], creatives: creatives.data ?? [], downloads: downloads.data ?? [], addons: addons.data ?? [] }
+    const now = new Date()
+    const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
     // Logins de dono/admin nunca podem ser excluídos pelo painel.
     const { data: roles } = await admin.from('user_roles').select('email, role').neq('role', 'client')
     const staff = new Set((roles ?? []).map(r => String(r.email).toLowerCase()))
@@ -85,6 +100,7 @@ Deno.serve(async (req) => {
           manual_access: !!co?.manual_access,
           access_status_label: statusLabel,
           agent_enabled: co?.agent_enabled ?? false,
+          studio: co ? companyStudio(co, rows, monthStart) : null,
           // Exclusão em lote (painel do Owner): mesmas travas do owner-delete-company.
           delete_lock: !co ? (staff.has((u.email ?? '').toLowerCase()) ? 'login de dono/admin' : null)
             : co.delete_protected ? 'protegida'
@@ -95,7 +111,8 @@ Deno.serve(async (req) => {
       })
       .sort((a, b) => new Date(b.user_created_at).getTime() - new Date(a.user_created_at).getTime())
 
-    return json({ companies: result })
+    const flagMap = Object.fromEntries((flags.data ?? []).map(f => [f.key, f.enabled]))
+    return json({ companies: result, overview: overview(companies ?? [], rows, monthStart, now.getTime()), flags: flagMap })
   } catch (err) {
     return json({ error: String(err) }, 500)
   }

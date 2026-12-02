@@ -892,3 +892,19 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   - toda tabela.
 - **Para apagar as cópias publicadas:** Actions → **Delete functions** (`.github/workflows/delete-functions.yml`). O botão só aceita nome que não existe mais no código.
 - **`hermes-daily-scan`:** chamava `HERMES_URL` (VPS cancelada em 23/11) e falhava todo dia; o agendamento foi **desligado** em 28/11 a pedido do dono (a função continua no código).
+
+## Painel do dono (modelo novo, 02/12)
+
+- **Menu fixo** (`src/pages/owner/OwnerNav.tsx`, montado no `OwnerRoute`): Visão geral (`/owner`) · Clientes
+  (`/owner/clients`) · Receita e custos (`/owner/costs`) · Saúde (`/owner/health`) · Prospecção · Configurações.
+- **Visão geral** (`OwnerOverviewPage.tsx`): receita do mês = assinantes em dia × R$ 199 (estimado) + avulsos pagos no mês
+  (`addon_purchases`, valor real); assinantes, grátis, liberados à mão, bloqueados; contas novas na semana; vídeos prontos,
+  criativos e downloads do mês; interruptores (`feature_flags`). Custo do mês em US$ via `api-usage`; **margem não é
+  calculada** (custo em US$, receita em R$, sem câmbio).
+- **Fonte:** `owner-companies` devolve `studio` por cliente, `overview` e `flags`. A regra é pura e testada em
+  `_shared/ownerStudio.ts` (`scripts/test-owner-studio.mjs`) e usa o mesmo `videoXp.ts` do painel do cliente.
+  `owner-company-activity` devolve `studio` (últimas gerações e avulsos) para a ficha do cliente (`OwnerCompanyStudio.tsx`).
+- **Fora da tela, sem apagar** (`LEGACY_SCREENS` na ficha): editor de posts/pilares, modos de IA por plano antigo,
+  teste grátis/plano anual, Telegram. Saúde mostra só IA com crédito, funções, site e Higgsfield (`video_paused`);
+  `platform_services` de Hermes, Telegram, Meta, VPS e o agente antigo estão com `enabled=false`.
+

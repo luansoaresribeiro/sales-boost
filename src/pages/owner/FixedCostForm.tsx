@@ -37,7 +37,7 @@ export default function FixedCostForm({ rows, accessToken, onSaved }: { rows: { 
       )}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <input type="month" value={month} onChange={e => setMonth(e.target.value)} style={input} aria-label="Mês" />
-        <input value={item} onChange={e => setItem(e.target.value)} placeholder="Item (ex.: VPS)" style={{ ...input, flex: '1 1 140px' }} aria-label="Item" />
+        <input value={item} onChange={e => setItem(e.target.value)} placeholder="Item (ex.: Supabase)" style={{ ...input, flex: '1 1 140px' }} aria-label="Item" />
         <input value={amount} onChange={e => setAmount(e.target.value)} placeholder="US$" inputMode="decimal" style={{ ...input, width: '90px' }} aria-label="Valor em dólar" />
         <button onClick={save} disabled={saving || !item.trim() || !amount.trim()} style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', background: ORANGE, color: 'white', fontSize: '13px', fontWeight: 700, cursor: 'pointer', opacity: saving || !item.trim() || !amount.trim() ? 0.5 : 1 }}>Salvar</button>
       </div>

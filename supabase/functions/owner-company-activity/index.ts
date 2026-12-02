@@ -153,8 +153,17 @@ Deno.serve(async (req) => {
         }))
       : []
 
+    // Estúdio e compras (dono, 02/12): o que o cliente gerou, baixou e comprou — os mesmos dados do painel dele.
+    const [tours, staging, creatives, addons] = await Promise.all([
+      admin.from('video_tours').select('id, status, video_path, cost_usd, created_at').eq('company_id', company_id).eq('kind', 'plan').order('created_at', { ascending: false }).limit(10),
+      admin.from('virtual_staging').select('id, status, video_status, video_url, result_url, created_at').eq('company_id', company_id).order('created_at', { ascending: false }).limit(10),
+      admin.from('offer_creatives').select('id, format, url, paid_with, downloaded_at, created_at').eq('company_id', company_id).order('created_at', { ascending: false }).limit(10),
+      admin.from('addon_purchases').select('id, kind, status, amount_cents, member_price, created_at, used_at').eq('company_id', company_id).order('created_at', { ascending: false }).limit(20),
+    ])
+
     return json({
       ok: true,
+      studio: { tours: tours.data ?? [], staging: staging.data ?? [], creatives: creatives.data ?? [], addons: addons.data ?? [] },
       company: companyRes.data,
       messages: messagesRes.data ?? [],
       telegram: telegramMessages,

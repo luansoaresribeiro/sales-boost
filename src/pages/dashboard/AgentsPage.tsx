@@ -13,8 +13,8 @@ import BrandLoader from '../../components/BrandLoader'
 // Tocar num robô abre o painel da estação; o "Abrir" do painel leva à aba daquele agente (as mesmas de sempre).
 const MOBILE_MAX = 767
 const TX = {
-  pt: { title: 'Agentes', sub: 'A equipe que observa o mercado, prioriza, decide, ativa e aprende. Nada vai ao ar sem a sua aprovação.' },
-  en: { title: 'Agents', sub: 'The team that watches the market, prioritizes, decides, activates and learns. Nothing goes live without your approval.' },
+  pt: { title: 'Inteligência', sub: 'A equipe que lê o mercado, escolhe os imóveis da semana, decide o vídeo certo e aprende com o que você baixa.' },
+  en: { title: 'Intelligence', sub: 'The team that reads the market, picks the week\'s listings, decides the right video and learns from what you download.' },
 } as const
 
 function useIsNarrow() {

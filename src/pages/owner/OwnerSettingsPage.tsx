@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
-import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import ApiUsagePanel from './ApiUsagePanel'
 import BusinessTypesPanel from './BusinessTypesPanel'
@@ -19,9 +18,8 @@ const BOT_USERNAME = 'luansoaresribeirobot'
 type Tab = 'avisos' | 'apis' | 'negocios' | 'servidor'
 
 export default function OwnerSettingsPage() {
-  const { session, signOut } = useAuth()
-  const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>('avisos')
+  const { session } = useAuth()
+  const [tab, setTab] = useState<Tab>('apis')
   const [telegramChatId, setTelegramChatId] = useState<string | null>(null)
   const [telegramCode, setTelegramCode] = useState('')
   const [generating, setGenerating] = useState(false)
@@ -63,35 +61,17 @@ export default function OwnerSettingsPage() {
   const connected = !!telegramChatId
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: 'avisos', label: 'Avisos' },
+    // Avisos (Telegram) e Servidor (VPS) saíram da tela (dono, 02/12): Telegram desligado e o estúdio roda no GitHub.
     { key: 'apis', label: "APIs" },
     { key: 'negocios', label: 'Tipos de negócio' },
-    { key: 'servidor', label: 'Servidor' },
   ]
 
   return (
     <div style={{ minHeight: '100vh', background: BG }}>
-      <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button onClick={() => navigate('/owner')} style={{ background: 'transparent', border: 'none', color: MUTED, fontSize: '18px', cursor: 'pointer', padding: '4px' }}>←</button>
-          <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: ORANGE, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#000', fontWeight: 900, fontSize: '11px' }}>SB</span>
-          </div>
-          <div>
-            <span style={{ fontFamily: D, fontSize: '1rem', fontWeight: 800, color: 'white' }}>SalesBoost</span>
-            <span style={{ fontSize: '11px', marginLeft: '10px', padding: '2px 8px', background: 'rgba(255,109,41,0.1)', borderRadius: '99px', border: '1px solid rgba(255,109,41,0.2)', color: ORANGE }}>Configurações</span>
-          </div>
-        </div>
-        <button onClick={async () => { await signOut(); navigate('/') }}
-          style={{ padding: '7px 16px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: '8px', color: MUTED, fontSize: '12px', cursor: 'pointer' }}>
-          Sair
-        </button>
-      </div>
-
       <div style={{ padding: '32px', maxWidth: tab === 'apis' ? '920px' : '640px' }}>
         <div style={{ marginBottom: '20px' }}>
           <h1 style={{ fontFamily: D, fontSize: '1.8rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', marginBottom: '4px' }}>Configurações</h1>
-          <p style={{ color: MUTED, fontSize: '14px' }}>Avisos, integrações e APIs do painel do dono.</p>
+          <p style={{ color: MUTED, fontSize: '14px' }}>APIs em uso e tipos de negócio (segmentos).</p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', marginBottom: '22px', borderBottom: `1px solid ${BORDER}` }}>

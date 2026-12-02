@@ -1,7 +1,6 @@
 // Etapa A2 (dono, 22/11): visão central de custos do Owner. Os números vêm prontos da função api-usage (ação "costs"),
 // classificados por _shared/costLedger.ts: medido · preço por uso · estimado · não medido, e FIXO sempre à parte.
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import FixedCostForm from './FixedCostForm'
 
@@ -70,7 +69,6 @@ function Table({ title, rows, total, note }: { title: string; rows: Bucket[]; to
 
 export default function OwnerCostsPage() {
   const { session } = useAuth()
-  const navigate = useNavigate()
   const [period, setPeriod] = useState<string>('30')
   const [data, setData] = useState<Report | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -89,6 +87,15 @@ export default function OwnerCostsPage() {
     finally { setLoading(false) }
   }, [session, period])
   useEffect(() => { void load() }, [load])
+  // Receita do mês (dono, 02/12): a mesma conta da Visão geral (owner-companies → overview), ao lado do custo.
+  const [rev, setRev] = useState<{ total: number; subs: number; addons: number } | null>(null)
+  useEffect(() => {
+    if (!session) return
+    void fetch(`${SUPABASE_URL}/functions/v1/owner-companies`, { headers: { Authorization: `Bearer ${session.access_token}` } }).then(r => r.json())
+      .then((d: { overview?: { revenue_month_cents: number; subscriptions_month_cents: number; addons_month_cents: number } }) => {
+        if (d.overview) setRev({ total: d.overview.revenue_month_cents, subs: d.overview.subscriptions_month_cents, addons: d.overview.addons_month_cents })
+      }).catch(() => setRev(null))
+  }, [session])
 
   const thisMonth = new Date().toISOString().slice(0, 7)
   const lastMonth = (() => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7) })()
@@ -100,14 +107,18 @@ export default function OwnerCostsPage() {
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '20px 16px 60px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button onClick={() => navigate('/owner')} style={{ background: 'transparent', border: 'none', color: MUTED, fontSize: '15px', cursor: 'pointer' }}>← Voltar</button>
-            <h1 style={{ fontFamily: D, fontSize: '22px', margin: 0 }}>💲 Custos</h1>
+            <h1 style={{ fontFamily: D, fontSize: '22px', margin: 0 }}>💲 Receita e custos</h1>
           </div>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {[['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias'], [thisMonth, 'Este mês'], [lastMonth, 'Mês passado']].map(([v, l]) => (
               <button key={v} onClick={() => setPeriod(v)} style={{ padding: '6px 12px', borderRadius: '8px', fontSize: '12px', cursor: 'pointer', border: `1px solid ${period === v ? ORANGE : BORDER}`, background: period === v ? 'rgba(255,109,41,0.12)' : 'transparent', color: period === v ? ORANGE : MUTED }}>{l}</button>
             ))}
           </div>
+        <div style={{ background: 'rgba(255,109,41,0.08)', border: '1px solid rgba(255,109,41,0.3)', borderRadius: '12px', padding: '14px 16px', marginBottom: '16px', fontSize: '13px' }}>
+          <strong style={{ color: ORANGE }}>Receita deste mês: {rev ? `R$ ${(rev.total / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}` : '—'}</strong>
+          {rev && <span style={{ color: MUTED }}> · assinaturas R$ {(rev.subs / 100).toLocaleString('pt-BR')} (estimado: assinantes × R$ 199) · avulsos R$ {(rev.addons / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</span>}
+          <div style={{ fontSize: '11.5px', color: MUTED, marginTop: '4px' }}>Os custos abaixo são em US$. Sem câmbio, a margem não é calculada.</div>
+        </div>
         </div>
 
         {error && <div style={{ ...card, borderColor: 'rgba(248,113,113,0.4)', color: '#f87171', marginBottom: '12px' }}>Não foi possível carregar os custos: {error}</div>}

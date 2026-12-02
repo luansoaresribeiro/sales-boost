@@ -33,18 +33,18 @@ import { buildGrowthDemo } from './marketingAi/growthDemo'
 const ORANGE = '#FF6D29'
 
 const SECTION_TITLE_BY_LANG: Record<'pt' | 'en', Record<string, string>> = { pt: {
-  tracking: 'Tracking', content: 'Ativação', dados: 'Inteligência de Mercado', estrategia: 'Agente de Estratégia', conversao: 'Resultados e Aprendizado', brain: 'Aprendizado',
+  tracking: 'Tracking', content: 'Diretor de Criação', dados: 'Radar do Mercado', estrategia: 'Pauta de Vendas', conversao: 'Aprendizado', brain: 'Aprendizado',
   overview: 'Visão Geral', experiments: 'Experimentos', tools: 'Configuração', timeline: 'Central de Execução', reports: 'Relatórios',
   conexoes: 'Conexões', configuracao: 'Configuração dos Agentes', avaliacoes: 'Avaliações', context: 'Contexto do Negócio',
   // Insights e Saúde da Meta agora vivem dentro da Inteligência de Mercado (ex-Agente de Dados) (ver
   // DadosSection) — o link antigo continua funcionando, só cai direto na
   // sub-aba certa em vez de ser uma página solta.
-  insights: 'Inteligência de Mercado', 'saude-meta': 'Inteligência de Mercado',
+  insights: 'Radar do Mercado', 'saude-meta': 'Radar do Mercado',
 }, en: {
-  tracking: 'Tracking', content: 'Activation', dados: 'Market Intelligence', estrategia: 'Strategy Agent', conversao: 'Results & Learning', brain: 'Learning',
+  tracking: 'Tracking', content: 'Creative Director', dados: 'Market Radar', estrategia: 'Sales Agenda', conversao: 'Learning', brain: 'Learning',
   overview: 'Overview', experiments: 'Experiments', tools: 'Settings', timeline: 'Execution Center', reports: 'Reports',
   conexoes: 'Connections', configuracao: 'Agent Settings', avaliacoes: 'Reviews', context: 'Business Context',
-  insights: 'Market Intelligence', 'saude-meta': 'Market Intelligence',
+  insights: 'Market Radar', 'saude-meta': 'Market Radar',
 } }
 
 const TX = {

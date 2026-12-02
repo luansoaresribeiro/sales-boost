@@ -23,20 +23,26 @@
 > **Legenda usada neste documento:** ✅ existe e está em uso · 🔨 em desenvolvimento · 🔭 visão (ainda não existe).
 
 ## 1. O que é o Sales Boost
-> **Virada de 30/11 (5) ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)):**
-> o Sales Boost vende a **tecnologia** — vídeos profissionais automáticos do imóvel (tour inteiro, mobiliado, reel,
-> vídeo de oportunidade) — com a **inteligência de mercado** dizendo qual vídeo fazer e por quê. Não publica mais posts
-> nem depende do resultado no Instagram. Medida de sucesso: vídeo entregue e usado. Texto reescrito em 30/11 (6).
+> **Direção final (dono, 02/12 — [decisão](DECISIONS.md#2026-12-02-2--direção-final-do-imóvel-à-oportunidade-icp-imobiliárias-pequenas)):**
+> substitui o texto de 30/11 (5) "tecnologia de vídeo como produto". O vídeo continua no produto, mas como uma das peças.
 
-O Sales Boost é a **tecnologia de vídeo profissional e de inteligência de mercado para imobiliárias**. A pergunta central
-que orienta o produto é:
+O Sales Boost é **o sistema que transforma o conhecimento do negócio imobiliário em estratégia, conteúdo e oportunidades
+comerciais**, aprendendo com os resultados. **Não vendemos créditos de IA; vendemos resultados comerciais.**
 
-> **"Qual imóvel merece atenção agora e qual vídeo vai ajudar a vendê-lo?"**
+A pergunta central que orienta o produto é:
 
-A imobiliária gera, **baixa** e usa onde quiser: tour virtual do imóvel inteiro, cômodo vazio virando mobiliado em vídeo,
-vídeo de apresentação da empresa, criativo e reel de oferta. Nada sai da plataforma sozinho: sem conexão com redes, sem
-post automático. A inteligência de mercado diz por onde começar (Pauta de vendas). A medida de sucesso é o **vídeo
-entregue e usado**. Visita garantida nunca é prometida.
+> **"O que vale a pena comunicar sobre este imóvel, para quem, e como transformar isso em uma oportunidade de venda?"**
+
+Para cada imóvel cadastrado, o Sales Boost monta uma **estratégia de divulgação** (ângulo, para quem, por quê — só com
+fatos do cadastro e sinais de mercado com fonte), sugere as **peças** certas (criativo de oferta, carrossel, tour virtual,
+mobiliado), produz as peças que o cliente escolher, e entrega tudo **pronto para revisar, aprovar e baixar**, com a legenda
+e o link do imóvel. O cliente publica onde quiser; nada sai da plataforma sozinho. As **oportunidades** (visualizações,
+contatos, visitas marcadas pelo corretor) voltam para o sistema e orientam a próxima estratégia. Visita garantida nunca é
+prometida.
+
+**Diferencial em 3 camadas:** inteligência de negócio (entende o imóvel, o público e o mercado) · execução especializada
+(estratégia → formato → conteúdo, sem o cliente precisar saber IA ou prompt) · aprendizado comercial (o que gerou contato
+orienta o próximo conteúdo). Não competimos com ferramentas de geração de vídeo; usamos elas como motor.
 
 Em uma frase, o princípio que orienta a empresa: *"We don't just help real estate agencies create content. We help them
 identify opportunities and turn them into action."*
@@ -56,6 +62,8 @@ de divulgação sem direção.
 O Sales Boost resolve essa desconexão entre **informação → oportunidade → estratégia → execução → resultado**.
 
 ## 3. Para quem é
+**ICP inicial (dono, 02/12, substitui a ordem de 01/12):** imobiliárias independentes de **2 a 10 corretores** e **corretores autônomos com carteira ativa**, que divulgam imóveis toda semana por Instagram e WhatsApp, sem profissional de marketing. Não são o primeiro cliente: grandes imobiliárias com marketing próprio, corretores com 1–2 imóveis, quem busca só vídeo cinematográfico sob encomenda. Os segmentos abaixo ficam **para depois do piloto**.
+
 **Segmentos (dono, 01/12):** o que une os clientes é vender algo **visual que já tem foto real** — um **espaço** ou um
 **produto**. A abertura é **em ordem**, e o próximo segmento só abre quando o anterior tiver 1 cliente pagante:
 1. **Imobiliárias** (hoje) e **hospedagem** — Airbnb / aluguel por temporada e hotel/pousada (mesmo tour, mobiliado e
@@ -136,7 +144,7 @@ inteligência e execução comercial ao lado delas (🔭 integrações com CRM a
 |---|---|---|
 | **Grátis** | Imobiliária nova, sem pagar | Inteligência de mercado e oportunidades. Pode comprar qualquer geração avulsa. |
 | **Plano pago** (R$ 199/mês, sem fidelidade) | Quem assina | Tudo do grátis, **desconto em todas as gerações** e a **Pauta de vendas semanal** (3 imóveis para empurrar e por quê + 1 criativo de oferta pronto por semana). Posts diários, publicação e conexão com a Meta: desligados (30/11 (5) e (6)). |
-| **Gerações avulsas** | Qualquer conta, com ou sem mensalidade | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo, com vídeo (assinante R$ 12) · **criativo de oferta R$ 9** (assinante: 1 por semana incluso, extras R$ 6) · **reel de oferta R$ 39** (assinante R$ 27) · **vídeo de apresentação da empresa R$ 147** (assinante R$ 97) · **avatar falando, até 15 s, R$ 49** (assinante R$ 34; foto real do corretor com consentimento + voz escolhida) — dono, 30/11 (8). **Nível (XP) dá desconto extra:** Prata +5%, Ouro +10%, Diamante +15%, teto de 40% somado ao de assinante. |
+| **Gerações avulsas** | Qualquer conta, com ou sem mensalidade | Tour do imóvel inteiro R$ 97 (assinante R$ 67) · mobiliar R$ 19 por cômodo, com vídeo (assinante R$ 12) · **criativo de oferta R$ 9** (assinante: 1 por semana incluso, extras R$ 6) · **reel de oferta R$ 39** (assinante R$ 27) · **vídeo de apresentação da empresa R$ 147** (assinante R$ 97) · **avatar falando, até 15 s, R$ 49** (assinante: **1 por mês incluso** (02/12), extras R$ 34; foto real do corretor com consentimento + voz escolhida) — dono, 30/11 (8). **Nível (XP) dá desconto extra:** Prata +5%, Ouro +10%, Diamante +15%, teto de 40% somado ao de assinante. |
 
 - **Preço do plano (dono, 30/11):** R$ 199 por mês, preço único para imobiliária e corretor, sem fidelidade, sem anual e sem cupom.
 - **Preço dos adicionais (dono, 30/11, pela recomendação do agente):** preço por serviço, com desconto para quem assina. Custo medido: tour do imóvel inteiro (8 fotos) ~US$ 3,53; mobiliar ~US$ 0,11 por cômodo.

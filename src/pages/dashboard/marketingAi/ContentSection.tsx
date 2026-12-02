@@ -43,7 +43,7 @@ const TX = {
     campaign: { ideal: ['📣', 'Campanha ideal e pixel'], anuncios: ['💰', 'Anúncios (Meta Ads)'], saude: ['❤️‍🩹', 'Saúde da Meta'] },
     soon: 'EM BREVE', overview: 'Resumo da semana',
     soonTitle: 'Rodar campanhas pagas chega em breve.',
-    soonBody: ' Enquanto isso, esta aba já mostra qual campanha valeria a pena rodar (o desempenho dos posts fica em Resultados e Aprendizado). Nenhum anúncio vai ao ar sem a sua aprovação.',
+    soonBody: ' Enquanto isso, esta aba já mostra qual campanha valeria a pena rodar (o desempenho dos posts fica no Aprendizado). Nenhum anúncio vai ao ar sem a sua aprovação.',
   },
   en: {
     top: { conteudo: { icon: '✍️', label: 'Content', sub: 'Weekly calendar and visual pattern' }, campanha: { icon: '🎯', label: 'Campaign', sub: 'Pixel, ideal campaign and ads' }, conversas: { icon: '💬', label: 'Conversations', sub: 'Customer service and comment/DM replies' } },
@@ -52,7 +52,7 @@ const TX = {
     campaign: { ideal: ['📣', 'Ideal campaign & pixel'], anuncios: ['💰', 'Ads (Meta Ads)'], saude: ['❤️‍🩹', 'Meta Health'] },
     soon: 'COMING SOON', overview: 'Week summary',
     soonTitle: 'Running paid campaigns is coming soon.',
-    soonBody: ' Meanwhile, this tab already shows which campaign would be worth running (post performance lives in Results & Learning). No ad goes live without your approval.',
+    soonBody: ' Meanwhile, this tab already shows which campaign would be worth running (post performance lives in Learning). No ad goes live without your approval.',
   },
 } as const
 

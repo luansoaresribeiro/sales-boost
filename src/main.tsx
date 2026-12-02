@@ -38,7 +38,9 @@ const TrialSummaryPage = lazyPage(() => import('./pages/dashboard/TrialSummaryPa
 const AccessBlockedPage = lazyPage(() => import('./pages/dashboard/AccessBlockedPage.tsx'), 'dashboard')
 const MarketingAiSectionPage = lazyPage(() => import('./pages/dashboard/MarketingAiSectionPage.tsx'), 'dashboard')
 const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx'), 'dashboard')
+import OwnerNav from './pages/owner/OwnerNav.tsx'
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
+const OwnerOverviewPage = lazyPage(() => import('./pages/owner/OwnerOverviewPage.tsx'))
 const CompanyDetailPage = lazyPage(() => import('./pages/owner/CompanyDetailPage.tsx'))
 const ProspectsPage = lazyPage(() => import('./pages/owner/ProspectsPage.tsx'))
 const LeadDiscoverySettingsPage = lazyPage(() => import('./pages/owner/LeadDiscoverySettingsPage.tsx'))
@@ -125,7 +127,7 @@ function OwnerRoute({ children }: { children: React.ReactNode }) {
   if (loading) return <Spinner />
   if (!user) return <Navigate to="/login" replace />
   if (role !== 'owner') return <Navigate to="/dashboard" replace />
-  return <>{children}</>
+  return <div style={{ minHeight: '100vh', background: '#0E0B0A' }}><OwnerNav />{children}</div>
 }
 
 function RouterRoot() {
@@ -140,7 +142,8 @@ function RouterRoot() {
       <Route path="/auth/gbp/callback" element={<GbpCallbackPage />} />
 
       {/* Owner-only */}
-      <Route path="/owner" element={<OwnerRoute><OwnerPage /></OwnerRoute>} />
+      <Route path="/owner" element={<OwnerRoute><OwnerOverviewPage /></OwnerRoute>} />
+      <Route path="/owner/clients" element={<OwnerRoute><OwnerPage /></OwnerRoute>} />
       <Route path="/owner/company/:id" element={<OwnerRoute><CompanyDetailPage /></OwnerRoute>} />
       <Route path="/owner/prospects" element={<OwnerRoute><ProspectsPage /></OwnerRoute>} />
       <Route path="/owner/prospects/settings" element={<OwnerRoute><LeadDiscoverySettingsPage /></OwnerRoute>} />

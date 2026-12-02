@@ -23,6 +23,16 @@ export const ADDON_PRICE_CENTS: Record<AddonKind, { full: number; member: number
   avatar: { full: 4900, member: 3400 },
 }
 
+/**
+ * Quanto vem incluso no plano pago, por período (o resto é cobrado com o preço de assinante):
+ * criativo de oferta 1 por semana (30/11 (8)); avatar falando até 15 s 1 por mês (dono, 02/12). O avatar só entra na venda
+ * quando a geração existir (V11); a regra fica pronta aqui.
+ */
+export const INCLUDED_FOR_MEMBERS: Partial<Record<AddonKind, { per: 'week' | 'month'; count: number }>> = {
+  creative: { per: 'week', count: 1 },
+  avatar: { per: 'month', count: 1 },
+}
+
 /** Nome do adicional para o histórico da conta. */
 export const ADDON_LABEL: Record<AddonKind, string> = {
   tour: '1 tour', staging: '1 cômodo mobiliado', creative: '1 criativo de oferta', reel: '1 reel de oferta',
