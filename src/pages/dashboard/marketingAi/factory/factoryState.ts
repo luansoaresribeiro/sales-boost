@@ -140,9 +140,9 @@ export function buildStations(i: FactoryInputs): Record<StationKey, StationInfo>
   }
   content.headline = i.cards.content.info ? `${i.cards.content.status} — ${i.cards.content.info}` : i.cards.content.status
 
-  // 5 Resultados e Aprendizado: sem Instagram conectado não há o que medir = Indisponível.
-  const results = mk('conversion', !i.instagramConnected ? 'unavailable' : unknownCard('conversion') ? 'unknown' : 'standby',
-    [{ label: t.f.leads, value: fmtN(flow.leads30) }, { label: t.f.tracked, value: fmtN(flow.tracked30) }], !i.instagramConnected ? t.noIg : t.none)
+  // 5 Aprendizado (dono, 02/12): mede o que foi baixado e os interessados; não depende mais do Instagram (Meta desligada).
+  const results = mk('conversion', unknownCard('conversion') ? 'unknown' : 'standby',
+    [{ label: t.f.leads, value: fmtN(flow.leads30) }, { label: t.f.tracked, value: fmtN(flow.tracked30) }], t.none)
 
   return { data: market, opportunities: opps, strategy: strat, content, conversion: results }
 }

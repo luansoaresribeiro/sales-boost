@@ -76,6 +76,11 @@ export function isoWeekStart(d: Date): Date {
   return x
 }
 
+/** Início do mês (dia 1, 00:00 UTC) — o avatar incluso do assinante vale 1 por mês (dono, 02/12). */
+export function monthStart(d: Date): Date {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1))
+}
+
 export type CreativePay = 'exempt' | 'included' | 'addon' | 'need_purchase' | 'blocked'
 
 /**

@@ -58,8 +58,8 @@ for (const exec of [null, 0, 2]) for (const queued of [null, [], [{ scheduled_at
       if (!exec && !err) assert.notEqual(robotView(st.content, 'pt').pose, 'working', 'fila não é trabalho')
       // erro na consulta de ações: estação 4 desligada, nunca descansando
       if (err) assert.equal(robotView(st.content, 'pt').pose, 'off')
-      // sem Instagram: estação 5 desligada "Indisponível"
-      if (!ig) { const r = robotView(st.conversion, 'pt'); assert.equal(r.pose, 'off'); assert.equal(r.label, 'Indisponível') }
+      // 02/12 (dono): o Aprendizado não depende mais do Instagram (Meta desligada) — nunca fica "Indisponível" por isso
+      if (!ig) { const r = robotView(st.conversion, 'pt'); assert.notEqual(r.label, 'Indisponível') }
     }
 console.log(`  ${combos} combinações de dados conferidas`)
 

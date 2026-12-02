@@ -96,7 +96,7 @@ export const t = {
       title2: 'que gerar.',
       sub: 'Não precisa assinar para comprar um vídeo. Quem assina paga menos em tudo.',
       free: { name: 'Grátis', price: 'R$ 0', desc: 'Inteligência de mercado dos seus bairros e o painel completo.', cta: 'Começar grátis' },
-      plan: { name: 'Plano', price: 'R$ 199', per: '/mês', desc: 'Desconto em todas as gerações e a Pauta de vendas semanal com 1 criativo de oferta pronto por semana. Sem fidelidade.', tag: 'Mais escolhido', cta: 'Começar grátis' },
+      plan: { name: 'Plano', price: 'R$ 199', per: '/mês', desc: 'Desconto em todas as gerações e a Pauta de vendas semanal com 1 criativo de oferta pronto por semana. Em breve: 1 vídeo com avatar por mês incluso. Sem fidelidade.', tag: 'Mais escolhido', cta: 'Começar grátis' },
       addons: {
         name: 'Avulsos, sem assinar',
         rows: [['Tour virtual do imóvel', 'R$ 97', 'R$ 67'], ['Cômodo mobiliado (foto + vídeo)', 'R$ 19', 'R$ 12'], ['Criativo de oferta', 'R$ 9', 'R$ 6']],
@@ -235,7 +235,7 @@ export const t = {
       title2: 'what you make.',
       sub: 'No subscription needed to buy a video. Subscribers pay less on everything.',
       free: { name: 'Free', price: 'R$ 0', desc: 'Market intelligence for your neighborhoods and the full dashboard.', cta: 'Start free' },
-      plan: { name: 'Plan', price: 'R$ 199', per: '/month', desc: 'A discount on every generation and the weekly Sales Agenda with 1 ready offer creative a week. No lock-in.', tag: 'Most chosen', cta: 'Start free' },
+      plan: { name: 'Plan', price: 'R$ 199', per: '/month', desc: 'A discount on every generation and the weekly Sales Agenda with 1 ready offer creative a week. Coming soon: 1 avatar video a month included. No lock-in.', tag: 'Most chosen', cta: 'Start free' },
       addons: {
         name: 'One-off, no subscription',
         rows: [['Virtual tour of the listing', 'R$ 97', 'R$ 67'], ['Furnished room (photo + video)', 'R$ 19', 'R$ 12'], ['Offer creative', 'R$ 9', 'R$ 6']],
