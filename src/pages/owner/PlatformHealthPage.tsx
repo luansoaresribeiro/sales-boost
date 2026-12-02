@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { supabase } from '../../lib/supabase'
 
@@ -27,6 +26,9 @@ const CAT_LABEL: Record<string, string> = {
   edge_function: 'Edge Functions', worker: 'Workers', agent: 'Agentes', cron: 'Jobs agendados', external_api: 'APIs externas',
 }
 const STATUS_SCORE: Record<string, number> = { ok: 100, degraded: 55, down: 0 }
+// Só o essencial no modelo novo (dono, 02/12): IA com crédito, funções e site. Hermes, VPS, Telegram, Meta e o agente
+// antigo saíram da tela (e foram desligados no banco, sem apagar). O Higgsfield entra pelo interruptor video_paused.
+const ESSENTIAL = new Set(['ai_credit', 'ai_anthropic', 'ai_cost', 'supabase_edge', 'worker_site'])
 
 interface Service { key: string; name: string; category: string; critical: boolean; check_type: string; enabled: boolean }
 interface Check { service_key: string; status: string; latency_ms: number | null; detail: string | null; checked_at: string }
@@ -53,7 +55,6 @@ function timeAgo(iso: string) {
 
 export default function PlatformHealthPage() {
   const { session } = useAuth()
-  const navigate = useNavigate()
   const [services, setServices] = useState<Service[]>([])
   const [checks, setChecks] = useState<Check[]>([])
   const [incidents, setIncidents] = useState<Incident[]>([])
@@ -62,6 +63,7 @@ export default function PlatformHealthPage() {
   const [running, setRunning] = useState(false)
   const [savingCfg, setSavingCfg] = useState(false)
   const [openInc, setOpenInc] = useState<string | null>(null)
+  const [videoPaused, setVideoPaused] = useState<boolean | null>(null)
 
   // filtros
   const [fSeverity, setFSeverity] = useState('all')
@@ -69,13 +71,15 @@ export default function PlatformHealthPage() {
   const [fDays, setFDays] = useState(7)
 
   const load = async () => {
-    const [svc, chk, inc, cf] = await Promise.all([
+    const [svc, chk, inc, cf, vp] = await Promise.all([
       supabase.from('platform_services').select('*').order('category'),
       supabase.from('platform_health_checks').select('service_key, status, latency_ms, detail, checked_at').order('checked_at', { ascending: false }).limit(400),
       supabase.from('platform_incidents').select('*').order('created_at', { ascending: false }).limit(120),
       supabase.from('monitor_config').select('*').eq('id', true).maybeSingle(),
+      supabase.from('feature_flags').select('enabled').eq('key', 'video_paused').maybeSingle(),
     ])
-    setServices((svc.data as Service[]) ?? [])
+    setServices(((svc.data as Service[]) ?? []).filter(x => x.enabled && ESSENTIAL.has(x.key)))
+    setVideoPaused(vp.data ? vp.data.enabled === true : false)
     setChecks((chk.data as Check[]) ?? [])
     setIncidents((inc.data as Incident[]) ?? [])
     setCfg((cf.data as Config) ?? null)
@@ -141,8 +145,7 @@ export default function PlatformHealthPage() {
     <div style={{ minHeight: '100vh', background: BG, color: 'white' }}>
       <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button onClick={() => navigate('/owner')} style={{ background: 'transparent', border: 'none', color: MUTED, fontSize: '15px', cursor: 'pointer' }}>← Voltar</button>
-          <span style={{ fontFamily: D, fontSize: '1.05rem', fontWeight: 800 }}>🛡️ Platform Monitor</span>
+          <span style={{ fontFamily: D, fontSize: '1.05rem', fontWeight: 800 }}>🛡️ Saúde da plataforma</span>
         </div>
         <button onClick={runNow} disabled={running} style={{ padding: '8px 16px', background: ORANGE, color: '#000', fontWeight: 700, fontSize: '12.5px', borderRadius: '9px', border: 'none', cursor: running ? 'default' : 'pointer', fontFamily: D }}>
           {running ? 'Verificando…' : '↻ Verificar agora'}
@@ -169,6 +172,14 @@ export default function PlatformHealthPage() {
         {/* Serviços por categoria */}
         <SectionTitle>Status dos serviços</SectionTitle>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '12px', marginBottom: '28px' }}>
+          <div style={{ background: CARD, border: `1px solid ${videoPaused ? 'rgba(248,113,113,0.4)' : BORDER}`, borderRadius: '13px', padding: '14px 16px' }}>
+            <div style={{ fontSize: '10.5px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>Vídeo (Higgsfield)</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+              <span style={{ width: '9px', height: '9px', borderRadius: '99px', background: videoPaused ? '#f87171' : videoPaused === false ? '#4ade80' : '#6b7280', flexShrink: 0 }} />
+              <div style={{ flex: 1, fontSize: '12.5px', color: 'white', fontWeight: 600 }}>{videoPaused ? 'Pausado: sem saldo no Higgsfield' : videoPaused === false ? 'Gerando normalmente' : 'Sem dados'}</div>
+            </div>
+            {videoPaused && <div style={{ fontSize: '10.5px', color: MUTED, marginTop: '6px' }}>Recarregue o Higgsfield; os clientes veem o aviso e nada é cobrado enquanto isso.</div>}
+          </div>
           {byCategory.map(([cat, list]) => (
             <div key={cat} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '13px', padding: '14px 16px' }}>
               <div style={{ fontSize: '10.5px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>{CAT_LABEL[cat] ?? cat}</div>
@@ -251,11 +262,9 @@ export default function PlatformHealthPage() {
                 <div><div style={lbl}>Erro % crítico</div><input type="number" step="0.05" value={cfg.error_rate_crit} onChange={e => setC({ error_rate_crit: Number(e.target.value) })} style={num} /></div>
                 <div><div style={lbl}>Alerta de custo/dia (US$)</div><input type="number" value={cfg.daily_cost_alert_usd} onChange={e => setC({ daily_cost_alert_usd: Number(e.target.value) })} style={num} /></div>
                 <div><div style={lbl}>Retenção incidentes (dias)</div><input type="number" value={cfg.incident_retention_days} onChange={e => setC({ incident_retention_days: Number(e.target.value) })} style={num} /></div>
-                <div><div style={lbl}>Telegram do admin (chat id)</div><input value={cfg.admin_telegram_chat_id ?? ''} onChange={e => setC({ admin_telegram_chat_id: e.target.value })} placeholder="ex: 123456789" style={num} /></div>
               </div>
               <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '18px' }}>
                 <Toggle label="Auto-recuperação segura" v={cfg.auto_recovery} on={v => setC({ auto_recovery: v })} />
-                <Toggle label="Avisar no Telegram" v={cfg.notify_telegram} on={v => setC({ notify_telegram: v })} />
                 <Toggle label="Avisar no painel" v={cfg.notify_dashboard} on={v => setC({ notify_dashboard: v })} />
                 <Toggle label="Avisar por e-mail" v={cfg.notify_email} on={v => setC({ notify_email: v })} />
               </div>

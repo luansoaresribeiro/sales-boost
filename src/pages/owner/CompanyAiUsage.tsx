@@ -9,7 +9,8 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const GREEN = '#4ade80'
 
 
-const AGENT_LABEL: Record<string, string> = { marketing: 'Agente Geral', hermes: 'Orquestrador', sales: 'Vendas', imagem: 'Geração de Imagem', estrategia: 'Estratégia (Hermes)' }
+// Nomes novos da Inteligência (dono, 02/12). hermes/marketing = registros antigos.
+const AGENT_LABEL: Record<string, string> = { marketing: 'Conteúdo (antigo)', hermes: 'Pauta de Vendas (antigo)', sales: 'Aprendizado', imagem: 'Imagem e vídeo', estrategia: 'Pauta de Vendas' }
 const agentLabel = (r: string | null) => AGENT_LABEL[r ?? ''] ?? (r ?? 'Agente')
 
 // Etapa A (22/11): custo = só o cost_usd gravado (medido pelos tokens reais, ou preço por uso). Antes somava tokens ×

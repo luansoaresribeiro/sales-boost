@@ -144,9 +144,12 @@ export default function ApiUsagePanel() {
   const onNote = (key: string, v: string) =>
     setProviders(prev => prev?.map(p => p.key === key ? { ...p, manual_note: v || null } : p) ?? prev)
 
+  // Desligados pela direção de 30/11 (sem apagar): aparecem só numa linha no fim (dono, 02/12).
+  const OFF_KEYS = new Set(['apify', 'hermes', 'meta', 'telegram'])
   const grouped = CATEGORY_ORDER
-    .map(cat => ({ cat, items: (providers ?? []).filter(p => p.category === cat) }))
+    .map(cat => ({ cat, items: (providers ?? []).filter(p => p.category === cat && !OFF_KEYS.has(p.key)) }))
     .filter(g => g.items.length > 0)
+  const off = (providers ?? []).filter(p => OFF_KEYS.has(p.key))
 
   return (
     <div>
@@ -167,6 +170,8 @@ export default function ApiUsagePanel() {
           </div>
         </div>
       ))}
+
+      {off.length > 0 && <div style={{ fontSize: '12px', color: MUTED, marginBottom: '10px' }}>Desligados (sem uso no modelo novo, nada apagado): {off.map(p => p.name).join(' · ')}</div>}
 
       {generatedAt && <div style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.3)', marginTop: '4px' }}>Consultado em {new Date(generatedAt).toLocaleString('pt-BR')}</div>}
     </div>

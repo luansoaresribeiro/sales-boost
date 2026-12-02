@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { isShowcaseMode } from '../../lib/setupGate'
 import { useAuth } from '../../contexts/AuthContext'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import OwnerCompanyStudio, { type StudioDetail } from './OwnerCompanyStudio'
 import CompanyAiControl from './CompanyAiControl'
 import CompanyAiUsage from './CompanyAiUsage'
 
@@ -59,6 +60,10 @@ interface CompanyDetail {
 }
 
 type AccessSource = 'paid' | 'trial' | 'manual' | 'blocked' | 'none'
+// Telas do modelo antigo (editor de posts/pilares, modos de IA por plano antigo): fora da tela desde 02/12 (dono), sem
+// apagar o código — religar = true.
+const LEGACY_SCREENS = false
+
 type AccessStatusLabel = 'Active' | 'Trial' | 'Expired' | 'Suspended' | 'Cancelled'
 interface AccessStatus { granted: boolean; source: AccessSource; status_label: AccessStatusLabel }
 interface AccessLogEntry { id: string; event: string; actor: string; actor_email: string | null; detail: string | null; created_at: string }
@@ -123,6 +128,7 @@ export default function CompanyDetailPage() {
   const [detail, setDetail] = useState<CompanyDetail | null>(null)
   const [messages, setMessages] = useState<AgentMessage[]>([])
   const [telegram, setTelegram] = useState<TelegramConv[]>([])
+  const [studio, setStudio] = useState<StudioDetail | null>(null)
   const [activity, setActivity] = useState<ClientActivity[]>([])
   const [activityTab, setActivityTab] = useState<'cliente' | 'telegram' | 'agent'>('cliente')
 
@@ -182,6 +188,7 @@ export default function CompanyDetailPage() {
         setDetail(data.company)
         setMessages(data.messages ?? [])
         setTelegram(data.telegram ?? [])
+        setStudio((data as { studio?: StudioDetail }).studio ?? null)
         setActivity(data.activity ?? [])
         setAccess(data.access ?? null)
         setAccessLog(data.access_log ?? [])
@@ -300,14 +307,14 @@ export default function CompanyDetailPage() {
       })
       const data = await res.json()
       if (!res.ok || data.error) throw new Error(data.error ?? 'Erro ao deletar')
-      navigate('/owner')
+      navigate('/owner/clients')
     } catch (e) {
       setDeleteError(e instanceof Error ? e.message : String(e))
     }
     setDeleting(false)
   }
 
-  const goBack = () => navigate('/owner')
+  const goBack = () => navigate('/owner/clients')
 
   if (loading) {
     return (
@@ -354,7 +361,7 @@ export default function CompanyDetailPage() {
         {/* Access & Subscription — fonte central de verdade do acesso do cliente. */}
         <div style={{ background: CARD, border: `1px solid ${access?.source === 'blocked' ? 'rgba(248,113,113,0.35)' : BORDER}`, borderRadius: '14px', padding: '22px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-            <div style={{ fontSize: '13px', fontWeight: 700, color: 'white' }}>🔐 Access &amp; Subscription</div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: 'white' }}>🔐 Acesso e plano</div>
             {access && (
               <span style={{ fontSize: '12px', fontWeight: 800, color: ACCESS_STATUS_META[access.status_label].color }}>
                 {ACCESS_STATUS_META[access.status_label].dot} {access.status_label}
@@ -365,12 +372,8 @@ export default function CompanyDetailPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '18px' }}>
             {[
               ['Access type', access ? ACCESS_SOURCE_LABEL[access.source] : '—'],
-              ['Trial started', detail.trial_started_at ? new Date(detail.trial_started_at).toLocaleDateString('pt-BR') : '—'],
-              ['Trial expires', detail.trial_expires_at ? new Date(detail.trial_expires_at).toLocaleDateString('pt-BR') : '—'],
               ['Subscription', detail.subscription_status ?? 'No active subscription'],
               ['Renews', detail.current_period_end ? new Date(detail.current_period_end).toLocaleDateString('pt-BR') : '—'],
-              ['Billing plan', detail.billing_plan === 'annual_commit' ? 'Anual (fidelidade 12 meses)' : detail.billing_plan === 'monthly' ? 'Mensal' : '—'],
-              ['Commitment ends', detail.commitment_end_at ? new Date(detail.commitment_end_at).toLocaleDateString('pt-BR') : '—'],
             ].map(([label, val]) => (
               <div key={label}>
                 <div style={{ fontSize: '9.5px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>{label}</div>
@@ -474,7 +477,6 @@ export default function CompanyDetailPage() {
               {[
                 ['Instagram', detail.instagram_url],
                 ['Site', detail.website_url],
-                ['Telegram', detail.telegram_chat_id ? `ID: ${detail.telegram_chat_id}` : null],
                 ['Google', detail.google_rating ? `${detail.google_rating}★ (${detail.google_review_count ?? 0} avaliações)` : null],
                 ['Cadastro', new Date(detail.created_at).toLocaleDateString('pt-BR')],
               ].map(([label, val]) => val ? (
@@ -533,6 +535,7 @@ export default function CompanyDetailPage() {
           </div>
         </div>
 
+        {LEGACY_SCREENS && (
         <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '22px', marginBottom: '20px' }}>
           <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>✨ Marketing AI</div>
           <div style={{ fontSize: '11px', color: MUTED, marginBottom: '16px', lineHeight: 1.5 }}>
@@ -620,6 +623,7 @@ export default function CompanyDetailPage() {
             {maSaved ? '✓ Salvo' : maSaving ? 'Salvando...' : maExists ? 'Salvar Marketing AI' : 'Ativar Marketing AI'}
           </button>
         </div>
+        )}
 
         <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '22px', marginBottom: '20px' }}>
           <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>Menu do cliente</div>
@@ -638,14 +642,14 @@ export default function CompanyDetailPage() {
         </div>
 
         <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '22px', marginBottom: '20px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>🧭 Estratégia automática</div>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '4px' }}>🧭 Pauta de Vendas automática</div>
           <div style={{ fontSize: '11px', color: MUTED, marginBottom: '16px', lineHeight: 1.5 }}>
-            Ligado: o Hermes gera a 1ª estratégia sozinho no cadastro, reavalia toda semana e atualiza o plano tático sozinho (mensal, ou quando o check-up pedir ajuste). Só cria estratégia NOVA e avisa o dono quando decide um pivô de verdade. Desligado: nada disso roda sozinho pra essa empresa — só por clique manual.
+            Ligado: a estratégia da conta (base da Pauta de Vendas) é gerada sozinha no cadastro, reavalia toda semana e atualiza o plano tático sozinho (mensal, ou quando o check-up pedir ajuste). Só cria estratégia NOVA e avisa o dono quando decide um pivô de verdade. Desligado: nada disso roda sozinho pra essa empresa — só por clique manual.
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 14px', borderRadius: '9px', border: `1px solid ${autoStrategy ? 'rgba(255,109,41,0.3)' : BORDER}`, background: autoStrategy ? 'rgba(255,109,41,0.05)' : 'rgba(255,255,255,0.02)', cursor: 'pointer' }}>
             <input type="checkbox" checked={autoStrategy} disabled={togglingFeature} onChange={e => toggleFeature('auto_strategy', e.target.checked)} style={{ width: '16px', height: '16px', accentColor: ORANGE }} />
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'white' }}>Estratégia automática (Hermes independente)</div>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: 'white' }}>Pauta de Vendas automática</div>
               <div style={{ fontSize: '10.5px', color: MUTED }}>{autoStrategy ? 'Ligada — essa empresa entra no despachante diário.' : 'Desligada — nada roda sozinho pra essa empresa.'}</div>
             </div>
           </label>
@@ -658,13 +662,15 @@ export default function CompanyDetailPage() {
           </button>
         </div>
 
+        <OwnerCompanyStudio studio={studio} />
+
         <CompanyAiUsage companyId={detail.id} plan={detail.plan ?? 'free'} />
 
-        <CompanyAiControl companyId={detail.id} plan={detail.plan ?? 'free'} />
+        {LEGACY_SCREENS && <CompanyAiControl companyId={detail.id} plan={detail.plan ?? 'free'} />}
 
         <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '22px' }}>
           <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
-            {([['cliente', '👤 Cliente'], ['telegram', '📱 Telegram'], ['agent', '🤖 Agente IA']] as const).map(([tab, label]) => (
+            {([['cliente', '👤 Cliente'], ['agent', '🤖 Agente IA']] as const).map(([tab, label]) => (
               <button key={tab} onClick={() => setActivityTab(tab)}
                 style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '7px', border: `1px solid ${activityTab === tab ? 'rgba(255,109,41,0.4)' : BORDER}`, background: activityTab === tab ? 'rgba(255,109,41,0.1)' : 'transparent', color: activityTab === tab ? ORANGE : MUTED, cursor: 'pointer', fontWeight: activityTab === tab ? 700 : 400 }}>
                 {label}
