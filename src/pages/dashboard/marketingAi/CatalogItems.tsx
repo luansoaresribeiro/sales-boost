@@ -6,6 +6,7 @@ import { catalogMinPhotos, MAX_PHOTOS_PER_ITEM } from '../../../lib/setupRules'
 import { bi, sanitizeCatalogValues, titleFromFields, type CatalogSchema } from '../../../lib/verticalPlaybook'
 import { CARD, MUTED, BORDER, D, SUPABASE_URL, toolText } from './shared'
 import PublicPageButton from './PublicPageButton'
+import PropertyStrategy from './PropertyStrategy'
 import ItemActivity from './ItemActivity'
 import ItemAvailability from './ItemAvailability'
 import CatalogImport from './CatalogImport'
@@ -386,6 +387,7 @@ export default function CatalogItems({ companyId, schema, verticalKey, focusItem
                       )}
                     </div>
                   )}
+                  {!setupMode && <PropertyStrategy itemId={item.id} />}
                   {!setupMode && <PublicPageButton itemId={item.id} />}
                   {!setupMode && <ItemActivity itemId={item.id} companyId={companyId} />}
                   {/* Agente de conteúdo só com FOTO (dono, 2026-11-11): vídeo do imóvel agora vive no menu Tour virtual. */}

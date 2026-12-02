@@ -908,3 +908,19 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   teste grátis/plano anual, Telegram. Saúde mostra só IA com crédito, funções, site e Higgsfield (`video_paused`);
   `platform_services` de Hermes, Telegram, Meta, VPS e o agente antigo estão com `enabled=false`.
 
+
+## Estratégia por imóvel (PR 1 da frente "Do imóvel à oportunidade", 02/12)
+- **Tabela `property_strategies`** (migration `20261202120000_estrategia_imovel.sql`): uma linha por versão; estados
+  `draft → current → superseded` (`failed` só para diagnóstico). No máximo 1 `current` por imóvel (índice único parcial).
+  `input_sig` = assinatura de campos públicos + marcas + fotos + sinais + versão do pedido. RLS: o dono da conta só lê;
+  gravar é só pelo servidor. `promote_property_strategy(id)` (plpgsql, só service_role) troca a versão numa transação e
+  leva a correção do cliente (`client_edit`) para a versão nova quando o ângulo não mudou.
+- **Regra pura:** `_shared/propertyStrategy.ts` (fatos com origem `campo:`/`marca:`/`sinal:<url>`, `missingInfo`,
+  `suggestPieces`, `inputSig`, pedido à IA, trava pela `claimLock`). Campos privados da ficha (ex.: endereço) nunca entram.
+- **Função `property-strategy`** (contrato no topo do arquivo): `get` só lê (nunca chama IA); `generate` reaproveita a
+  versão atual se a assinatura não mudou, senão 1 chamada `MODEL_WRITE` + 1 reescrita se a trava barrar; IA pausada ou
+  falha → texto só com fatos (`source='fatos'`). Custo em `agent_performance` (`ai_text_property_strategy`, ref = id da
+  estratégia). `edit` grava `client_edit` e o sinal `fb_estrategia:<imóvel>` em `agent_memory` (fora das lições gerais).
+- **Ficha:** `config.property_strategy` (`required`, `pieces` por ângulo, `default_pieces`, `tour_min_photos`,
+  `hidden_fields`) em `imoveis_rio` e `imoveis_us`. Os EUA ainda não têm ângulos (`content_rules.item_angles`): usam as peças padrão.
+- **Tela:** bloco "Estratégia de divulgação" no cartão do imóvel (`PropertyStrategy.tsx`), abre sob demanda.

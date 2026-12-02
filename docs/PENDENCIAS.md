@@ -14,6 +14,7 @@
 
 ## Painel (atualizar a cada item)
 
+- **PR 1 — Estratégia por imóvel (frente "Do imóvel à oportunidade", 02/12)** 🧪: cada imóvel ganha "Estratégia de divulgação" no cartão: ângulo (escolhido em código), para quem, por quê e abertura (IA presa aos fatos), fatos com origem (cadastro / ponto forte / fonte com link), o que falta preencher e peças sugeridas. Versionada; só chama a IA quando o imóvel muda; correção do cliente fica só naquele imóvel. Sem cobrança (teto do grátis: decisão do dono pendente). Tabela `property_strategies`, função `property-strategy`, `scripts/test-property-strategy.mjs` (30 ok). ✅ quando 5 imóveis da A3 tiverem estratégia com 100% dos números batendo com o cadastro (SQL), reabrir não gerar nova chamada de IA e custo < US$ 0,20.
 - **O1 — Painel do dono no modelo novo (dono, 02/12)** 🧪: menu fixo; Visão geral com receita do mês (assinaturas + avulsos), clientes por plano, vídeos/criativos/downloads do mês e interruptores; lista de clientes com plano, vídeos, nível e última geração; ficha com "Estúdio e compras"; Saúde só com o essencial (Hermes, Telegram, Meta, VPS desligados no monitor, sem apagar); Configurações sem Telegram/VPS e com o segmento de cada tipo de negócio. ✅ com o bundle no ar e os números da Visão geral batendo com o SQL.
 - **Inteligência com nomes novos (02/12)** 🧪: Radar do Mercado · Oportunidades · Pauta de Vendas · Diretor de Criação · Aprendizado. ✅ com o bundle no ar.
 
