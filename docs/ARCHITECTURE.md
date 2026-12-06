@@ -971,4 +971,9 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   segundos). Guardado em `answers.video_type` (sem coluna nova); perguntas próprias com `onlyFor` em `presentationForm.ts`
   (`activeFields`; `briefingPercent` ignora as de outro tipo). `start` aceita `video_type` opcional; `checkout` recusa tipo
   que não combina com o pacote; o briefing iguala `answers.duration` ao pacote.
+- **Biblioteca do motion (07/12):** tabela `motion_library` (migration `20261208150000_biblioteca_motion.sql`; RLS sem
+  políticas, só o servidor): `kind` style/storyboard/element, `status` draft → proposed → approved → archived (nada é
+  apagado). Função `motion-library` (só dono): `list`, `save`, `status`. Regras em `_shared/motionLibrary.ts` (cópia em
+  `src/lib`): `storyboardIssues` (cenas sem buraco, regra de ouro: texto/logo nunca pedidos à IA, vídeo de IA ≤ 10 s por
+  cena), `storyboardCredits`, `validateItem`. Tela `OwnerLibraryPage.tsx`. Itens iniciais: `scripts/fixtures/biblioteca-inicial.json`.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.
