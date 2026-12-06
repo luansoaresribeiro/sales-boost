@@ -13,18 +13,18 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **Tecnologia de vídeo profissional automático + inteligência de mercado para imobiliárias** (30/11 (5)): o cliente gera e baixa o vídeo do imóvel; a inteligência diz qual vídeo fazer, de qual imóvel e por quê. Medida de sucesso: **vídeo entregue e usado** (substitui "visita ao imóvel", 13/11 e 23/11). | [30/11 (5)](#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado) |
+| Identidade (operacional) | **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
-| Mercado | **Brasil (principalmente o Rio, em português) e EUA, aberto em 17/11** sem a revisão jurídica (risco aceito pelo dono). A ficha dos EUA ainda não existe (E1); até ela, conta dos EUA sem agendamentos automáticos. | [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) · substitui [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+| Mercado | **Qualquer empresa que vende** (06/12), não só imobiliárias. Site e questionário em PT e EN. | [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) · antes [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) |
 | Idioma | O setor define o idioma: `imoveis_rio` = português. Idioma ≠ país ≠ regras. **Toda tela tem a troca PT/EN** (16/11): diagnóstico, cadastro, entrada, páginas legais e painel. Texto novo nasce nos dois idiomas, inclusive na ficha. **O idioma dos posts é escolhido no cadastro** (`companies.language`, padrão = idioma da tela) e todos os agentes o seguem (16/11). | [16/11 noite, 2](#2026-11-16-noite-2--idioma-dos-posts-escolhido-no-cadastro) · [16/11](#2026-11-16--aprovações-do-dono-tradução-pten-em-todas-as-telas-a3-avisada) · [02/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-02--idioma-pelo-setor-a-ficha-diz-o-idioma-padrão) · [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--plataforma-internacional-idioma--país--regras-dono) |
-| Modelo de negócio | **30/11 (6):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = **desconto em todas as gerações** + **Pauta de vendas semanal** (3 imóveis para empurrar e por quê + 1 criativo de oferta pronto por semana); **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa (R$ 147/97), tour virtual (R$ 97/67) + mobiliado (R$ 19/12), criativo de oferta (R$ 9; assinante 1 por semana incluso, extras R$ 6), reel de oferta (R$ 39/27), avatar até 15 s (R$ 49/34; foto real + consentimento + voz pronta; **assinante: 1 por mês incluso**, [02/12](#2026-12-02--avatar-incluso-no-plano-e-nomes-novos-da-aba-inteligência)), com o desconto do nível (teto 40%) ([30/11 (8)](#2026-11-30-8--preços-das-gerações-novas-e-regra-do-avatar)). Nada sai da plataforma: o cliente baixa. Sem conexão com a Meta. Substitui os créditos de vídeo (30/11 (5)). | [30/11 (6)](#2026-11-30-6--produto-de-geração-desconto-do-assinante-pauta-de-vendas-e-meta-desligada) |
+| Modelo de negócio | **06/12 (2):** pacotes **30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590**, pagos no fim, depois do briefing (Stripe); **vídeo em até 5 dias úteis depois do pagamento**; cadastro sem senha; e-mails automáticos (iniciada, pagamento, pronto) e CRM. Substitui "pedido grátis" (06/12). Cobrança do motion: em aberto (07/12). | [06/12 (2)](#2026-12-06-2--jornada-paga-pacotes-prazo-de-5-dias-úteis-e-crm) |
 | Preço do tour | **Hipótese** de US$ 15 por tour, não é decisão. Um imóvel grande custa ~US$ 14 (estimado). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 | Lead | **Lead qualificado = os critérios 1–6 do [CONVERSION.md](CONVERSION.md)** (aprovado em 24/11; 30 dias para duplicado, contestação em 7 dias). Sem preço até haver medição. | [10/11](#2026-11-10--novo-modelo-cenários-de-tour-lead-sem-preço-e-portões-da-fase-4-dono) |
 | Boosts | **Em aberto**, sem código de cobrança. Com os 3 níveis (30/11) a cobrança é a mensalidade + os Additional Services cobrados à parte; se os adicionais serão em Boosts ou por serviço, é decisão do dono depois. | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Anúncios pagos (impulsionar) | **Voltam para a plataforma** (13/11 noite): a **Campanha** (campanha ideal, anúncios, Saúde da Meta) é item próprio do menu, no grupo **Pro**. O anúncio continua "em construção" (só leitura do Meta Ads hoje), e nada vai ao ar sem aprovação. **Em aberto:** se o anúncio entra no modelo comercial e no preço. Substitui "fora do modelo" (13/11 tarde). | [13/11 noite](#2026-11-13-noite-2--telegram-desligado-hoje-vps-depois-campanha-volta-com-anúncio-pago-grupo-pro-no-menu) |
-| Prioridade | **Estratégica:** construir o sistema de inteligência e geração de demanda. **Frentes abertas:** Frente 1 (tour do imóvel inteiro) **e, em paralelo, a Frente de conteúdo**. Depois: motor próprio de vídeo → sair de VPS/Telegram → experiência do usuário. | [13/11](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [plano 13/11](#2026-11-13--tour-do-imóvel-inteiro-motor-próprio-e-saída-de-vpstelegram-planejamento-nada-implementado) |
+| Prioridade | **Frente "Motion — piloto" (07/12):** registrar a direção → robozinhos na tela do cliente → fase 1 da jornada (#277) → piloto M0–M6 ([MOTION §7](MOTION.md)). | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) |
 | Autonomia dos agentes | Semáforo 🟢🟡🔴 do [CLAUDE.md](../CLAUDE.md). Código geral com testes verdes é 🟢, mesmo chegando à A3. Ao pedir decisão, o agente diz o que falta, por quê, as alternativas (custo e prazo) e a recomendação. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) · substitui [29/10](historico/DECISIONS-2026-09-a-10.md#2026-10-29--autonomia-do-agente) |
 | Merge e publicação | O agente junta o próprio PR com tudo verde dentro da frente aprovada, **exceto** PR que muda `CLAUDE.md`, `.claude/agents/` ou `ORCHESTRATION`, que espera a revisão do dono (resumo de no máximo 6 linhas). Instruções da IA do produto seguem o fluxo normal com testes, salvo se mudarem a direção. Site e funções vão ao ar sozinhos depois do merge. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [11/11](#2026-11-11-noite-2--eu-junto-os-prs-conferência-de-ligação-v2-enquete-sem-bairro-na-frase) · [11/11](#2026-11-11-noite-5--funções-publicadas-sozinhas-depois-do-merge) · [12/11](#2026-11-12--o-site-já-é-publicado-sozinho-correção) |
 | Aprovação humana | Nada vai ao público (post, DM, resposta) sem aprovação humana. | [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--etapa-0-nenhuma-publicação-no-instagram-sem-aprovação-humana-dono) |
@@ -33,7 +33,7 @@
 | Conteúdo | O agente de conteúdo cuida **só dos posts e da estratégia editorial**, só com foto. Sem o formato "Quanto você pagaria?". Formatos novos só depois de o dono aprovar o **catálogo editorial** (8 a 10 formatos, com dado real). A Campanha saiu das abas do conteúdo e virou item do menu, no grupo **Pro** (13/11 noite). **23/11:** organizado por **6 objetivos comerciais**; **proprietários** passam a ser público (máx. 1 peça/semana no início); o C3 inclui as etapas 1 a 3 da [AUDITORIA-CONTEUDO](AUDITORIA-CONTEUDO.md). | [23/11 (4)](#2026-11-23-4--auditoria-do-conteúdo-aprovada-objetivo-comercial-proprietários-e-c3-ampliado) · [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [11/11](#2026-11-11-noite--agente-de-conteúdo-só-com-foto-vídeo-do-imóvel-só-no-tour-virtual-avatar-em-breve) · [11/11](#2026-11-11-noite-3--sai-o-formato-quanto-você-pagaria) |
 | Frequência de posts | **Plano pago (30/11):** o plano automático tem **exatamente 1 post por dia, 7 por semana**; no grátis a semana sai em temas e ideias, com o post bloqueado. DM, "Comente QUERO", stories e mensagens não contam. Faltou material para um dia: usar um formato que não depende de imóvel; nunca deixar o dia vazio nem repetir peça. "Gerar agora" é extra e continua permitido. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) |
 | Validação comercial | **Sem prazo** (o 17/11 saiu) e **não bloqueia** trabalho técnico aprovado. Continuam bloqueados até ela acontecer: preço do tour, Boosts, preço de lead e Fase 4. Não citar nos relatórios até o dono retomar. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) |
-| Verbas de teste | **Frente 1 (D4 ✅):** até US$ 15. **Frente de conteúdo:** até US$ 2. O gasto acumulado vai em cada relatório. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) |
+| Verbas de teste | **Piloto do motion (07/12): até 250 créditos do Higgsfield**, com aprovação em cada etapa que gasta. As verbas antigas (Frente 1 US$ 15, conteúdo US$ 2) não valem para o motion. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) |
 | VPS e Telegram | **Telegram desligado** (decidido em 13/11, ligado no banco em 16/11; interruptor `feature_flags.telegram_enabled`, **sem apagar**: dá para religar). A aba "Notificações" de Configurações saiu da tela em 19/11 (código e preferências ficam). Alertas da plataforma por **e-mail**. A A3 precisa ser avisada. **VPS sai (23/11, substitui "VPS fica até a Frente 2"):** o mesmo estúdio de vídeo passa a rodar no GitHub Actions (modo fila, `studio_queue`); o dono cancela a VPS **depois** de ver o vídeo de teste. | [13/11 noite](#2026-11-13-noite-2--telegram-desligado-hoje-vps-depois-campanha-volta-com-anúncio-pago-grupo-pro-no-menu) · [23/11 (5)](#2026-11-23-5--vps-desligada-estúdio-de-vídeo-no-github) |
 | Menu Pro | **Substituído em 30/11:** "Pro" deixa de ser só um menu de Boosts. O plano pago é a mensalidade; o que estava abaixo de Pro (Tour virtual, Campanha) vira **Additional Services**. Business Progress fica no painel do cliente. A lista dos adicionais continua sendo do dono. | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Modelo da IA | **Por tipo de tarefa** (`_shared/aiModels.ts`): **escrita** (legenda, estratégia, oportunidades, mercado) no Claude Sonnet 5.5; **apoio** (nota de qualidade, lições, checagens) no Claude Haiku 5.5. Os dois sem raciocínio estendido. A API da Claude continua sendo o motor (qualidade do texto vende); recarga automática recomendada. | [23/11 (6)](#2026-11-23-6--frente-de-fechamento-e-modelo-mais-barato-nas-tarefas-de-apoio) |
@@ -41,12 +41,60 @@
 | Pagamento | Assinatura em dia libera os agentes; **atraso tem 7 dias de tolerância**, depois só visualização. Contas criadas antes de 06/10 e liberadas à mão continuam sempre liberadas. | [24/11 (2)](#2026-11-24-2--plano-dos-5-pontos-pagamento-lead-qualificado-e-ciclo-da-a3) |
 | Custo do grátis | **30/11:** o grátis não gera posts; roda só a inteligência e o planejamento (~US$ 1 a 3 por mês por conta, medido). Agendamentos caros que não são inteligência (insights, menções, avaliações, redes dos concorrentes, diagnóstico do site) ficam só no pago. O custo é recuperado pela mensalidade. Substitui o teto de US$ 8 e "o post do dia nunca é cortado" do grátis (13/11 noite, 3). | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Jornada do cliente | O cliente é **guiado desde a 1ª entrada**. O upsell é **contextual**: aparece quando o cliente acabou de ver valor, só com dado real, e leva ao Pro com a função certa aberta. Conteúdo descobre o imóvel que interessa; o tour aprofunda esse imóvel até a visita. Código só depois de o dono aprovar o [JORNADA-DO-CLIENTE](JORNADA-DO-CLIENTE.md), 1 PR por item. | [13/11 noite, 3](#2026-11-13-noite-3--jornada-do-cliente-custo-do-grátis-onboarding-guiado-upsell-contextual-e-menu-pro) |
+| Responsável legal | **Operado por Luan Soares Ribeiro, pessoa física** (06/12): sem CNPJ no site, na Política de Privacidade nem nos Termos. | [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Liga dos Sonhos | Nunca tocar, nem ler. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 | Testes na A3 | **A3 é conta de teste** (28/11), junto com a Teste Zero e a Tespon: backup antes de cada teste; nada é apagado (no máximo arquivado); peça de teste nasce arquivada (a A3 não vê nem publica); nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo avisado antes, dentro das verbas. Teste que estraga dado continua só na Teste Zero. | [28/11](#2026-11-28--a3-vira-conta-de-teste-e-hermes-daily-scan-desligado) |
 | Evolução da plataforma | Auditoria das 7 áreas entregue em 22/11, **execução só com o OK do dono**; 2 posts/dia **não agora** (tem custo); verba de teste US$ 5. | [22/11 (2)](#2026-11-22-2--evolução-inteligente-da-plataforma-auditoria-primeiro-2-postsdia-não-agora) |
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-07 — Motion graphics para qualquer empresa
+
+**O dono disse:** "Tenho uma empresa de motion graphics. Quero um sistema que produz vídeos de motion para qualquer tipo de
+empresa, sem relação com imóveis, usando o Higgsfield. Ainda não comece a construir: primeiro registre esta direção e me
+traga o plano do piloto, com o custo estimado."
+
+**Decidido:** Higgsedit no centro (texto, logo, ícones e gráficos sempre nele); IA de imagem/vídeo só em cenas ilustradas
+ou realistas; Katana só para "igual a este vídeo" ou filmagem do cliente · catálogo de estilos (referência + ficha +
+modelo Higgsedit nosso; inspiração, não cópia) · 4 responsabilidades (Briefing, Diretor Criativo, Produção, Controle de
+Qualidade com refação de no máximo 2 tentativas e teto de custo) · aprovação humana só no storyboard e no vídeo final ·
+piloto com 3 estilos e 1 empresa fictícia.
+
+**Respostas do dono (07/12):** fica **dentro do Sales Boost** (as regras de imóvel e as verbas antigas não valem para o
+motion) · **Higgsedit no centro** · os **4 robozinhos** da fábrica guardada voltam só como tela, com os nomes Briefing ·
+Diretor Criativo · Produção · Controle de Qualidade, andando e trabalhando na tela do cliente durante os 5 dias úteis ·
+**teto do piloto: 250 créditos**. Em aberto: referências, os 3 estilos, o briefing final e a cobrança. Detalhe e plano:
+[MOTION.md](MOTION.md).
+
+## 2026-12-06 (2) — Jornada paga: pacotes, prazo de 5 dias úteis e CRM
+
+**O dono disse:** "30 segundos de vídeo vão ser R$490, 60 vão ser 550" (90 s = R$ 590, dito antes); "o pagamento deve ser
+efetuado"; "depois o vídeo é até 5 dias úteis"; "a pessoa solicita e já recebe uma mensagem… do robô"; "CRM: absolutamente
+necessário"; "Primeiro, cadastro, recuperação de briefing, pagamento e CRM. Depois, prévia visual e automações mais
+sofisticadas"; "não vale a pena preencher com IA a partir do site". Ajustes do dono: cadastro sem senha (link por e-mail),
+e-mail "Sua solicitação foi iniciada. Continue de onde parou", preço e escopo antes de pagar. **Substitui** "pedido
+grátis" (06/12). Fase 1: PR #277.
+
+## 2026-12-06 — Virada: apresentação comercial em vídeo, grátis por questionário
+
+> **Atualizado em 06/12 (2)** (pedido passa a ser pago, por pacote) e **identidade substituída em 07/12** pelo motion graphics.
+
+**O dono disse:** "não tenho mais o CNPJ"; a landing "precisa estar mais voltada para vender uma apresentação comercial
+que ajuda uma empresa a comunicar seu valor, apresentar seus produtos e despertar interesse"; título da hero "com
+copywriting interessante, mas com texto não tão grande"; "dentro da plataforma… pegue tudo isso e guarde… a gente não vai
+perder isso ainda"; "uma nova página focada em ter um questionário para entender as informações da empresa, tudo
+gratuito… ela vai solicitar uma apresentação comercial".
+
+**Respostas do dono (06/12):** substitui a direção de 02/12 e pausa os PRs #270 e #273 · a entrega é um **vídeo de
+apresentação da empresa** · público: **qualquer empresa** · responsável legal "operado por Luan Soares Ribeiro", sem
+documento · o pedido cai numa **fila que o dono aprova** (nada é gerado sozinho) · o cliente **cria conta e responde lá
+dentro**.
+
+**O que muda:** site novo (hero "Sua empresa, impossível de ignorar."); `/comecar` com o questionário de 7 etapas;
+"Minha apresentação" é a única tela do cliente; aba "Pedidos" no painel do dono; todo o painel anterior guardado
+(código, funções e dados intactos). **Por quê:** validar a demanda com custo zero de IA; o gasto de cada vídeo é
+decidido pelo dono, pedido a pedido. **Substitui:** identidade de 30/11 (5), direção de 02/12, modelo de 30/11 (6) na tela.
 
 ## 2026-12-02 — Avatar incluso no plano e nomes novos da aba Inteligência
 
@@ -94,6 +142,8 @@
 - Regras que continuam: foto do imóvel sempre real; a IA de imagem/vídeo nunca escreve texto (texto só pelo nosso modelo de arte); nunca inventar número.
 
 ## 2026-11-30 (5) — Virada: vender a tecnologia (vídeos profissionais automáticos), não o resultado
+
+> **Substituído em 06/12** pela [apresentação comercial em vídeo](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário).
 
 - Dono: "ao invés de ter esses posts diários soltos, fazer a dependência do Higgsfield maior e começar a fazer vídeos ultra profissionais e automatizados… talvez eu deva fazer algo sem pensar em ser agência e depender do resultado mas em vender a tecnologia em si… não teríamos mais o post sendo aprovado e indo para o Instagram."
 - Respostas do dono (30/11):

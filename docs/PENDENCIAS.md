@@ -14,6 +14,30 @@
 
 ## Painel (atualizar a cada item)
 
+- **FRENTE ATUAL 07/12 — "Motion — piloto"** ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | R | 4 robozinhos (Briefing · Diretor Criativo · Produção · Controle de Qualidade) andando na tela do cliente durante a produção | Agente | — | aparecem em "Minha apresentação" com pedido pago/em produção; destaque segue a etapa real; versão leve no celular fraco | ⏳ |
+  | F1 | Fase 1 da jornada: cadastro sem senha, briefing salvo, pagamento por pacote, e-mails, CRM e Produção do dono | Agente | mudança no banco liberada pelo dono | conta de teste chega ao pagamento; CRM mostra histórico | 🧪 PR #277 aberto; mudança no banco esperando o dono |
+  | M0 | Teste de bancada do Higgsedit (5 s, sem IA) | Agente | recarga + aprovação de gasto | MP4 + custo e tempo do render | ⏳ |
+  | M1 | Catálogo dos 3 estilos (ficha + modelo Higgsedit) | Agente | M0, referências do dono | 3 fichas + 3 modelos com prévia | ⏳ |
+  | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ⏳ |
+  | M3 | Diretor Criativo: estilos + storyboard | Agente → Dono | M1, M2 | storyboard aprovado pelo dono | ⏳ |
+  | M4 | Produção: 3 vídeos de ~30 s | Agente | M3, verba | vídeos prontos | ⏳ |
+  | M5 | Controle de Qualidade com refação limitada | Agente | M4 | relatório sem erro bloqueante | ⏳ |
+  | M6 | Aprovação do vídeo final + custo real × estimado | Dono | M5 | decisão: seguir / ajustar / parar | ⏳ |
+  | D | Referências de motion, 3 estilos do piloto, briefing final, cobrança do motion | Dono | — | decisões registradas | ⏳ |
+
+- **FRENTE ATUAL 06/12 — "Apresentação comercial em vídeo"** ([decisão](DECISIONS.md#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário)). Substitui a de 02/12 (#270 e #273 ⏸ pausados, sem juntar) e a "Vídeo como produto" (30/11):
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | A | Site: apresentação comercial (hero curta, PT/EN), sem CNPJ nos termos e rodapé | Agente | — | bundle no ar com a hero nova; `/privacidade` sem CNPJ | 🧪 PR #274 juntado |
+  | B | Questionário grátis `/comecar` (7 etapas) + "Minha apresentação" + aba Pedidos do dono + painel antigo guardado | Agente | A | conta nova envia, vê "Recebido"; dono aprova e entrega; cliente vê o vídeo | 🧪 PR #275 juntado; tabela criada; RLS provado por SQL (outra conta lê 0); `scripts/test-presentation-request.mjs` 30 ok. Falta o teste com uma conta nova de verdade |
+  | C | Primeiro pedido real produzido e entregue | Dono + Agente | B, recarga do Higgsfield, verba aprovada | vídeo entregue no painel do cliente | ⏳ |
+  | D | Preço da apresentação (ou do que vem depois dela) | Dono | C | decisão registrada | ⏳ em aberto |
+
 - **O1 — Painel do dono no modelo novo (dono, 02/12)** 🧪: menu fixo; Visão geral com receita do mês (assinaturas + avulsos), clientes por plano, vídeos/criativos/downloads do mês e interruptores; lista de clientes com plano, vídeos, nível e última geração; ficha com "Estúdio e compras"; Saúde só com o essencial (Hermes, Telegram, Meta, VPS desligados no monitor, sem apagar); Configurações sem Telegram/VPS e com o segmento de cada tipo de negócio. ✅ com o bundle no ar e os números da Visão geral batendo com o SQL.
 - **Inteligência com nomes novos (02/12)** 🧪: Radar do Mercado · Oportunidades · Pauta de Vendas · Diretor de Criação · Aprendizado. ✅ com o bundle no ar.
 
