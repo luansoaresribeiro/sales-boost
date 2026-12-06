@@ -958,4 +958,7 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   envio assinado) → envio direto do navegador → `attach` (servidor confere o arquivo no cofre) → `stage delivered` (arquivo
   OU link https). `get`/`list` devolvem `video_play_url` e `video_file_url` (download com nome bonito), válidos 1 h. Regras
   em `presentationFlow.ts` (`deliveryFileProblem`, `deliveryPathOk`, `deliveryFileName`, `deliveryInfo`). Tela: `FinalFile.tsx`.
+  **"Usar como vídeo final" (07/12 (2)):** dono `use_job {id, job_id, meta?}` — o servidor baixa o `url` do pedido ao
+  Higgsfield (só `RESULT_HOSTS` de `motionProduction.ts`, https, até 3 redirecionamentos conferidos um a um, até 50 MB) e
+  grava no cofre; o pedido ao Higgsfield vira "aprovado". No piloto o agente registra o pedido com o link do resultado.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

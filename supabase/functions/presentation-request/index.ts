@@ -23,15 +23,17 @@
 //   · job_update {job_id, job}    → muda situação, créditos, link ou nota de um pedido
 //   · upload_url {id, mime, bytes} → link de envio assinado para o cofre privado `entregas` (arquivo final ORIGINAL)
 //   · attach {id, path, meta?}    → liga o arquivo enviado ao pedido (o servidor confere o arquivo no cofre)
+//   · use_job {id, job_id, meta?} → "Usar como vídeo final": o servidor copia o resultado do Higgsfield (link do pedido)
+//                                   para o cofre, sem o dono baixar e enviar. Só hosts do Higgsfield (RESULT_HOSTS).
 //   · stage → delivered aceita o arquivo anexado OU um link https (plano B).
 //  Arquivo no cofre: `get` (cliente) e `list` (dono) devolvem video_play_url e video_file_url (download com o nome
 //  bonito) — links temporários de 1 hora; o arquivo baixado é o mesmo enviado, byte por byte.
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
-import { isProdStep, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
+import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
 import { sendOwnerEmail } from '../_shared/ownerEmail.ts'
 
@@ -125,7 +127,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -163,6 +165,43 @@ Deno.serve(async (req) => {
         const { data: up, error } = await admin.storage.from('entregas').createSignedUploadUrl(path)
         if (error || !up) throw error ?? new Error('upload_url')
         return json({ ok: true, path, token: up.token })
+      }
+      if (action === 'use_job') {
+        if (!isUuid(body.job_id)) return err('bad_request', 'Pedido ao Higgsfield inválido.', 400)
+        if (!stepAllowed(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção recebe o vídeo final.', 409)
+        const { data: job } = await admin.from('presentation_jobs').select('id, request_id, tool, url').eq('id', body.job_id).eq('request_id', cur.id).maybeSingle()
+        if (!job) return err('not_found', 'Pedido ao Higgsfield não encontrado.', 404)
+        if (!FINAL_TOOLS.includes(job.tool as JobTool)) return err('bad_request', 'Esse pedido não é um vídeo.', 400)
+        if (!resultUrlOk(job.url)) return err('bad_request', 'O link não é do Higgsfield: envie o arquivo em "Arquivo final".', 400)
+        // Segue no máximo 3 redirecionamentos, conferindo o host de cada um ANTES de buscar (nunca endereço interno).
+        let target: string = job.url, res: Response | null = null
+        for (let hop = 0; hop < 4; hop++) {
+          res = await fetch(target, { redirect: 'manual' }).catch(() => null)
+          const loc = res && res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
+          if (!loc) break
+          const next = new URL(loc, target).toString()
+          if (!resultUrlOk(next)) { res = null; break }
+          target = next
+        }
+        if (!res?.ok) return err('bad_gateway', 'Não consegui baixar o vídeo do Higgsfield. Tente de novo ou envie o arquivo.', 502)
+        const ctype = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
+        const ext = ctype === 'video/quicktime' || /\.mov(\?|$)/i.test(job.url) ? 'mov' : 'mp4'
+        if (ctype && !['video/mp4', 'video/quicktime', 'application/octet-stream', 'binary/octet-stream'].includes(ctype)) return err('bad_request', 'O link não é um vídeo MP4 ou MOV.', 400)
+        if (Number(res.headers.get('content-length') ?? 0) > DELIVERY_MAX_BYTES) return err('invalid', 'Vídeo acima de 50 MB: use o link (plano B).', 400)
+        const buf = new Uint8Array(await res.arrayBuffer())
+        if (!buf.byteLength || buf.byteLength > DELIVERY_MAX_BYTES) return err('invalid', 'Vídeo vazio ou acima de 50 MB.', 400)
+        const path = deliveryPath(cur.id, Date.now(), ext)
+        const { error: upErr } = await admin.storage.from('entregas').upload(path, buf, { contentType: ext === 'mov' ? 'video/quicktime' : 'video/mp4', upsert: false })
+        if (upErr) throw upErr
+        const m = (body.meta && typeof body.meta === 'object' ? body.meta : {}) as Record<string, unknown>
+        const num = (v: unknown, max: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 100) / 100 : undefined }
+        const meta = { width: num(m.width, 10000), height: num(m.height, 10000), duration: num(m.duration, 3600) }
+        const now = new Date().toISOString()
+        const { data: row, error } = await admin.from('presentation_requests').update({ video_path: path, video_bytes: buf.byteLength, video_meta: meta, updated_at: now }).eq('id', cur.id).select(COLS).maybeSingle()
+        if (error) throw error
+        await admin.from('presentation_jobs').update({ status: 'ok', updated_at: now }).eq('id', job.id)
+        await logEvent(admin, cur.id, cur.company_id, 'system', { file_attached: path, bytes: buf.byteLength, from_job: job.id, by: user.email })
+        return json({ ok: true, request: row ? await withVideo(admin, row) : null })
       }
       if (action === 'attach') {
         if (!deliveryPathOk(body.path, cur.id)) return err('bad_request', 'Arquivo inválido.', 400)
