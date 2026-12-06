@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { ALL_FIELDS, type Answers } from '../../lib/presentationForm'
+import MotionStudio from './motionStudio/MotionStudio'
 import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
 
 const ORANGE = '#FF6D29'
@@ -15,7 +16,7 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
-interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; created_at: string }
+interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; created_at: string }
 
 const TX = {
   pt: {
@@ -115,6 +116,8 @@ export default function PresentationPage() {
             {req.package && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>{PACKAGES[req.package].name[lang]} · {brl(req.price_cents ?? PACKAGES[req.package].cents)}</div>}
             <p style={{ color: 'white', fontSize: 15, lineHeight: 1.55, margin: 0 }}>{tx.explain[stage]}</p>
             {req.due_at && (stage === 'paid' || stage === 'in_production') && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: ORANGE }}>⏱ {tx.due(dueTxt, businessDaysLeft(new Date(req.due_at), new Date()))}</div>}
+            {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}
+            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} lang={lang} />}
             {stage === 'delivered' && req.video_url && (
               <div style={{ marginTop: 18 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#4ade80', marginBottom: 10 }}>✓ {tx.ready}</div>
