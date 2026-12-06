@@ -1,0 +1,82 @@
+# Motion — sistema de vídeo em motion graphics para qualquer empresa
+
+> **Direção do dono, 07/12** ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa)). Este documento é a
+> fonte do motion: o que vale aqui prevalece sobre os docs do produto imobiliário (guardado). O portal do cliente, o
+> briefing, o pagamento e o CRM do Sales Boost continuam e servem ao motion.
+
+## 1. O que é
+Um sistema que produz vídeos de **motion graphics** para qualquer tipo de empresa, no **Higgsfield**. O cliente conta o
+negócio no briefing; o sistema escolhe o estilo, monta o storyboard, produz, confere a qualidade e entrega.
+
+## 2. Modos do Higgsfield (cada um com o seu papel)
+| Modo | Para quê | Nunca para |
+|---|---|---|
+| **Higgsedit** (workflow `/video-editing`) — **o centro** | montar o vídeo **por código**: texto animado, formas, ícones, logo, máscaras, transições, câmera 2.5D. Exato, segue a marca, editável e refeito igual | — |
+| **Gerar imagem + gerar vídeo** (Seedance, Kling…) | só cenas ilustradas ou realistas: personagem, ambiente, produto em 3D | texto, logo, ícones, gráficos |
+| **Katana** | só quando o cliente pede "igual a este vídeo" ou manda filmagem própria | modo principal |
+
+**Regra de ouro:** texto, logo, ícones e gráficos **sempre** saem do Higgsedit, nunca da IA de vídeo.
+
+## 3. Catálogo de referências (o ativo mais importante)
+Cada estilo tem 3 partes:
+1. **o vídeo de referência**;
+2. **a ficha do estilo**: técnica (tipografia cinética, 2D flat, 3D, colagem, líquido…), ritmo, transições, paleta, tipos
+   de negócio e objetivos para os quais funciona;
+3. **um modelo pronto no Higgsedit**, com as animações daquele estilo já programadas.
+
+As referências são **inspiração**: não copiar o trabalho de outros estúdios cena por cena. Os modelos são nossos.
+
+## 4. As 4 responsabilidades (o Claude não decide tudo sozinho)
+1. **Briefing (Intake):** o questionário vira a ficha do cliente — negócio, produto, público, objetivo, tom, marca (logo,
+   cores, fontes), duração e formato. Base: o briefing de 7 etapas que já existe (`presentationForm.ts`).
+2. **Diretor Criativo (Claude):** escolhe de 1 a 3 estilos do catálogo, **justifica** e gera o storyboard cena a cena
+   (duração, texto, elementos, movimento, transição, som).
+3. **Produção:** cada cena vai para o modo certo, partindo do modelo do estilo; o Higgsedit junta tudo no final.
+4. **Controle de Qualidade** (para o dono não revisar tudo na mão):
+   - **texto e logo:** o texto do projeto comparado com o do storyboard, letra por letra;
+   - **visual:** quadros de cada cena; o Claude compara com o storyboard e o estilo (cores da marca, enquadramento,
+     elemento faltando, texto cortado);
+   - **técnico, por medição:** duração, formato (9:16 / 16:9), volume do áudio, quadros pretos ou congelados;
+   - **cenas da IA de vídeo:** checagem mais rígida (mãos, objetos que mudam, texto falso);
+   - **falhou:** refaz só a cena, **no máximo 2 tentativas**, com teto de custo; se ainda falhar, vai para o dono com o
+     motivo.
+
+## 5. Aprovação humana: só em dois pontos
+1. **o storyboard**, antes de qualquer custo;
+2. **o vídeo final**, que chega com o relatório do Controle de Qualidade.
+
+## 6. Na tela do cliente: os 4 robozinhos
+Enquanto o vídeo é produzido (prazo de 5 dias úteis depois do pagamento), "Minha apresentação" mostra **4 robôs** —
+Briefing · Diretor Criativo · Produção · Controle de Qualidade — andando e trabalhando (animação ilustrativa, reaproveita a
+fábrica 3D guardada). O robô em destaque segue a **etapa real** do pedido; a legenda nunca afirma o que não está acontecendo.
+
+## 7. Piloto (antes do catálogo inteiro)
+3 estilos (sugestão: tipografia cinética, 2D flat, premium minimalista), 1 briefing de uma empresa fictícia, o storyboard
+e o vídeo final. Objetivo: ver a qualidade e o custo reais. **Teto: 250 créditos do Higgsfield** (dono, 07/12).
+
+| # | Etapa | Sai | Custo |
+|---|---|---|---|
+| M0 | Teste de bancada do Higgsedit: 5 s com texto + logo + forma, sem IA | 1 MP4 + custo e tempo do render | medido aqui |
+| M1 | Catálogo dos 3 estilos: ficha + modelo Higgsedit de cada | 3 fichas + 3 modelos com prévia | ~5–10 créditos (ilustrações) |
+| M2 | Briefing → ficha do cliente; empresa fictícia preenchida | ficha validada | 0 |
+| M3 | Diretor Criativo: estilos com justificativa + storyboard | **aprovação do dono** | Claude ~US$ 0,05 (hipótese) |
+| M4 | Produção: 3 vídeos de ~30 s (1 por estilo) | vídeos | render + até 2 cenas de IA (35 créditos cada) |
+| M5 | Controle de Qualidade com refação limitada | relatório por vídeo | Claude ~US$ 0,10–0,30 (hipótese) + refações no teto |
+| M6 | **Aprovação do dono** + custo real × estimado | seguir / ajustar / parar | 0 |
+
+**Pronto quando:** 3 vídeos de ~30 s da empresa fictícia, relatório de qualidade sem erro bloqueante, texto e logo 100%
+iguais ao storyboard, custo real por vídeo medido e as duas aprovações do dono.
+
+**Custos de referência (consultados em 07/12, sem gastar):** cena de IA de 5 s (Seedance 2.5) = 35 créditos; imagem
+(GPT Image) = 0,75 crédito. O Higgsedit não é geração de IA; o custo do render no ambiente do Higgsfield é medido no M0.
+Conta hoje com 0 créditos: o piloto depende de recarga.
+
+**Risco técnico que o piloto responde:** o Higgsedit roda no ambiente do Higgsfield, chamado por um agente (o Claude com o
+Higgsfield conectado), não pelas funções do servidor. No piloto o agente opera direto; para automatizar (cliente paga →
+vídeo sai) será preciso um "trabalhador" com acesso ao Higgsfield. Decidir com o custo real em mãos.
+
+## 8. Em aberto (decisão do dono)
+- as referências de motion que viram os primeiros estilos (links ou vídeos);
+- os 3 estilos do piloto (confirmar a sugestão ou trocar);
+- o formato final do briefing (quais perguntas) — hoje o de 7 etapas;
+- como cobrar do cliente final (os pacotes de 06/12 estão em vigor no portal até o dono mudar).
