@@ -63,6 +63,7 @@ ordem proposta ("Sim sim e sim").
 - **90 s continua à venda** (R$ 590). Usa os tipos de 60 s, na versão completa (detalhe a confirmar com o dono).
 - **Revisões:** 1 rodada incluída — ajustes de texto, cor ou troca de imagem — entregue em até 2 dias úteis. Mudar o
   roteiro (storyboard) é pedido novo.
+- **Estilos do piloto (confirmado depois, mesmo dia):** tipografia cinética, 2D flat e premium minimalista — "Os estilos ficam assim, pode seguir".
 - **Nome:** continua "Premium Motion Graphics" (a sugestão "Premium Commercial Presentations" não foi adotada).
 - **Entrega:** o vídeo sai da produção direto para o cofre (sem o dono baixar e enviar): no piloto, o agente produz no
   Higgsfield e o resultado é copiado para o cofre; o dono só assiste e aprova. Envio manual e link ficam de reserva.
