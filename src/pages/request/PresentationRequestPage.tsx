@@ -186,7 +186,8 @@ export default function PresentationRequestPage() {
   const last = step === n - 1
   const p = PACKAGES[pkg]
   const header = (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+    // Espaço à direita para o seletor de idioma flutuante (PT/EN) não cobrir os botões no celular.
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 112px 14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
       <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', fontWeight: 800 }}><img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 8 }} />SalesBoost</Link>
       {user && <div style={{ display: 'flex', gap: 8 }}>
         {company && <Link to={PRESENTATION_PATH} style={{ padding: '8px 12px', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, textDecoration: 'none' }}>{tx.panel}</Link>}
