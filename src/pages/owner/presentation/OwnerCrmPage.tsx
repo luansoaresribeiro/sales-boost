@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
 import { revisionState, brl, briefingPercent, deadlineState, PACKAGES, PIPELINE, type Stage, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { STEP_INFO } from '../../../lib/motionProduction'
+import { videoType } from '../../../lib/videoTypes'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, useNarrow, usePresentationData, whatsFor } from './data'
 import RequestDrawer from './RequestDrawer'
 
@@ -44,6 +45,7 @@ export default function OwnerCrmPage() {
         <div style={{ fontSize: 12, color: MUTED, marginTop: 2, overflowWrap: 'anywhere' }}>{r.contact_name ?? r.contact_email ?? '—'}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
           {r.package && <span style={pill}>{PACKAGES[r.package].seconds} s · {brl(r.price_cents ?? PACKAGES[r.package].cents)}</span>}
+          {videoType(r.answers.video_type) && <span style={{ ...pill, color: MUTED }}>{videoType(r.answers.video_type)!.name.pt}</span>}
           {(col === 'started' || col === 'briefing_done') && <span style={{ ...pill, color: MUTED }}>briefing {briefingPercent(r.answers, ALL_FIELDS)}%</span>}
           {col === 'in_production' && r.production_step && <span style={{ ...pill, color: STEP_INFO[r.production_step].owner ? ORANGE : '#A78BFA' }}>{STEP_INFO[r.production_step].label}</span>}
           {revisionState(r) === 'open' && <span style={{ ...pill, color: '#000', background: '#FBBF24', border: 'none', fontWeight: 800 }}>✏️ revisão pedida</span>}

@@ -11,6 +11,7 @@ import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, type FieldDef, firstStepWithError, PRESENTATION_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRESENTATION_PATH } from '../../lib/productMode'
 import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import { typeFits, typesFor } from '../../lib/videoTypes'
 import StartForm from './StartForm'
 import logo from '../../assets/logo.png'
 
@@ -83,6 +84,16 @@ export default function PresentationRequestPage() {
     }, 1500)
     return () => clearTimeout(t)
   }, [answers, loaded, session, review, pkg])
+  // A duração do briefing segue o pacote (não se pergunta duas vezes); tipo que não combina com o pacote é limpo (07/12 (2)).
+  useEffect(() => {
+    if (!loaded) return
+    setAnswers(a => {
+      if (a.duration === pkg && (!a.video_type || typeFits(a.video_type, pkg))) return a
+      const n: Answers = { ...a, duration: pkg }
+      if (n.video_type && !typeFits(n.video_type, pkg)) delete n.video_type
+      return n
+    })
+  }, [pkg, loaded])
   const pct = briefingPercent(answers, ALL_FIELDS)
 
   const s = PRESENTATION_STEPS[step]
@@ -152,6 +163,15 @@ export default function PresentationRequestPage() {
     const st = { ...input, borderColor: err ? '#f87171' : BORDER }
     if (f.type === 'textarea') return box(<textarea id={`f-${f.key}`} rows={4} maxLength={f.max} value={(v as string) ?? ''} onChange={e => set(f.key, e.target.value)} style={st} />)
     if (f.type === 'list') return box(<textarea id={`f-${f.key}`} rows={5} placeholder={tx.listHint} value={Array.isArray(v) ? v.join('\n') : ''} onChange={e => set(f.key, e.target.value.split('\n').slice(0, f.items ?? 5))} style={st} />)
+    if (f.key === 'video_type') return box(
+      // Tipo de vídeo (07/12 (2)): só os que combinam com a duração do pacote, com a explicação de cada um.
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
+        {typesFor(pkg).map(t => { const on = v === t.key; return (
+          <button key={t.key} type="button" aria-pressed={on} onClick={() => set(f.key, t.key)} style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 11, cursor: 'pointer', border: `1px solid ${on ? ORANGE : err ? '#f87171' : BORDER}`, background: on ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white' }}>
+            <div style={{ fontSize: 14, fontWeight: 800 }}>{on ? '✓ ' : ''}{t.name[lang]}</div>
+            <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.4, marginTop: 3 }}>{t.desc[lang]}</div>
+          </button>) })}
+      </div>)
     if (f.type === 'select') return box(
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {f.options!.map(o => <button key={o.value} type="button" onClick={() => set(f.key, o.value)} style={{ padding: '10px 14px', borderRadius: 10, fontSize: 14, cursor: 'pointer', border: `1px solid ${v === o.value ? ORANGE : BORDER}`, background: v === o.value ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white', fontWeight: v === o.value ? 700 : 500 }}>{o.label[lang]}</button>)}
@@ -241,7 +261,7 @@ export default function PresentationRequestPage() {
               <>
                 <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 800, margin: 0 }}>{s.title[lang]}</h2>
                 <p style={{ color: MUTED, fontSize: 14, margin: '4px 0 22px' }}>{s.intro[lang]}</p>
-                {s.fields.map(field)}
+                {s.fields.filter(f => f.key !== 'duration' && (!f.onlyFor || f.onlyFor.includes(String(answers.video_type ?? '')))).map(field)}
                 {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
                   <button type="button" onClick={() => go(step - 1)} disabled={step === 0 || busy} style={{ padding: '13px 18px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'transparent', color: step === 0 ? 'rgba(255,255,255,0.3)' : 'white', fontSize: 15, cursor: step === 0 ? 'default' : 'pointer' }}>{tx.back}</button>

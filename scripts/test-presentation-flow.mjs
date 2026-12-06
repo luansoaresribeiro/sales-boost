@@ -83,4 +83,9 @@ assert.ok(!canRequestRevision({ status: 'delivered', revision_requested_at: '202
 assert.equal(revisionState({ status: 'delivered' }), 'none'); assert.equal(revisionState({ status: 'delivered', revision_requested_at: 'x' }), 'open'); assert.equal(revisionState({ status: 'delivered', revision_requested_at: 'x', revision_delivered_at: 'y' }), 'done'); ok('estados da revisão: nenhuma → aberta → entregue')
 assert.ok(validateRevision('curto').error); assert.equal(validateRevision('Trocar o telefone no final').text, 'Trocar o telefone no final'); assert.equal(validateRevision('x'.repeat(3000)).text.length, 1500); ok('pedido de ajuste: mínimo 10 letras, corta em 1500')
 
+assert.equal(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '30', video_type: 'produto' }).data.video_type, 'produto'); ok('cadastro guarda o tipo de vídeo')
+assert.ok(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '30', video_type: 'pitch' }).errors.video_type); ok('cadastro recusa tipo que não combina com o pacote')
+assert.equal(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '60' }).data.video_type, undefined); ok('tipo é opcional no cadastro (escolhe no briefing)')
+assert.equal(briefingPercent({ video_type: 'empresa' }, ALL_FIELDS) === briefingPercent({ video_type: 'empresa', hero_item: 'x' }, ALL_FIELDS), true); ok('pergunta de outro tipo não conta no %')
+
 console.log(`\n${n} ok`)

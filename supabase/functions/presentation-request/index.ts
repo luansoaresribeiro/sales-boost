@@ -35,6 +35,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
+import { typeFits } from '../_shared/videoTypes.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
 import { sendOwnerEmail } from '../_shared/ownerEmail.ts'
@@ -110,7 +111,7 @@ async function start(admin: Admin, req: Request, body: Record<string, unknown>) 
   await admin.from('companies').update({ language: lang }).eq('id', co.id)
   const origin = { ip_hash: ipHash, ...(body.origin && typeof body.origin === 'object' ? Object.fromEntries(Object.entries(body.origin as Record<string, unknown>).filter(([k, v]) => /^[a-z_]{1,30}$/.test(k) && typeof v === 'string').map(([k, v]) => [k, (v as string).slice(0, 200)])) : {}) }
   const { data: row, error: rErr } = await admin.from('presentation_requests').insert({
-    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company }, package: data.package, price_cents: PACKAGES[data.package].cents,
+    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, duration: data.package, ...(data.video_type ? { video_type: data.video_type } : {}) }, package: data.package, price_cents: PACKAGES[data.package].cents,
     contact_name: data.name, contact_email: data.email, contact_whatsapp: data.whatsapp, origin,
   }).select(COLS).single()
   if (rErr || !row) throw rErr ?? new Error('pedido não criado')
@@ -332,6 +333,9 @@ Deno.serve(async (req) => {
       if (!['briefing_done', 'submitted'].includes(cur.status)) return err('locked', cur.status === 'started' ? 'Conclua o briefing antes de pagar.' : 'Este pedido já foi pago.', 409)
       const pkg = String(body.package ?? cur.package ?? '') as PackageKey
       if (!PACKAGE_KEYS.includes(pkg)) return err('invalid', 'Escolha um pacote.', 400, { fields: { package: 'escolha um pacote' } })
+      // Tipo de vídeo tem de combinar com o pacote pago (07/12 (2)): 30 s ≠ tipos de 60/90 s.
+      const vt = (cur.answers as Record<string, unknown> | null)?.video_type
+      if (vt && !typeFits(vt, pkg)) return err('invalid', 'O tipo de vídeo não combina com este pacote. Troque o tipo ou o pacote.', 400, { fields: { video_type: 'tipo não combina com o pacote' } })
       const p = PACKAGES[pkg]
       const lang = company?.language === 'en' ? 'en' : 'pt'
       const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient() })

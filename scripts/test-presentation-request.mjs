@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-presentation-request.mjs
 // Pedido de apresentação comercial (dono, 06/12): questionário grátis, validação e estados do pedido.
-import { ALL_FIELDS, PRESENTATION_STEPS, canTransition, clientCanEdit, deliveryUrlOk, firstStepWithError, isOpen, REQUEST_STATUSES, STATUS_LABEL, validateAnswers } from '../supabase/functions/_shared/presentationForm.ts'
+import { activeFields, ALL_FIELDS, PRESENTATION_STEPS, canTransition, clientCanEdit, deliveryUrlOk, firstStepWithError, isOpen, REQUEST_STATUSES, STATUS_LABEL, validateAnswers } from '../supabase/functions/_shared/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/presentationForm.ts', 'utf8'), readFileSync('supabase/functions/_shared/presentationForm.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
@@ -14,7 +14,7 @@ ok('toda pergunta em português e inglês')
 const PREFIX = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
 const full = {
   business_name: '  Clínica Sorriso  ', segment: 'Odontologia', video_language: 'pt', offer: 'Tratamentos odontológicos', audience: 'Famílias do bairro',
-  problem: 'Medo de dentista', differentials: 'Atendimento sem dor', goal: 'vender', tone: 'proximo', duration: '60', cta: 'Agendar avaliação', contact: '(21) 99999-0000',
+  problem: 'Medo de dentista', differentials: 'Atendimento sem dor', video_type: 'empresa', goal: 'vender', tone: 'proximo', duration: '60', cta: 'Agendar avaliação', contact: '(21) 99999-0000',
   website: 'clinicasorriso.com.br', products: ['Clareamento', '', 'Implante', 'a', 'b', 'c', 'd'], channels: ['site', 'tiktok', 'site'],
   logo: PREFIX + 'logo.png', photos: [PREFIX + '1.jpg'], hacker: 'x', proof: '', proof_confirmed: false,
 }
@@ -52,4 +52,19 @@ assert.ok(deliveryUrlOk('https://cdn.x.com/v.mp4') && !deliveryUrlOk('http://x.c
 for (const s of REQUEST_STATUSES) assert.ok(STATUS_LABEL[s].pt && STATUS_LABEL[s].en)
 ok('todo status tem nome em PT e EN')
 
-console.log(`\n${n} ok`)
+// Tipos de vídeo (dono, 07/12 (2))
+import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, typesFor, typeFits, beatPlan }) => {
+  assert.equal(readFileSync('src/lib/videoTypes.ts', 'utf8'), readFileSync('supabase/functions/_shared/videoTypes.ts', 'utf8')); ok('tipos: cópia da tela idêntica')
+  assert.deepEqual(typesFor('30').map(t => t.key), ['produto', 'oferta', 'convite']); ok('30 s: produto, oferta, convite')
+  assert.deepEqual(typesFor('60').map(t => t.key), ['empresa', 'comercial', 'pitch']); assert.deepEqual(typesFor('90').map(t => t.key), ['empresa', 'comercial', 'pitch']); ok('60 e 90 s: empresa, comercial, pitch')
+  for (const t of VIDEO_TYPES) { assert.ok(t.name.pt && t.name.en && t.desc.pt && t.desc.en, t.key); assert.ok(Math.abs(t.beats.reduce((a, x) => a + x.share, 0) - 1) < 0.001, t.key + ' soma'); for (const d of t.durations) { const plan = beatPlan(t.key, Number(d)); assert.equal(plan[0].from, 0); assert.equal(plan.at(-1).to, Number(d)); for (let i = 1; i < plan.length; i++) assert.equal(plan[i].from, plan[i - 1].to) } }
+  ok('todo tipo em PT/EN; as cenas cobrem o vídeo inteiro, sem buraco')
+  assert.ok(typeFits('produto', '30') && !typeFits('produto', '60') && !typeFits('pitch', '30') && !typeFits('x', '30')); ok('tipo combina com a duração')
+  assert.equal(validateAnswers({ ...full, video_type: 'produto' }, PREFIX).errors.video_type, 'esse tipo não combina com a duração escolhida'); ok('briefing recusa tipo de 30 s num vídeo de 60 s')
+  const prod = validateAnswers({ ...full, duration: '30', video_type: 'produto' }, PREFIX)
+  assert.equal(prod.errors.hero_item, 'obrigatório'); ok('pergunta própria do tipo é exigida')
+  const other = validateAnswers({ ...full, hero_item: 'Clareamento', pitch_offer: 'x' }, PREFIX)
+  assert.ok(!('hero_item' in other.answers) && !('pitch_offer' in other.answers)); ok('resposta de outro tipo é descartada')
+  assert.ok(!activeFields({ video_type: 'empresa' }).some(f => f.key === 'hero_item') && activeFields({ video_type: 'empresa' }).some(f => f.key === 'company_story')); ok('só as perguntas do tipo escolhido aparecem')
+  console.log(`\n${n} ok`)
+})
