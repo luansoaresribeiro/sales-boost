@@ -89,8 +89,17 @@ Conta hoje com 0 créditos: o piloto depende de recarga.
 Higgsfield conectado), não pelas funções do servidor. No piloto o agente opera direto; para automatizar (cliente paga →
 vídeo sai) será preciso um "trabalhador" com acesso ao Higgsfield. Decidir com o custo real em mãos.
 
+## 7b. Tipos de vídeo e revisões (dono, 07/12 (2))
+- **30 s:** Produto ou serviço em destaque · Oferta ou lançamento · Convite (evento ou inauguração).
+- **60 s (e 90 s, versão completa):** Apresentação da empresa · Apresentação comercial · Pitch para patrocinadores ou parceiros.
+- Cada tipo = perguntas próprias no briefing + estrutura de cenas pronta (ponto de partida do Diretor Criativo) + estilos
+  recomendados do catálogo.
+- **Revisões:** 1 rodada incluída (texto, cor, troca de imagem), entregue em até 2 dias úteis; mudar o roteiro é pedido novo.
+- **Entrega:** o resultado do Higgsfield vai direto para o cofre ("Usar como vídeo final"); o dono só assiste e aprova.
+
 ## 8. Em aberto (decisão do dono)
 - as referências de motion que viram os primeiros estilos (links ou vídeos);
 - os 3 estilos do piloto (confirmar a sugestão ou trocar);
 - o formato final do briefing (quais perguntas) — hoje o de 7 etapas;
-- como cobrar do cliente final (os pacotes de 06/12 estão em vigor no portal até o dono mudar).
+- como cobrar do cliente final (os pacotes de 06/12 estão em vigor no portal até o dono mudar);
+- os tipos de 90 s (hoje: os de 60 s na versão completa).

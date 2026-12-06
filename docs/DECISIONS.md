@@ -19,12 +19,12 @@
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Mercado | **Qualquer empresa que vende** (06/12), não só imobiliárias. Site e questionário em PT e EN. | [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) · antes [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) |
 | Idioma | O setor define o idioma: `imoveis_rio` = português. Idioma ≠ país ≠ regras. **Toda tela tem a troca PT/EN** (16/11): diagnóstico, cadastro, entrada, páginas legais e painel. Texto novo nasce nos dois idiomas, inclusive na ficha. **O idioma dos posts é escolhido no cadastro** (`companies.language`, padrão = idioma da tela) e todos os agentes o seguem (16/11). | [16/11 noite, 2](#2026-11-16-noite-2--idioma-dos-posts-escolhido-no-cadastro) · [16/11](#2026-11-16--aprovações-do-dono-tradução-pten-em-todas-as-telas-a3-avisada) · [02/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-02--idioma-pelo-setor-a-ficha-diz-o-idioma-padrão) · [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--plataforma-internacional-idioma--país--regras-dono) |
-| Modelo de negócio | **06/12 (2):** pacotes **30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590**, pagos no fim, depois do briefing (Stripe); **vídeo em até 5 dias úteis depois do pagamento**; cadastro sem senha; e-mails automáticos (iniciada, pagamento, pronto) e CRM. Substitui "pedido grátis" (06/12). Cobrança do motion: em aberto (07/12). | [06/12 (2)](#2026-12-06-2--jornada-paga-pacotes-prazo-de-5-dias-úteis-e-crm) |
+| Modelo de negócio | **06/12 (2):** pacotes **30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590**, pagos no fim, depois do briefing (Stripe); **vídeo em até 5 dias úteis depois do pagamento**; cadastro sem senha; e-mails automáticos (iniciada, pagamento, pronto) e CRM. Substitui "pedido grátis" (06/12). **07/12 (2):** o cliente escolhe o **tipo de vídeo** (3 de 30 s, 3 de 60 s; 90 s mantido com os tipos de 60 s); **1 rodada de revisão** (texto, cor, imagem) em até 2 dias úteis, roteiro novo = pedido novo. | [07/12 (2)](#2026-12-07-2--tipos-de-vídeo-revisões-90-s-mantido-entrega-direto-da-produção) · [06/12 (2)](#2026-12-06-2--jornada-paga-pacotes-prazo-de-5-dias-úteis-e-crm) |
 | Preço do tour | **Hipótese** de US$ 15 por tour, não é decisão. Um imóvel grande custa ~US$ 14 (estimado). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 | Lead | **Lead qualificado = os critérios 1–6 do [CONVERSION.md](CONVERSION.md)** (aprovado em 24/11; 30 dias para duplicado, contestação em 7 dias). Sem preço até haver medição. | [10/11](#2026-11-10--novo-modelo-cenários-de-tour-lead-sem-preço-e-portões-da-fase-4-dono) |
 | Boosts | **Em aberto**, sem código de cobrança. Com os 3 níveis (30/11) a cobrança é a mensalidade + os Additional Services cobrados à parte; se os adicionais serão em Boosts ou por serviço, é decisão do dono depois. | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Anúncios pagos (impulsionar) | **Voltam para a plataforma** (13/11 noite): a **Campanha** (campanha ideal, anúncios, Saúde da Meta) é item próprio do menu, no grupo **Pro**. O anúncio continua "em construção" (só leitura do Meta Ads hoje), e nada vai ao ar sem aprovação. **Em aberto:** se o anúncio entra no modelo comercial e no preço. Substitui "fora do modelo" (13/11 tarde). | [13/11 noite](#2026-11-13-noite-2--telegram-desligado-hoje-vps-depois-campanha-volta-com-anúncio-pago-grupo-pro-no-menu) |
-| Prioridade | **Frente "Motion — piloto" (07/12):** registrar a direção → robozinhos na tela do cliente → fase 1 da jornada (#277) → piloto M0–M6 ([MOTION §7](MOTION.md)). | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) |
+| Prioridade | **Frente "Motion — piloto" (07/12):** robozinhos → fase 1 da jornada → linha de produção e entrega pelo painel → **(07/12 (2))** "Usar como vídeo final" → revisões → tipos de vídeo → piloto M0–M6 ([MOTION §7](MOTION.md)). | [07/12 (2)](#2026-12-07-2--tipos-de-vídeo-revisões-90-s-mantido-entrega-direto-da-produção) · [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) |
 | Autonomia dos agentes | Semáforo 🟢🟡🔴 do [CLAUDE.md](../CLAUDE.md). Código geral com testes verdes é 🟢, mesmo chegando à A3. Ao pedir decisão, o agente diz o que falta, por quê, as alternativas (custo e prazo) e a recomendação. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) · substitui [29/10](historico/DECISIONS-2026-09-a-10.md#2026-10-29--autonomia-do-agente) |
 | Merge e publicação | O agente junta o próprio PR com tudo verde dentro da frente aprovada, **exceto** PR que muda `CLAUDE.md`, `.claude/agents/` ou `ORCHESTRATION`, que espera a revisão do dono (resumo de no máximo 6 linhas). Instruções da IA do produto seguem o fluxo normal com testes, salvo se mudarem a direção. Site e funções vão ao ar sozinhos depois do merge. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [11/11](#2026-11-11-noite-2--eu-junto-os-prs-conferência-de-ligação-v2-enquete-sem-bairro-na-frase) · [11/11](#2026-11-11-noite-5--funções-publicadas-sozinhas-depois-do-merge) · [12/11](#2026-11-12--o-site-já-é-publicado-sozinho-correção) |
 | Aprovação humana | Nada vai ao público (post, DM, resposta) sem aprovação humana. | [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--etapa-0-nenhuma-publicação-no-instagram-sem-aprovação-humana-dono) |
@@ -48,6 +48,31 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-07 (2) — Tipos de vídeo, revisões, 90 s mantido, entrega direto da produção
+
+**O dono disse:** sobre os tipos de vídeo, o pacote de 90 s, a regra de revisões e o nome — "sim para tudo"; sobre o
+vídeo pronto — "eu não deveria ter que enviar o vídeo, o vídeo já seria gerado dentro da plataforma"; e confirmou a
+ordem proposta ("Sim sim e sim").
+
+**Decidido:**
+- **Tipos de vídeo** (o preço continua pela duração; o cliente escolhe para que serve o vídeo). **30 s:** Produto ou
+  serviço em destaque · Oferta ou lançamento · Convite (evento ou inauguração). **60 s:** Apresentação da empresa ·
+  Apresentação comercial (para clientes, propostas, WhatsApp) · Pitch para patrocinadores ou parceiros. Cada tipo tem
+  perguntas próprias no briefing, estrutura de cenas pronta e estilos recomendados.
+- **90 s continua à venda** (R$ 590). Usa os tipos de 60 s, na versão completa (detalhe a confirmar com o dono).
+- **Revisões:** 1 rodada incluída — ajustes de texto, cor ou troca de imagem — entregue em até 2 dias úteis. Mudar o
+  roteiro (storyboard) é pedido novo.
+- **Nome:** continua "Premium Motion Graphics" (a sugestão "Premium Commercial Presentations" não foi adotada).
+- **Entrega:** o vídeo sai da produção direto para o cofre (sem o dono baixar e enviar): no piloto, o agente produz no
+  Higgsfield e o resultado é copiado para o cofre; o dono só assiste e aprova. Envio manual e link ficam de reserva.
+  Produção automática (cliente paga → vídeo sai) só depois do piloto medir custo e tempo.
+- **Ordem:** registrar → "Usar como vídeo final" → revisões → tipos de vídeo. Sem gasto.
+- **Fora por agora:** upsells, departamentos/permissões (quando houver contratação), histórico do cliente e indicadores
+  (depois de ~10 vídeos).
+
+**Por quê:** vender pelo problema do cliente (tipo de vídeo) sem perder a simplicidade do preço por duração; limitar o
+retrabalho de um vídeo de R$ 490; e tirar do dono o trabalho manual da entrega.
 
 ## 2026-12-07 — Motion graphics para qualquer empresa
 
