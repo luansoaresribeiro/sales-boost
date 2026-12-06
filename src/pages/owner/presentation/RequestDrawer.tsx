@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
 import { brl, briefingPercent, deadlineState, isPaidStage, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
+import FinalFile from './FinalFile'
 import ProductionLine from './ProductionLine'
 
 const ORANGE = '#FF6D29'
@@ -54,10 +55,15 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>Ações</div>
           <textarea value={clientMsg} onChange={e => setClientMsg(e.target.value)} rows={2} maxLength={600} placeholder="Mensagem para o cliente (aparece no painel dele; opcional)" style={field} />
-          {ownerCan(r.status, 'delivered') && <input value={video} onChange={e => setVideo(e.target.value)} placeholder="Link do vídeo pronto (https://…)" style={field} />}
+          {(ownerCan(r.status, 'delivered') || r.video_path) && <FinalFile r={r} data={data} editable={ownerCan(r.status, 'delivered')} />}
+          {ownerCan(r.status, 'delivered') && (
+            <details>
+              <summary style={{ fontSize: 12, color: MUTED, cursor: 'pointer' }}>Plano B: entregar por link (arquivo acima de 50 MB)</summary>
+              <input value={video} onChange={e => setVideo(e.target.value)} placeholder="Link do vídeo pronto (https://…)" style={{ ...field, marginTop: 8 }} />
+            </details>)}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {ownerCan(r.status, 'in_production') && btn('Iniciar produção', '#A78BFA', () => run(() => setStage(r.id, 'in_production', { note: clientMsg })))}
-            {ownerCan(r.status, 'delivered') && btn('Entregar vídeo', '#4ade80', () => run(() => setStage(r.id, 'delivered', { video_url: video.trim(), note: clientMsg })), !/^https:\/\//.test(video.trim()))}
+            {ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(() => setStage(r.id, 'delivered', { ...(/^https:\/\//.test(video.trim()) ? { video_url: video.trim() } : {}), note: clientMsg })) }, !r.video_path && !/^https:\/\//.test(video.trim()))}
             {ownerCan(r.status, 'cancelled') && btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}
           </div>
           {r.video_url && <a href={r.video_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 13 }}>Ver vídeo entregue</a>}

@@ -59,6 +59,11 @@ Katana) ou ao Claude, com cena, referência do job, créditos gastos, link do re
 falhou, refazer). A tela de Produção soma os créditos contra a verba do piloto (250) e mostra o que espera o dono.
 Cena com mais de 2 refações aparece em alerta. O cliente vê só o passo: os robozinhos seguem o passo real.
 
+**Entrega (dono, 07/12):** no passo "Aprovação final", o dono envia o **arquivo original** (MP4/MOV, até 50 MB) para o
+cofre privado da Sales Boost, assiste na ficha e clica em **"Aprovar e entregar"**: o vídeo aparece na tela do cliente,
+sai o e-mail "Seu vídeo está pronto" e o cliente baixa **o mesmo arquivo, sem compressão** ("Baixar em qualidade
+original"). Links temporários de 1 hora; ninguém de fora acessa o cofre. Arquivo maior: link externo (plano B).
+
 ## 7. Piloto (antes do catálogo inteiro)
 3 estilos (sugestão: tipografia cinética, 2D flat, premium minimalista), 1 briefing de uma empresa fictícia, o storyboard
 e o vídeo final. Objetivo: ver a qualidade e o custo reais. **Teto: 250 créditos do Higgsfield** (dono, 07/12).

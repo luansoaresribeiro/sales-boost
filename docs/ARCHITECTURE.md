@@ -953,4 +953,9 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   cliente vê só o passo; os robozinhos seguem ele) e `presentation_jobs` (só o servidor). Função: dono `step`, `job`,
   `job_update`; `list` devolve `jobs`. Tela: `ProductionLine.tsx` na ficha; Produção com créditos usados e "esperando você".
   Celular: classes `ow-*` no `OwnerNav.tsx` (abas roláveis, CRM em lista por etapa, ficha em tela cheia).
+- **Entrega do arquivo (07/12):** bucket PRIVADO `entregas` (mp4/mov, 50 MB, sem política: só o servidor), colunas
+  `video_path`/`video_bytes`/`video_meta` (migration `20261208130000_entrega_arquivo.sql`). Dono: `upload_url` (link de
+  envio assinado) → envio direto do navegador → `attach` (servidor confere o arquivo no cofre) → `stage delivered` (arquivo
+  OU link https). `get`/`list` devolvem `video_play_url` e `video_file_url` (download com nome bonito), válidos 1 h. Regras
+  em `presentationFlow.ts` (`deliveryFileProblem`, `deliveryPathOk`, `deliveryFileName`, `deliveryInfo`). Tela: `FinalFile.tsx`.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.
