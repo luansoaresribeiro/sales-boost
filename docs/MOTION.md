@@ -65,7 +65,7 @@ sai o e-mail "Seu vídeo está pronto" e o cliente baixa **o mesmo arquivo, sem 
 original"). Links temporários de 1 hora; ninguém de fora acessa o cofre. Arquivo maior: link externo (plano B).
 
 ## 7. Piloto (antes do catálogo inteiro)
-3 estilos (sugestão: tipografia cinética, 2D flat, premium minimalista), 1 briefing de uma empresa fictícia, o storyboard
+3 estilos (**confirmados pelo dono em 07/12: tipografia cinética, 2D flat, premium minimalista**), 1 briefing de uma empresa fictícia, o storyboard
 e o vídeo final. Objetivo: ver a qualidade e o custo reais. **Teto: 250 créditos do Higgsfield** (dono, 07/12).
 
 | # | Etapa | Sai | Custo |
@@ -89,6 +89,10 @@ Conta hoje com 0 créditos: o piloto depende de recarga.
 Higgsfield conectado), não pelas funções do servidor. No piloto o agente opera direto; para automatizar (cliente paga →
 vídeo sai) será preciso um "trabalhador" com acesso ao Higgsfield. Decidir com o custo real em mãos.
 
+**Ficha do cliente (M2):** `clientSheet.ts` transforma o briefing na ficha que o Diretor Criativo usa (tipo, formato pelos
+canais, roteiro-base, estilos, marca, provas só confirmadas e o que falta). Exemplo com a empresa fictícia do piloto:
+[motion/ficha-exemplo.md](motion/ficha-exemplo.md). Na ficha do cliente do painel: "📋 Ficha do cliente" + copiar.
+
 ## 7b. Tipos de vídeo e revisões (dono, 07/12 (2))
 - **30 s:** Produto ou serviço em destaque · Oferta ou lançamento · Convite (evento ou inauguração).
 - **60 s (e 90 s, versão completa):** Apresentação da empresa · Apresentação comercial · Pitch para patrocinadores ou parceiros.
@@ -99,7 +103,6 @@ vídeo sai) será preciso um "trabalhador" com acesso ao Higgsfield. Decidir com
 
 ## 8. Em aberto (decisão do dono)
 - as referências de motion que viram os primeiros estilos (links ou vídeos);
-- os 3 estilos do piloto (confirmar a sugestão ou trocar);
 - o formato final do briefing (quais perguntas) — hoje o de 7 etapas;
 - como cobrar do cliente final (os pacotes de 06/12 estão em vigor no portal até o dono mudar);
 - os tipos de 90 s (hoje: os de 60 s na versão completa).

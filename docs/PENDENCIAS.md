@@ -28,7 +28,7 @@
   | T | Tipos de vídeo: 3 de 30 s e 3 de 60 s (90 s com os de 60 s) no cadastro e no briefing | Agente | — | cliente escolhe o tipo; briefing mostra as perguntas do tipo; Diretor Criativo recebe a estrutura | 🧪 cadastro (opcional) e briefing (obrigatório, só os tipos do pacote) + perguntas próprias; painel: tipo no CRM e roteiro-base com segundos na linha de produção; pagamento recusa tipo que não combina com o pacote; testes 39 + 47 ok; prints no celular. ✅ no 1º pedido real com tipo |
   | M0 | Teste de bancada do Higgsedit (5 s, sem IA) | Agente | recarga + aprovação de gasto | MP4 + custo e tempo do render | ⏳ |
   | M1 | Catálogo dos 3 estilos (ficha + modelo Higgsedit) | Agente | M0, referências do dono | 3 fichas + 3 modelos com prévia | ⏳ |
-  | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ⏳ |
+  | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ✅ `clientSheet.ts` + `scripts/test-client-sheet.mjs` 11 ok com a empresa fictícia "Café Brasa" ([exemplo](motion/ficha-exemplo.md)); ficha no painel com "copiar". Estilos do piloto confirmados pelo dono (07/12) |
   | M3 | Diretor Criativo: estilos + storyboard | Agente → Dono | M1, M2 | storyboard aprovado pelo dono | ⏳ |
   | M4 | Produção: 3 vídeos de ~30 s | Agente | M3, verba | vídeos prontos | ⏳ |
   | M5 | Controle de Qualidade com refação limitada | Agente | M4 | relatório sem erro bloqueante | ⏳ |

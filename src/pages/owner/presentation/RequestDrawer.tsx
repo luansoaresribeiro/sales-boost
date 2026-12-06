@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
 import { brl, briefingPercent, deadlineState, isPaidStage, revisionState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
+import { buildSheet, sheetText } from '../../../lib/clientSheet'
 import FinalFile from './FinalFile'
 import ProductionLine from './ProductionLine'
 
@@ -89,6 +90,14 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
           <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '7px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
             <span style={{ color: 'white' }}>{eventLine(e)}</span><span style={{ color: MUTED, whiteSpace: 'nowrap' }}>{fmt(e.created_at)}</span>
           </div>))}
+
+        {/* Ficha do cliente (piloto M2): o briefing organizado para o Diretor Criativo, com o que falta. */}
+        {st !== 'started' && (() => { const sh = buildSheet(r.answers, r.package ? PACKAGES[r.package].seconds : Number(r.answers.duration) || 60); const txt = sheetText(sh); return (
+          <details style={{ margin: '18px 0 0', padding: 12, borderRadius: 10, border: `1px solid ${BORDER}` }}>
+            <summary style={{ fontSize: 12.5, fontWeight: 800, color: 'white', cursor: 'pointer' }}>📋 Ficha do cliente (para o Diretor Criativo){sh.missing.length ? <span style={{ color: '#FBBF24', fontWeight: 700 }}> · {sh.missing.length} {sh.missing.length === 1 ? 'aviso' : 'avisos'}</span> : null}</summary>
+            <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, color: 'white', fontFamily: 'inherit', margin: '10px 0', lineHeight: 1.5 }}>{txt}</pre>
+            <button onClick={() => { void navigator.clipboard?.writeText(txt) }} style={{ padding: '7px 12px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: ORANGE, fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Copiar ficha</button>
+          </details>) })()}
 
         <div style={{ fontSize: 12, fontWeight: 800, color: 'white', margin: '18px 0 8px' }}>Briefing</div>
         {ALL_FIELDS.filter(f => r.answers[f.key] !== undefined).map(f => {
