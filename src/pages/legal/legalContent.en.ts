@@ -6,7 +6,7 @@ import { LEGAL_COMPANY, type LegalDoc } from './legalContent'
 
 const C = LEGAL_COMPANY
 
-export const LEGAL_UPDATED_EN = 'August 22, 2026'
+export const LEGAL_UPDATED_EN = 'December 6, 2026'
 
 export const PRIVACY_POLICY_EN: LegalDoc = {
   title: 'Privacy Policy',
@@ -15,7 +15,7 @@ export const PRIVACY_POLICY_EN: LegalDoc = {
     {
       heading: '1. Who is the data controller',
       paragraphs: [
-        `${C.brand} is operated by ${C.name}, registered under CNPJ No. ${C.cnpj}, headquartered at ${C.address} ("we", "our" or "platform"). We are the controller of the personal data processed through the platform, under the LGPD.`,
+        `${C.brand} is operated by ${C.name}, an individual, reachable at ${C.email} ("we", "our" or "platform"). We are the controller of the personal data processed through the platform, under the LGPD.`,
         `For any matter related to privacy and data protection, contact us at ${C.privacyEmail}.`,
       ],
     },
@@ -115,7 +115,7 @@ export const TERMS_OF_USE_EN: LegalDoc = {
   sections: [
     {
       heading: '1. Acceptance of the terms',
-      paragraphs: [`These Terms of Use govern access to and use of the ${C.brand} platform, operated by ${C.name} (CNPJ ${C.cnpj}). By creating an account or using the platform, you declare that you have read, understood and agreed to these terms and to the Privacy Policy.`],
+      paragraphs: [`These Terms of Use govern access to and use of the ${C.brand} platform, operated by ${C.name}. By creating an account or using the platform, you declare that you have read, understood and agreed to these terms and to the Privacy Policy.`],
     },
     {
       heading: '2. Description of the service',

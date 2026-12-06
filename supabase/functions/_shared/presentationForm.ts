@@ -1,0 +1,137 @@
+// Pedido de apresentação comercial em vídeo (dono, 06/12): o questionário grátis, as regras de validação e os estados do
+// pedido. UM lugar só para as perguntas: o servidor (presentation-request) e a tela usam este arquivo. A cópia da tela
+// (src/lib/presentationForm.ts) tem de ser IDÊNTICA — scripts/test-presentation-request.mjs confere.
+// PURO (sem Deno/rede).
+
+export type PLang = 'pt' | 'en'
+type L = Record<PLang, string>
+export type FieldType = 'text' | 'textarea' | 'url' | 'select' | 'multi' | 'list' | 'image' | 'images' | 'confirm'
+export interface FieldDef { key: string; type: FieldType; label: L; hint?: L; required?: boolean; max?: number; items?: number; options?: { value: string; label: L }[] }
+export interface StepDef { key: string; title: L; intro: L; fields: FieldDef[] }
+
+const o = (value: string, pt: string, en: string) => ({ value, label: { pt, en } })
+
+export const PRESENTATION_STEPS: StepDef[] = [
+  {
+    key: 'empresa', title: { pt: 'A empresa', en: 'The business' }, intro: { pt: 'Comece pelo básico.', en: 'Start with the basics.' },
+    fields: [
+      { key: 'business_name', type: 'text', required: true, max: 120, label: { pt: 'Nome da empresa', en: 'Business name' } },
+      { key: 'segment', type: 'text', required: true, max: 80, label: { pt: 'Segmento', en: 'Industry' }, hint: { pt: 'Ex.: clínica odontológica, loja de móveis, consultoria', en: 'E.g. dental clinic, furniture store, consulting' } },
+      { key: 'city', type: 'text', max: 80, label: { pt: 'Cidade / país', en: 'City / country' } },
+      { key: 'website', type: 'url', max: 200, label: { pt: 'Site (se tiver)', en: 'Website (if any)' } },
+      { key: 'instagram', type: 'text', max: 80, label: { pt: 'Instagram (se tiver)', en: 'Instagram (if any)' } },
+      { key: 'video_language', type: 'select', required: true, label: { pt: 'Idioma do vídeo', en: 'Video language' }, options: [o('pt', 'Português', 'Portuguese'), o('en', 'Inglês', 'English'), o('es', 'Espanhol', 'Spanish')] },
+    ],
+  },
+  {
+    key: 'oferta', title: { pt: 'O que vende', en: 'What you sell' }, intro: { pt: 'O que a sua empresa oferece.', en: 'What your business offers.' },
+    fields: [
+      { key: 'offer', type: 'textarea', required: true, max: 600, label: { pt: 'O que a sua empresa vende?', en: 'What does your business sell?' }, hint: { pt: 'Explique como explicaria para um cliente novo.', en: 'Explain it as you would to a new customer.' } },
+      { key: 'products', type: 'list', items: 5, max: 160, label: { pt: 'Principais produtos ou serviços (até 5)', en: 'Main products or services (up to 5)' }, hint: { pt: 'Um por linha, com o que ele resolve.', en: 'One per line, with what it solves.' } },
+      { key: 'price_range', type: 'text', max: 80, label: { pt: 'Faixa de preço (opcional)', en: 'Price range (optional)' } },
+    ],
+  },
+  {
+    key: 'cliente', title: { pt: 'Para quem', en: 'Who it is for' }, intro: { pt: 'Quem compra de você e por quê.', en: 'Who buys from you and why.' },
+    fields: [
+      { key: 'audience', type: 'textarea', required: true, max: 400, label: { pt: 'Quem é o seu cliente ideal?', en: 'Who is your ideal customer?' } },
+      { key: 'problem', type: 'textarea', required: true, max: 400, label: { pt: 'Que problema você resolve para ele?', en: 'What problem do you solve for them?' } },
+    ],
+  },
+  {
+    key: 'diferenciais', title: { pt: 'Por que vocês', en: 'Why you' }, intro: { pt: 'O que faz o cliente escolher você.', en: 'What makes customers choose you.' },
+    fields: [
+      { key: 'differentials', type: 'textarea', required: true, max: 600, label: { pt: 'Seus diferenciais', en: 'Your strengths' }, hint: { pt: 'O que você faz melhor ou diferente dos concorrentes.', en: 'What you do better or differently from competitors.' } },
+      { key: 'proof', type: 'textarea', max: 400, label: { pt: 'Números ou resultados que podemos citar (opcional)', en: 'Numbers or results we can mention (optional)' }, hint: { pt: 'Ex.: anos de mercado, clientes atendidos. Só use dados reais.', en: 'E.g. years in business, customers served. Real data only.' } },
+      { key: 'proof_confirmed', type: 'confirm', label: { pt: 'Confirmo que os números acima são reais e podem aparecer no vídeo.', en: 'I confirm the numbers above are real and may appear in the video.' } },
+    ],
+  },
+  {
+    key: 'objetivo', title: { pt: 'Objetivo do vídeo', en: 'Video goal' }, intro: { pt: 'Para que e onde você vai usar.', en: 'What it is for and where you will use it.' },
+    fields: [
+      { key: 'goal', type: 'select', required: true, label: { pt: 'Objetivo principal', en: 'Main goal' }, options: [o('vender', 'Vender mais', 'Sell more'), o('apresentar', 'Apresentar a empresa', 'Introduce the business'), o('proposta', 'Acompanhar propostas comerciais', 'Support sales proposals'), o('parcerias', 'Atrair parceiros', 'Attract partners'), o('recrutar', 'Atrair talentos', 'Attract talent'), o('investidores', 'Falar com investidores', 'Pitch to investors')] },
+      { key: 'channels', type: 'multi', label: { pt: 'Onde vai usar', en: 'Where you will use it' }, options: [o('site', 'Site', 'Website'), o('instagram', 'Instagram', 'Instagram'), o('whatsapp', 'WhatsApp', 'WhatsApp'), o('linkedin', 'LinkedIn', 'LinkedIn'), o('proposta', 'Propostas', 'Proposals'), o('reuniao', 'Reuniões', 'Meetings')] },
+      { key: 'tone', type: 'select', required: true, label: { pt: 'Tom', en: 'Tone' }, options: [o('profissional', 'Profissional', 'Professional'), o('proximo', 'Próximo', 'Friendly'), o('inspirador', 'Inspirador', 'Inspiring'), o('divertido', 'Descontraído', 'Playful')] },
+      { key: 'duration', type: 'select', required: true, label: { pt: 'Duração', en: 'Length' }, options: [o('30', '30 segundos', '30 seconds'), o('60', '60 segundos', '60 seconds'), o('90', '90 segundos', '90 seconds')] },
+    ],
+  },
+  {
+    key: 'chamada', title: { pt: 'Chamada e contato', en: 'Call to action' }, intro: { pt: 'O que a pessoa faz depois de assistir.', en: 'What viewers do after watching.' },
+    fields: [
+      { key: 'cta', type: 'text', required: true, max: 160, label: { pt: 'O que a pessoa deve fazer ao final?', en: 'What should viewers do at the end?' }, hint: { pt: 'Ex.: chamar no WhatsApp, agendar uma visita, pedir orçamento', en: 'E.g. message on WhatsApp, book a visit, request a quote' } },
+      { key: 'contact', type: 'text', required: true, max: 160, label: { pt: 'Contato que aparece no vídeo', en: 'Contact shown in the video' }, hint: { pt: 'WhatsApp, site ou e-mail', en: 'WhatsApp, website or email' } },
+    ],
+  },
+  {
+    key: 'materiais', title: { pt: 'Materiais', en: 'Materials' }, intro: { pt: 'Opcional, mas ajuda muito.', en: 'Optional, but it helps a lot.' },
+    fields: [
+      { key: 'logo', type: 'image', label: { pt: 'Logo', en: 'Logo' } },
+      { key: 'photos', type: 'images', items: 8, label: { pt: 'Fotos da empresa, produtos ou equipe (até 8)', en: 'Photos of the business, products or team (up to 8)' } },
+      { key: 'brand_colors', type: 'text', max: 80, label: { pt: 'Cores da marca', en: 'Brand colors' } },
+      { key: 'notes', type: 'textarea', max: 600, label: { pt: 'Algo mais que devemos saber?', en: 'Anything else we should know?' } },
+    ],
+  },
+]
+
+export const ALL_FIELDS: FieldDef[] = PRESENTATION_STEPS.flatMap(s => s.fields)
+export type Answers = Record<string, string | string[] | boolean>
+
+const isHttps = (u: string) => { try { return new URL(u).protocol === 'https:' } catch { return false } }
+
+/**
+ * Limpa e valida as respostas: só chaves conhecidas, textos aparados no tamanho, opções da lista, link de site só https e
+ * imagens só do nosso armazenamento (`assetPrefix`). Número citado sem a confirmação de que é real = erro (regra 5).
+ */
+export function validateAnswers(raw: unknown, assetPrefix: string): { answers: Answers; errors: Record<string, string> } {
+  const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const answers: Answers = {}
+  const errors: Record<string, string> = {}
+  const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+  const asset = (u: unknown) => typeof u === 'string' && isHttps(u) && u.startsWith(assetPrefix)
+  for (const f of ALL_FIELDS) {
+    const v = src[f.key]
+    const max = f.max ?? 200
+    if (f.type === 'text' || f.type === 'textarea') { const t = txt(v, max); if (t) answers[f.key] = t }
+    else if (f.type === 'url') { const t = txt(v, max); if (t) { if (isHttps(t) || isHttps(`https://${t}`)) answers[f.key] = isHttps(t) ? t : `https://${t}`; else errors[f.key] = 'link inválido' } }
+    else if (f.type === 'select') { if (typeof v === 'string' && f.options?.some(x => x.value === v)) answers[f.key] = v }
+    else if (f.type === 'multi') { const l = Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!f.options?.some(o => o.value === x)))] : []; if (l.length) answers[f.key] = l }
+    else if (f.type === 'list') { const l = (Array.isArray(v) ? v : typeof v === 'string' ? v.split('\n') : []).map(x => txt(x, max)).filter(Boolean).slice(0, f.items ?? 5); if (l.length) answers[f.key] = l }
+    else if (f.type === 'image') { if (v !== undefined && v !== '' && v !== null) { if (asset(v)) answers[f.key] = v as string; else errors[f.key] = 'imagem inválida' } }
+    else if (f.type === 'images') { const l = Array.isArray(v) ? v : []; if (l.some(x => !asset(x))) errors[f.key] = 'imagem inválida'; const ok = l.filter(asset).slice(0, f.items ?? 8) as string[]; if (ok.length) answers[f.key] = ok }
+    else if (f.type === 'confirm') { if (v === true) answers[f.key] = true }
+    if (f.required && answers[f.key] === undefined && !errors[f.key]) errors[f.key] = 'obrigatório'
+  }
+  if (answers.proof && answers.proof_confirmed !== true) errors.proof_confirmed = 'confirme que os números são reais'
+  return { answers, errors }
+}
+
+/** Primeira etapa com erro (a tela volta para ela). -1 = tudo certo. */
+export function firstStepWithError(errors: Record<string, string>): number {
+  return PRESENTATION_STEPS.findIndex(s => s.fields.some(f => errors[f.key]))
+}
+
+// ── Estados do pedido ────────────────────────────────────────────────────────────────────────────────────────────
+export type RequestStatus = 'submitted' | 'approved' | 'in_production' | 'delivered' | 'declined'
+export const REQUEST_STATUSES: RequestStatus[] = ['submitted', 'approved', 'in_production', 'delivered', 'declined']
+const NEXT: Record<RequestStatus, RequestStatus[]> = {
+  submitted: ['approved', 'declined'],
+  approved: ['in_production', 'declined'],
+  in_production: ['delivered', 'declined'],
+  delivered: [],
+  declined: [],
+}
+/** Transições que o dono pode fazer. Entregar exige o link do vídeo (função `deliveryUrlOk`). */
+export function canTransition(from: RequestStatus, to: RequestStatus): boolean { return NEXT[from]?.includes(to) ?? false }
+/** O cliente só edita as respostas enquanto ninguém começou a trabalhar no pedido. */
+export const clientCanEdit = (s: RequestStatus) => s === 'submitted'
+/** Pedido "aberto" (bloqueia um segundo pedido da mesma empresa). */
+export const isOpen = (s: RequestStatus) => s !== 'delivered' && s !== 'declined'
+export const deliveryUrlOk = (u: unknown): u is string => typeof u === 'string' && u.length <= 500 && isHttps(u)
+
+export const STATUS_LABEL: Record<RequestStatus, L> = {
+  submitted: { pt: 'Recebido — em análise', en: 'Received — under review' },
+  approved: { pt: 'Aprovado — vamos produzir', en: 'Approved — we will produce it' },
+  in_production: { pt: 'Em produção', en: 'In production' },
+  delivered: { pt: 'Pronto', en: 'Ready' },
+  declined: { pt: 'Não aprovado', en: 'Not approved' },
+}
