@@ -55,8 +55,8 @@ ok('todo status tem nome em PT e EN')
 // Tipos de vídeo (dono, 07/12 (2))
 import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, typesFor, typeFits, beatPlan }) => {
   assert.equal(readFileSync('src/lib/videoTypes.ts', 'utf8'), readFileSync('supabase/functions/_shared/videoTypes.ts', 'utf8')); ok('tipos: cópia da tela idêntica')
-  assert.deepEqual(typesFor('30').map(t => t.key), ['produto', 'oferta', 'convite']); ok('30 s: produto, oferta, convite')
-  assert.deepEqual(typesFor('60').map(t => t.key), ['empresa', 'comercial', 'pitch']); assert.deepEqual(typesFor('90').map(t => t.key), ['empresa', 'comercial', 'pitch']); ok('60 e 90 s: empresa, comercial, pitch')
+  assert.deepEqual(typesFor('30').map(t => t.key), ['produto', 'oferta', 'convite', 'outro']); ok('30 s: produto, oferta, convite + outro')
+  assert.deepEqual(typesFor('60').map(t => t.key), ['empresa', 'comercial', 'pitch', 'outro']); assert.deepEqual(typesFor('90').map(t => t.key), ['empresa', 'comercial', 'pitch', 'outro']); ok('60 e 90 s: empresa, comercial, pitch + outro')
   for (const t of VIDEO_TYPES) { assert.ok(t.name.pt && t.name.en && t.desc.pt && t.desc.en, t.key); assert.ok(Math.abs(t.beats.reduce((a, x) => a + x.share, 0) - 1) < 0.001, t.key + ' soma'); for (const d of t.durations) { const plan = beatPlan(t.key, Number(d)); assert.equal(plan[0].from, 0); assert.equal(plan.at(-1).to, Number(d)); for (let i = 1; i < plan.length; i++) assert.equal(plan[i].from, plan[i - 1].to) } }
   ok('todo tipo em PT/EN; as cenas cobrem o vídeo inteiro, sem buraco')
   assert.ok(typeFits('produto', '30') && !typeFits('produto', '60') && !typeFits('pitch', '30') && !typeFits('x', '30')); ok('tipo combina com a duração')
@@ -66,5 +66,7 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   const other = validateAnswers({ ...full, hero_item: 'Clareamento', pitch_offer: 'x' }, PREFIX)
   assert.ok(!('hero_item' in other.answers) && !('pitch_offer' in other.answers)); ok('resposta de outro tipo é descartada')
   assert.ok(!activeFields({ video_type: 'empresa' }).some(f => f.key === 'hero_item') && activeFields({ video_type: 'empresa' }).some(f => f.key === 'company_story')); ok('só as perguntas do tipo escolhido aparecem')
+  const outro = validateAnswers({ ...full, video_type: 'outro' }, PREFIX)
+  assert.equal(outro.errors.video_type_other, 'obrigatório'); assert.deepEqual(validateAnswers({ ...full, video_type: 'outro', video_type_other: 'Cardápio de inverno' }, PREFIX).errors, {}); ok('"Outro" exige o texto livre (dono, 07/12)')
   console.log(`\n${n} ok`)
 })

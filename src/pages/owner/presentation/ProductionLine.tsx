@@ -2,7 +2,7 @@
 // de qualidade → aprovação final) e cada pedido feito ao Higgsfield (Higgsedit, imagem, vídeo, Katana) ou ao Claude, com
 // créditos, resultado e refações. Fica na ficha do cliente. O cliente só vê o passo (os robozinhos seguem o passo real).
 import { useState } from 'react'
-import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobInput, type JobStatus, type JobTool, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
+import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobStatus, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
 import { PACKAGES, revisionState } from '../../../lib/presentationFlow'
 import { beatPlan, videoType } from '../../../lib/videoTypes'
 import type { Job, PresentationData, Req } from './data'
@@ -24,17 +24,7 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
   const curIdx = cur ? PROD_STEPS.indexOf(cur) : -1
   const over = scenesOverRetry(jobs)
   const [busy, setBusy] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [f, setF] = useState<{ step: ProdStep; tool: JobTool; scene: string; ref: string; credits: string; url: string; note: string }>({ step: cur && cur !== 'storyboard_review' && cur !== 'final_review' ? cur : 'production', tool: 'higgsedit', scene: '', ref: '', credits: '', url: '', note: '' })
   const run = async (fn: () => Promise<boolean>) => { setBusy(true); const ok = await fn(); setBusy(false); return ok }
-  const add = async () => {
-    const job: Partial<JobInput> = { step: f.step, tool: f.tool, scene: f.scene, ref: f.ref, note: f.note }
-    if (f.credits.trim()) (job as Record<string, unknown>).credits = f.credits
-    if (f.url.trim()) job.url = f.url.trim()
-    if (await run(() => data.addJob(r.id, job))) { setF({ ...f, scene: '', ref: '', credits: '', url: '', note: '' }); setOpen(false) }
-  }
-  const urlBad = !!f.url.trim() && !/^https:\/\/\S+$/.test(f.url.trim())
-
   return (
     <div style={{ padding: 14, borderRadius: 12, border: `1px solid rgba(255,109,41,0.35)`, background: 'rgba(255,109,41,0.04)', marginBottom: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -97,29 +87,19 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
         </details>)}
       {!r.storyboard && (cur === 'storyboard' || cur === 'storyboard_review') && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 10 }}>O storyboard aparece aqui assim que o Diretor Criativo terminar.</div>}
 
+      {/* Fila do agente (dono, 07/12): aprovar o storyboard já põe o vídeo para produzir no Higgsfield. */}
+      {r.agent_status && (() => { const A = { queued: ['🤖 Na fila do agente', '#60A5FA'], running: ['🤖 Agente produzindo no Higgsfield…', '#A78BFA'], blocked: ['⛔ Agente parou', '#f87171'], done: ['✅ Agente terminou: vídeo pronto para você assistir', '#4ade80'] }[r.agent_status]; return (
+        <div role="status" style={{ padding: '9px 12px', borderRadius: 10, border: `1px solid ${A[1]}`, color: A[1], fontSize: 12.5, fontWeight: 700, marginBottom: 12 }}>
+          {A[0]}{r.agent_updated_at ? ` · ${fmt(r.agent_updated_at)}` : ''}{r.agent_note ? <div style={{ color: 'white', fontWeight: 500, marginTop: 4 }}>{r.agent_note}</div> : null}
+        </div>) })()}
+
       {over.length > 0 && <div role="alert" style={{ fontSize: 12.5, color: '#FBBF24', marginBottom: 10 }}>⚠ Passou de {MAX_RETRIES} refações: {over.join(', ')}. Decida antes de gastar mais.</div>}
 
       <div style={{ fontSize: 12, fontWeight: 800, color: 'white', margin: '4px 0 6px' }}>Pedidos ao Higgsfield</div>
       {jobs.length === 0 ? <div style={{ fontSize: 12.5, color: MUTED }}>Nenhum pedido ainda. Cada geração ou montagem fica registrada aqui, com o crédito gasto.</div> : jobs.map(j => <JobRow key={j.id} j={j} busy={busy} onStatus={st => void run(() => data.updateJob(j.id, { status: st }))}
         onFinal={(editable || revOpen) && j.url && FINAL_TOOLS.includes(j.tool) && resultUrlOk(j.url) ? () => { if (confirm('Usar este resultado como o vídeo final? O sistema copia o arquivo do Higgsfield para o cofre; depois é só assistir e aprovar.')) void run(() => data.pickJobAsFinal(r.id, j.id, j.url!)) } : undefined} />)}
 
-      {(editable || revOpen) && (open ? (
-        <div style={{ display: 'grid', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-          <div className="ow-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <select aria-label="Passo" value={f.step} onChange={e => setF({ ...f, step: e.target.value as ProdStep })} style={field}>{PROD_STEPS.map(s => <option key={s} value={s}>{STEP_INFO[s].label}</option>)}</select>
-            <select aria-label="Ferramenta" value={f.tool} onChange={e => setF({ ...f, tool: e.target.value as JobTool })} style={field}>{(Object.keys(JOB_TOOLS) as JobTool[]).map(t => <option key={t} value={t}>{JOB_TOOLS[t]}</option>)}</select>
-            <input value={f.scene} onChange={e => setF({ ...f, scene: e.target.value })} maxLength={80} placeholder="Cena (ex.: Cena 2 — logo)" style={field} />
-            <input value={f.credits} onChange={e => setF({ ...f, credits: e.target.value })} inputMode="decimal" placeholder="Créditos gastos" style={field} />
-          </div>
-          <input value={f.ref} onChange={e => setF({ ...f, ref: e.target.value })} maxLength={200} placeholder="Referência no Higgsfield (id do job ou projeto)" style={field} />
-          <input value={f.url} onChange={e => setF({ ...f, url: e.target.value })} placeholder="Link do resultado (https://…)" style={{ ...field, borderColor: urlBad ? '#f87171' : BORDER }} />
-          <input value={f.note} onChange={e => setF({ ...f, note: e.target.value })} maxLength={500} placeholder="Nota (o que pediu, o que achou)" style={field} />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button disabled={busy || urlBad} onClick={() => void add()} style={{ padding: '9px 14px', borderRadius: 9, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 13, cursor: 'pointer', opacity: urlBad ? 0.5 : 1 }}>Registrar pedido</button>
-            <button onClick={() => setOpen(false)} style={{ padding: '9px 14px', borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, fontSize: 13, cursor: 'pointer' }}>Cancelar</button>
-          </div>
-        </div>
-      ) : <button onClick={() => setOpen(true)} style={{ marginTop: 10, padding: '8px 12px', borderRadius: 9, border: `1px dashed ${BORDER}`, background: 'transparent', color: ORANGE, fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>+ Registrar pedido ao Higgsfield</button>)}
+      {/* Pedidos ao Higgsfield são registrados pela produção (agente); aqui o dono acompanha, muda a situação e escolhe o vídeo final. */}
     </div>
   )
 }

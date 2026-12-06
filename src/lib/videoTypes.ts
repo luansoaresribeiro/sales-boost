@@ -1,12 +1,12 @@
 // Tipos de vídeo (dono, 07/12 (2)): o preço continua pela duração; o cliente escolhe PARA QUE serve o vídeo. Cada tipo
 // tem perguntas próprias no briefing (presentationForm.ts, `onlyFor`), uma estrutura de cenas pronta (ponto de partida do
 // Diretor Criativo) e os estilos recomendados do catálogo. 30 s: produto · oferta · convite. 60 s e 90 s (versão
-// completa): empresa · comercial · pitch. A cópia da tela (src/lib/videoTypes.ts) tem de ser IDÊNTICA.
+// completa): empresa · comercial · pitch. Em todas: "Outro", com texto livre (dono, 07/12). A cópia da tela (src/lib/videoTypes.ts) tem de ser IDÊNTICA.
 // `styles` usa a sugestão dos 3 estilos do piloto (MOTION §7), ainda a confirmar pelo dono.
 // PURO (sem Deno/rede). Nada aqui promete número: os tempos das cenas são divisão do vídeo, não resultado.
 
 export type VLang = 'pt' | 'en'
-export type VideoTypeKey = 'produto' | 'oferta' | 'convite' | 'empresa' | 'comercial' | 'pitch'
+export type VideoTypeKey = 'produto' | 'oferta' | 'convite' | 'empresa' | 'comercial' | 'pitch' | 'outro'
 export type Duration = '30' | '60' | '90'
 export interface Beat { share: number; title: Record<VLang, string>; what: Record<VLang, string> }
 export interface VideoType { key: VideoTypeKey; durations: Duration[]; name: Record<VLang, string>; desc: Record<VLang, string>; styles: string[]; beats: Beat[] }
@@ -84,6 +84,18 @@ export const VIDEO_TYPES: VideoType[] = [
       b(0.2, 'Por que agora', 'Why now', 'o momento e a força do projeto', 'the timing and strength of the project'),
       b(0.3, 'O que o parceiro ganha', 'What the partner gets', 'visibilidade, contrapartidas', 'visibility, benefits'),
       b(0.2, 'Chamada', 'Call to action', 'como fechar a parceria', 'how to close the deal'),
+    ],
+  },
+  {
+    // "Outro" (dono, 07/12): o cliente descreve com as próprias palavras; vale para qualquer duração.
+    key: 'outro', durations: ['30', '60', '90'], styles: ['tipografia cinética', '2D flat', 'premium minimalista'],
+    name: { pt: 'Outro', en: 'Other' },
+    desc: { pt: 'Conte com as suas palavras para que é o vídeo.', en: 'Tell us in your own words what the video is for.' },
+    beats: [
+      b(0.12, 'Abertura', 'Opening', 'a ideia principal em uma frase', 'the main idea in one line'),
+      b(0.5, 'A mensagem', 'The message', 'o que o cliente pediu, em partes', 'what the client asked for, in parts'),
+      b(0.2, 'Por que importa', 'Why it matters', 'o benefício ou o motivo', 'the benefit or the reason'),
+      b(0.18, 'Chamada + contato', 'Call to action + contact', 'o próximo passo', 'the next step'),
     ],
   },
 ]

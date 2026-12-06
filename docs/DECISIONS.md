@@ -66,6 +66,7 @@ ordem proposta ("Sim sim e sim").
 - **Estilos do piloto (confirmado depois, mesmo dia):** tipografia cinética, 2D flat e premium minimalista — "Os estilos ficam assim, pode seguir".
 - **Biblioteca (mesmo dia):** "ao invés de elementos visuais, o certo seriam os motions" → a biblioteca guarda estilos e motions (18 tipos × 3 estilos), gerados aos poucos e com custo aprovado antes; "os storyboards… vão ser gerados ali, dentro da produção" → o storyboard vive no pedido.
 - **Motions essenciais (mesmo dia):** "começa pelos 10 mais usados" → 10 tipos × 3 estilos = 30, gerados depois do M0 (custo do render informado antes); os outros só quando um storyboard pedir. A IA **escolhe** motions prontos (texto, sem crédito do Higgsfield) em vez de gerar tudo a cada vídeo.
+- **Produção automática (mesmo dia):** "quando eu clico em produção, já comece a produzir no Higgsfield" → fila + agente automático (escolha do dono); "tirar… o maisinho para eu subir o vídeo… manter a caixinha que vai mandar mensagem para o cliente"; cadastro: cartões sem preço e sem descrição (preço na revisão, antes de pagar — mantém "preço e escopo antes de pagar" de 06/12 (2)); tipo "Outro" com caixa de texto.
 - **Nome:** continua "Premium Motion Graphics" (a sugestão "Premium Commercial Presentations" não foi adotada).
 - **Entrega:** o vídeo sai da produção direto para o cofre (sem o dono baixar e enviar): no piloto, o agente produz no
   Higgsfield e o resultado é copiado para o cofre; o dono só assiste e aprova. Envio manual e link ficam de reserva.
