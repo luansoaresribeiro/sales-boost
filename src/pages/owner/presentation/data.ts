@@ -18,6 +18,7 @@ export interface Req {
   revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null
   pending_video_path?: string | null; pending_video_bytes?: number | null; pending_video_meta?: { width?: number; height?: number; duration?: number } | null; pending_play_url?: string | null
   storyboard?: import('../../../lib/motionLibrary').Storyboard | null; storyboard_status?: 'proposed' | 'approved' | 'changes' | null; storyboard_note?: string | null
+  agent_status?: 'queued' | 'running' | 'blocked' | 'done' | null; agent_note?: string | null; agent_updated_at?: string | null
   origin: Record<string, string> | null; companies: { business_name: string | null } | null
 }
 export interface Job {
@@ -80,8 +81,9 @@ export function usePresentationData() {
     return !!d
   }
   const revisionDone = async (id: string, extra: { video_url?: string; note?: string }) => { const d = await call({ action: 'revision_done', id, ...extra }); if (d) await reload(); return !!d }
+  const saveClientNote = async (id: string, text: string) => { const d = await call({ action: 'client_note', id, text }); if (d) await reload(); return !!d }
   const reviewStoryboard = async (id: string, decision: 'approve' | 'changes', note = '') => { const d = await call({ action: 'storyboard_review', id, decision, note }); if (d) await reload(); return !!d }
-  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal, pickJobAsFinal, revisionDone, reviewStoryboard }
+  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal, pickJobAsFinal, revisionDone, reviewStoryboard, saveClientNote }
 }
 export type PresentationData = ReturnType<typeof usePresentationData>
 

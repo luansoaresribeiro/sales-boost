@@ -52,6 +52,7 @@ export const PRESENTATION_STEPS: StepDef[] = [
     key: 'objetivo', title: { pt: 'Objetivo do vídeo', en: 'Video goal' }, intro: { pt: 'Para que e onde você vai usar.', en: 'What it is for and where you will use it.' },
     fields: [
       { key: 'video_type', type: 'select', required: true, label: { pt: 'Tipo de vídeo', en: 'Video type' }, hint: { pt: 'Para que serve o vídeo. As opções mudam com a duração do pacote.', en: 'What the video is for. Options depend on the package length.' }, options: VIDEO_TYPES.map(t => ({ value: t.key, label: t.name })) },
+      { key: 'video_type_other', type: 'textarea', required: true, max: 300, onlyFor: ['outro'], label: { pt: 'Para que é o vídeo?', en: 'What is the video for?' }, hint: { pt: 'Descreva com as suas palavras.', en: 'Describe it in your own words.' } },
       { key: 'hero_item', type: 'textarea', required: true, max: 300, onlyFor: ['produto'], label: { pt: 'Qual produto ou serviço é o destaque?', en: 'Which product or service is the star?' }, hint: { pt: 'Nome e o que ele faz de melhor.', en: 'Name and what it does best.' } },
       { key: 'offer_details', type: 'textarea', required: true, max: 300, onlyFor: ['oferta'], label: { pt: 'Qual é a oferta ou o lançamento?', en: 'What is the offer or launch?' }, hint: { pt: 'Condição e preço só se forem reais.', en: 'Terms and price only if real.' } },
       { key: 'offer_deadline', type: 'text', max: 80, onlyFor: ['oferta'], label: { pt: 'Até quando vale? (opcional)', en: 'Valid until? (optional)' } },

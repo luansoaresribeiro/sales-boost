@@ -105,9 +105,18 @@ vídeo sai) será preciso um "trabalhador" com acesso ao Higgsfield. Decidir com
 canais, roteiro-base, estilos, marca, provas só confirmadas e o que falta). Exemplo com a empresa fictícia do piloto:
 [motion/ficha-exemplo.md](motion/ficha-exemplo.md). Na ficha do cliente do painel: "📋 Ficha do cliente" + copiar.
 
+## 6c. Produção automática (dono, 07/12)
+"Quando eu clico em produção, já comece a produzir no Higgsfield." Aprovar o storyboard (ou avançar para "Produção") põe o
+pedido na **fila do agente** (`agent_status = queued`). O agente (Claude com o Higgsfield) produz cena a cena a partir dos
+motions da Biblioteca, registra cada pedido ao Higgsfield, roda o Controle de Qualidade e deixa o vídeo no cofre; a ficha
+mostra na fila · produzindo · parou (com o motivo, ex.: sem créditos) · pronto. O dono não sobe vídeo: só assiste e clica
+"Aprovar e entregar". A mensagem para o cliente continua na ficha. O disparo automático do agente é um pedido 🔴 à parte.
+
 ## 7b. Tipos de vídeo e revisões (dono, 07/12 (2))
 - **30 s:** Produto ou serviço em destaque · Oferta ou lançamento · Convite (evento ou inauguração).
 - **60 s (e 90 s, versão completa):** Apresentação da empresa · Apresentação comercial · Pitch para patrocinadores ou parceiros.
+- **Em todas as durações: "Outro"**, com caixa de texto para o cliente dizer para que é o vídeo (dono, 07/12).
+- **Cadastro:** os cartões de 30/60/90 s mostram só a duração (sem preço e sem descrição); o preço aparece na revisão, antes de pagar (dono, 07/12).
 - Cada tipo = perguntas próprias no briefing + estrutura de cenas pronta (ponto de partida do Diretor Criativo) + estilos
   recomendados do catálogo.
 - **Revisões:** 1 rodada incluída (texto, cor, troca de imagem), entregue em até 2 dias úteis; mudar o roteiro é pedido novo.

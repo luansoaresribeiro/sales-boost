@@ -976,4 +976,5 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   apagado). Função `motion-library` (só dono): `list`, `save`, `status`. Regras em `_shared/motionLibrary.ts` (cópia em
   `src/lib`): `storyboardIssues` (cenas sem buraco, regra de ouro: texto/logo nunca pedidos à IA, vídeo de IA ≤ 10 s por
   cena), `storyboardCredits`, `validateItem`. Tela `OwnerLibraryPage.tsx`. Itens iniciais: `scripts/fixtures/biblioteca-inicial.json`.
+- **Fila do agente (07/12):** colunas `agent_status` (queued/running/blocked/done), `agent_note`, `agent_updated_at` (migration `20261208170000_fila_agente.sql`). `storyboard_review approve` e `step production` põem em `queued`. O agente lê a fila pelo banco, produz no Higgsfield, grava `presentation_jobs`, o vídeo (`video_path` via cofre) e o status. Dono: `client_note` (mensagem ao cliente). Tela do dono sem envio manual de vídeo nem registro manual de pedido.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

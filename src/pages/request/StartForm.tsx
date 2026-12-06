@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { typeFits, typesFor } from '../../lib/videoTypes'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
-import { brl, DELIVERY_BUSINESS_DAYS, type PackageKey, PACKAGE_KEYS, PACKAGES } from '../../lib/presentationFlow'
+import { DELIVERY_BUSINESS_DAYS, type PackageKey, PACKAGE_KEYS, PACKAGES } from '../../lib/presentationFlow'
 
 const ORANGE = '#FF6D29'
 const MUTED = '#BABABA'
@@ -18,17 +18,17 @@ const TX = {
     title: 'Sua apresentação comercial em vídeo', sub: `Escolha o vídeo, conte sobre a sua empresa e receba em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento.`,
     pick: '1. Escolha o seu vídeo', you: '2. Seus dados', name: 'Seu nome', email: 'E-mail', whats: 'WhatsApp (com DDD)', company: 'Nome da empresa',
     go: 'Começar o briefing →', going: 'Criando seu acesso…', noPass: 'Sem senha: enviamos um link de acesso para o seu e-mail.',
-    pay: 'Você só paga no final, depois de revisar tudo.', type: 'Para que é o vídeo? (pode escolher depois)', fix: 'Confira os campos marcados.', fail: 'Não consegui agora. Tente de novo.',
+    pay: 'Você só paga no final, depois de revisar tudo.', type: 'Para que é o vídeo? (pode escolher depois)', otherQ: 'Conte para que é o vídeo', otherPh: 'Ex.: apresentar nosso novo cardápio de inverno',  fix: 'Confira os campos marcados.', fail: 'Não consegui agora. Tente de novo.',
     sent: (e: string) => `Enviamos um link de acesso para ${e}. Abra o e-mail para continuar de onde parou.`, has: 'Já começou?', login: 'Entrar',
-    errs: { 'obrigatório': 'obrigatório', 'e-mail inválido': 'e-mail inválido', 'WhatsApp inválido': 'WhatsApp inválido', 'escolha um pacote': 'escolha um pacote', 'tipo não combina com o pacote': 'tipo não combina com o pacote' } as Record<string, string>,
+    errs: { 'obrigatório': 'obrigatório', 'e-mail inválido': 'e-mail inválido', 'WhatsApp inválido': 'WhatsApp inválido', 'escolha um pacote': 'escolha um pacote', 'tipo não combina com o pacote': 'tipo não combina com o pacote', 'conte para que é o vídeo': 'conte para que é o vídeo' } as Record<string, string>,
   },
   en: {
     title: 'Your business presentation video', sub: `Choose the video, tell us about your business and get it within ${DELIVERY_BUSINESS_DAYS} business days after payment.`,
     pick: '1. Choose your video', you: '2. Your details', name: 'Your name', email: 'Email', whats: 'WhatsApp (with area code)', company: 'Business name',
     go: 'Start the briefing →', going: 'Creating your access…', noPass: 'No password: we email you an access link.',
-    pay: 'You only pay at the end, after reviewing everything.', type: 'What is the video for? (you can choose later)', fix: 'Check the highlighted fields.', fail: "Couldn't do it now. Please try again.",
+    pay: 'You only pay at the end, after reviewing everything.', type: 'What is the video for? (you can choose later)', otherQ: 'Tell us what the video is for', otherPh: 'E.g. present our new winter menu',  fix: 'Check the highlighted fields.', fail: "Couldn't do it now. Please try again.",
     sent: (e: string) => `We sent an access link to ${e}. Open the email to pick up where you left off.`, has: 'Already started?', login: 'Sign in',
-    errs: { 'obrigatório': 'required', 'e-mail inválido': 'invalid email', 'WhatsApp inválido': 'invalid WhatsApp', 'escolha um pacote': 'choose a package', 'tipo não combina com o pacote': 'type does not match the package' } as Record<string, string>,
+    errs: { 'obrigatório': 'required', 'e-mail inválido': 'invalid email', 'WhatsApp inválido': 'invalid WhatsApp', 'escolha um pacote': 'choose a package', 'tipo não combina com o pacote': 'type does not match the package', 'conte para que é o vídeo': 'tell us what the video is for' } as Record<string, string>,
   },
 } as const
 
@@ -39,7 +39,7 @@ export default function StartForm({ onReady }: { onReady: () => void }) {
   const tx = TX[lang]
   const params = new URLSearchParams(window.location.search)
   const pre = params.get('pacote') as PackageKey | null
-  const [f, setF] = useState({ name: '', email: '', whatsapp: '', company: '', package: (pre && PACKAGE_KEYS.includes(pre) ? pre : '60') as PackageKey, video_type: '', website_hp: '' })
+  const [f, setF] = useState({ name: '', email: '', whatsapp: '', company: '', package: (pre && PACKAGE_KEYS.includes(pre) ? pre : '60') as PackageKey, video_type: '', video_type_other: '', website_hp: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
@@ -80,9 +80,9 @@ export default function StartForm({ onReady }: { onReady: () => void }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginBottom: 8 }}>
         {PACKAGE_KEYS.map(k => { const p = PACKAGES[k]; const on = f.package === k; return (
           <button key={k} type="button" aria-pressed={on} onClick={() => setF({ ...f, package: k, video_type: typeFits(f.video_type, k) ? f.video_type : '' })} style={{ textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${on ? ORANGE : BORDER}`, background: on ? 'rgba(255,109,41,0.12)' : 'transparent', color: 'white' }}>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>{p.name[lang]}</div>
-            <div style={{ fontFamily: D, fontSize: 24, fontWeight: 900, margin: '4px 0' }}>{brl(p.cents)}</div>
-            <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{p.scope[lang]}</div>
+            {/* Sem preço e sem descrição aqui (dono, 07/12): o preço aparece na revisão, antes de pagar. */}
+            <div style={{ fontFamily: D, fontSize: 22, fontWeight: 900 }}>{p.seconds} s</div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED, marginTop: 2 }}>{p.name[lang]}</div>
           </button>) })}
       </div>
       <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 18 }}>{tx.pay}</div>
@@ -95,6 +95,12 @@ export default function StartForm({ onReady }: { onReady: () => void }) {
             <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4, marginTop: 3 }}>{t.desc[lang]}</div>
           </button>) })}
       </div>
+      {f.video_type === 'outro' && (
+        <div style={{ margin: '-14px 0 22px' }}>
+          <label htmlFor="s-other" style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'white', marginBottom: 6 }}>{tx.otherQ}</label>
+          <textarea id="s-other" rows={3} maxLength={300} value={f.video_type_other} onChange={e => setF({ ...f, video_type_other: e.target.value })} placeholder={tx.otherPh} style={{ ...input, borderColor: errors.video_type_other ? '#f87171' : BORDER }} />
+          {errors.video_type_other && <div role="alert" style={{ fontSize: 12, color: '#f87171', marginTop: 5 }}>{tx.errs[errors.video_type_other] ?? errors.video_type_other}</div>}
+        </div>)}
       {errors.video_type && <div role="alert" style={{ fontSize: 12, color: '#f87171', margin: '-16px 0 16px' }}>{tx.errs[errors.video_type] ?? errors.video_type}</div>}
       <div style={{ fontSize: 13, fontWeight: 800, color: 'white', marginBottom: 10 }}>{tx.you}</div>
       {field('name', tx.name, 'text', 'name')}

@@ -19,7 +19,6 @@ const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', bac
 export default function RequestDrawer({ r, data, onClose }: { r: Req; data: PresentationData; onClose: () => void }) {
   const { events, setStage, addNote } = data
   const [note, setNote] = useState('')
-  const [video, setVideo] = useState(r.video_url ?? '')
   const [clientMsg, setClientMsg] = useState(r.owner_note ?? '')
   const [busy, setBusy] = useState(false)
   const st = viewStage(r.status)
@@ -62,24 +61,26 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
 
         {isPaidStage(r.status) && <ProductionLine r={r} data={data} />}
 
+        {/* Mensagem para o cliente (dono, 07/12): fica; aparece no balão dos robozinhos, no painel do cliente. */}
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>Ações</div>
-          <textarea value={clientMsg} onChange={e => setClientMsg(e.target.value)} rows={2} maxLength={600} placeholder="Mensagem para o cliente (aparece no painel dele; opcional)" style={field} />
-          {revisionState(r) === 'open' && <FinalFile r={r} data={data} editable pending />}
-          {(ownerCan(r.status, 'delivered') || r.video_path) && revisionState(r) !== 'open' && <FinalFile r={r} data={data} editable={ownerCan(r.status, 'delivered')} />}
-          {(ownerCan(r.status, 'delivered') || revisionState(r) === 'open') && (
-            <details>
-              <summary style={{ fontSize: 12, color: MUTED, cursor: 'pointer' }}>Plano B: entregar por link (arquivo acima de 50 MB)</summary>
-              <input value={video} onChange={e => setVideo(e.target.value)} placeholder="Link do vídeo pronto (https://…)" style={{ ...field, marginTop: 8 }} />
-            </details>)}
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>💬 Mensagem para o cliente</div>
+          <textarea value={clientMsg} onChange={e => setClientMsg(e.target.value)} rows={2} maxLength={600} placeholder="Aparece no painel dele, no balão dos robozinhos (opcional)" style={field} />
+          <button disabled={busy || clientMsg.trim() === (r.owner_note ?? '')} onClick={() => run(() => data.saveClientNote(r.id, clientMsg))} style={{ justifySelf: 'start', padding: '8px 13px', borderRadius: 9, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 12.5, cursor: 'pointer', opacity: clientMsg.trim() === (r.owner_note ?? '') ? 0.5 : 1 }}>Salvar mensagem</button>
+        </div>
+
+        {/* Vídeo pronto: vem da produção (agente / "Usar como vídeo final"); aqui só assiste, aprova e entrega. */}
+        {(r.video_path || r.pending_video_path || ownerCan(r.status, 'delivered') || r.status === 'delivered') && (
+        <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>🎬 Vídeo</div>
+          {revisionState(r) === 'open' ? (r.pending_video_path ? <FinalFile r={r} data={data} editable={false} pending /> : <div style={{ fontSize: 12.5, color: MUTED }}>O vídeo revisado aparece aqui quando a produção terminar.</div>)
+            : r.video_path ? <FinalFile r={r} data={data} editable={false} /> : <div style={{ fontSize: 12.5, color: MUTED }}>O vídeo aparece aqui quando a produção terminar. Aí é só assistir e aprovar.</div>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {ownerCan(r.status, 'in_production') && btn('Iniciar produção', '#A78BFA', () => run(() => setStage(r.id, 'in_production', { note: clientMsg })))}
-            {ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(() => setStage(r.id, 'delivered', { ...(/^https:\/\//.test(video.trim()) ? { video_url: video.trim() } : {}), note: clientMsg })) }, !r.video_path && !/^https:\/\//.test(video.trim()))}
-            {revisionState(r) === 'open' && btn('✓ Entregar revisão', '#4ade80', () => { if (confirm('Entregar a revisão agora? O vídeo novo substitui o anterior na tela do cliente e sai o e-mail "Seu vídeo está pronto".')) void run(() => data.revisionDone(r.id, { ...(/^https:\/\//.test(video.trim()) ? { video_url: video.trim() } : {}), note: clientMsg })) }, !r.pending_video_path && !/^https:\/\//.test(video.trim()))}
-            {ownerCan(r.status, 'cancelled') && btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}
+            {ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(() => setStage(r.id, 'delivered', { note: clientMsg })) }, !r.video_path)}
+            {revisionState(r) === 'open' && btn('✓ Entregar revisão', '#4ade80', () => { if (confirm('Entregar a revisão agora? O vídeo novo substitui o anterior na tela do cliente e sai o e-mail "Seu vídeo está pronto".')) void run(() => data.revisionDone(r.id, { note: clientMsg })) }, !r.pending_video_path)}
           </div>
           {r.video_url && <a href={r.video_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 13 }}>Ver vídeo entregue</a>}
-        </div>
+        </div>)}
+        {ownerCan(r.status, 'cancelled') && <div style={{ marginBottom: 16 }}>{btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}</div>}
 
         <div style={{ fontSize: 12, fontWeight: 800, color: 'white', marginBottom: 8 }}>Histórico</div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>

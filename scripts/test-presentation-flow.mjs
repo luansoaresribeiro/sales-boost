@@ -88,4 +88,6 @@ assert.ok(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000'
 assert.equal(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '60' }).data.video_type, undefined); ok('tipo é opcional no cadastro (escolhe no briefing)')
 assert.equal(briefingPercent({ video_type: 'empresa' }, ALL_FIELDS) === briefingPercent({ video_type: 'empresa', hero_item: 'x' }, ALL_FIELDS), true); ok('pergunta de outro tipo não conta no %')
 
+assert.ok(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '30', video_type: 'outro' }).errors.video_type_other); assert.equal(validateStart({ name: 'Ana', email: 'a@b.com', whatsapp: '21999990000', company: 'XY Ltda', package: '60', video_type: 'outro', video_type_other: 'Cardápio novo' }).data.video_type_other, 'Cardápio novo'); ok('cadastro: "Outro" pede e guarda o texto')
+
 console.log(`\n${n} ok`)

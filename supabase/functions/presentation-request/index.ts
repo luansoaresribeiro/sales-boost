@@ -18,6 +18,7 @@
 //   · list                        → {requests, events} para o CRM e a Produção
 //   · stage {id, to, video_url?, note?} → 'in_production' · 'delivered' (com link https; e-mail ao cliente) · 'cancelled'
 //   · note {id, text}             → anotação no histórico
+//   · client_note {id, text}      → mensagem para o cliente (owner_note; aparece no painel dele)
 //   · step {id, step}             → passo da linha de produção (storyboard · storyboard_review · production · quality ·
 //                                   final_review). Pedido pago que recebe o 1º passo entra em produção junto.
 //   · job {id, job}               → registra um pedido ao Higgsfield/Claude (passo, ferramenta, cena, ref, créditos, link)
@@ -29,7 +30,8 @@
 //   · revision_done {id, video_url?, note?} → entrega a revisão: o arquivo pendente vira o vídeo (ou o link); e-mail ao cliente
 //   · storyboard_save {id, storyboard} → grava o storyboard do pedido (checagem de cenas + regra de ouro) e põe o pedido em
 //                                   "Aprovar storyboard"
-//   · storyboard_review {id, decision: approve|changes, note?} → aprova (vai para Produção) ou pede ajuste (volta ao Storyboard)
+//   · storyboard_review {id, decision: approve|changes, note?} → aprova (vai para Produção e entra na FILA DO AGENTE:
+//                                   agent_status=queued) ou pede ajuste (volta ao Storyboard)
 //   · stage → delivered aceita o arquivo anexado OU um link https (plano B).
 //  Arquivo no cofre: `get` (cliente) e `list` (dono) devolvem video_play_url e video_file_url (download com o nome
 //  bonito) — links temporários de 1 hora; o arquivo baixado é o mesmo enviado, byte por byte.
@@ -55,7 +57,7 @@ type Row = Record<string, unknown> & { id?: string; video_path?: string | null; 
 // deno-lint-ignore no-explicit-any
 async function withVideo(admin: any, row: Row | null, owner = false): Promise<Row | null> {
   if (!row) return row
-  if (!owner) { const { pending_video_path: _p, pending_video_bytes: _b, pending_video_meta: _m, storyboard: _s, storyboard_status: _ss, storyboard_note: _sn, ...rest } = row; row = rest as Row }
+  if (!owner) { const { pending_video_path: _p, pending_video_bytes: _b, pending_video_meta: _m, storyboard: _s, storyboard_status: _ss, storyboard_note: _sn, agent_note: _an, ...rest } = row; row = rest as Row }
   else if (row.pending_video_path) {
     const { data } = await admin.storage.from('entregas').createSignedUrl(String(row.pending_video_path), 3600)
     row = { ...row, pending_play_url: data?.signedUrl ?? null }
@@ -68,7 +70,7 @@ async function withVideo(admin: any, row: Row | null, owner = false): Promise<Ro
   const [play, file] = await Promise.all([b.createSignedUrl(row.video_path, 3600), b.createSignedUrl(row.video_path, 3600, { download: name })])
   return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
 }
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, created_at, updated_at'
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, agent_status, agent_note, agent_updated_at, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -115,7 +117,7 @@ async function start(admin: Admin, req: Request, body: Record<string, unknown>) 
   await admin.from('companies').update({ language: lang }).eq('id', co.id)
   const origin = { ip_hash: ipHash, ...(body.origin && typeof body.origin === 'object' ? Object.fromEntries(Object.entries(body.origin as Record<string, unknown>).filter(([k, v]) => /^[a-z_]{1,30}$/.test(k) && typeof v === 'string').map(([k, v]) => [k, (v as string).slice(0, 200)])) : {}) }
   const { data: row, error: rErr } = await admin.from('presentation_requests').insert({
-    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, duration: data.package, ...(data.video_type ? { video_type: data.video_type } : {}) }, package: data.package, price_cents: PACKAGES[data.package].cents,
+    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, duration: data.package, ...(data.video_type ? { video_type: data.video_type } : {}), ...(data.video_type_other ? { video_type_other: data.video_type_other } : {}) }, package: data.package, price_cents: PACKAGES[data.package].cents,
     contact_name: data.name, contact_email: data.email, contact_whatsapp: data.whatsapp, origin,
   }).select(COLS).single()
   if (rErr || !row) throw rErr ?? new Error('pedido não criado')
@@ -140,7 +142,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job', 'revision_done', 'storyboard_save', 'storyboard_review'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job', 'revision_done', 'storyboard_save', 'storyboard_review', 'client_note'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -164,6 +166,14 @@ Deno.serve(async (req) => {
       if (!isUuid(body.id)) return err('bad_request', 'Pedido inválido.', 400)
       const { data: cur } = await admin.from('presentation_requests').select(COLS).eq('id', body.id).maybeSingle()
       if (!cur) return err('not_found', 'Pedido não encontrado.', 404)
+      if (action === 'client_note') {
+        // Mensagem para o cliente (dono, 07/12): aparece no painel dele (balão dos robozinhos); vazia apaga a mensagem.
+        const text = typeof body.text === 'string' ? body.text.trim().slice(0, 600) : ''
+        const { error } = await admin.from('presentation_requests').update({ owner_note: text || null, updated_at: new Date().toISOString() }).eq('id', cur.id)
+        if (error) throw error
+        await logEvent(admin, cur.id, cur.company_id, 'note', { text: text ? `Mensagem para o cliente: ${text}` : 'Mensagem para o cliente removida', by: user.email })
+        return json({ ok: true })
+      }
       if (action === 'note') {
         const text = typeof body.text === 'string' ? body.text.trim().slice(0, 1000) : ''
         if (!text) return err('bad_request', 'Escreva a anotação.', 400)
@@ -194,7 +204,7 @@ Deno.serve(async (req) => {
           const approve = body.decision === 'approve'
           const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : ''
           if (!approve && note.length < 3) return err('invalid', 'Diga o que ajustar no storyboard.', 400)
-          patch = approve ? { storyboard_status: 'approved', production_step: 'production', updated_at: now } : { storyboard_status: 'changes', storyboard_note: note, production_step: 'storyboard', updated_at: now }
+          patch = approve ? { storyboard_status: 'approved', production_step: 'production', agent_status: 'queued', agent_note: null, agent_updated_at: now, updated_at: now } : { storyboard_status: 'changes', storyboard_note: note, production_step: 'storyboard', updated_at: now }
         }
         if (cur.status !== 'in_production') { patch.status = 'in_production'; patch.in_production_at = now }
         const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).eq('status', cur.status).select(COLS).maybeSingle()
@@ -285,6 +295,9 @@ Deno.serve(async (req) => {
         if (!stepAllowed(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção tem linha de produção.', 409)
         const now = new Date().toISOString()
         const patch: Record<string, unknown> = { production_step: body.step, updated_at: now }
+        // Ir para "Produção" coloca o pedido na fila do agente (dono, 07/12); sair dela tira da fila.
+        if (body.step === 'production') Object.assign(patch, { agent_status: 'queued', agent_note: null, agent_updated_at: now })
+        else if (cur.agent_status === 'queued') Object.assign(patch, { agent_status: null, agent_updated_at: now })
         const starts = cur.status !== 'in_production'
         if (starts) { patch.status = 'in_production'; patch.in_production_at = now }
         const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).eq('status', cur.status).select(COLS).maybeSingle()
