@@ -4,15 +4,13 @@
 // afetado — isto é só texto consumido pelas páginas legais.
 
 export const LEGAL_COMPANY = {
-  name: '68.292.967 LUAN SOARES RIBEIRO',
+  name: 'Luan Soares Ribeiro',
   brand: 'SalesBoost',
-  cnpj: '68.292.967/0001-28',
-  address: '[Rua/Av., nº, Bairro, Cidade/UF, CEP]',
   email: 'contato@getsaleboost.com',
   privacyEmail: 'privacidade@getsaleboost.com',
   site: 'getsaleboost.com',
   jurisdiction: '[Comarca de Cidade/UF]',
-  updated: '22/08/2026',
+  updated: '06/12/2026',
 }
 
 export interface LegalSection { heading: string; paragraphs?: string[]; bullets?: string[] }
@@ -27,7 +25,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       heading: '1. Quem é o controlador dos dados',
       paragraphs: [
-        `O ${C.brand} é operado por ${C.name}, inscrita no CNPJ sob nº ${C.cnpj}, com sede em ${C.address} ("nós", "nossa" ou "plataforma"). Somos o controlador dos dados pessoais tratados por meio da plataforma, nos termos da LGPD.`,
+        `O ${C.brand} é operado por ${C.name}, pessoa física, com contato pelo e-mail ${C.email} ("nós", "nossa" ou "plataforma"). Somos o controlador dos dados pessoais tratados por meio da plataforma, nos termos da LGPD.`,
         `Para qualquer assunto relacionado a privacidade e proteção de dados, entre em contato pelo e-mail ${C.privacyEmail}.`,
       ],
     },
@@ -127,7 +125,7 @@ export const TERMS_OF_USE: LegalDoc = {
   sections: [
     {
       heading: '1. Aceitação dos termos',
-      paragraphs: [`Estes Termos de Uso regem o acesso e o uso da plataforma ${C.brand}, operada por ${C.name} (CNPJ ${C.cnpj}). Ao criar uma conta ou usar a plataforma, você declara ter lido, entendido e concordado com estes termos e com a Política de Privacidade.`],
+      paragraphs: [`Estes Termos de Uso regem o acesso e o uso da plataforma ${C.brand}, operada por ${C.name}. Ao criar uma conta ou usar a plataforma, você declara ter lido, entendido e concordado com estes termos e com a Política de Privacidade.`],
     },
     {
       heading: '2. Descrição do serviço',

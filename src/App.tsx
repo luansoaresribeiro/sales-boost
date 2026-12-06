@@ -6,13 +6,12 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { t, type Lang } from './i18n'
 import { useLang } from './contexts/LanguageContext'
 import logo from './assets/logo.png'
-import HeroPhone from './landing/HeroPhone'
-import StudioLaptop from './landing/StudioLaptop'
-import PricingSection from './landing/PricingSection'
+import PitchPhone from './landing/PitchPhone'
+import QuestionnairePreview from './landing/QuestionnairePreview'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
-const NAV_LINKS = ['#features', '#how', '#pricing'] as const
+const NAV_LINKS = ['#features', '#how', '#para-quem'] as const
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const ORANGE = '#FF6D29'
 const BG = '#0E0B0A'
@@ -186,9 +185,10 @@ function HeroSection({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => voi
           <div className="order-1 lg:order-none">
             <div className="hero-kicker" style={{ fontSize: '13px', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', fontWeight: 500 }}>{tx.kicker}</div>
             <h1 className="mt-5" style={{ fontFamily: D, letterSpacing: '-0.035em', lineHeight: 0.92 }}>
-              <span className="hero-line block" style={{ fontSize: 'clamp(1.15rem,1.7vw,1.9rem)', fontWeight: 700, color: '#FFEFE2', marginBottom: '0.45em', letterSpacing: '-0.01em' }}>{tx.headlineLight}</span>
+              {tx.headlineLight && <span className="hero-line block" style={{ fontSize: 'clamp(1.15rem,1.7vw,1.9rem)', fontWeight: 700, color: '#FFEFE2', marginBottom: '0.45em', letterSpacing: '-0.01em' }}>{tx.headlineLight}</span>}
+              {/* Título curto e grande (dono, 06/12); a explicação fica no parágrafo de baixo. */}
               {tx.headline.map((line, i) => (
-                <span key={i} className="hero-line block" style={{ fontSize: 'clamp(2.5rem,4.9vw,6rem)', fontWeight: 800, color: HERO_DARK }}>{line}</span>
+                <span key={i} className="hero-line block" style={{ fontSize: 'clamp(2.9rem,6vw,7rem)', fontWeight: 800, color: HERO_DARK }}>{line}</span>
               ))}
             </h1>
             <p className="hero-desc mt-6 max-w-[34rem]" style={{ fontSize: 'clamp(1rem,1.15vw,1.2rem)', lineHeight: 1.55, color: 'rgba(255,255,255,0.95)' }}>{tx.lead}</p>
@@ -204,7 +204,7 @@ function HeroSection({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => voi
 
         {/* celular */}
         <div className="hero-phone order-2 flex justify-center lg:order-none lg:items-center">
-          <HeroPhone tx={tx} />
+          <PitchPhone tx={tx} />
         </div>
 
         {/* coluna da direita */}
@@ -483,7 +483,7 @@ function ShowcaseSection({ lang }: { lang: Lang }) {
         </div>
 
         <div className="laptop-wrapper mx-auto mb-14" style={{ maxWidth: '860px', perspective: '1400px' }}>
-          <StudioLaptop lang={lang} />
+          <QuestionnairePreview lang={lang} />
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
@@ -670,8 +670,8 @@ function SiteFooter({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => void
               <span className="font-bold text-white text-lg tracking-tight">SalesBoost</span>
             </div>
             <p className="text-sm leading-relaxed" style={{ color: MUTED, maxWidth: '260px' }}>{tx.tagline}</p>
-            {/* Razão social — exigida pela verificação de negócio da Meta (nome legal no site). */}
-            <p className="text-xs mt-4" style={{ color: 'rgba(255,255,255,0.5)', maxWidth: '260px' }}>68.292.967 LUAN SOARES RIBEIRO — CNPJ 68.292.967/0001-28</p>
+            {/* Responsável (dono, 06/12): sem CNPJ; operado por pessoa física. */}
+            <p className="text-xs mt-4" style={{ color: 'rgba(255,255,255,0.5)', maxWidth: '260px' }}>Luan Soares Ribeiro</p>
           </div>
           <div>
             <div className="text-xs font-bold uppercase tracking-widest mb-5" style={{ color: 'rgba(255,255,255,0.3)' }}>{ft.menu}</div>
@@ -694,7 +694,7 @@ function SiteFooter({ lang, onDiagClick }: { lang: Lang; onDiagClick: () => void
         </div>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
           <div className="flex items-center gap-5 flex-wrap justify-center">
-            <p className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>© 68.292.967 LUAN SOARES RIBEIRO — {tx.copy}</p>
+            <p className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>© Luan Soares Ribeiro — {tx.copy}</p>
             <Link to="/privacidade" className="text-xs transition-colors" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }} onMouseEnter={e => (e.currentTarget.style.color = '#fff')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.4)')}>
               {ft.privacy}
             </Link>
@@ -721,7 +721,8 @@ export default function App() {
   // já abre login, cadastro e painel em inglês.
   const { lang, setLang } = useLang()
   const navigate = useNavigate()
-  const goDiag = () => navigate('/diagnostico')
+  // Pedido da apresentação (dono, 06/12): criar a conta → questionário. O diagnóstico antigo fica guardado em /diagnostico.
+  const goDiag = () => navigate('/signup')
   return (
     <div style={{ background: BG }}>
       <FireCursor />
@@ -731,7 +732,6 @@ export default function App() {
       <FeaturesSection lang={lang} />
       <HowItWorksSection lang={lang} />
       <ShowcaseSection lang={lang} />
-      <PricingSection lang={lang} onStart={goDiag} />
       <StatementSection lang={lang} onDiagClick={goDiag} />
       <IcpSection lang={lang} onDiagClick={goDiag} />
       <DiagnosticSection lang={lang} onStart={goDiag} />
