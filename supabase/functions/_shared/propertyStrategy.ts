@@ -10,9 +10,7 @@ import { type ClaimCtx, textIssues, cutClaims } from './claimLock.ts'
 import type { AngleDef } from './itemMemory.ts'
 
 export type Lang = 'pt' | 'en'
-export type PieceKey = 'creative' | 'carousel' | 'tour' | 'staging'
-export const PIECE_KEYS: PieceKey[] = ['creative', 'carousel', 'tour', 'staging']
-export const STRATEGY_PROMPT_VERSION = 1
+export const STRATEGY_PROMPT_VERSION = 2
 
 export interface Fact { text: string; origin: string; label: string }
 export interface Missing { field: string; label: string }
@@ -21,11 +19,8 @@ export interface Signal { id: string; title: string; source_url: string | null; 
 export interface StrategyCfg {
   /** Campos que a estratégia pede quando faltam (na ordem de importância). */
   required: string[]
-  /** Ângulo → peças sugeridas (na ordem). */
-  pieces: Record<string, PieceKey[]>
-  default_pieces: PieceKey[]
-  /** Mínimo de fotos para o tour aparecer como sugestão. */
-  tour_min_photos: number
+  /** Teto de imóveis com estratégia na conta grátis (dono, 02/12: 10). Liberadas à mão e assinantes não têm teto. */
+  free_active_limit: number
   /** Campos que nunca viram fato exibido (texto longo, links). Os privados da ficha já ficam de fora sempre. */
   hidden_fields: string[]
 }
@@ -36,15 +31,10 @@ const keyOk = (k: unknown): k is string => typeof k === 'string' && /^[a-z_0-9]{
 export function strategyCfgFrom(config: unknown): StrategyCfg | null {
   const s = ((config && typeof config === 'object' ? config : {}) as { property_strategy?: Record<string, unknown> }).property_strategy
   if (!s || typeof s !== 'object') return null
-  const pk = (v: unknown): PieceKey[] => (Array.isArray(v) ? v.filter((x): x is PieceKey => PIECE_KEYS.includes(x as PieceKey)) : [])
-  const pieces: Record<string, PieceKey[]> = {}
-  for (const [k, v] of Object.entries(s.pieces && typeof s.pieces === 'object' ? s.pieces as Record<string, unknown> : {})) if (keyOk(k) && pk(v).length) pieces[k] = pk(v)
   const n = (v: unknown, d: number, max: number) => { const x = Number(v); return Number.isFinite(x) && x >= 0 && x <= max ? Math.floor(x) : d }
   return {
     required: (Array.isArray(s.required) ? s.required : []).filter(keyOk).slice(0, 12),
-    pieces,
-    default_pieces: pk(s.default_pieces).length ? pk(s.default_pieces) : ['creative'],
-    tour_min_photos: n(s.tour_min_photos, 4, 40),
+    free_active_limit: n(s.free_active_limit, 10, 10000),
     hidden_fields: (Array.isArray(s.hidden_fields) ? s.hidden_fields : []).filter(keyOk),
   }
 }
@@ -100,10 +90,9 @@ export function missingInfo(cfg: StrategyCfg | null, fields: Record<string, unkn
   return out
 }
 
-/** Peças sugeridas pelo ângulo (ficha). Tour só com fotos suficientes; mobiliado só se existe foto (a tela decide o cômodo). */
-export function suggestPieces(angleKey: string | null, cfg: StrategyCfg | null, photoCount: number): PieceKey[] {
-  const base = (angleKey && cfg?.pieces[angleKey]) || cfg?.default_pieces || ['creative']
-  return base.filter(p => (p === 'tour' ? photoCount >= (cfg?.tour_min_photos ?? 4) : p === 'staging' ? photoCount > 0 : true))
+/** Limite do grátis: só conta imóvel NOVO (regenerar um imóvel que já tem estratégia nunca conta). */
+export function overFreeLimit(a: { limited: boolean; hasCurrent: boolean; activeCount: number; limit: number }): boolean {
+  return a.limited && !a.hasCurrent && a.activeCount >= a.limit
 }
 
 /** Assinatura da entrada: campos públicos + marcas + fotos + sinais + versão do pedido. Mudou = estratégia desatualizada. */
@@ -115,31 +104,31 @@ export function inputSig(a: { fields: Record<string, unknown>; marks: string[]; 
   ])
 }
 
-/** Pedido à IA: só o "porquê" (2 frases) e a chamada (1 frase), presos aos fatos. Sem número que não esteja nos fatos. */
-export function strategyPrompt(a: { lang: Lang; business: string; itemTitle: string; angle: AngleDef | null; audience: string[]; facts: Fact[]; lessons?: string }): string {
+/** Pedido à IA: o "porquê" e a abertura, presos aos fatos, + os textos da direção por formato (mesma chamada). */
+export function strategyPrompt(a: { lang: Lang; business: string; itemTitle: string; angle: AngleDef | null; audience: string[]; facts: Fact[]; lessons?: string; objective?: string; directionPart?: string }): string {
   const facts = a.facts.map(f => `- ${f.label}: ${f.text}`).join('\n')
   if (a.lang === 'en') return `You plan the marketing of ONE property for the real estate agency "${a.business}". Property: ${a.itemTitle}.
 FACTS (the only things you may state):
 ${facts}
 ${a.angle ? `ANGLE (already chosen): ${a.angle.label} — ${a.angle.prompt}` : 'ANGLE: none chosen; use the strongest fact.'}
-${a.audience.length ? `TONE FOR (never label the audience): ${a.audience.join(', ')}` : ''}${a.lessons ?? ''}
-Write JSON only: {"why": "2 short sentences: why this angle sells THIS property, citing facts", "hook": "1 short sentence to open the posts"}.
+${a.audience.length ? `TONE FOR (never label the audience): ${a.audience.join(', ')}` : ''}${a.objective ? `\nGOAL: ${a.objective}` : ''}${a.lessons ?? ''}
+Write ONE JSON object only, with "why" (2 short sentences: why this angle sells THIS property, citing facts) and "hook" (1 short sentence to open the pieces)${a.directionPart ? ', plus the keys below.' : '.'}${a.directionPart ?? ''}
 Rules: no number, price, size or claim that is not in the facts; no market superlatives; no promise of appreciation, return or visit.`
   return `Você planeja a divulgação de UM imóvel da imobiliária "${a.business}". Imóvel: ${a.itemTitle}.
 FATOS (só isto pode ser afirmado):
 ${facts}
 ${a.angle ? `ÂNGULO (já escolhido): ${a.angle.label} — ${a.angle.prompt}` : 'ÂNGULO: nenhum escolhido; use o fato mais forte.'}
-${a.audience.length ? `TOM PENSADO PARA (nunca rotule o público): ${a.audience.join(', ')}` : ''}${a.lessons ?? ''}
-Responda só JSON: {"why": "2 frases curtas: por que este ângulo vende ESTE imóvel, citando os fatos", "hook": "1 frase curta para abrir as peças"}.
+${a.audience.length ? `TOM PENSADO PARA (nunca rotule o público): ${a.audience.join(', ')}` : ''}${a.objective ? `\nOBJETIVO: ${a.objective}` : ''}${a.lessons ?? ''}
+Responda UM objeto JSON só, com "why" (2 frases curtas: por que este ângulo vende ESTE imóvel, citando os fatos) e "hook" (1 frase curta para abrir as peças)${a.directionPart ? ', mais as chaves abaixo.' : '.'}${a.directionPart ?? ''}
 Regras: nenhum número, preço, metragem ou característica que não esteja nos fatos; nada de superlativo de mercado; não prometa valorização, retorno nem visita.`
 }
 
-export function parseStrategy(raw: string): { why: string; hook: string } | null {
+export function parseStrategy(raw: string): { why: string; hook: string; raw: unknown } | null {
   let o: unknown = null
   try { o = JSON.parse(raw) } catch { const m = raw.match(/\{[\s\S]*\}/); if (m) { try { o = JSON.parse(m[0]) } catch { /* */ } } }
   const r = (o && typeof o === 'object' ? o : {}) as { why?: unknown; hook?: unknown }
   const why = str(r.why, 500), hook = str(r.hook, 200)
-  return why && hook ? { why, hook } : null
+  return why && hook ? { why, hook, raw: o } : null
 }
 
 /** Problemas do texto (número/afirmação sem fonte), pela mesma trava das peças. Vazio = válido. */

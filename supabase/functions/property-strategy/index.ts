@@ -23,7 +23,11 @@ import { trackUsage, withCostOperation } from '../_shared/costScope.ts'
 import { audienceOf, itemAnglesCfgFrom, pickAngle } from '../_shared/itemMemory.ts'
 import { allowedValues } from '../_shared/numberGuard.ts'
 import { itemMarks, strengthsCfgFrom } from '../_shared/strengths.ts'
-import { cleanEdit, collectFacts, factsOnlyText, fieldDefsFrom, inputSig, type Lang, missingInfo, parseStrategy, publicFields, safeText, type Signal, strategyCfgFrom, strategyIssues, strategyPrompt, suggestPieces } from '../_shared/propertyStrategy.ts'
+import { cleanEdit, collectFacts, factsOnlyText, fieldDefsFrom, inputSig, type Lang, missingInfo, overFreeLimit, parseStrategy, publicFields, safeText, type Signal, strategyCfgFrom, strategyIssues, strategyPrompt } from '../_shared/propertyStrategy.ts'
+import { baseDirection, directionCfgFrom, directionProblems, directionPromptPart, mergeAiDirection, objectiveOf, parseAiDirection } from '../_shared/creativeDirection.ts'
+import type { CatalogPhoto } from '../_shared/carouselOffer.ts'
+import { dealOf, type OfferCreativeCfg } from '../_shared/offerCreative.ts'
+import { type CompanyLite, planOf } from '../_shared/ownerStudio.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -34,7 +38,7 @@ const err = (code: string, error: string, status: number) => json({ error, code 
 
 // deno-lint-ignore no-explicit-any
 type Admin = any
-const COLS = 'id, item_id, version, status, input_sig, lang, angle, angle_label, audience, why, hook, facts, missing, pieces, source, client_edit, edited_at, created_at'
+const COLS = 'id, item_id, version, status, input_sig, lang, angle, angle_label, audience, why, hook, objective, facts, missing, direction, source, client_edit, edited_at, created_at'
 
 /** Tudo que a estratégia usa, montado do banco SEM IA (get e generate usam o mesmo, então a assinatura bate). */
 async function buildInput(admin: Admin, company: { id: string; business_name: string | null; vertical_key: string | null; language: string | null }, itemId: string) {
@@ -45,10 +49,13 @@ async function buildInput(admin: Admin, company: { id: string; business_name: st
   const cfg = strategyCfgFrom(config)
   const lang: Lang = company.language === 'en' || company.language === 'pt' ? company.language : (config as { default_language?: string }).default_language === 'en' ? 'en' : 'pt'
   const defs = fieldDefsFrom(config, lang)
-  const meta = (item.meta ?? {}) as { photos?: { url?: string }[]; fields?: Record<string, unknown> }
+  const meta = (item.meta ?? {}) as { photos?: CatalogPhoto[]; fields?: Record<string, unknown> }
   const fields = publicFields(meta.fields, defs)
-  const photoUrls = (meta.photos ?? []).map(p => p?.url).filter((u): u is string => typeof u === 'string')
-  const marks = itemMarks(fields, strengthsCfgFrom(config))
+  const photos = (meta.photos ?? []).filter(p => typeof p?.url === 'string')
+  // A assinatura leva o cômodo de cada foto: a direção (capa, ordem do tour) muda quando a classificação chega.
+  const photoUrls = photos.map(p => `${p.url}#${typeof p.room === 'string' ? p.room : ''}`)
+  const sCfg = strengthsCfgFrom(config)
+  const marks = itemMarks(fields, sCfg)
   const anglesCfg = itemAnglesCfgFrom(config)
   // Sinais de mercado com fonte, do bairro do imóvel (ficha: opportunity_fields.location). Só os com link entram como fato.
   const locKey = ((config as { opportunity_fields?: { location?: string } }).opportunity_fields?.location) ?? ''
@@ -62,7 +69,7 @@ async function buildInput(admin: Admin, company: { id: string; business_name: st
   // O ângulo da estratégia é escolhido sem histórico de peças: é o "lado" principal do imóvel (o rodízio fica nas peças).
   const angle = pickAngle(anglesCfg, '', fields, marks, []).angle
   const sig = inputSig({ fields, marks, photoUrls, signalIds: signals.map(s => s.id), angle: angle?.key ?? null, lang })
-  return { item, config, cfg, lang, defs, fields, photoUrls, marks, anglesCfg, angle, signals, sig, audience: audienceOf(anglesCfg, meta.fields ?? {}) }
+  return { item, config, cfg, lang, defs, fields, photos, photoUrls, sCfg, marks, anglesCfg, angle, signals, sig, audience: audienceOf(anglesCfg, meta.fields ?? {}) }
 }
 
 /** O que a tela mostra: o texto gerado com a correção do cliente por cima. */
@@ -126,6 +133,15 @@ Deno.serve(async (req) => {
 
     // generate
     if (current && current.input_sig === inp.sig) return json({ ok: true, strategy: view(current), reused: true, missing })
+    // Limite do grátis (dono, 02/12: 10 imóveis). Só conta imóvel novo; assinante e conta liberada à mão não têm teto.
+    if (!current) {
+      const { data: acc } = await admin.from('companies').select('id, created_at, subscription_status, manual_access, access_blocked_at').eq('id', company.id).single()
+      const plan = planOf(acc as CompanyLite)
+      const limited = plan === 'free' || plan === 'blocked'
+      const { count } = limited ? await admin.from('property_strategies').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('status', 'current') : { count: 0 }
+      if (overFreeLimit({ limited, hasCurrent: false, activeCount: count ?? 0, limit: inp.cfg.free_active_limit }))
+        return err('strategy_limit', inp.lang === 'en' ? `The free plan includes strategy for up to ${inp.cfg.free_active_limit} listings.` : `O plano grátis inclui estratégia para até ${inp.cfg.free_active_limit} imóveis.`, 402)
+    }
     const title = String(inp.item.title ?? '')
     const facts = collectFacts(inp.fields, inp.defs, inp.marks, inp.signals, inp.cfg)
     const claimCfg = await loadClaimCfg(admin, company.vertical_key, inp.lang)
@@ -133,8 +149,16 @@ Deno.serve(async (req) => {
     const ctx = claimCtx(inp.lang, [...f.texts, ...facts.map(x => x.text)], f.nums, claimCfg.terms, { ctx: claimCfg.ctx, places: f.places })
     ctx.factNums = allowedValues(f.texts)
     const fallback = factsOnlyText(inp.angle, inp.marks, title, inp.lang)
+    // Direção criativa: tudo que é regra e dado real sai daqui; a IA só reescreve textos (mesma chamada).
+    const config = inp.config as { offer_creative?: OfferCreativeCfg; opportunity_fields?: { type?: string } }
+    const dcfg = directionCfgFrom(inp.config)
+    const deal = dealOf(inp.fields, config.offer_creative)
+    const objective = objectiveOf(dcfg, 'strategy', deal, inp.lang)
+    const fieldMap = { price: claimCfg.fieldMap?.price, location: claimCfg.fieldMap?.location, type: config.opportunity_fields?.type }
+    const dirIn = (t: { why: string; hook: string }) => ({ lang: inp.lang, deal, facts, marks: inp.marks, photos: inp.photos, strengths: inp.sCfg, fieldMap, why: t.why, hook: t.hook })
+    let aiRaw: unknown = null
 
-    const { data: last } = await admin.from('property_strategies').select('version').eq('item_id', itemId).order('version', { ascending: false }).limit(1).maybeSingle()
+    const { data: last } = await admin.from('property_strategies').select('version').eq('item_id', itemId).eq('company_id', company.id).order('version', { ascending: false }).limit(1).maybeSingle()
     const version = (last?.version ?? 0) + 1
     const draftId = crypto.randomUUID()
     const key = Deno.env.get('ANTHROPIC_API_KEY') ?? ''
@@ -142,7 +166,7 @@ Deno.serve(async (req) => {
     if (key && !(await isAiPaused(admin))) {
       try {
         await withCostOperation(admin, { companyId: company.id, role: 'conteudo', taskKey: 'ai_text_property_strategy', description: `Estratégia do imóvel: ${title}`.slice(0, 200), refId: draftId, trigger: 'manual' }, async () => {
-          const prompt = strategyPrompt({ lang: inp.lang, business: String(company.business_name ?? ''), itemTitle: title, angle: inp.angle, audience: inp.audience, facts, lessons: lessonsBlock(await loadLessons(admin, company.id)) })
+          const prompt = strategyPrompt({ lang: inp.lang, business: String(company.business_name ?? ''), itemTitle: title, angle: inp.angle, audience: inp.audience, facts, lessons: lessonsBlock(await loadLessons(admin, company.id)), objective, directionPart: directionPromptPart(baseDirection(dcfg, dirIn(fallback)), dcfg, inp.lang) })
           const r1 = await callClaude(key, prompt); cost += r1.cost
           let t = parseStrategy(r1.text)
           let issues = t ? strategyIssues(t, ctx) : ['resposta inválida']
@@ -151,16 +175,21 @@ Deno.serve(async (req) => {
             t = parseStrategy(r2.text) ?? t
             issues = t ? strategyIssues(t, ctx) : issues
           }
+          aiRaw = t?.raw ?? null
           if (t && !issues.length) { text = t; source = 'ia' }
           else if (t) { const s = safeText(t, ctx, fallback); text = { why: s.why, hook: s.hook }; removed = s.removed; source = 'ia' }
         })
       } catch (e) { error = e instanceof Error ? e.message.slice(0, 300) : String(e); text = fallback; source = 'fatos' }
     }
 
+    const merged = mergeAiDirection(baseDirection(dcfg, dirIn(text)), parseAiDirection(aiRaw), ctx, dcfg, inp.lang)
+    removed = [...removed, ...merged.removed]
+    const problems = directionProblems(merged.direction)
+    if (problems.length) error = [error, `direção: ${problems.join('; ')}`].filter(Boolean).join(' · ').slice(0, 300)
     const { error: insErr } = await admin.from('property_strategies').insert({
       id: draftId, company_id: company.id, item_id: itemId, version, status: 'draft', input_sig: inp.sig, lang: inp.lang,
       angle: inp.angle?.key ?? null, angle_label: inp.angle?.label ?? null, audience: inp.audience, why: text.why, hook: text.hook,
-      facts, missing, pieces: suggestPieces(inp.angle?.key ?? null, inp.cfg, inp.photoUrls.length), source, removed,
+      facts, missing, objective, direction: merged.direction, source, removed,
       model: source === 'ia' ? MODEL_WRITE : null, cost_usd: cost ? Number(cost.toFixed(5)) : null, error,
     })
     if (insErr) {
