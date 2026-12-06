@@ -929,3 +929,21 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   `progresso`, `aprovacoes`…) levam à apresentação; `/onboarding` e `/diagnostico` levam ao `/comecar`; a estratégia
   automática da conta nova, o sino, o pop-up, o teste grátis e a faixa de vitrine não rodam. Código, funções e dados
   intactos; religar = `true`.
+
+## Jornada paga, CRM e robozinhos (fase 1, 06–07/12)
+- **Regras:** `_shared/presentationFlow.ts` (pacotes 30/60/90 s = R$ 490/550/590, etapas `started → briefing_done → paid →
+  in_production → delivered` + `cancelled`, prazo de 5 dias úteis, cadastro curto, WhatsApp, e-mails) com cópia idêntica em
+  `src/lib/presentationFlow.ts` (`scripts/test-presentation-flow.mjs`). Operações: `_shared/presentationOps.ts` (e-mail ao
+  cliente pelo Resend com `RESEND_FROM`, histórico `presentation_events`, `markPaid` idempotente).
+- **Função `presentation-request`:** `start` público (chave anônima; conta nova entra na hora pelo token do link de acesso,
+  e-mail existente só recebe o link; 5 por hora por rede; campo invisível), `get`/`save`/`submit`/`checkout` (Stripe
+  `price_data`, metadata `kind=presentation`) e dono `list`/`stage`/`note`. `stripe-webhook`: `checkout.session.completed`
+  e `async_payment_succeeded` → `markPaid`.
+- **Banco** (migration `20261207120000_jornada_apresentacao.sql`): colunas de contato, pacote, preço, datas, sessão do Stripe
+  e origem em `presentation_requests`; etapas ampliadas; `presentation_events` só para o servidor.
+- **Telas:** `/comecar` (`StartForm` sem senha → briefing com salvamento na conta → revisar e pagar), "Minha apresentação"
+  (linha do tempo, prazo, robozinhos), dono: `/owner` Visão geral, `/owner/crm`, `/owner/producao` (`src/pages/owner/presentation/`);
+  telas antigas do dono guardadas por `OWNER_LEGACY=false`.
+- **Robozinhos** (`src/pages/dashboard/motionStudio/`): cena three.js própria (câmera fixa, ≤ 30 fps só visível, versão leve
+  2D); destaque pela etapa real (`studioState.ts`, `scripts/test-motion-studio.mjs`).
+- **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

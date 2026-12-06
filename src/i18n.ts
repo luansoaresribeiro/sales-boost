@@ -13,7 +13,7 @@ export const t = {
       cta: 'Pedir meu vídeo',
     },
     hero: {
-      kicker: 'Sales Boost · apresentação comercial em vídeo',
+      kicker: 'Sales Boost · Premium Motion Graphics',
       headlineLight: '',
       headline: ['Sua empresa,', 'impossível de ignorar.'],
       lead: 'Conte o que você vende num briefing guiado. A gente transforma isso num vídeo de apresentação comercial que mostra seu valor, apresenta seus produtos e faz o cliente querer saber mais.',
@@ -22,7 +22,7 @@ export const t = {
       meta: [['A partir de', 'R$ 490'], ['Prazo', 'Até 5 dias úteis'], ['Você só', 'Responde o briefing']],
       sideLabels: ['Quem somos', 'O que fazemos', 'Por que nós', 'Fale com a gente'],
       bgWord: 'APRESENTE-SE',
-      phoneTag: 'Ilustração',
+      phoneTag: 'Feito pela Sales Boost', phoneSound: 'Ligar som', phoneMute: 'Desligar som', phonePlay: 'Tocar o vídeo',
       phoneTitle: 'Sua empresa',
       phoneSub: 'Apresentação comercial em vídeo',
       phoneCta: 'Fale com a gente',
@@ -116,7 +116,7 @@ export const t = {
       cta: 'Começar meu pedido',
     },
     footer: {
-      tagline: 'Sales Boost — apresentação comercial em vídeo para a sua empresa.',
+      tagline: 'Sales Boost — Premium Motion Graphics. Apresentação comercial em vídeo para a sua empresa.',
       copy: '© 2026 SalesBoost. Todos os direitos reservados.',
     },
   },
@@ -128,7 +128,7 @@ export const t = {
       cta: 'Request my video',
     },
     hero: {
-      kicker: 'Sales Boost · business presentation video',
+      kicker: 'Sales Boost · Premium Motion Graphics',
       headlineLight: '',
       headline: ['Your business,', 'impossible to ignore.'],
       lead: 'Tell us what you sell in a guided briefing. We turn it into a business presentation video that shows your value, presents your products and makes customers want to know more.',
@@ -137,7 +137,7 @@ export const t = {
       meta: [['From', 'R$ 490'], ['Turnaround', 'Up to 5 business days'], ['You just', 'Answer the briefing']],
       sideLabels: ['Who we are', 'What we do', 'Why us', 'Get in touch'],
       bgWord: 'STAND OUT',
-      phoneTag: 'Illustration',
+      phoneTag: 'Made by Sales Boost', phoneSound: 'Sound on', phoneMute: 'Sound off', phonePlay: 'Play the video',
       phoneTitle: 'Your business',
       phoneSub: 'Business presentation video',
       phoneCta: 'Get in touch',
@@ -231,7 +231,7 @@ export const t = {
       cta: 'Start my request',
     },
     footer: {
-      tagline: 'Sales Boost — business presentation videos for your company.',
+      tagline: 'Sales Boost — Premium Motion Graphics. Business presentation videos for your company.',
       copy: '© 2026 SalesBoost. All rights reserved.',
     },
   },

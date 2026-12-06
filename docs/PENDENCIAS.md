@@ -18,8 +18,9 @@
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|
-  | R | 4 robozinhos (Briefing · Diretor Criativo · Produção · Controle de Qualidade) andando na tela do cliente durante a produção | Agente | — | aparecem em "Minha apresentação" com pedido pago/em produção; destaque segue a etapa real; versão leve no celular fraco | ⏳ |
-  | F1 | Fase 1 da jornada: cadastro sem senha, briefing salvo, pagamento por pacote, e-mails, CRM e Produção do dono | Agente | mudança no banco liberada pelo dono | conta de teste chega ao pagamento; CRM mostra histórico | 🧪 PR #277 aberto; mudança no banco esperando o dono |
+  | R | 4 robozinhos (Briefing · Diretor Criativo · Produção · Controle de Qualidade) andando na tela do cliente durante a produção | Agente | — | aparecem em "Minha apresentação" com pedido pago/em produção; destaque segue a etapa real; versão leve no celular fraco | 🧪 PR #277: `scripts/test-motion-studio.mjs` 13 ok; prints no computador e no celular. ✅ quando um pedido pago real mostrar o estúdio |
+  | F1 | Fase 1 da jornada: cadastro sem senha, briefing salvo, pagamento por pacote, e-mails, CRM e Produção do dono | Agente | — | conta de teste chega ao pagamento; CRM mostra histórico | 🧪 PR #277; mudança no banco aplicada em 07/12 (aprovada pelo dono); testes 30 + 30 ok. Falta a conta de teste até o pagamento, no ar. E-mail ao cliente só depois do domínio no Resend |
+  | V | Vídeo de motion da Sales Boost no topo do site + "Premium Motion Graphics" (dono, 07/12) | Agente | — | vídeo tocando no ar; nome no topo, no título e no rodapé | 🧪 PR #277 |
   | M0 | Teste de bancada do Higgsedit (5 s, sem IA) | Agente | recarga + aprovação de gasto | MP4 + custo e tempo do render | ⏳ |
   | M1 | Catálogo dos 3 estilos (ficha + modelo Higgsedit) | Agente | M0, referências do dono | 3 fichas + 3 modelos com prévia | ⏳ |
   | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ⏳ |
