@@ -16,7 +16,7 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
-interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; created_at: string }
+interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string }
 
 const TX = {
   pt: {
@@ -117,7 +117,7 @@ export default function PresentationPage() {
             <p style={{ color: 'white', fontSize: 15, lineHeight: 1.55, margin: 0 }}>{tx.explain[stage]}</p>
             {req.due_at && (stage === 'paid' || stage === 'in_production') && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: ORANGE }}>⏱ {tx.due(dueTxt, businessDaysLeft(new Date(req.due_at), new Date()))}</div>}
             {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}
-            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} note={req.owner_note} lang={lang} />}
+            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} step={req.production_step} note={req.owner_note} lang={lang} />}
             {stage === 'delivered' && req.video_url && (
               <div style={{ marginTop: 18 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#4ade80', marginBottom: 10 }}>✓ {tx.ready}</div>

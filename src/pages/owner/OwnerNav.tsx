@@ -14,16 +14,42 @@ const TABS: [string, string][] = OWNER_LEGACY ? [
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
 ] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/producao', '🎬 Produção']]
 
+// Celular (dono, 07/12): logo + Sair numa linha; as abas embaixo, numa faixa só que rola de lado. Também guarda as regras
+// de tela do painel inteiro (classes ow-*), porque o menu aparece em todas as telas do dono.
+const CSS = `
+.ow-bar{padding:12px 24px}
+.ow-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.ow-tabs a{white-space:nowrap}
+.ow-page{padding:28px 24px}
+@media (max-width:760px){
+  .ow-bar{padding:10px 14px;gap:10px!important}
+  .ow-brand{flex:1}
+  .ow-tabs{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  .ow-tabs::-webkit-scrollbar{display:none}
+  .ow-tabs a{flex:1 0 auto;text-align:center}
+  .ow-page{padding:18px 14px}
+  .ow-h1{font-size:1.45rem!important}
+  .ow-stat-v{font-size:1.5rem!important}
+  .ow-stats{grid-template-columns:1fr 1fr!important}
+  .ow-stats>:first-child{grid-column:1/-1}
+  .ow-drawer{padding:18px 14px 60px!important;border-left:none!important}
+  .ow-steps{grid-template-columns:1fr!important;gap:4px!important}
+  .ow-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px!important}
+  .ow-steps li>div{margin:0!important}
+  .ow-2col{grid-template-columns:1fr!important}
+}`
+
 export default function OwnerNav() {
   const { signOut } = useAuth()
   const navigate = useNavigate()
   return (
-    <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', background: '#0E0B0A', position: 'sticky', top: 0, zIndex: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginRight: '8px' }}>
+    <div className="ow-bar" style={{ borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', background: '#0E0B0A', position: 'sticky', top: 0, zIndex: 20 }}>
+      <style>{CSS}</style>
+      <div className="ow-brand" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginRight: '8px' }}>
         <div style={{ width: 30, height: 30, borderRadius: 8, background: ORANGE, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 900, fontSize: 11 }}>SB</div>
         <span style={{ fontFamily: D, fontWeight: 800, color: 'white' }}>Painel do Dono</span>
       </div>
-      <nav style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flex: 1 }}>
+      <nav className="ow-tabs" aria-label="Painel do dono">
         {TABS.map(([to, label]) => (
           <NavLink key={to} to={to} end={to === '/owner'}
             style={({ isActive }) => ({ padding: '7px 13px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, textDecoration: 'none',

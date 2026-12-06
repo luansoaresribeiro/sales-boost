@@ -52,6 +52,13 @@ fábrica 3D guardada). O robô em destaque segue a **etapa real** do pedido. Tud
 o nome de cada robô flutua sobre a cabeça dele, e a mensagem da equipe (o comentário do dono no CRM) aparece num balão
 apontando para o robô em destaque — sem mensagem, o balão diz a etapa real. Nada afirma o que não está acontecendo.
 
+## 6b. No painel do dono: a linha de produção (dono, 07/12)
+Cada vídeo pago tem, na ficha do cliente, a **linha de produção**: o passo atual (Storyboard → **Aprovar storyboard** →
+Produção → Controle de Qualidade → **Aprovação final**) e **cada pedido feito ao Higgsfield** (Higgsedit, imagem, vídeo,
+Katana) ou ao Claude, com cena, referência do job, créditos gastos, link do resultado e situação (rodando, aprovado,
+falhou, refazer). A tela de Produção soma os créditos contra a verba do piloto (250) e mostra o que espera o dono.
+Cena com mais de 2 refações aparece em alerta. O cliente vê só o passo: os robozinhos seguem o passo real.
+
 ## 7. Piloto (antes do catálogo inteiro)
 3 estilos (sugestão: tipografia cinética, 2D flat, premium minimalista), 1 briefing de uma empresa fictícia, o storyboard
 e o vídeo final. Objetivo: ver a qualidade e o custo reais. **Teto: 250 créditos do Higgsfield** (dono, 07/12).

@@ -1,9 +1,11 @@
 // Ficha do cliente no CRM (fase 1, 06/12): contato (WhatsApp com mensagem pronta, e-mail), pacote e valor, prazo,
-// briefing completo, histórico (etapas, e-mails, pagamento, anotações) e as ações do dono.
+// briefing completo, histórico (etapas, e-mails, pagamento, anotações) e as ações do dono. Pedido pago ganha a linha de
+// produção (07/12). No celular ocupa a tela toda.
 import { useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
-import { brl, briefingPercent, deadlineState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
-import { DUE_COLOR, DUE_TEXT, type Ev, eventLine, nameOf, type Req, whatsFor } from './data'
+import { brl, briefingPercent, deadlineState, isPaidStage, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
+import ProductionLine from './ProductionLine'
 
 const ORANGE = '#FF6D29'
 const MUTED = '#BABABA'
@@ -12,11 +14,8 @@ const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—')
 const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 8, color: 'white', padding: 10, fontSize: 13, fontFamily: 'inherit' }
 
-export default function RequestDrawer({ r, events, onClose, setStage, addNote }: {
-  r: Req; events: Ev[]; onClose: () => void
-  setStage: (id: string, to: 'in_production' | 'delivered' | 'cancelled', extra?: { video_url?: string; note?: string }) => Promise<boolean>
-  addNote: (id: string, text: string) => Promise<boolean>
-}) {
+export default function RequestDrawer({ r, data, onClose }: { r: Req; data: PresentationData; onClose: () => void }) {
+  const { events, setStage, addNote } = data
   const [note, setNote] = useState('')
   const [video, setVideo] = useState(r.video_url ?? '')
   const [clientMsg, setClientMsg] = useState(r.owner_note ?? '')
@@ -32,16 +31,16 @@ export default function RequestDrawer({ r, events, onClose, setStage, addNote }:
   return (
     <div role="dialog" aria-modal="true" aria-label={nameOf(r)} style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', justifyContent: 'flex-end' }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} />
-      <aside style={{ position: 'relative', width: 'min(560px, 100vw)', height: '100%', overflowY: 'auto', background: '#120D09', borderLeft: `1px solid ${BORDER}`, padding: '22px 22px 60px', boxSizing: 'border-box' }}>
+      <aside className="ow-drawer" style={{ position: 'relative', width: 'min(600px, 100vw)', height: '100%', overflowY: 'auto', background: '#120D09', borderLeft: `1px solid ${BORDER}`, padding: '22px 22px 60px', boxSizing: 'border-box' }}>
         <button onClick={onClose} aria-label="Fechar" style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: 'white', cursor: 'pointer' }}>×</button>
         <div style={{ fontSize: 11, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{STAGE_LABEL[st].pt}</div>
-        <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 900, color: 'white', margin: '4px 0 2px' }}>{nameOf(r)}</h2>
-        <div style={{ fontSize: 13, color: MUTED }}>{r.contact_name ?? '—'} · {r.contact_email ?? '—'} · {r.contact_whatsapp ?? '—'}</div>
+        <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 900, color: 'white', margin: '4px 40px 2px 0', overflowWrap: 'anywhere' }}>{nameOf(r)}</h2>
+        <div style={{ fontSize: 13, color: MUTED, overflowWrap: 'anywhere' }}>{r.contact_name ?? '—'} · {r.contact_email ?? '—'} · {r.contact_whatsapp ?? '—'}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0' }}>
           {wa && <a href={wa} target="_blank" rel="noreferrer" style={{ padding: '10px 14px', borderRadius: 9, background: '#25D366', color: '#000', fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>WhatsApp com mensagem pronta</a>}
           {r.contact_email && <a href={`mailto:${r.contact_email}`} style={{ padding: '10px 14px', borderRadius: 9, border: `1px solid ${BORDER}`, color: 'white', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>E-mail</a>}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8, marginBottom: 16 }}>
           {[['Pacote', r.package ? PACKAGES[r.package].name.pt : '—'], ['Valor', r.price_cents ? brl(r.price_cents) : '—'], ['Briefing', `${briefingPercent(r.answers, ALL_FIELDS)}%`],
             ['Começou', fmt(r.created_at)], ['Pagou', fmt(r.paid_at)], ['Prazo', r.due_at ? new Date(r.due_at).toLocaleDateString('pt-BR') : '—']].map(([k, v]) => (
             <div key={k} style={{ padding: 10, borderRadius: 9, border: `1px solid ${BORDER}` }}>
@@ -49,6 +48,8 @@ export default function RequestDrawer({ r, events, onClose, setStage, addNote }:
               <div style={{ fontSize: 13.5, color: k === 'Prazo' && due !== 'none' ? DUE_COLOR[due] : 'white', fontWeight: 700 }}>{v}{k === 'Prazo' && due !== 'none' ? ` · ${DUE_TEXT[due]}` : ''}</div>
             </div>))}
         </div>
+
+        {isPaidStage(r.status) && <ProductionLine r={r} data={data} />}
 
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>Ações</div>
@@ -68,7 +69,7 @@ export default function RequestDrawer({ r, events, onClose, setStage, addNote }:
           <button onClick={() => run(async () => { const ok = await addNote(r.id, note); if (ok) setNote(''); return ok })} disabled={busy || !note.trim()} style={{ padding: '0 14px', borderRadius: 8, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, cursor: 'pointer' }}>Salvar</button>
         </div>
         {mine.length === 0 ? <div style={{ fontSize: 13, color: MUTED }}>Sem histórico ainda.</div> : mine.map(e => (
-          <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
+          <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '7px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
             <span style={{ color: 'white' }}>{eventLine(e)}</span><span style={{ color: MUTED, whiteSpace: 'nowrap' }}>{fmt(e.created_at)}</span>
           </div>))}
 
