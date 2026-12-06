@@ -15,7 +15,7 @@ export const KIND_LABEL: Record<LibKind, string> = { style: 'Estilos', motion: '
 // Montados por código no Higgsedit (sem IA de vídeo); por cliente só troca texto, logo e cores.
 export type MotionGroup = 'texto' | 'logo' | 'transicao' | 'icone' | 'fundo' | 'midia' | 'chamada'
 export const MOTION_GROUPS: Record<MotionGroup, string> = { texto: 'Texto', logo: 'Logo', transicao: 'Transições', icone: 'Ícones e formas', fundo: 'Fundos', midia: 'Foto e produto', chamada: 'Chamada' }
-export interface MotionType { key: string; group: MotionGroup; name: string; desc: string }
+export interface MotionType { key: string; group: MotionGroup; name: string; desc: string; core?: boolean }
 const mt = (key: string, group: MotionGroup, name: string, desc: string): MotionType => ({ key, group, name, desc })
 export const MOTION_TYPES: MotionType[] = [
   mt('texto-palavra', 'texto', 'Palavra a palavra', 'cada palavra entra no tempo da batida'),
@@ -37,6 +37,9 @@ export const MOTION_TYPES: MotionType[] = [
   mt('midia-moldura', 'midia', 'Moldura de celular ou tela', 'imagem/vídeo dentro de um celular ou monitor'),
   mt('chamada-whats', 'chamada', 'Botão e WhatsApp', 'botão de chamada e ícone do WhatsApp com número'),
 ]
+/** Os 10 essenciais (dono, 07/12): gerados primeiro, em cada estilo (30 no total); os outros só quando um storyboard pedir. */
+export const CORE_MOTIONS = ['texto-palavra', 'texto-mascara', 'texto-destaque', 'logo-revelacao', 'logo-assinatura', 'trans-varredura', 'trans-deslize', 'icone-traco', 'fundo-loop', 'chamada-whats']
+for (const m of MOTION_TYPES) m.core = CORE_MOTIONS.includes(m.key)
 export const motionType = (k: unknown) => MOTION_TYPES.find(m => m.key === k) ?? null
 export const STATUS_LABEL: Record<LibStatus, string> = { draft: 'em teste', proposed: 'esperando você', approved: 'pronto', archived: 'arquivado' }
 const VIDEO_TYPES = ['produto', 'oferta', 'convite', 'empresa', 'comercial', 'pitch']
