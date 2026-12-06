@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { ALL_FIELDS, type Answers } from '../../lib/presentationForm'
 import MotionStudio from './motionStudio/MotionStudio'
-import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
+import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, deliveryInfo, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -16,13 +16,14 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
-interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string }
+interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string
+  video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null }
 
 const TX = {
   pt: {
     title: 'Minha apresentação', sub: 'Acompanhe aqui o seu vídeo de apresentação comercial.', loading: 'Carregando…', fail: 'Não consegui carregar. Tente de novo.',
     none: 'Você ainda não começou o seu pedido.', start: 'Começar meu pedido', cont: 'Continuar o briefing', pay: 'Revisar e pagar', again: 'Fazer um novo pedido',
-    steps: ['Briefing', 'Pago', 'Em produção', 'Pronto'], answers: 'Seu briefing', ready: 'Seu vídeo está pronto', watch: 'Abrir / baixar o vídeo', note: 'Mensagem da equipe',
+    steps: ['Briefing', 'Pago', 'Em produção', 'Pronto'], answers: 'Seu briefing', ready: 'Seu vídeo está pronto', watch: 'Abrir / baixar o vídeo', note: 'Mensagem da equipe', original: 'Baixar em qualidade original', originalSub: 'O arquivo original, sem compressão.', iphone: 'No iPhone: o vídeo vai para o app Arquivos → abra, toque em Compartilhar → Salvar vídeo.',
     confirming: 'Pagamento recebido! Estamos confirmando com o banco — isso leva poucos segundos.',
     due: (d: string, n: number) => n > 0 ? `Pronto até ${d} · faltam ${n} ${n === 1 ? 'dia útil' : 'dias úteis'}` : n === 0 ? `Pronto até hoje (${d})` : `Estamos finalizando o seu vídeo (previsto para ${d}).`,
     explain: {
@@ -38,7 +39,7 @@ const TX = {
   en: {
     title: 'My presentation', sub: 'Follow your business presentation video here.', loading: 'Loading…', fail: "Couldn't load. Please try again.",
     none: "You haven't started your request yet.", start: 'Start my request', cont: 'Continue the briefing', pay: 'Review and pay', again: 'Make a new request',
-    steps: ['Briefing', 'Paid', 'In production', 'Ready'], answers: 'Your briefing', ready: 'Your video is ready', watch: 'Open / download the video', note: 'Message from our team',
+    steps: ['Briefing', 'Paid', 'In production', 'Ready'], answers: 'Your briefing', ready: 'Your video is ready', watch: 'Open / download the video', note: 'Message from our team', original: 'Download in original quality', originalSub: 'The original file, no compression.', iphone: 'On iPhone: the video goes to the Files app → open it, tap Share → Save Video.',
     confirming: "Payment received! We're confirming it with the bank — this takes a few seconds.",
     due: (d: string, n: number) => n > 0 ? `Ready by ${d} · ${n} business ${n === 1 ? 'day' : 'days'} left` : n === 0 ? `Ready by today (${d})` : `We're finishing your video (planned for ${d}).`,
     explain: {
@@ -116,15 +117,27 @@ export default function PresentationPage() {
             {req.package && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>{PACKAGES[req.package].name[lang]} · {brl(req.price_cents ?? PACKAGES[req.package].cents)}</div>}
             <p style={{ color: 'white', fontSize: 15, lineHeight: 1.55, margin: 0 }}>{tx.explain[stage]}</p>
             {req.due_at && (stage === 'paid' || stage === 'in_production') && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: ORANGE }}>⏱ {tx.due(dueTxt, businessDaysLeft(new Date(req.due_at), new Date()))}</div>}
-            {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}
-            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} step={req.production_step} note={req.owner_note} lang={lang} />}
-            {stage === 'delivered' && req.video_url && (
+            {/* Vídeo pronto (dono, 07/12): o arquivo ORIGINAL do cofre, com download sem recompressão; link externo = plano B. */}
+            {stage === 'delivered' && (req.video_play_url || req.video_url) && (
               <div style={{ marginTop: 18 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#4ade80', marginBottom: 10 }}>✓ {tx.ready}</div>
-                {/\.(mp4|webm|mov)(\?|$)/i.test(req.video_url) && <video src={req.video_url} controls playsInline style={{ width: '100%', maxHeight: 480, borderRadius: 12, background: '#000', marginBottom: 12 }} />}
-                <a href={req.video_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '12px 18px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>⬇ {tx.watch}</a>
+                {req.video_play_url ? (
+                  <>
+                    <video src={req.video_play_url} controls playsInline preload="metadata" style={{ width: '100%', maxHeight: 520, borderRadius: 12, background: '#000', marginBottom: 12 }} />
+                    <a href={req.video_file_url ?? req.video_play_url} download={req.video_file_name ?? true} style={{ display: 'inline-block', padding: '12px 18px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>⬇ {tx.original}</a>
+                    <div style={{ fontSize: 12.5, color: '#BABABA', marginTop: 8 }}>{tx.originalSub}{deliveryInfo(req.video_bytes ?? null, req.video_meta ?? null) ? ` ${deliveryInfo(req.video_bytes ?? null, req.video_meta ?? null)}.` : ''}</div>
+                    <div style={{ fontSize: 12, color: '#BABABA', marginTop: 4 }}>{tx.iphone}</div>
+                  </>
+                ) : (
+                  <>
+                    {/\.(mp4|webm|mov)(\?|$)/i.test(req.video_url!) && <video src={req.video_url!} controls playsInline style={{ width: '100%', maxHeight: 480, borderRadius: 12, background: '#000', marginBottom: 12 }} />}
+                    <a href={req.video_url!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '12px 18px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>⬇ {tx.watch}</a>
+                  </>
+                )}
               </div>
             )}
+            {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}
+            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} step={req.production_step} note={req.owner_note} lang={lang} />}
             {/* Com os robozinhos na tela, a mensagem da equipe vai no balão deles (dono, 07/12); fora disso, aqui. */}
             {req.owner_note && !['paid', 'in_production', 'delivered'].includes(stage) && <div style={{ marginTop: 16, padding: 14, borderRadius: 10, border: `1px solid ${BORDER}`, color: 'white', fontSize: 14 }}><b>{tx.note}:</b> {req.owner_note}</div>}
             <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>

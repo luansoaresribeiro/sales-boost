@@ -21,10 +21,15 @@
 //                                   final_review). Pedido pago que recebe o 1º passo entra em produção junto.
 //   · job {id, job}               → registra um pedido ao Higgsfield/Claude (passo, ferramenta, cena, ref, créditos, link)
 //   · job_update {job_id, job}    → muda situação, créditos, link ou nota de um pedido
+//   · upload_url {id, mime, bytes} → link de envio assinado para o cofre privado `entregas` (arquivo final ORIGINAL)
+//   · attach {id, path, meta?}    → liga o arquivo enviado ao pedido (o servidor confere o arquivo no cofre)
+//   · stage → delivered aceita o arquivo anexado OU um link https (plano B).
+//  Arquivo no cofre: `get` (cliente) e `list` (dono) devolvem video_play_url e video_file_url (download com o nome
+//  bonito) — links temporários de 1 hora; o arquivo baixado é o mesmo enviado, byte por byte.
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { isProdStep, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
@@ -36,7 +41,19 @@ const cors = {
 }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 const err = (code: string, error: string, status: number, extra: Record<string, unknown> = {}) => json({ error, code, ...extra }, status)
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, created_at, updated_at'
+type Row = Record<string, unknown> & { id?: string; video_path?: string | null; package?: string | null; answers?: Record<string, unknown>; companies?: { business_name?: string | null } | null }
+/** Arquivo no cofre → links temporários (1 hora): um para tocar, outro para baixar com o nome bonito. Sem arquivo: igual. */
+// deno-lint-ignore no-explicit-any
+async function withVideo(admin: any, row: Row | null): Promise<Row | null> {
+  if (!row?.video_path) return row
+  const ext = String(row.video_path).endsWith('.mov') ? 'mov' : 'mp4'
+  const pkg = (['30', '60', '90'].includes(String(row.package)) ? row.package : null) as PackageKey | null
+  const name = deliveryFileName(String(row.answers?.business_name ?? row.companies?.business_name ?? 'Video'), pkg, ext)
+  const b = admin.storage.from('entregas')
+  const [play, file] = await Promise.all([b.createSignedUrl(row.video_path, 3600), b.createSignedUrl(row.video_path, 3600, { download: name })])
+  return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
+}
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -108,7 +125,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note', 'step', 'job', 'job_update'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -117,7 +134,8 @@ Deno.serve(async (req) => {
         const ids = (requests ?? []).map((r: { id: string }) => r.id)
         const { data: events } = ids.length ? await admin.from('presentation_events').select('id, request_id, kind, detail, created_at').in('request_id', ids).order('created_at', { ascending: false }).limit(2000) : { data: [] }
         const { data: jobs } = ids.length ? await admin.from('presentation_jobs').select('id, request_id, step, tool, scene, ref, credits, status, url, note, created_at, updated_at').in('request_id', ids).order('created_at', { ascending: false }).limit(3000) : { data: [] }
-        return json({ ok: true, requests: requests ?? [], events: events ?? [], jobs: jobs ?? [] })
+        const signed = await Promise.all((requests ?? []).map(r => withVideo(admin, r as unknown as Row)))
+        return json({ ok: true, requests: signed, events: events ?? [], jobs: jobs ?? [] })
       }
       if (action === 'job_update') {
         if (!isUuid(body.job_id)) return err('bad_request', 'Pedido ao Higgsfield inválido.', 400)
@@ -136,6 +154,29 @@ Deno.serve(async (req) => {
         if (!text) return err('bad_request', 'Escreva a anotação.', 400)
         await logEvent(admin, cur.id, cur.company_id, 'note', { text, by: user.email })
         return json({ ok: true })
+      }
+      if (action === 'upload_url') {
+        const bad = deliveryFileProblem(body.mime, body.bytes)
+        if (bad) return err('invalid', bad, 400)
+        if (!['paid', 'approved', 'in_production'].includes(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção recebe o arquivo final.', 409)
+        const path = deliveryPath(cur.id, Date.now(), DELIVERY_MIMES[String(body.mime)])
+        const { data: up, error } = await admin.storage.from('entregas').createSignedUploadUrl(path)
+        if (error || !up) throw error ?? new Error('upload_url')
+        return json({ ok: true, path, token: up.token })
+      }
+      if (action === 'attach') {
+        if (!deliveryPathOk(body.path, cur.id)) return err('bad_request', 'Arquivo inválido.', 400)
+        const [dir, file] = String(body.path).split('/')
+        const { data: found } = await admin.storage.from('entregas').list(dir, { search: file, limit: 5 })
+        const obj = (found ?? []).find((o: { name: string }) => o.name === file) as { metadata?: { size?: number } } | undefined
+        if (!obj) return err('not_found', 'O arquivo não chegou ao cofre. Envie de novo.', 404)
+        const m = (body.meta && typeof body.meta === 'object' ? body.meta : {}) as Record<string, unknown>
+        const num = (v: unknown, max: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 100) / 100 : undefined }
+        const meta = { width: num(m.width, 10000), height: num(m.height, 10000), duration: num(m.duration, 3600) }
+        const { data: row, error } = await admin.from('presentation_requests').update({ video_path: body.path, video_bytes: obj.metadata?.size ?? null, video_meta: meta, updated_at: new Date().toISOString() }).eq('id', cur.id).select(COLS).maybeSingle()
+        if (error) throw error
+        await logEvent(admin, cur.id, cur.company_id, 'system', { file_attached: body.path, bytes: obj.metadata?.size ?? null, by: user.email })
+        return json({ ok: true, request: row ? await withVideo(admin, row) : null })
       }
       if (action === 'job') {
         const { data: j, errors } = validateJob(body.job)
@@ -167,8 +208,10 @@ Deno.serve(async (req) => {
       if (to === 'in_production') patch.in_production_at = now
       if (to === 'cancelled') patch.cancelled_at = now
       if (to === 'delivered') {
-        if (!deliveryUrlOk(body.video_url)) return err('bad_request', 'Cole um link https do vídeo.', 400)
-        patch.video_url = body.video_url; patch.delivered_at = now
+        const link = deliveryUrlOk(body.video_url) ? body.video_url : null
+        if (!link && !cur.video_path) return err('bad_request', 'Envie o arquivo final ou cole um link https do vídeo.', 400)
+        if (link) patch.video_url = link
+        patch.delivered_at = now
       }
       const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).eq('status', cur.status).select(COLS).maybeSingle()
       if (error) throw error
@@ -184,7 +227,7 @@ Deno.serve(async (req) => {
     // ── Cliente ────────────────────────────────────────────────────────────────────────────────────────────
     const { data: company } = await admin.from('companies').select('id, business_name, language').eq('user_id', user.id).maybeSingle()
     const latest = async (companyId: string) => (await admin.from('presentation_requests').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(1).maybeSingle()).data
-    if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name } : null, request: company ? await latest(company.id) : null })
+    if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name } : null, request: company ? await withVideo(admin, await latest(company.id)) : null })
     if (!['save', 'submit', 'checkout'].includes(action)) return err('bad_request', 'Ação desconhecida.', 400)
 
     const assetPrefix = `${url}/storage/v1/object/public/post-images/references/pedido/${user.id}/`

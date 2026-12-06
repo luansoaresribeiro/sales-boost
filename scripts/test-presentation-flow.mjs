@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-presentation-flow.mjs
 // Jornada da apresentação — fase 1 (dono, 06/12): pacotes e preços, etapas, prazo de 5 dias úteis, cadastro curto, WhatsApp e e-mails.
-import { addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
+import { deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
 import { ALL_FIELDS } from '../supabase/functions/_shared/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
@@ -64,5 +64,15 @@ const full = Object.fromEntries(ALL_FIELDS.map(f => [f.key, f.type === 'images' 
 assert.equal(briefingPercent(full, ALL_FIELDS), 100)
 const req = Object.fromEntries(ALL_FIELDS.filter(f => f.required).map(f => [f.key, 'x']))
 assert.ok(briefingPercent(req, ALL_FIELDS) > 50 && briefingPercent(req, ALL_FIELDS) < 100); ok('briefing %: obrigatórios pesam mais')
+
+// Entrega do arquivo final (dono, 07/12)
+assert.equal(deliveryFileProblem('video/mp4', 30e6), null); assert.equal(deliveryFileProblem('video/quicktime', 1000), null); ok('aceita MP4 e MOV')
+assert.ok(deliveryFileProblem('image/png', 1000)); assert.ok(deliveryFileProblem('video/webm', 1000)); ok('recusa o que não é MP4/MOV')
+assert.ok(deliveryFileProblem('video/mp4', DELIVERY_MAX_BYTES + 1)); assert.ok(deliveryFileProblem('video/mp4', 0)); ok('até 50 MB, nunca vazio')
+const rid = '3f1c2a9e-1111-4222-8333-444455556666'
+assert.ok(deliveryPathOk(deliveryPath(rid, 1765000000000, 'mp4'), rid)); ok('caminho do próprio pedido é aceito')
+assert.ok(!deliveryPathOk(deliveryPath('3f1c2a9e-0000-4222-8333-444455556666', 1765000000000, 'mp4'), rid)); assert.ok(!deliveryPathOk(`${rid}/../x.mp4`, rid)); assert.ok(!deliveryPathOk(`${rid}/1765000000000.exe`, rid)); ok('caminho de outro pedido ou estranho é recusado')
+assert.equal(deliveryFileName('Clínica Sorriso & Cia', '60', 'mp4'), 'Clinica-Sorriso-Cia-SalesBoost-60s.mp4'); assert.equal(deliveryFileName('', null, 'mov'), 'Video-SalesBoost.mov'); ok('nome do arquivo baixado: limpo, com empresa e duração')
+assert.equal(deliveryInfo(50_595_000, { width: 1080, height: 1920, duration: 58.4 }), '48,3 MB · 1080×1920 · 0:58'); assert.equal(deliveryInfo(null, null), ''); ok('tamanho, resolução e duração para a tela')
 
 console.log(`\n${n} ok`)

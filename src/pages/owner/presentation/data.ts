@@ -13,6 +13,8 @@ export interface Req {
   contact_name: string | null; contact_email: string | null; contact_whatsapp: string | null
   video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at: string | null
   delivered_at: string | null; cancelled_at: string | null; production_step: ProdStep | null; created_at: string; updated_at: string
+  video_path?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null
+  video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null
   origin: Record<string, string> | null; companies: { business_name: string | null } | null
 }
 export interface Job {
@@ -48,7 +50,26 @@ export function usePresentationData() {
   const setStep = async (id: string, step: ProdStep) => { const d = await call({ action: 'step', id, step }); if (d) await reload(); return !!d }
   const addJob = async (id: string, job: Partial<JobInput>) => { const d = await call({ action: 'job', id, job }); if (d) await reload(); return !!d }
   const updateJob = async (jobId: string, job: Partial<JobInput>) => { const d = await call({ action: 'job_update', job_id: jobId, job }); if (d) await reload(); return !!d }
-  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob }
+  /** Arquivo final ORIGINAL → cofre privado (link de envio assinado pelo servidor) → liga ao pedido. Sem recompressão. */
+  const uploadFinal = async (id: string, file: File, meta: { width?: number; height?: number; duration?: number }, onProgress: (p: number) => void) => {
+    const d = await call({ action: 'upload_url', id, mime: file.type, bytes: file.size })
+    if (!d) return false
+    const ok = await new Promise<boolean>(resolve => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('PUT', `${SUPABASE_URL}/storage/v1/object/upload/sign/entregas/${String(d.path)}?token=${encodeURIComponent(String(d.token))}`)
+      xhr.setRequestHeader('x-upsert', 'false')
+      xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total) }
+      xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300)
+      xhr.onerror = () => resolve(false)
+      const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', file)
+      xhr.send(fd)
+    })
+    if (!ok) { setError('O envio do arquivo falhou. Tente de novo.'); return false }
+    const a = await call({ action: 'attach', id, path: d.path, meta })
+    if (a) await reload()
+    return !!a
+  }
+  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal }
 }
 export type PresentationData = ReturnType<typeof usePresentationData>
 
@@ -81,6 +102,7 @@ export function eventLine(e: Ev): string {
   if (e.kind === 'note') return `📝 ${String(d.text ?? '')}`
   if (d.production_step) return `🎬 Linha de produção: ${STEP_INFO[d.production_step as ProdStep]?.label ?? String(d.production_step)}`
   if (d.job) return `🎞 Pedido ao Higgsfield: ${JOB_TOOLS[d.job as JobTool] ?? String(d.job)}${d.scene ? ` · ${String(d.scene)}` : ''}${Number(d.credits) ? ` · ${String(d.credits)} créditos` : ''}`
+  if (d.file_attached) return `📦 Arquivo final enviado${d.bytes ? ` (${(Number(d.bytes) / 1048576).toFixed(1).replace('.', ',')} MB)` : ''}`
   if (d.checkout_opened) return `🧾 Abriu o pagamento (${String(d.checkout_opened)} s)`
   return JSON.stringify(d).slice(0, 120)
 }

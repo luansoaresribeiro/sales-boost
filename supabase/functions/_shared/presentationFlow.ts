@@ -124,3 +124,34 @@ export function briefingPercent(answers: Record<string, unknown>, fields: { key:
   const got = fs.reduce((a, f) => a + (filled(answers[f.key]) ? (f.required ? 2 : 1) : 0), 0)
   return total ? Math.round((got / total) * 100) : 0
 }
+
+// ── Entrega do arquivo final (dono, 07/12) ──────────────────────────────────────────────────────────────────────
+// O dono envia o arquivo ORIGINAL para o cofre privado (bucket `entregas`), aprova e entrega. O cliente baixa o mesmo
+// arquivo, byte por byte (sem recompressão), por um link temporário. Link https externo continua como plano B.
+export const DELIVERY_MAX_BYTES = 50 * 1024 * 1024
+export const DELIVERY_MIMES: Record<string, 'mp4' | 'mov'> = { 'video/mp4': 'mp4', 'video/quicktime': 'mov' }
+/** null = ok; senão o motivo em português simples. */
+export function deliveryFileProblem(mime: unknown, bytes: unknown): string | null {
+  if (typeof mime !== 'string' || !DELIVERY_MIMES[mime]) return 'Envie um vídeo MP4 ou MOV.'
+  const n = Number(bytes)
+  if (!Number.isFinite(n) || n <= 0) return 'Arquivo vazio.'
+  if (n > DELIVERY_MAX_BYTES) return 'Arquivo acima de 50 MB: use o link (plano B).'
+  return null
+}
+/** Caminho no cofre: <pedido>/<carimbo>.<ext> — o servidor só aceita caminho do próprio pedido. */
+export const deliveryPath = (requestId: string, stamp: number, ext: 'mp4' | 'mov') => `${requestId}/${stamp}.${ext}`
+export const deliveryPathOk = (path: unknown, requestId: string): path is string =>
+  typeof path === 'string' && new RegExp(`^${requestId.replace(/[^0-9a-f-]/gi, '')}/\\d{10,14}\\.(mp4|mov)$`).test(path)
+/** Nome bonito do arquivo baixado: Empresa-SalesBoost-60s.mp4 (só letras, números e hífen). */
+export function deliveryFileName(company: string, pkg: PackageKey | null, ext: string): string {
+  const base = company.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'Video'
+  return `${base}-SalesBoost${pkg ? `-${PACKAGES[pkg].seconds}s` : ''}.${ext === 'mov' ? 'mov' : 'mp4'}`
+}
+/** "48,2 MB · 1080×1920 · 0:58" para a tela. */
+export function deliveryInfo(bytes: number | null, meta: { width?: number; height?: number; duration?: number } | null): string {
+  const parts: string[] = []
+  if (bytes) parts.push(`${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`)
+  if (meta?.width && meta?.height) parts.push(`${meta.width}×${meta.height}`)
+  if (meta?.duration) { const s = Math.round(meta.duration); parts.push(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`) }
+  return parts.join(' · ')
+}

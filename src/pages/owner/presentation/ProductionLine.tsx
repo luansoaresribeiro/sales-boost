@@ -63,7 +63,7 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
                 {cur === 'storyboard_review' ? '✓ Aprovar storyboard e produzir' : !cur ? 'Começar: storyboard' : `Avançar: ${STEP_INFO[next].label}`}
               </button>)}
             {cur === 'storyboard_review' && <button disabled={busy} onClick={() => run(() => data.setStep(r.id, 'storyboard'))} style={{ padding: '9px 13px', borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: 'white', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Pedir ajuste no storyboard</button>}
-            {cur === 'final_review' && <span style={{ fontSize: 12.5, color: '#4ade80' }}>Gostou? Cole o link em "Entregar vídeo", logo abaixo.</span>}
+            {cur === 'final_review' && <span style={{ fontSize: 12.5, color: '#4ade80' }}>Envie o arquivo final em "Ações", logo abaixo, assista e clique em "Aprovar e entregar".</span>}
             {cur && (
               <select aria-label="Voltar para um passo" value="" disabled={busy} onChange={e => { const v = e.target.value as ProdStep; if (v) void run(() => data.setStep(r.id, v)) }} style={{ ...field, width: 'auto', padding: '8px 9px' }}>
                 <option value="">Voltar para…</option>
