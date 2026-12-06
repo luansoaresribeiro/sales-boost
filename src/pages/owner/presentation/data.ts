@@ -69,7 +69,14 @@ export function usePresentationData() {
     if (a) await reload()
     return !!a
   }
-  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal }
+  /** "Usar como vídeo final": o servidor copia o resultado do Higgsfield para o cofre (o dono não baixa nem envia nada). */
+  const pickJobAsFinal = async (id: string, jobId: string, url: string) => {
+    const meta = await readVideoMeta(url)
+    const d = await call({ action: 'use_job', id, job_id: jobId, meta })
+    if (d) await reload()
+    return !!d
+  }
+  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal, pickJobAsFinal }
 }
 export type PresentationData = ReturnType<typeof usePresentationData>
 
@@ -122,4 +129,18 @@ export function useNarrow(px = 760): boolean {
     m.addEventListener('change', on); return () => m.removeEventListener('change', on)
   }, [q])
   return n
+}
+
+/** Largura, altura e duração de um vídeo (arquivo local ou link), lidas pelo navegador — nada é recomprimido. */
+export function readVideoMeta(src: File | string): Promise<{ width?: number; height?: number; duration?: number }> {
+  return new Promise(resolve => {
+    const v = document.createElement('video'); const url = typeof src === 'string' ? src : URL.createObjectURL(src)
+    let ended = false
+    const done = (m: { width?: number; height?: number; duration?: number }) => { if (ended) return; ended = true; if (typeof src !== 'string') URL.revokeObjectURL(url); v.removeAttribute('src'); resolve(m) }
+    v.preload = 'metadata'; v.muted = true
+    v.onloadedmetadata = () => done({ width: v.videoWidth || undefined, height: v.videoHeight || undefined, duration: Number.isFinite(v.duration) ? v.duration : undefined })
+    v.onerror = () => done({})
+    setTimeout(() => done({}), 8000)
+    v.src = url
+  })
 }

@@ -65,3 +65,18 @@ export function scenesOverRetry(jobs: JobRow[]): string[] {
   for (const j of jobs) if (j.step === 'production' && j.scene) n.set(j.scene, (n.get(j.scene) ?? 0) + 1)
   return [...n].filter(([, c]) => c > 1 + MAX_RETRIES).map(([s]) => s)
 }
+
+// ── "Usar como vídeo final" (dono, 07/12 (2)): o resultado do Higgsfield vai direto para o cofre ────────────────────
+// O servidor baixa o arquivo do link do pedido e grava no cofre privado — sem o dono baixar e enviar. Só links https de
+// hosts conhecidos do Higgsfield (proteção contra o servidor buscar endereços internos). Host novo = acrescentar aqui.
+export const RESULT_HOSTS = ['higgsfield.ai', 'cloudfront.net']
+export function resultUrlOk(u: unknown): u is string {
+  if (typeof u !== 'string' || u.length > 1000) return false
+  let url: URL
+  try { url = new URL(u) } catch { return false }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+  const h = url.hostname.toLowerCase()
+  return RESULT_HOSTS.some(d => h === d || h.endsWith(`.${d}`))
+}
+/** Ferramentas cujo resultado pode ser o vídeo final (imagem e Claude não). */
+export const FINAL_TOOLS: JobTool[] = ['higgsedit', 'video', 'katana', 'other']

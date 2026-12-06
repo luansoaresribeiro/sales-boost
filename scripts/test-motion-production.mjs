@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-motion-production.mjs
 // Linha de produção do vídeo (dono, 07/12): passos, pedidos ao Higgsfield, créditos e teto de refação.
-import { creditsOf, isProdStep, MAX_RETRIES, nextStep, PILOT_CREDITS, PROD_STEPS, scenesOverRetry, STEP_INFO, stepAllowed, validateJob } from '../supabase/functions/_shared/motionProduction.ts'
+import { FINAL_TOOLS, resultUrlOk, creditsOf, isProdStep, MAX_RETRIES, nextStep, PILOT_CREDITS, PROD_STEPS, scenesOverRetry, STEP_INFO, stepAllowed, validateJob } from '../supabase/functions/_shared/motionProduction.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/motionProduction.ts', 'utf8'), readFileSync('supabase/functions/_shared/motionProduction.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
@@ -29,4 +29,8 @@ assert.equal(creditsOf([{ step: 'production', scene: 'a', credits: 35, status: '
 const tries = (k) => Array.from({ length: k }, () => ({ step: 'production', scene: 'Cena 1', credits: 35, status: 'redo' }))
 assert.deepEqual(scenesOverRetry(tries(1 + MAX_RETRIES)), []); assert.deepEqual(scenesOverRetry(tries(2 + MAX_RETRIES)), ['Cena 1']); ok('mais de 2 refações na mesma cena → vai para o dono')
 assert.equal(PILOT_CREDITS, 250); ok('verba do piloto: 250 créditos (dono, 07/12)')
+assert.ok(resultUrlOk('https://cdn.higgsfield.ai/x/final.mp4') && resultUrlOk('https://d1.cloudfront.net/a.mp4') && resultUrlOk('https://higgsfield.ai/v.mp4')); ok('aceita links do Higgsfield')
+for (const bad of ['http://cdn.higgsfield.ai/a.mp4', 'https://evil.com/a.mp4', 'https://higgsfield.ai.evil.com/a.mp4', 'https://evilhiggsfield.ai/a.mp4', 'https://user:p@cdn.higgsfield.ai/a', 'https://cdn.higgsfield.ai:8443/a', 'https://169.254.169.254/latest', 'nada', null]) assert.ok(!resultUrlOk(bad), String(bad))
+ok('recusa http, outros sites, imitação de domínio, porta e endereço interno')
+assert.ok(FINAL_TOOLS.includes('higgsedit') && !FINAL_TOOLS.includes('image') && !FINAL_TOOLS.includes('claude')); ok('só montagem/vídeo viram vídeo final')
 console.log(`\n${n} ok`)

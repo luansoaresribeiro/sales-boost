@@ -2,7 +2,7 @@
 // de qualidade → aprovação final) e cada pedido feito ao Higgsfield (Higgsedit, imagem, vídeo, Katana) ou ao Claude, com
 // créditos, resultado e refações. Fica na ficha do cliente. O cliente só vê o passo (os robozinhos seguem o passo real).
 import { useState } from 'react'
-import { creditsOf, JOB_STATUS, JOB_TOOLS, type JobInput, type JobStatus, type JobTool, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
+import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobInput, type JobStatus, type JobTool, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
 import type { Job, PresentationData, Req } from './data'
 
 const ORANGE = '#FF6D29'
@@ -76,7 +76,8 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
       {over.length > 0 && <div role="alert" style={{ fontSize: 12.5, color: '#FBBF24', marginBottom: 10 }}>⚠ Passou de {MAX_RETRIES} refações: {over.join(', ')}. Decida antes de gastar mais.</div>}
 
       <div style={{ fontSize: 12, fontWeight: 800, color: 'white', margin: '4px 0 6px' }}>Pedidos ao Higgsfield</div>
-      {jobs.length === 0 ? <div style={{ fontSize: 12.5, color: MUTED }}>Nenhum pedido ainda. Cada geração ou montagem fica registrada aqui, com o crédito gasto.</div> : jobs.map(j => <JobRow key={j.id} j={j} busy={busy} onStatus={st => void run(() => data.updateJob(j.id, { status: st }))} />)}
+      {jobs.length === 0 ? <div style={{ fontSize: 12.5, color: MUTED }}>Nenhum pedido ainda. Cada geração ou montagem fica registrada aqui, com o crédito gasto.</div> : jobs.map(j => <JobRow key={j.id} j={j} busy={busy} onStatus={st => void run(() => data.updateJob(j.id, { status: st }))}
+        onFinal={editable && j.url && FINAL_TOOLS.includes(j.tool) && resultUrlOk(j.url) ? () => { if (confirm('Usar este resultado como o vídeo final? O sistema copia o arquivo do Higgsfield para o cofre; depois é só assistir e aprovar.')) void run(() => data.pickJobAsFinal(r.id, j.id, j.url!)) } : undefined} />)}
 
       {editable && (open ? (
         <div style={{ display: 'grid', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
@@ -99,7 +100,7 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
   )
 }
 
-function JobRow({ j, busy, onStatus }: { j: Job; busy: boolean; onStatus: (s: JobStatus) => void }) {
+function JobRow({ j, busy, onStatus, onFinal }: { j: Job; busy: boolean; onStatus: (s: JobStatus) => void; onFinal?: () => void }) {
   return (
     <div style={{ padding: '8px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
@@ -112,6 +113,7 @@ function JobRow({ j, busy, onStatus }: { j: Job; busy: boolean; onStatus: (s: Jo
           <button key={s} disabled={busy || s === j.status} onClick={() => onStatus(s)} aria-pressed={s === j.status}
             style={{ padding: '3px 9px', borderRadius: 99, fontSize: 11, fontWeight: 800, cursor: s === j.status ? 'default' : 'pointer', border: `1px solid ${s === j.status ? ST_COLOR[s] : BORDER}`, background: s === j.status ? ST_COLOR[s] : 'transparent', color: s === j.status ? '#000' : MUTED }}>{JOB_STATUS[s]}</button>))}
         {j.url && <a href={j.url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontWeight: 700, marginLeft: 'auto' }}>ver resultado →</a>}
+        {onFinal && <button disabled={busy} onClick={onFinal} style={{ padding: '4px 10px', borderRadius: 99, fontSize: 11.5, fontWeight: 800, cursor: 'pointer', border: 'none', background: '#4ade80', color: '#000' }}>{busy ? 'Copiando…' : '🎬 Usar como vídeo final'}</button>}
       </div>
     </div>
   )
