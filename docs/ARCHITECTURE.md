@@ -946,4 +946,11 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   telas antigas do dono guardadas por `OWNER_LEGACY=false`.
 - **Robozinhos** (`src/pages/dashboard/motionStudio/`): cena three.js própria (câmera fixa, ≤ 30 fps só visível, versão leve
   2D); destaque pela etapa real (`studioState.ts`, `scripts/test-motion-studio.mjs`).
+- **Linha de produção (07/12):** regras em `_shared/motionProduction.ts` (cópia idêntica em `src/lib/`,
+  `scripts/test-motion-production.mjs`): passos `storyboard → storyboard_review → production → quality → final_review`,
+  pedidos ao Higgsfield/Claude (ferramenta, cena, ref, créditos 0–1000, link https, situação), teto de 2 refações por cena,
+  verba do piloto 250. Banco (migration `20261208120000_linha_producao.sql`): `presentation_requests.production_step` (o
+  cliente vê só o passo; os robozinhos seguem ele) e `presentation_jobs` (só o servidor). Função: dono `step`, `job`,
+  `job_update`; `list` devolve `jobs`. Tela: `ProductionLine.tsx` na ficha; Produção com créditos usados e "esperando você".
+  Celular: classes `ow-*` no `OwnerNav.tsx` (abas roláveis, CRM em lista por etapa, ficha em tela cheia).
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

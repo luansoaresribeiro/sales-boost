@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
 import { type Answers } from '../../../lib/presentationForm'
+import { type JobInput, type ProdStep, STEP_INFO, JOB_TOOLS, type JobTool } from '../../../lib/motionProduction'
 import { DELIVERY_BUSINESS_DAYS, type PackageKey, type Stage, waLink } from '../../../lib/presentationFlow'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -11,8 +12,12 @@ export interface Req {
   id: string; company_id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null
   contact_name: string | null; contact_email: string | null; contact_whatsapp: string | null
   video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at: string | null
-  delivered_at: string | null; cancelled_at: string | null; created_at: string; updated_at: string
+  delivered_at: string | null; cancelled_at: string | null; production_step: ProdStep | null; created_at: string; updated_at: string
   origin: Record<string, string> | null; companies: { business_name: string | null } | null
+}
+export interface Job {
+  id: string; request_id: string; step: ProdStep; tool: JobTool; scene: string | null; ref: string | null; credits: number
+  status: 'running' | 'ok' | 'failed' | 'redo'; url: string | null; note: string | null; created_at: string; updated_at: string
 }
 export interface Ev { id: string; request_id: string; kind: 'stage' | 'email' | 'payment' | 'note' | 'system'; detail: Record<string, unknown>; created_at: string }
 
@@ -20,6 +25,7 @@ export function usePresentationData() {
   const { session } = useAuth()
   const [requests, setRequests] = useState<Req[] | null>(null)
   const [events, setEvents] = useState<Ev[]>([])
+  const [jobs, setJobs] = useState<Job[]>([])
   const [error, setError] = useState('')
   const call = useCallback(async (body: Record<string, unknown>): Promise<Record<string, unknown> | null> => {
     if (!session) return null
@@ -30,7 +36,7 @@ export function usePresentationData() {
   }, [session])
   const reload = useCallback(async () => {
     const d = await call({ action: 'list' })
-    if (d) { setRequests((d.requests as Req[]) ?? []); setEvents((d.events as Ev[]) ?? []) }
+    if (d) { setRequests((d.requests as Req[]) ?? []); setEvents((d.events as Ev[]) ?? []); setJobs(((d.jobs as Job[]) ?? []).map(j => ({ ...j, credits: Number(j.credits) || 0 }))) }
   }, [call])
   useEffect(() => {
     void reload()
@@ -39,8 +45,12 @@ export function usePresentationData() {
   }, [reload])
   const setStage = async (id: string, to: Stage, extra: { video_url?: string; note?: string } = {}) => { const d = await call({ action: 'stage', id, to, ...extra }); if (d) await reload(); return !!d }
   const addNote = async (id: string, text: string) => { const d = await call({ action: 'note', id, text }); if (d) await reload(); return !!d }
-  return { requests, events, error, reload, setStage, addNote }
+  const setStep = async (id: string, step: ProdStep) => { const d = await call({ action: 'step', id, step }); if (d) await reload(); return !!d }
+  const addJob = async (id: string, job: Partial<JobInput>) => { const d = await call({ action: 'job', id, job }); if (d) await reload(); return !!d }
+  const updateJob = async (jobId: string, job: Partial<JobInput>) => { const d = await call({ action: 'job_update', job_id: jobId, job }); if (d) await reload(); return !!d }
+  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob }
 }
+export type PresentationData = ReturnType<typeof usePresentationData>
 
 export const nameOf = (r: Req) => String(r.answers.business_name ?? r.companies?.business_name ?? r.contact_name ?? '—')
 export const firstName = (r: Req) => (r.contact_name ?? '').split(' ')[0] || 'tudo bem'
@@ -69,6 +79,8 @@ export function eventLine(e: Ev): string {
   if (e.kind === 'payment') return `💰 Pagamento R$ ${(Number(d.amount_cents ?? 0) / 100).toFixed(2).replace('.', ',')}`
   if (e.kind === 'email') return `✉️ E-mail "${String(d.subject ?? d.kind)}" ${d.ok ? 'enviado' : `não enviado (${String(d.reason ?? 'erro')})`}`
   if (e.kind === 'note') return `📝 ${String(d.text ?? '')}`
+  if (d.production_step) return `🎬 Linha de produção: ${STEP_INFO[d.production_step as ProdStep]?.label ?? String(d.production_step)}`
+  if (d.job) return `🎞 Pedido ao Higgsfield: ${JOB_TOOLS[d.job as JobTool] ?? String(d.job)}${d.scene ? ` · ${String(d.scene)}` : ''}${Number(d.credits) ? ` · ${String(d.credits)} créditos` : ''}`
   if (d.checkout_opened) return `🧾 Abriu o pagamento (${String(d.checkout_opened)} s)`
   return JSON.stringify(d).slice(0, 120)
 }
@@ -76,3 +88,16 @@ export function eventLine(e: Ev): string {
 export const DUE_COLOR = { none: '#BABABA', ok: '#4ade80', soon: '#FBBF24', today: '#FB923C', late: '#f87171' } as const
 export const DUE_TEXT = { none: '', ok: 'no prazo', soon: 'vence em breve', today: 'vence hoje', late: 'atrasado' } as const
 export { DELIVERY_BUSINESS_DAYS }
+
+/** Largura de celular (o painel do dono reorganiza: abas roláveis, CRM em lista por etapa, fichas em tela cheia). */
+export function useNarrow(px = 760): boolean {
+  const q = `(max-width: ${px}px)`
+  const [n, setN] = useState(() => { try { return matchMedia(q).matches } catch { return false } })
+  useEffect(() => {
+    let m: MediaQueryList
+    try { m = matchMedia(q) } catch { return }
+    const on = () => setN(m.matches)
+    m.addEventListener('change', on); return () => m.removeEventListener('change', on)
+  }, [q])
+  return n
+}

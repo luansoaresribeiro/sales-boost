@@ -23,12 +23,15 @@ export type Focus = RobotKey | 'all' | null
 /**
  * Quem está em destaque. briefing (começou / briefing completo) → Briefing · pago → Diretor Criativo · em produção →
  * Produção e, na reta final do prazo (≥ 70% do tempo entre o início da produção e a entrega prevista), Controle de
- * Qualidade · entregue → todos comemoram · cancelado → ninguém.
+ * Qualidade (se o dono marcou o passo da linha de produção, vale o passo) · entregue → todos comemoram · cancelado → ninguém.
  */
-export function focusFor(stage: Stage, opts: { inProductionAt?: string | null; dueAt?: string | null; now?: number } = {}): Focus {
+export function focusFor(stage: Stage, opts: { inProductionAt?: string | null; dueAt?: string | null; now?: number; step?: string | null } = {}): Focus {
   if (stage === 'started' || stage === 'briefing_done' || stage === 'submitted') return 'briefing'
   if (stage === 'paid' || stage === 'approved') return 'director'
   if (stage === 'in_production') {
+    // Passo real da linha de produção (painel do dono, 07/12) vence a estimativa pelo tempo.
+    const byStep: Record<string, RobotKey> = { storyboard: 'director', storyboard_review: 'director', production: 'production', quality: 'quality', final_review: 'quality' }
+    if (opts.step && byStep[opts.step]) return byStep[opts.step]
     const a = opts.inProductionAt ? Date.parse(opts.inProductionAt) : NaN, b = opts.dueAt ? Date.parse(opts.dueAt) : NaN
     const now = opts.now ?? Date.now()
     if (Number.isFinite(a) && Number.isFinite(b) && b > a && (now - a) / (b - a) >= 0.7) return 'quality'

@@ -17,11 +17,16 @@
 //   · list                        → {requests, events} para o CRM e a Produção
 //   · stage {id, to, video_url?, note?} → 'in_production' · 'delivered' (com link https; e-mail ao cliente) · 'cancelled'
 //   · note {id, text}             → anotação no histórico
+//   · step {id, step}             → passo da linha de produção (storyboard · storyboard_review · production · quality ·
+//                                   final_review). Pedido pago que recebe o 1º passo entra em produção junto.
+//   · job {id, job}               → registra um pedido ao Higgsfield/Claude (passo, ferramenta, cena, ref, créditos, link)
+//   · job_update {job_id, job}    → muda situação, créditos, link ou nota de um pedido
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
+import { isProdStep, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
 import { sendOwnerEmail } from '../_shared/ownerEmail.ts'
 
@@ -31,7 +36,7 @@ const cors = {
 }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 const err = (code: string, error: string, status: number, extra: Record<string, unknown> = {}) => json({ error, code, ...extra }, status)
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, created_at, updated_at'
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -103,7 +108,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -111,7 +116,17 @@ Deno.serve(async (req) => {
         if (error) throw error
         const ids = (requests ?? []).map((r: { id: string }) => r.id)
         const { data: events } = ids.length ? await admin.from('presentation_events').select('id, request_id, kind, detail, created_at').in('request_id', ids).order('created_at', { ascending: false }).limit(2000) : { data: [] }
-        return json({ ok: true, requests: requests ?? [], events: events ?? [] })
+        const { data: jobs } = ids.length ? await admin.from('presentation_jobs').select('id, request_id, step, tool, scene, ref, credits, status, url, note, created_at, updated_at').in('request_id', ids).order('created_at', { ascending: false }).limit(3000) : { data: [] }
+        return json({ ok: true, requests: requests ?? [], events: events ?? [], jobs: jobs ?? [] })
+      }
+      if (action === 'job_update') {
+        if (!isUuid(body.job_id)) return err('bad_request', 'Pedido ao Higgsfield inválido.', 400)
+        const { data: j, errors } = validateJob(body.job, true)
+        if (!j) return err('invalid', 'Confira os campos.', 400, { fields: errors })
+        const { data: row, error } = await admin.from('presentation_jobs').update({ ...j, updated_at: new Date().toISOString() }).eq('id', body.job_id).select('id, request_id').maybeSingle()
+        if (error) throw error
+        if (!row) return err('not_found', 'Pedido ao Higgsfield não encontrado.', 404)
+        return json({ ok: true })
       }
       if (!isUuid(body.id)) return err('bad_request', 'Pedido inválido.', 400)
       const { data: cur } = await admin.from('presentation_requests').select(COLS).eq('id', body.id).maybeSingle()
@@ -121,6 +136,28 @@ Deno.serve(async (req) => {
         if (!text) return err('bad_request', 'Escreva a anotação.', 400)
         await logEvent(admin, cur.id, cur.company_id, 'note', { text, by: user.email })
         return json({ ok: true })
+      }
+      if (action === 'job') {
+        const { data: j, errors } = validateJob(body.job)
+        if (!j) return err('invalid', 'Confira os campos.', 400, { fields: errors })
+        const { error } = await admin.from('presentation_jobs').insert({ ...j, scene: j.scene || null, ref: j.ref || null, url: j.url || null, note: j.note || null, request_id: cur.id, created_by: user.email })
+        if (error) throw error
+        await logEvent(admin, cur.id, cur.company_id, 'system', { job: j.tool, step: j.step, scene: j.scene || null, credits: j.credits ?? 0, by: user.email })
+        return json({ ok: true })
+      }
+      if (action === 'step') {
+        if (!isProdStep(body.step)) return err('bad_request', 'Passo inválido.', 400)
+        if (!stepAllowed(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção tem linha de produção.', 409)
+        const now = new Date().toISOString()
+        const patch: Record<string, unknown> = { production_step: body.step, updated_at: now }
+        const starts = cur.status !== 'in_production'
+        if (starts) { patch.status = 'in_production'; patch.in_production_at = now }
+        const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).eq('status', cur.status).select(COLS).maybeSingle()
+        if (error) throw error
+        if (!row) return err('bad_stage', 'O pedido mudou enquanto isso. Atualize.', 409)
+        if (starts) await logEvent(admin, row.id, row.company_id, 'stage', { from: cur.status, to: 'in_production', by: user.email })
+        await logEvent(admin, row.id, row.company_id, 'system', { production_step: body.step, label: STEP_INFO[body.step].label, by: user.email })
+        return json({ ok: true, request: row })
       }
       const to = String(body.to) as Stage
       if (!ownerCan(cur.status as Stage, to)) return err('bad_stage', 'Essa mudança não é permitida agora.', 409)

@@ -34,8 +34,8 @@ const bubbleStyle: React.CSSProperties = {
   lineHeight: 1.4, fontWeight: 600, boxShadow: '0 10px 30px rgba(0,0,0,0.45)', pointerEvents: 'none',
 }
 
-export default function MotionStudio({ stage, inProductionAt, dueAt, note, lang }: { stage: Stage; inProductionAt?: string | null; dueAt?: string | null; note?: string | null; lang: 'pt' | 'en' }) {
-  const focus = focusFor(stage, { inProductionAt, dueAt })
+export default function MotionStudio({ stage, inProductionAt, dueAt, step, note, lang }: { stage: Stage; inProductionAt?: string | null; dueAt?: string | null; step?: string | null; note?: string | null; lang: 'pt' | 'en' }) {
+  const focus = focusFor(stage, { inProductionAt, dueAt, step })
   const speaker: RobotKey = focus && focus !== 'all' ? focus : 'director'   // quem "fala" o balão
   const message = note?.trim() || caption(focus, lang)
   const noteLabel = lang === 'en' ? 'Message from our team' : 'Mensagem da equipe'

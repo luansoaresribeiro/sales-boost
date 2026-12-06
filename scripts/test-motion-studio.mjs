@@ -11,6 +11,7 @@ const a = '2026-12-07T12:00:00Z', due = '2026-12-14T12:00:00Z'
 assert.equal(focusFor('in_production', { inProductionAt: a, dueAt: due, now: Date.parse('2026-12-08T12:00:00Z') }), 'production'); ok('em produção, começo: Produção')
 assert.equal(focusFor('in_production', { inProductionAt: a, dueAt: due, now: Date.parse('2026-12-13T12:00:00Z') }), 'quality'); ok('em produção, reta final: Controle de Qualidade')
 assert.equal(focusFor('in_production'), 'production'); ok('sem datas: Produção (nunca inventa)')
+assert.equal(focusFor('in_production', { inProductionAt: a, dueAt: due, now: Date.parse('2026-12-13T12:00:00Z'), step: 'storyboard_review' }), 'director'); assert.equal(focusFor('in_production', { step: 'quality' }), 'quality'); assert.equal(focusFor('in_production', { step: 'production' }), 'production'); ok('passo real da linha de produção vence o tempo')
 assert.equal(focusFor('delivered'), 'all'); assert.equal(focusFor('cancelled'), null); ok('entregue comemora; cancelado ninguém')
 assert.equal(caption('director', 'pt'), 'Agora: Diretor Criativo escolhe o estilo e monta o roteiro.'); assert.equal(caption(null, 'pt'), ''); ok('legenda diz só a etapa real')
 const home = [-3, 0], center = [0, 1]
