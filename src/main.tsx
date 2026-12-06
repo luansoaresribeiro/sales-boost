@@ -14,7 +14,7 @@ import CookieConsent from './components/CookieConsent.tsx'
 import FloatingLangSwitch from './components/FloatingLangSwitch.tsx'
 import BrandLoader from './components/BrandLoader.tsx'
 import { lazyPage } from './lib/lazyPage.ts'
-import { LEGACY_DASHBOARD, PRESENTATION_PATH } from './lib/productMode.ts'
+import { LEGACY_DASHBOARD, OWNER_LEGACY, PRESENTATION_PATH } from './lib/productMode.ts'
 
 // Cada página baixa só quando é aberta (ver src/lib/lazyPage.ts). O grupo "dashboard" é pré-baixado com o painel aberto.
 const App = lazyPage(() => import('./App.tsx'))
@@ -50,7 +50,9 @@ const LeadDiscoverySettingsPage = lazyPage(() => import('./pages/owner/LeadDisco
 const OwnerSettingsPage = lazyPage(() => import('./pages/owner/OwnerSettingsPage.tsx'))
 const PlatformHealthPage = lazyPage(() => import('./pages/owner/PlatformHealthPage.tsx'))
 const OwnerCostsPage = lazyPage(() => import('./pages/owner/OwnerCostsPage.tsx'))
-const OwnerRequestsPage = lazyPage(() => import('./pages/owner/OwnerRequestsPage.tsx'))
+const OwnerHomePage = lazyPage(() => import('./pages/owner/presentation/OwnerHomePage.tsx'))
+const OwnerCrmPage = lazyPage(() => import('./pages/owner/presentation/OwnerCrmPage.tsx'))
+const OwnerProductionPage = lazyPage(() => import('./pages/owner/presentation/OwnerProductionPage.tsx'))
 const FreePage = lazyPage(() => import('./pages/free/FreePage.tsx'))
 const OnboardingPage = lazyPage(() => import('./pages/onboarding/OnboardingPage.tsx'))
 const DiagnosticoPage = lazyPage(() => import('./pages/diagnostico/DiagnosticoPage.tsx'))
@@ -80,16 +82,18 @@ function DashboardIndex() {
   return <Navigate to={LEGACY_DASHBOARD ? '/dashboard/marketing-ai' : PRESENTATION_PATH} replace />
 }
 
+/** Tela antiga do dono: guardada (06/12). Com OWNER_LEGACY desligado, volta para a Visão geral nova. */
+function ownerLegacy(el: React.ReactNode) { return OWNER_LEGACY ? el : <Navigate to="/owner" replace /> }
+
 /** Rota do painel antigo: guardada (dono, 06/12). Com LEGACY_DASHBOARD desligado, leva à apresentação. */
 function legacy(el: React.ReactNode) { return LEGACY_DASHBOARD ? el : <Navigate to={PRESENTATION_PATH} replace /> }
 
-/** Questionário (/comecar): só precisa de login de cliente — é aqui que a conta nova ganha a empresa. */
+/** Jornada (/comecar, fase 1 de 06/12): aberta a todos — sem login mostra o cadastro curto (sem senha); com login, o briefing. */
 function UserRoute({ children }: { children: React.ReactNode }) {
   const { user, role, loading } = useAuth()
   const { loading: companyLoading } = useCompany()
-  if (loading || companyLoading) return <Spinner />
-  if (!user) return <Navigate to="/login" replace />
-  if (role === 'owner') return <Navigate to="/owner" replace />
+  if (loading || (user && companyLoading)) return <Spinner />
+  if (user && role === 'owner') return <Navigate to="/owner" replace />
   return <>{children}</>
 }
 
@@ -161,15 +165,18 @@ function RouterRoot() {
       <Route path="/auth/gbp/callback" element={<GbpCallbackPage />} />
 
       {/* Owner-only */}
-      <Route path="/owner" element={<OwnerRoute><OwnerOverviewPage /></OwnerRoute>} />
-      <Route path="/owner/clients" element={<OwnerRoute><OwnerPage /></OwnerRoute>} />
-      <Route path="/owner/company/:id" element={<OwnerRoute><CompanyDetailPage /></OwnerRoute>} />
-      <Route path="/owner/prospects" element={<OwnerRoute><ProspectsPage /></OwnerRoute>} />
-      <Route path="/owner/prospects/settings" element={<OwnerRoute><LeadDiscoverySettingsPage /></OwnerRoute>} />
-      <Route path="/owner/settings" element={<OwnerRoute><OwnerSettingsPage /></OwnerRoute>} />
-      <Route path="/owner/health" element={<OwnerRoute><PlatformHealthPage /></OwnerRoute>} />
-      <Route path="/owner/costs" element={<OwnerRoute><OwnerCostsPage /></OwnerRoute>} />
-      <Route path="/owner/pedidos" element={<OwnerRoute><OwnerRequestsPage /></OwnerRoute>} />
+      {/* Painel do dono (06/12): Visão geral, CRM e Produção da apresentação. As telas antigas ficam guardadas (OWNER_LEGACY). */}
+      <Route path="/owner" element={<OwnerRoute>{OWNER_LEGACY ? <OwnerOverviewPage /> : <OwnerHomePage />}</OwnerRoute>} />
+      <Route path="/owner/crm" element={<OwnerRoute><OwnerCrmPage /></OwnerRoute>} />
+      <Route path="/owner/producao" element={<OwnerRoute><OwnerProductionPage /></OwnerRoute>} />
+      <Route path="/owner/clients" element={<OwnerRoute>{ownerLegacy(<OwnerPage />)}</OwnerRoute>} />
+      <Route path="/owner/company/:id" element={<OwnerRoute>{ownerLegacy(<CompanyDetailPage />)}</OwnerRoute>} />
+      <Route path="/owner/prospects" element={<OwnerRoute>{ownerLegacy(<ProspectsPage />)}</OwnerRoute>} />
+      <Route path="/owner/prospects/settings" element={<OwnerRoute>{ownerLegacy(<LeadDiscoverySettingsPage />)}</OwnerRoute>} />
+      <Route path="/owner/settings" element={<OwnerRoute>{ownerLegacy(<OwnerSettingsPage />)}</OwnerRoute>} />
+      <Route path="/owner/health" element={<OwnerRoute>{ownerLegacy(<PlatformHealthPage />)}</OwnerRoute>} />
+      <Route path="/owner/costs" element={<OwnerRoute>{ownerLegacy(<OwnerCostsPage />)}</OwnerRoute>} />
+      <Route path="/owner/pedidos" element={<Navigate to="/owner/crm" replace />} />
 
       {/* Client dashboard */}
       <Route

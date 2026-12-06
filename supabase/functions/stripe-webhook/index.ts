@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { ADDON_KINDS, ADDON_LABEL, type AddonKind } from '../_shared/addonCredit.ts'
+import { markPaid } from '../_shared/presentationOps.ts'
 
 const PLAN_PRICE_IDS: Record<string, string> = {}
 
@@ -94,6 +95,14 @@ Deno.serve(async (req) => {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
         const companyId = session.client_reference_id
+        // Apresentação comercial em vídeo (fase 1, 06/12): pagamento do pacote → pedido 'paid', prazo de 5 dias úteis,
+        // e-mail ao cliente e aviso ao dono. markPaid é idempotente (evento repetido não duplica nada).
+        if (session.mode === 'payment' && session.metadata?.kind === 'presentation') {
+          if (session.payment_status === 'paid' && session.metadata?.request_id) {
+            await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date() })
+          }
+          break
+        }
         // Serviço adicional avulso (dono, 30/11 (4)): pagamento único pago = 1 uso. A sessão é única na tabela, então
         // o mesmo pagamento nunca vira dois usos.
         if (companyId && session.mode === 'payment' && ADDON_KINDS.includes(String(session.metadata?.addon) as AddonKind)) {
@@ -150,6 +159,14 @@ Deno.serve(async (req) => {
         break
       }
 
+      // Pagamento assíncrono (ex.: boleto/Pix): a sessão fecha 'unpaid' e o dinheiro confirma depois. Só a apresentação usa.
+      case 'checkout.session.async_payment_succeeded': {
+        const session = event.data.object as Stripe.Checkout.Session
+        if (session.metadata?.kind === 'presentation' && session.metadata?.request_id) {
+          await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date() })
+        }
+        break
+      }
       case 'customer.subscription.updated': {
         const sub = event.data.object as Stripe.Subscription
         const priceId = sub.items.data[0]?.price.id ?? ''

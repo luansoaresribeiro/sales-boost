@@ -4,8 +4,8 @@ import { L_D, L_ORANGE } from './examples'
 import { PRESENTATION_STEPS } from '../lib/presentationForm'
 
 const TX = {
-  pt: { head: 'Pedido de apresentação', stamp: 'Exemplo ilustrativo', q: 'O que a sua empresa vende?', ph: 'Ex.: consultoria financeira para pequenas empresas…', next: 'Continuar', free: 'Grátis' },
-  en: { head: 'Presentation request', stamp: 'Illustrative example', q: 'What does your business sell?', ph: 'E.g. financial consulting for small businesses…', next: 'Continue', free: 'Free' },
+  pt: { head: 'Pedido de apresentação', stamp: 'Exemplo ilustrativo', q: 'O que a sua empresa vende?', ph: 'Ex.: consultoria financeira para pequenas empresas…', next: 'Continuar', free: 'Salvo automaticamente' },
+  en: { head: 'Presentation request', stamp: 'Illustrative example', q: 'What does your business sell?', ph: 'E.g. financial consulting for small businesses…', next: 'Continue', free: 'Saved automatically' },
 } as const
 
 export default function QuestionnairePreview({ lang }: { lang: 'pt' | 'en' }) {

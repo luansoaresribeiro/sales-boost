@@ -1,0 +1,89 @@
+// Ficha do cliente no CRM (fase 1, 06/12): contato (WhatsApp com mensagem pronta, e-mail), pacote e valor, prazo,
+// briefing completo, histórico (etapas, e-mails, pagamento, anotações) e as ações do dono.
+import { useState } from 'react'
+import { ALL_FIELDS } from '../../../lib/presentationForm'
+import { brl, briefingPercent, deadlineState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { DUE_COLOR, DUE_TEXT, type Ev, eventLine, nameOf, type Req, whatsFor } from './data'
+
+const ORANGE = '#FF6D29'
+const MUTED = '#BABABA'
+const BORDER = 'rgba(255,255,255,0.08)'
+const D = "'Bricolage Grotesque', system-ui, sans-serif"
+const fmt = (s: string | null) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—')
+const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 8, color: 'white', padding: 10, fontSize: 13, fontFamily: 'inherit' }
+
+export default function RequestDrawer({ r, events, onClose, setStage, addNote }: {
+  r: Req; events: Ev[]; onClose: () => void
+  setStage: (id: string, to: 'in_production' | 'delivered' | 'cancelled', extra?: { video_url?: string; note?: string }) => Promise<boolean>
+  addNote: (id: string, text: string) => Promise<boolean>
+}) {
+  const [note, setNote] = useState('')
+  const [video, setVideo] = useState(r.video_url ?? '')
+  const [clientMsg, setClientMsg] = useState(r.owner_note ?? '')
+  const [busy, setBusy] = useState(false)
+  const st = viewStage(r.status)
+  const due = deadlineState(r.due_at ? new Date(r.due_at) : null, new Date(), r.status)
+  const wa = whatsFor(r, st)
+  const mine = events.filter(e => e.request_id === r.id)
+  const run = async (f: () => Promise<boolean>) => { setBusy(true); await f(); setBusy(false) }
+  const btn = (label: string, color: string, onClick: () => void, disabled = false) => (
+    <button onClick={onClick} disabled={busy || disabled} style={{ padding: '10px 14px', borderRadius: 9, border: `1px solid ${color}`, background: 'transparent', color, fontWeight: 800, fontSize: 13, cursor: busy || disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1 }}>{label}</button>
+  )
+  return (
+    <div role="dialog" aria-modal="true" aria-label={nameOf(r)} style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', justifyContent: 'flex-end' }}>
+      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} />
+      <aside style={{ position: 'relative', width: 'min(560px, 100vw)', height: '100%', overflowY: 'auto', background: '#120D09', borderLeft: `1px solid ${BORDER}`, padding: '22px 22px 60px', boxSizing: 'border-box' }}>
+        <button onClick={onClose} aria-label="Fechar" style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: 'white', cursor: 'pointer' }}>×</button>
+        <div style={{ fontSize: 11, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{STAGE_LABEL[st].pt}</div>
+        <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 900, color: 'white', margin: '4px 0 2px' }}>{nameOf(r)}</h2>
+        <div style={{ fontSize: 13, color: MUTED }}>{r.contact_name ?? '—'} · {r.contact_email ?? '—'} · {r.contact_whatsapp ?? '—'}</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0' }}>
+          {wa && <a href={wa} target="_blank" rel="noreferrer" style={{ padding: '10px 14px', borderRadius: 9, background: '#25D366', color: '#000', fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>WhatsApp com mensagem pronta</a>}
+          {r.contact_email && <a href={`mailto:${r.contact_email}`} style={{ padding: '10px 14px', borderRadius: 9, border: `1px solid ${BORDER}`, color: 'white', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>E-mail</a>}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
+          {[['Pacote', r.package ? PACKAGES[r.package].name.pt : '—'], ['Valor', r.price_cents ? brl(r.price_cents) : '—'], ['Briefing', `${briefingPercent(r.answers, ALL_FIELDS)}%`],
+            ['Começou', fmt(r.created_at)], ['Pagou', fmt(r.paid_at)], ['Prazo', r.due_at ? new Date(r.due_at).toLocaleDateString('pt-BR') : '—']].map(([k, v]) => (
+            <div key={k} style={{ padding: 10, borderRadius: 9, border: `1px solid ${BORDER}` }}>
+              <div style={{ fontSize: 10.5, color: MUTED }}>{k}</div>
+              <div style={{ fontSize: 13.5, color: k === 'Prazo' && due !== 'none' ? DUE_COLOR[due] : 'white', fontWeight: 700 }}>{v}{k === 'Prazo' && due !== 'none' ? ` · ${DUE_TEXT[due]}` : ''}</div>
+            </div>))}
+        </div>
+
+        <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>Ações</div>
+          <textarea value={clientMsg} onChange={e => setClientMsg(e.target.value)} rows={2} maxLength={600} placeholder="Mensagem para o cliente (aparece no painel dele; opcional)" style={field} />
+          {ownerCan(r.status, 'delivered') && <input value={video} onChange={e => setVideo(e.target.value)} placeholder="Link do vídeo pronto (https://…)" style={field} />}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {ownerCan(r.status, 'in_production') && btn('Iniciar produção', '#A78BFA', () => run(() => setStage(r.id, 'in_production', { note: clientMsg })))}
+            {ownerCan(r.status, 'delivered') && btn('Entregar vídeo', '#4ade80', () => run(() => setStage(r.id, 'delivered', { video_url: video.trim(), note: clientMsg })), !/^https:\/\//.test(video.trim()))}
+            {ownerCan(r.status, 'cancelled') && btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}
+          </div>
+          {r.video_url && <a href={r.video_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 13 }}>Ver vídeo entregue</a>}
+        </div>
+
+        <div style={{ fontSize: 12, fontWeight: 800, color: 'white', marginBottom: 8 }}>Histórico</div>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+          <input value={note} onChange={e => setNote(e.target.value)} maxLength={1000} placeholder="Anotação (ex.: liguei, pediu mais fotos…)" style={field} />
+          <button onClick={() => run(async () => { const ok = await addNote(r.id, note); if (ok) setNote(''); return ok })} disabled={busy || !note.trim()} style={{ padding: '0 14px', borderRadius: 8, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, cursor: 'pointer' }}>Salvar</button>
+        </div>
+        {mine.length === 0 ? <div style={{ fontSize: 13, color: MUTED }}>Sem histórico ainda.</div> : mine.map(e => (
+          <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
+            <span style={{ color: 'white' }}>{eventLine(e)}</span><span style={{ color: MUTED, whiteSpace: 'nowrap' }}>{fmt(e.created_at)}</span>
+          </div>))}
+
+        <div style={{ fontSize: 12, fontWeight: 800, color: 'white', margin: '18px 0 8px' }}>Briefing</div>
+        {ALL_FIELDS.filter(f => r.answers[f.key] !== undefined).map(f => {
+          const v = r.answers[f.key]
+          return (
+            <div key={f.key} style={{ padding: '8px 0', borderTop: `1px solid ${BORDER}` }}>
+              <div style={{ fontSize: 11, color: MUTED }}>{f.label.pt}</div>
+              {f.type === 'image' || f.type === 'images'
+                ? <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>{([] as string[]).concat(v as string | string[]).map(u => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 7 }} /></a>)}</div>
+                : <div style={{ fontSize: 13, color: 'white', whiteSpace: 'pre-wrap' }}>{v === true ? 'Sim' : f.options ? ([] as string[]).concat(v as string | string[]).map(x => f.options!.find(o => o.value === x)?.label.pt ?? x).join(' · ') : Array.isArray(v) ? v.join('\n') : String(v)}</div>}
+            </div>)
+        })}
+      </aside>
+    </div>
+  )
+}

@@ -1,0 +1,78 @@
+// Dados do painel do dono (fase 1, 06/12): pedidos + histórico vindos de presentation-request `list`, e as ações do CRM.
+// As contas são, por construção, só as de quem começou um pedido de apresentação.
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../../../contexts/AuthContext'
+import { type Answers } from '../../../lib/presentationForm'
+import { DELIVERY_BUSINESS_DAYS, type PackageKey, type Stage, waLink } from '../../../lib/presentationFlow'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+
+export interface Req {
+  id: string; company_id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null
+  contact_name: string | null; contact_email: string | null; contact_whatsapp: string | null
+  video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at: string | null
+  delivered_at: string | null; cancelled_at: string | null; created_at: string; updated_at: string
+  origin: Record<string, string> | null; companies: { business_name: string | null } | null
+}
+export interface Ev { id: string; request_id: string; kind: 'stage' | 'email' | 'payment' | 'note' | 'system'; detail: Record<string, unknown>; created_at: string }
+
+export function usePresentationData() {
+  const { session } = useAuth()
+  const [requests, setRequests] = useState<Req[] | null>(null)
+  const [events, setEvents] = useState<Ev[]>([])
+  const [error, setError] = useState('')
+  const call = useCallback(async (body: Record<string, unknown>): Promise<Record<string, unknown> | null> => {
+    if (!session) return null
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+    const d = await r?.json().catch(() => ({})) as Record<string, unknown> | undefined
+    if (!r?.ok) { setError(String(d?.error ?? 'Não consegui falar com o servidor.')); return null }
+    setError(''); return d ?? {}
+  }, [session])
+  const reload = useCallback(async () => {
+    const d = await call({ action: 'list' })
+    if (d) { setRequests((d.requests as Req[]) ?? []); setEvents((d.events as Ev[]) ?? []) }
+  }, [call])
+  useEffect(() => {
+    void reload()
+    const t = setInterval(() => { void reload() }, 60_000) // o CRM se atualiza sozinho a cada minuto
+    return () => clearInterval(t)
+  }, [reload])
+  const setStage = async (id: string, to: Stage, extra: { video_url?: string; note?: string } = {}) => { const d = await call({ action: 'stage', id, to, ...extra }); if (d) await reload(); return !!d }
+  const addNote = async (id: string, text: string) => { const d = await call({ action: 'note', id, text }); if (d) await reload(); return !!d }
+  return { requests, events, error, reload, setStage, addNote }
+}
+
+export const nameOf = (r: Req) => String(r.answers.business_name ?? r.companies?.business_name ?? r.contact_name ?? '—')
+export const firstName = (r: Req) => (r.contact_name ?? '').split(' ')[0] || 'tudo bem'
+
+/** Mensagem pronta do WhatsApp para cada etapa (o dono só aperta enviar). */
+export function whatsFor(r: Req, stage: Stage): string | null {
+  if (!r.contact_whatsapp) return null
+  const n = firstName(r)
+  const due = r.due_at ? new Date(r.due_at).toLocaleDateString('pt-BR') : ''
+  const text = {
+    started: `Oi, ${n}! Aqui é da Sales Boost. Vi que você começou o pedido da apresentação em vídeo da ${nameOf(r)}. Posso te ajudar a terminar o briefing?`,
+    briefing_done: `Oi, ${n}! Seu briefing da ${nameOf(r)} ficou ótimo. Falta só o pagamento para começarmos o vídeo. Ficou alguma dúvida?`,
+    paid: `Oi, ${n}! Recebemos o seu pagamento e já estamos com o vídeo da ${nameOf(r)}. Prazo de entrega: até ${due}. Qualquer coisa, é só chamar aqui.`,
+    in_production: `Oi, ${n}! O vídeo da ${nameOf(r)} está em produção e fica pronto até ${due}.`,
+    delivered: `Oi, ${n}! O vídeo da ${nameOf(r)} está pronto no seu painel. O que achou?`,
+    cancelled: `Oi, ${n}! Aqui é da Sales Boost, sobre o seu pedido da ${nameOf(r)}.`,
+  } as Partial<Record<Stage, string>>
+  return waLink(r.contact_whatsapp, text[stage] ?? text.cancelled!)
+}
+
+/** Linha do histórico em português simples. */
+export function eventLine(e: Ev): string {
+  const d = e.detail ?? {}
+  const label: Record<string, string> = { started: 'Começou', briefing_done: 'Briefing completo', paid: 'Pagou', in_production: 'Em produção', delivered: 'Entregue', cancelled: 'Cancelado' }
+  if (e.kind === 'stage') return `${label[String(d.to)] ?? String(d.to)}${d.by ? ` · por ${String(d.by)}` : ''}`
+  if (e.kind === 'payment') return `💰 Pagamento R$ ${(Number(d.amount_cents ?? 0) / 100).toFixed(2).replace('.', ',')}`
+  if (e.kind === 'email') return `✉️ E-mail "${String(d.subject ?? d.kind)}" ${d.ok ? 'enviado' : `não enviado (${String(d.reason ?? 'erro')})`}`
+  if (e.kind === 'note') return `📝 ${String(d.text ?? '')}`
+  if (d.checkout_opened) return `🧾 Abriu o pagamento (${String(d.checkout_opened)} s)`
+  return JSON.stringify(d).slice(0, 120)
+}
+
+export const DUE_COLOR = { none: '#BABABA', ok: '#4ade80', soon: '#FBBF24', today: '#FB923C', late: '#f87171' } as const
+export const DUE_TEXT = { none: '', ok: 'no prazo', soon: 'vence em breve', today: 'vence hoje', late: 'atrasado' } as const
+export { DELIVERY_BUSINESS_DAYS }

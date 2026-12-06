@@ -3,3 +3,6 @@
 // intactos — e some da tela enquanto esta chave estiver desligada. Religar = trocar para `true` (o menu e as rotas voltam).
 export const LEGACY_DASHBOARD = false
 export const PRESENTATION_PATH = '/dashboard/apresentacao'
+// Painel do dono (06/12): só a operação da apresentação (Visão geral, CRM e Produção). As telas antigas (clientes do
+// modelo anterior, receita e custos, saúde, prospecção, configurações) ficam GUARDADAS e saem do menu. Religar = `true`.
+export const OWNER_LEGACY = false

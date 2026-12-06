@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+// Roda: node --experimental-strip-types scripts/test-presentation-flow.mjs
+// Jornada da apresentação — fase 1 (dono, 06/12): pacotes e preços, etapas, prazo de 5 dias úteis, cadastro curto, WhatsApp e e-mails.
+import { addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
+import { ALL_FIELDS } from '../supabase/functions/_shared/presentationForm.ts'
+let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
+
+assert.equal(readFileSync('src/lib/presentationFlow.ts', 'utf8'), readFileSync('supabase/functions/_shared/presentationFlow.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
+assert.deepEqual(PACKAGE_KEYS.map(k => PACKAGES[k].cents), [49000, 55000, 59000]); ok('preços do dono: R$ 490 / 550 / 590')
+assert.equal(brl(49000), 'R$ 490'); ok('preço em reais')
+const site = readFileSync('src/i18n.ts', 'utf8')
+for (const k of PACKAGE_KEYS) assert.ok(site.includes(`${k} s · ${brl(PACKAGES[k].cents)}`), k)
+ok('o site mostra os mesmos preços da regra')
+assert.equal(DELIVERY_BUSINESS_DAYS, 5); ok('prazo: 5 dias úteis')
+
+// Prazo em dias úteis
+const fri = new Date('2026-12-04T15:00:00Z') // sexta
+assert.equal(addBusinessDays(fri, 5).toISOString().slice(0, 10), '2026-12-11'); ok('pago na sexta → pronto na sexta seguinte (fim de semana não conta)')
+const wed = new Date('2026-12-09T15:00:00Z')
+assert.equal(addBusinessDays(wed, 5).toISOString().slice(0, 10), '2026-12-16'); ok('pago na quarta → quarta seguinte')
+assert.equal(businessDaysLeft(new Date('2026-12-11T15:00:00Z'), new Date('2026-12-07T10:00:00Z')), 4); ok('segunda → sexta: faltam 4 dias úteis')
+assert.equal(businessDaysLeft(new Date('2026-12-11T15:00:00Z'), new Date('2026-12-11T10:00:00Z')), 0); ok('vence hoje = 0')
+assert.ok(businessDaysLeft(new Date('2026-12-11T15:00:00Z'), new Date('2026-12-14T10:00:00Z')) < 0); ok('passou do prazo = negativo')
+const due = new Date('2026-12-11T15:00:00Z')
+assert.equal(deadlineState(due, new Date('2026-12-04T10:00:00Z'), 'paid'), 'ok')
+assert.equal(deadlineState(due, new Date('2026-12-09T10:00:00Z'), 'in_production'), 'soon')
+assert.equal(deadlineState(due, new Date('2026-12-11T10:00:00Z'), 'paid'), 'today')
+assert.equal(deadlineState(due, new Date('2026-12-11T16:00:00Z'), 'paid'), 'late')
+assert.equal(deadlineState(due, new Date('2026-12-20T10:00:00Z'), 'delivered'), 'none'); ok('alerta do prazo: no prazo · em breve · hoje · atrasado; entregue não alerta')
+
+// Etapas
+assert.ok(ownerCan('paid', 'in_production') && ownerCan('in_production', 'delivered')); ok('dono: pago → produção → entregue')
+assert.ok(!ownerCan('started', 'paid') && !ownerCan('briefing_done', 'paid')); ok('ninguém marca "pago" à mão: só o Stripe')
+assert.ok(!ownerCan('paid', 'delivered')); ok('não entrega sem passar pela produção')
+assert.ok(!ownerCan('delivered', 'cancelled')); ok('entregue é final')
+assert.ok(clientCanEditBriefing('started') && clientCanEditBriefing('briefing_done') && !clientCanEditBriefing('paid')); ok('cliente edita o briefing até pagar')
+assert.ok(isOpenStage('started') && !isOpenStage('delivered') && !isOpenStage('cancelled')); ok('pedido aberto')
+assert.ok(isPaidStage('in_production') && isPaidStage('approved') && !isPaidStage('briefing_done')); ok('etapas pagas')
+assert.equal(viewStage('approved'), 'paid'); assert.equal(viewStage('submitted'), 'briefing_done'); assert.equal(viewStage('in_production'), 'in_production'); ok('pedido de teste antigo aparece na etapa certa')
+for (const s of ALL_STAGES) assert.ok(STAGE_LABEL[s].pt && STAGE_LABEL[s].en)
+ok('toda etapa com nome PT/EN')
+
+// Cadastro curto
+const good = validateStart({ name: ' Ana  Souza ', email: 'Ana@Empresa.com', whatsapp: '(21) 99876-5432', company: 'Doce Lar', package: '60' })
+assert.deepEqual(good.data, { name: 'Ana Souza', email: 'ana@empresa.com', whatsapp: '21998765432', company: 'Doce Lar', package: '60' }); ok('cadastro limpo (e-mail minúsculo, só dígitos no WhatsApp)')
+const bad = validateStart({ name: 'A', email: 'x@', whatsapp: '123', company: '', package: '45' })
+assert.deepEqual(Object.keys(bad.errors).sort(), ['company', 'email', 'name', 'package', 'whatsapp']); ok('cada campo errado marcado')
+assert.equal(validateStart({ ...good.data, website_hp: 'http://spam' }).errors._bot, 'bot'); ok('campo invisível pega robô')
+
+assert.equal(waLink('(21) 99876-5432', 'Oi Ana'), 'https://wa.me/5521998765432?text=Oi%20Ana'); ok('WhatsApp do Brasil ganha 55')
+assert.equal(waLink('+1 305 555 0100', 'Hi'), 'https://wa.me/13055550100?text=Hi'); ok('número de fora fica como está')
+
+const e1 = emailFor('started', 'pt', { name: 'Ana Souza', link: 'https://x/l' })
+assert.equal(e1.subject, 'Sua solicitação foi iniciada — continue de onde parou'); assert.ok(e1.text.includes('Olá, Ana!') && e1.text.includes('https://x/l')); ok('e-mail inicial com o texto do dono e o link')
+const e2 = emailFor('paid', 'pt', { name: 'Ana', link: 'https://x', pkg: '90', due: new Date('2026-12-11T15:00:00Z') })
+assert.ok(e2.text.includes('Apresentação 90 s') && e2.text.includes('11/12/2026') && e2.text.includes('5 dias úteis')); ok('e-mail de pagamento com pacote e prazo')
+assert.ok(emailFor('delivered', 'en', { name: 'Bob', link: 'https://x' }).subject === 'Your video is ready'); ok('e-mail de entrega em inglês')
+for (const t of [e1.text, e2.text]) assert.ok(!/aprovad/i.test(t))
+ok('nenhum e-mail diz "aprovado" antes de pagar')
+
+assert.equal(briefingPercent({}, ALL_FIELDS), 0)
+const full = Object.fromEntries(ALL_FIELDS.map(f => [f.key, f.type === 'images' || f.type === 'multi' || f.type === 'list' ? ['x'] : 'x']))
+assert.equal(briefingPercent(full, ALL_FIELDS), 100)
+const req = Object.fromEntries(ALL_FIELDS.filter(f => f.required).map(f => [f.key, 'x']))
+assert.ok(briefingPercent(req, ALL_FIELDS) > 50 && briefingPercent(req, ALL_FIELDS) < 100); ok('briefing %: obrigatórios pesam mais')
+
+console.log(`\n${n} ok`)
