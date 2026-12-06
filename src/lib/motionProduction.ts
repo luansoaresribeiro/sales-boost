@@ -80,3 +80,13 @@ export function resultUrlOk(u: unknown): u is string {
 }
 /** Ferramentas cujo resultado pode ser o vídeo final (imagem e Claude não). */
 export const FINAL_TOOLS: JobTool[] = ['higgsedit', 'video', 'katana', 'other']
+
+/**
+ * De onde sai o vídeo para entregar (dono, 07/12): o arquivo já no cofre, ou o pedido que o agente marcou como vídeo final
+ * (o "Aprovar e entregar" copia para o cofre e entrega num clique). Nenhum dos dois = ainda não dá para entregar.
+ */
+export function deliverySource(r: { video_path?: string | null }, jobs: { tool: string; url: string | null; is_final?: boolean }[]): 'file' | 'job' | null {
+  if (r.video_path) return 'file'
+  const f = jobs.find(j => j.is_final)
+  return f && FINAL_TOOLS.includes(f.tool as JobTool) && resultUrlOk(f.url) ? 'job' : null
+}

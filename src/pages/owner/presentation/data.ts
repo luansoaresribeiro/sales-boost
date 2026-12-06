@@ -23,7 +23,7 @@ export interface Req {
 }
 export interface Job {
   id: string; request_id: string; step: ProdStep; tool: JobTool; scene: string | null; ref: string | null; credits: number
-  status: 'running' | 'ok' | 'failed' | 'redo'; url: string | null; note: string | null; created_at: string; updated_at: string
+  status: 'running' | 'ok' | 'failed' | 'redo'; url: string | null; note: string | null; is_final?: boolean; created_at: string; updated_at: string
 }
 export interface Ev { id: string; request_id: string; kind: 'stage' | 'email' | 'payment' | 'note' | 'system'; detail: Record<string, unknown>; created_at: string }
 

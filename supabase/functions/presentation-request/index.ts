@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
         if (error) throw error
         const ids = (requests ?? []).map((r: { id: string }) => r.id)
         const { data: events } = ids.length ? await admin.from('presentation_events').select('id, request_id, kind, detail, created_at').in('request_id', ids).order('created_at', { ascending: false }).limit(2000) : { data: [] }
-        const { data: jobs } = ids.length ? await admin.from('presentation_jobs').select('id, request_id, step, tool, scene, ref, credits, status, url, note, created_at, updated_at').in('request_id', ids).order('created_at', { ascending: false }).limit(3000) : { data: [] }
+        const { data: jobs } = ids.length ? await admin.from('presentation_jobs').select('id, request_id, step, tool, scene, ref, credits, status, url, note, is_final, created_at, updated_at').in('request_id', ids).order('created_at', { ascending: false }).limit(3000) : { data: [] }
         const signed = await Promise.all((requests ?? []).map(r => withVideo(admin, r as unknown as Row, true)))
         return json({ ok: true, requests: signed, events: events ?? [], jobs: jobs ?? [] })
       }
