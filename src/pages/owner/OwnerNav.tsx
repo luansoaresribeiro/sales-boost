@@ -8,11 +8,11 @@ const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 
-// Painel do dono no modelo da apresentação (06/12): só Visão geral, CRM e Produção. As abas antigas ficam guardadas.
+// Painel do dono no modelo da apresentação (06/12): Visão geral, CRM, Produção e Biblioteca (07/12). As abas antigas ficam guardadas.
 const TABS: [string, string][] = OWNER_LEGACY ? [
   ['/owner', '📊 Visão geral'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
-] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/producao', '🎬 Produção']]
+] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/producao', '🎬 Produção'], ['/owner/biblioteca', '📚 Biblioteca']]
 
 // Celular (dono, 07/12): logo + Sair numa linha; as abas embaixo, numa faixa só que rola de lado. Também guarda as regras
 // de tela do painel inteiro (classes ow-*), porque o menu aparece em todas as telas do dono.

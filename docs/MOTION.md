@@ -26,6 +26,12 @@ Cada estilo tem 3 partes:
 
 As referências são **inspiração**: não copiar o trabalho de outros estúdios cena por cena. Os modelos são nossos.
 
+**Biblioteca no painel (dono, 07/12):** `/owner/biblioteca` guarda **estilos** (ficha, referência, modelo Higgsedit, prévia),
+**storyboards** (proposto → aprovado pelo dono, reaproveitáveis por tipo de vídeo) e **elementos visuais** (link, estilo,
+etiquetas, créditos). Paga uma vez, barateia cada vídeo: o Diretor Criativo consulta aqui antes de pedir algo novo ao
+Higgsfield. Nada é apagado: item fora de uso fica arquivado. Já tem: as fichas dos 3 estilos (sem referência e sem modelo
+ainda — M1) e o storyboard do Café Brasa (M3, esperando o dono).
+
 ## 4. As 4 responsabilidades (o Claude não decide tudo sozinho)
 1. **Briefing (Intake):** o questionário vira a ficha do cliente — negócio, produto, público, objetivo, tom, marca (logo,
    cores, fontes), duração e formato. Base: o briefing de 7 etapas que já existe (`presentationForm.ts`).

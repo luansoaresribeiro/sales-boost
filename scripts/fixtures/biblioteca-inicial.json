@@ -1,0 +1,64 @@
+{
+  "styles": [
+    {
+      "kind": "style", "name": "Tipografia cinética", "style_key": "tipografia-cinetica", "tags": ["texto", "redes", "rápido"],
+      "data": {
+        "tecnica": "Palavras animadas como protagonistas: entram, crescem, giram e se cortam no ritmo da música. Formas simples e ícones de apoio.",
+        "ritmo": "Rápido: uma ideia a cada 1–3 s, cortes no tempo da batida.",
+        "transicoes": "Barra de cor que varre a tela, zoom através de uma letra ou ícone, máscara de texto.",
+        "paleta": "2 cores da marca + 1 neutra (claro ou escuro) para contraste do texto.",
+        "tipografia": "Uma família forte (bold/black) para destaque e uma leve para apoio.",
+        "para_quem": "Anúncio, oferta, produto em destaque, redes sociais e WhatsApp (funciona sem som).",
+        "evitar": "Frases longas; mais de 2 fontes; texto pequeno no vertical.",
+        "modelo_higgsedit": "a construir no M1",
+        "referencia": "aguardando referências do dono"
+      }
+    },
+    {
+      "kind": "style", "name": "2D flat", "style_key": "2d-flat", "tags": ["ilustração", "explicativo"],
+      "data": {
+        "tecnica": "Ilustrações chapadas (sem sombra realista) com personagens e objetos simples, animados por partes; ícones e formas geométricas.",
+        "ritmo": "Médio: uma cena por ideia, 3–6 s cada.",
+        "transicoes": "Formas que crescem e cobrem a tela, câmera que desliza para a próxima cena, morph de forma.",
+        "paleta": "Cores da marca + 2 de apoio suaves; fundo liso.",
+        "tipografia": "Arredondada e amigável, sempre no Higgsedit sobre a ilustração.",
+        "para_quem": "Explicar serviço, passo a passo, convite e oferta com tom leve.",
+        "evitar": "Ilustração com texto dentro (texto só no Higgsedit); excesso de detalhe.",
+        "modelo_higgsedit": "a construir no M1",
+        "referencia": "aguardando referências do dono"
+      }
+    },
+    {
+      "kind": "style", "name": "Premium minimalista", "style_key": "premium-minimalista", "tags": ["institucional", "elegante"],
+      "data": {
+        "tecnica": "Muito espaço vazio, poucos elementos, movimentos lentos e precisos; foto ou imagem de produto em destaque; linhas finas.",
+        "ritmo": "Calmo: 4–8 s por cena, respiração entre as ideias.",
+        "transicoes": "Fade, máscara de linha fina, deslize suave, zoom lento.",
+        "paleta": "Neutros (preto, off-white, cinza) + 1 cor da marca como acento.",
+        "tipografia": "Serifa elegante ou sem serifa fina, bem espaçada.",
+        "para_quem": "Apresentação da empresa, apresentação comercial, pitch, marcas de ticket alto.",
+        "evitar": "Muitas cores; animações rápidas; texto amontoado.",
+        "modelo_higgsedit": "a construir no M1",
+        "referencia": "aguardando referências do dono"
+      }
+    }
+  ],
+  "storyboard": {
+    "kind": "storyboard", "name": "Café Brasa — Espresso da casa (30 s, produto)", "style_key": "tipografia-cinetica", "video_type": "produto", "tags": ["piloto", "fictício", "cafeteria"],
+    "data": {
+      "client": "Café Brasa (empresa fictícia do piloto)", "video_type": "produto", "seconds": 30, "format": "9:16", "style": "tipografia-cinetica",
+      "style_why": "Vídeo de 30 s para Instagram e WhatsApp, onde a maioria assiste sem som: o texto animado carrega a mensagem. A ficha não tem fotos, então a tipografia + ícones resolve quase tudo no Higgsedit, sem IA cara. Tom 'próximo' combina com frases curtas e diretas.",
+      "alt_style": "premium-minimalista",
+      "music": "Acústica animada, leve (biblioteca livre de direitos), batida marcando os cortes; som de café sendo servido na cena 3.",
+      "notes": "Tudo que é texto, logo, ícone e número sai do Higgsedit. Única IA: 1 imagem do espresso (cena 3). Números: só 'Desde 2019' (confirmado pelo cliente na ficha). Cores: marrom e laranja (ficha).",
+      "scenes": [
+        { "from": 0, "to": 3, "title": "Gancho", "text": "Seu café merece mais?", "visual": "Fundo marrom-escuro liso; palavras em laranja e off-white", "motion": "Cada palavra entra com escala e leve tremida, no tempo da batida", "transition": "Barra laranja varre a tela de baixo para cima", "sound": "Batida inicial + whoosh", "mode": "higgsedit" },
+        { "from": 3, "to": 8, "title": "O problema", "text": "Ralo. Requentado. Sem graça.", "visual": "Ícone de copo descartável (vetor) que murcha; cada palavra é riscada", "motion": "Palavras aparecem uma a uma e recebem um risco animado", "transition": "Zoom através do ícone do copo", "sound": "Três 'tics' secos, um por palavra", "mode": "higgsedit" },
+        { "from": 8, "to": 14, "title": "Produto em ação", "text": "Espresso da casa", "visual": "Imagem de espresso sendo servido numa xícara, close, luz quente, fundo marrom, sem texto e sem logo", "motion": "Higgsedit anima a imagem: zoom lento + linhas de vapor em vetor subindo; texto entra embaixo", "transition": "Corte seco na batida", "sound": "Som de café sendo servido", "mode": "image" },
+        { "from": 14, "to": 20, "title": "Torrado na semana", "text": "Grãos torrados toda semana", "visual": "Grãos de café em vetor caindo e formando a palavra 'semana'", "motion": "Grãos caem com quique e se encaixam; texto com peso bold", "transition": "Máscara circular a partir de um grão", "sound": "Chocalho leve de grãos", "mode": "higgsedit" },
+        { "from": 20, "to": 25, "title": "Por que a gente", "text": "Torra própria. Barista que explica cada café. Desde 2019.", "visual": "Duas linhas grandes + selo pequeno 'Desde 2019'", "motion": "Linha 1 entra da esquerda, linha 2 da direita; selo gira e assenta", "transition": "Tela se fecha em laranja", "sound": "Subida da música", "mode": "higgsedit" },
+        { "from": 25, "to": 30, "title": "Chamada + contato", "text": "Passe para provar ou chame no WhatsApp · (21) 90000-0000", "visual": "Logo do Café Brasa ao centro, chamada embaixo, ícone do WhatsApp com o número", "motion": "Logo revela com máscara; chamada sobe; número pulsa uma vez", "transition": "Fim (segura 1 s no logo)", "sound": "Final da música + clique suave", "mode": "higgsedit" }
+      ]
+    }
+  }
+}
