@@ -4,7 +4,7 @@
 // completa (passos + cada pedido ao Higgsfield).
 import { useState } from 'react'
 import { creditsOf, PILOT_CREDITS, STEP_INFO } from '../../../lib/motionProduction'
-import { brl, businessDaysLeft, deadlineState, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { revisionState, brl, businessDaysLeft, deadlineState, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
 
@@ -22,16 +22,20 @@ export default function OwnerProductionPage() {
   const { requests, jobs, error } = data
   const [open, setOpen] = useState<Req | null>(null)
   const now = new Date()
-  const queue = (requests ?? []).filter(r => ['paid', 'in_production'].includes(viewStage(r.status)))
-    .sort((a, b) => new Date(a.due_at ?? a.updated_at).getTime() - new Date(b.due_at ?? b.updated_at).getTime())
+  // Revisão aberta volta para a fila, com o prazo da revisão (2 dias úteis).
+  const dueOf = (r: Req) => (revisionState(r) === 'open' ? r.revision_due_at : r.due_at) ?? r.updated_at
+  const queue = (requests ?? []).filter(r => ['paid', 'in_production'].includes(viewStage(r.status)) || revisionState(r) === 'open')
+    .sort((a, b) => new Date(dueOf(a)).getTime() - new Date(dueOf(b)).getTime())
   const waiting = queue.filter(r => r.production_step && STEP_INFO[r.production_step].owner)
-  const done = (requests ?? []).filter(r => r.status === 'delivered').slice(0, 10)
+  const done = (requests ?? []).filter(r => r.status === 'delivered' && revisionState(r) !== 'open').slice(0, 10)
   const used = creditsOf(jobs)
   const jobsOf = (id: string) => jobs.filter(j => j.request_id === id)
 
   const card = (r: Req) => {
-    const due = deadlineState(r.due_at ? new Date(r.due_at) : null, now, r.status)
-    const left = r.due_at ? businessDaysLeft(new Date(r.due_at), now) : null
+    const rev = revisionState(r) === 'open'
+    const dueAt = rev ? r.revision_due_at ?? null : r.due_at
+    const due = deadlineState(dueAt ? new Date(dueAt) : null, now, rev ? 'in_production' : r.status)
+    const left = dueAt ? businessDaysLeft(new Date(dueAt), now) : null
     const step = r.production_step
     const js = jobsOf(r.id)
     return (
@@ -39,11 +43,11 @@ export default function OwnerProductionPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '4px 12px', flexWrap: 'wrap', alignItems: 'baseline' }}>
           <span style={{ fontWeight: 800, fontSize: 14.5 }}>{nameOf(r)}</span>
           <span style={{ fontSize: 12.5, fontWeight: 800, color: DUE_COLOR[due] }}>
-            {r.due_at ? `${DUE_TEXT[due]} · ${new Date(r.due_at).toLocaleDateString('pt-BR')}${left !== null && left > 0 ? ` (${left} d.u.)` : ''}` : 'sem prazo'}
+            {dueAt ? `${DUE_TEXT[due]} · ${new Date(dueAt).toLocaleDateString('pt-BR')}${left !== null && left > 0 ? ` (${left} d.u.)` : ''}` : 'sem prazo'}
           </span>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
-          {step ? chip(`${STEP_INFO[step].owner ? '⏳ ' : ''}${STEP_INFO[step].label}`, STEP_INFO[step].owner ? ORANGE : '#A78BFA', STEP_INFO[step].owner) : chip(viewStage(r.status) === 'paid' ? 'Pago · não começou' : STAGE_LABEL[viewStage(r.status)].pt, MUTED)}
+          {rev ? chip('✏️ Revisão pedida', '#FBBF24', true) : step ? chip(`${STEP_INFO[step].owner ? '⏳ ' : ''}${STEP_INFO[step].label}`, STEP_INFO[step].owner ? ORANGE : '#A78BFA', STEP_INFO[step].owner) : chip(viewStage(r.status) === 'paid' ? 'Pago · não começou' : STAGE_LABEL[viewStage(r.status)].pt, MUTED)}
           {r.package && <span style={{ fontSize: 12, color: MUTED }}>{PACKAGES[r.package].seconds} s · {r.price_cents ? brl(r.price_cents) : ''}</span>}
           <span style={{ fontSize: 12, color: MUTED, marginLeft: 'auto' }}>{creditsOf(js)} créditos · {js.length} {js.length === 1 ? 'pedido' : 'pedidos'}</span>
         </div>
@@ -67,7 +71,7 @@ export default function OwnerProductionPage() {
         <>
           <div className="ow-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 18 }}>
             {stat('Créditos usados', `${used} / ${PILOT_CREDITS}`, 'Higgsfield, verba do piloto', used > PILOT_CREDITS ? '#f87171' : ORANGE)}
-            {stat('Na fila', queue.length, 'Pagos, ainda não entregues')}
+            {stat('Na fila', queue.length, 'Pagos ainda não entregues + revisões')}
             {stat('Esperando você', waiting.length, 'Storyboard ou vídeo final', waiting.length ? ORANGE : 'white')}
           </div>
 

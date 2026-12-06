@@ -3,6 +3,7 @@
 // créditos, resultado e refações. Fica na ficha do cliente. O cliente só vê o passo (os robozinhos seguem o passo real).
 import { useState } from 'react'
 import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobInput, type JobStatus, type JobTool, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
+import { revisionState } from '../../../lib/presentationFlow'
 import type { Job, PresentationData, Req } from './data'
 
 const ORANGE = '#FF6D29'
@@ -16,6 +17,7 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
   const jobs = data.jobs.filter(j => j.request_id === r.id)
   const cur = r.production_step
   const editable = stepAllowed(r.status)
+  const revOpen = revisionState(r) === 'open'
   const next = nextStep(cur)
   const curIdx = cur ? PROD_STEPS.indexOf(cur) : -1
   const over = scenesOverRetry(jobs)
@@ -51,7 +53,7 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
         })}
       </ol>
 
-      {r.status === 'delivered' ? <div style={{ fontSize: 12.5, color: '#4ade80', marginBottom: 10 }}>Vídeo entregue.</div> : !editable ? (
+      {r.status === 'delivered' ? <div style={{ fontSize: 12.5, color: revOpen ? '#FBBF24' : '#4ade80', marginBottom: 10 }}>{revOpen ? 'Revisão em andamento: registre os pedidos ao Higgsfield e use "Usar como vídeo final" no resultado.' : 'Vídeo entregue.'}</div> : !editable ? (
         <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 10 }}>A linha de produção abre quando o cliente pagar.</div>
       ) : (
         <div style={{ marginBottom: 12 }}>
@@ -77,9 +79,9 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
 
       <div style={{ fontSize: 12, fontWeight: 800, color: 'white', margin: '4px 0 6px' }}>Pedidos ao Higgsfield</div>
       {jobs.length === 0 ? <div style={{ fontSize: 12.5, color: MUTED }}>Nenhum pedido ainda. Cada geração ou montagem fica registrada aqui, com o crédito gasto.</div> : jobs.map(j => <JobRow key={j.id} j={j} busy={busy} onStatus={st => void run(() => data.updateJob(j.id, { status: st }))}
-        onFinal={editable && j.url && FINAL_TOOLS.includes(j.tool) && resultUrlOk(j.url) ? () => { if (confirm('Usar este resultado como o vídeo final? O sistema copia o arquivo do Higgsfield para o cofre; depois é só assistir e aprovar.')) void run(() => data.pickJobAsFinal(r.id, j.id, j.url!)) } : undefined} />)}
+        onFinal={(editable || revOpen) && j.url && FINAL_TOOLS.includes(j.tool) && resultUrlOk(j.url) ? () => { if (confirm('Usar este resultado como o vídeo final? O sistema copia o arquivo do Higgsfield para o cofre; depois é só assistir e aprovar.')) void run(() => data.pickJobAsFinal(r.id, j.id, j.url!)) } : undefined} />)}
 
-      {editable && (open ? (
+      {(editable || revOpen) && (open ? (
         <div style={{ display: 'grid', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
           <div className="ow-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <select aria-label="Passo" value={f.step} onChange={e => setF({ ...f, step: e.target.value as ProdStep })} style={field}>{PROD_STEPS.map(s => <option key={s} value={s}>{STEP_INFO[s].label}</option>)}</select>

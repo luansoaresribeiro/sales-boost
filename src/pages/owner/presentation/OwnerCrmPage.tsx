@@ -3,7 +3,7 @@
 // Celular (07/12): em vez das colunas lado a lado, uma faixa de etapas (com a contagem) e a lista da etapa escolhida.
 import { useMemo, useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
-import { brl, briefingPercent, deadlineState, PACKAGES, PIPELINE, type Stage, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { revisionState, brl, briefingPercent, deadlineState, PACKAGES, PIPELINE, type Stage, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { STEP_INFO } from '../../../lib/motionProduction'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, useNarrow, usePresentationData, whatsFor } from './data'
 import RequestDrawer from './RequestDrawer'
@@ -46,6 +46,7 @@ export default function OwnerCrmPage() {
           {r.package && <span style={pill}>{PACKAGES[r.package].seconds} s · {brl(r.price_cents ?? PACKAGES[r.package].cents)}</span>}
           {(col === 'started' || col === 'briefing_done') && <span style={{ ...pill, color: MUTED }}>briefing {briefingPercent(r.answers, ALL_FIELDS)}%</span>}
           {col === 'in_production' && r.production_step && <span style={{ ...pill, color: STEP_INFO[r.production_step].owner ? ORANGE : '#A78BFA' }}>{STEP_INFO[r.production_step].label}</span>}
+          {revisionState(r) === 'open' && <span style={{ ...pill, color: '#000', background: '#FBBF24', border: 'none', fontWeight: 800 }}>✏️ revisão pedida</span>}
           {due !== 'none' && <span style={{ ...pill, color: '#000', background: DUE_COLOR[due], border: 'none', fontWeight: 800 }}>{DUE_TEXT[due]} · {new Date(r.due_at!).toLocaleDateString('pt-BR')}</span>}
           {r.origin?.utm_source && <span style={{ ...pill, color: MUTED }}>{r.origin.utm_source}</span>}
         </div>

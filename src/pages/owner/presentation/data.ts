@@ -15,6 +15,8 @@ export interface Req {
   delivered_at: string | null; cancelled_at: string | null; production_step: ProdStep | null; created_at: string; updated_at: string
   video_path?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null
   video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null
+  revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null
+  pending_video_path?: string | null; pending_video_bytes?: number | null; pending_video_meta?: { width?: number; height?: number; duration?: number } | null; pending_play_url?: string | null
   origin: Record<string, string> | null; companies: { business_name: string | null } | null
 }
 export interface Job {
@@ -76,7 +78,8 @@ export function usePresentationData() {
     if (d) await reload()
     return !!d
   }
-  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal, pickJobAsFinal }
+  const revisionDone = async (id: string, extra: { video_url?: string; note?: string }) => { const d = await call({ action: 'revision_done', id, ...extra }); if (d) await reload(); return !!d }
+  return { requests, events, jobs, error, reload, setStage, addNote, setStep, addJob, updateJob, uploadFinal, pickJobAsFinal, revisionDone }
 }
 export type PresentationData = ReturnType<typeof usePresentationData>
 
@@ -109,6 +112,8 @@ export function eventLine(e: Ev): string {
   if (e.kind === 'note') return `📝 ${String(d.text ?? '')}`
   if (d.production_step) return `🎬 Linha de produção: ${STEP_INFO[d.production_step as ProdStep]?.label ?? String(d.production_step)}`
   if (d.job) return `🎞 Pedido ao Higgsfield: ${JOB_TOOLS[d.job as JobTool] ?? String(d.job)}${d.scene ? ` · ${String(d.scene)}` : ''}${Number(d.credits) ? ` · ${String(d.credits)} créditos` : ''}`
+  if (d.revision_requested) return `✏️ Cliente pediu revisão: ${String(d.text ?? '').slice(0, 140)}`
+  if (d.revision_delivered) return '✅ Revisão entregue'
   if (d.file_attached) return `📦 Arquivo final enviado${d.bytes ? ` (${(Number(d.bytes) / 1048576).toFixed(1).replace('.', ',')} MB)` : ''}`
   if (d.checkout_opened) return `🧾 Abriu o pagamento (${String(d.checkout_opened)} s)`
   return JSON.stringify(d).slice(0, 120)

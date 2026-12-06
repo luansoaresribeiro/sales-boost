@@ -155,3 +155,24 @@ export function deliveryInfo(bytes: number | null, meta: { width?: number; heigh
   if (meta?.duration) { const s = Math.round(meta.duration); parts.push(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`) }
   return parts.join(' · ')
 }
+
+// ── Revisões (dono, 07/12 (2)) ──────────────────────────────────────────────────────────────────────────────────
+// 1 rodada incluída: ajustes de texto, cor ou troca de imagem, entregue em até 2 dias úteis. Mudar o roteiro é pedido
+// novo. O pedido continua "Entregue"; a revisão vive em colunas próprias. Durante a revisão, o arquivo novo fica
+// "pendente" (o cliente continua vendo o vídeo anterior) até o dono entregar a revisão.
+export const REVISIONS_INCLUDED = 1
+export const REVISION_BUSINESS_DAYS = 2
+export interface RevisionFields { status: string; revision_requested_at?: string | null; revision_delivered_at?: string | null }
+export type RevisionState = 'none' | 'open' | 'done'
+export const revisionState = (r: RevisionFields): RevisionState => (!r.revision_requested_at ? 'none' : r.revision_delivered_at ? 'done' : 'open')
+/** O cliente pode pedir a revisão: vídeo entregue e a rodada incluída ainda não usada. */
+export const canRequestRevision = (r: RevisionFields) => r.status === 'delivered' && revisionState(r) === 'none'
+export function validateRevision(raw: unknown): { text: string | null; error: string | null } {
+  const t = typeof raw === 'string' ? raw.trim() : ''
+  if (t.length < 10) return { text: null, error: 'Descreva o ajuste (pelo menos 10 letras).' }
+  return { text: t.slice(0, 1500), error: null }
+}
+export const REVISION_RULE: Record<FLang, string> = {
+  pt: `Inclui ${REVISIONS_INCLUDED} rodada de ajustes: texto, cor ou troca de imagem, entregue em até ${REVISION_BUSINESS_DAYS} dias úteis. Mudar o roteiro é um pedido novo.`,
+  en: `Includes ${REVISIONS_INCLUDED} round of adjustments: text, color or image swap, delivered within ${REVISION_BUSINESS_DAYS} business days. Changing the storyboard is a new order.`,
+}
