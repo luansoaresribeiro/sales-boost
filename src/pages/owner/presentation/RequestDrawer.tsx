@@ -6,6 +6,7 @@ import { ALL_FIELDS } from '../../../lib/presentationForm'
 import { brl, briefingPercent, deadlineState, isPaidStage, revisionState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
 import { buildSheet, sheetText } from '../../../lib/clientSheet'
+import { deliverySource } from '../../../lib/motionProduction'
 import FinalFile from './FinalFile'
 import ProductionLine from './ProductionLine'
 
@@ -69,15 +70,30 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
         </div>
 
         {/* Vídeo pronto: vem da produção (agente / "Usar como vídeo final"); aqui só assiste, aprova e entrega. */}
-        {(r.video_path || r.pending_video_path || ownerCan(r.status, 'delivered') || r.status === 'delivered') && (
+        {(r.video_path || r.pending_video_path || ownerCan(r.status, 'delivered') || r.status === 'delivered' || revisionState(r) === 'open') && (
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>🎬 Vídeo</div>
-          {revisionState(r) === 'open' ? (r.pending_video_path ? <FinalFile r={r} data={data} editable={false} pending /> : <div style={{ fontSize: 12.5, color: MUTED }}>O vídeo revisado aparece aqui quando a produção terminar.</div>)
-            : r.video_path ? <FinalFile r={r} data={data} editable={false} /> : <div style={{ fontSize: 12.5, color: MUTED }}>O vídeo aparece aqui quando a produção terminar. Aí é só assistir e aprovar.</div>}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(() => setStage(r.id, 'delivered', { note: clientMsg })) }, !r.video_path)}
-            {revisionState(r) === 'open' && btn('✓ Entregar revisão', '#4ade80', () => { if (confirm('Entregar a revisão agora? O vídeo novo substitui o anterior na tela do cliente e sai o e-mail "Seu vídeo está pronto".')) void run(() => data.revisionDone(r.id, { note: clientMsg })) }, !r.pending_video_path)}
-          </div>
+          {(() => {
+            // Vídeo final marcado pelo agente (07/12): assiste pelo link do Higgsfield; "Aprovar" copia para o cofre e entrega.
+            const myJobs = data.jobs.filter(j => j.request_id === r.id)
+            const rev = revisionState(r) === 'open'
+            const final = myJobs.find(j => j.is_final && (!rev || (r.revision_requested_at && j.created_at > r.revision_requested_at)))
+            const src = rev ? (r.pending_video_path ? 'file' : final ? deliverySource({}, [final]) : null) : deliverySource(r, myJobs)
+            const approve = async () => {
+              if (src === 'job' && final?.url && !(await data.pickJobAsFinal(r.id, final.id, final.url))) return false
+              return rev ? data.revisionDone(r.id, { note: clientMsg }) : setStage(r.id, 'delivered', { note: clientMsg })
+            }
+            return (<>
+              {rev && r.pending_video_path ? <FinalFile r={r} data={data} editable={false} pending />
+                : !rev && r.video_path ? <FinalFile r={r} data={data} editable={false} />
+                : src === 'job' && final?.url ? <div style={{ display: 'grid', gap: 6 }}><div style={{ fontSize: 12, color: '#4ade80', fontWeight: 700 }}>🎬 Vídeo final pronto pelo agente — assista e aprove</div><video src={final.url} controls playsInline preload="metadata" style={{ width: '100%', maxHeight: 420, borderRadius: 10, background: '#000' }} /></div>
+                : <div style={{ fontSize: 12.5, color: MUTED }}>{rev ? 'O vídeo revisado aparece aqui quando a produção terminar.' : 'O vídeo aparece aqui quando a produção terminar. Aí é só assistir e aprovar.'}</div>}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {!rev && ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(approve) }, !src)}
+                {rev && btn('✓ Entregar revisão', '#4ade80', () => { if (confirm('Entregar a revisão agora? O vídeo novo substitui o anterior na tela do cliente e sai o e-mail "Seu vídeo está pronto".')) void run(approve) }, !src)}
+              </div>
+            </>)
+          })()}
           {r.video_url && <a href={r.video_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 13 }}>Ver vídeo entregue</a>}
         </div>)}
         {ownerCan(r.status, 'cancelled') && <div style={{ marginBottom: 16 }}>{btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}</div>}

@@ -108,7 +108,7 @@ function JobRow({ j, busy, onStatus, onFinal }: { j: Job; busy: boolean; onStatu
   return (
     <div style={{ padding: '8px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ color: 'white', fontWeight: 700 }}>{JOB_TOOLS[j.tool]}{j.scene ? ` · ${j.scene}` : ''}</span>
+        <span style={{ color: 'white', fontWeight: 700 }}>{j.is_final && <span style={{ color: '#4ade80' }}>🎬 vídeo final · </span>}{JOB_TOOLS[j.tool]}{j.scene ? ` · ${j.scene}` : ''}</span>
         <span style={{ color: MUTED }}>{j.credits} cr · {fmt(j.created_at)}</span>
       </div>
       <div style={{ color: MUTED, marginTop: 2 }}>{STEP_INFO[j.step].label}{j.ref ? ` · ${j.ref}` : ''}{j.note ? ` · ${j.note}` : ''}</div>

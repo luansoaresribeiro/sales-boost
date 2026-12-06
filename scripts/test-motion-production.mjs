@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-motion-production.mjs
 // Linha de produção do vídeo (dono, 07/12): passos, pedidos ao Higgsfield, créditos e teto de refação.
-import { FINAL_TOOLS, resultUrlOk, creditsOf, isProdStep, MAX_RETRIES, nextStep, PILOT_CREDITS, PROD_STEPS, scenesOverRetry, STEP_INFO, stepAllowed, validateJob } from '../supabase/functions/_shared/motionProduction.ts'
+import { deliverySource, FINAL_TOOLS, resultUrlOk, creditsOf, isProdStep, MAX_RETRIES, nextStep, PILOT_CREDITS, PROD_STEPS, scenesOverRetry, STEP_INFO, stepAllowed, validateJob } from '../supabase/functions/_shared/motionProduction.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/motionProduction.ts', 'utf8'), readFileSync('supabase/functions/_shared/motionProduction.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
@@ -33,4 +33,8 @@ assert.ok(resultUrlOk('https://cdn.higgsfield.ai/x/final.mp4') && resultUrlOk('h
 for (const bad of ['http://cdn.higgsfield.ai/a.mp4', 'https://evil.com/a.mp4', 'https://higgsfield.ai.evil.com/a.mp4', 'https://evilhiggsfield.ai/a.mp4', 'https://user:p@cdn.higgsfield.ai/a', 'https://cdn.higgsfield.ai:8443/a', 'https://169.254.169.254/latest', 'nada', null]) assert.ok(!resultUrlOk(bad), String(bad))
 ok('recusa http, outros sites, imitação de domínio, porta e endereço interno')
 assert.ok(FINAL_TOOLS.includes('higgsedit') && !FINAL_TOOLS.includes('image') && !FINAL_TOOLS.includes('claude')); ok('só montagem/vídeo viram vídeo final')
+assert.equal(deliverySource({ video_path: 'a/1.mp4' }, []), 'file'); ok('entrega pelo arquivo no cofre')
+assert.equal(deliverySource({}, [{ tool: 'higgsedit', url: 'https://cdn.higgsfield.ai/f.mp4', is_final: true }]), 'job'); ok('entrega pelo vídeo final marcado pelo agente (copia e entrega num clique)')
+assert.equal(deliverySource({}, [{ tool: 'higgsedit', url: 'https://cdn.higgsfield.ai/f.mp4', is_final: false }]), null); assert.equal(deliverySource({}, [{ tool: 'image', url: 'https://cdn.higgsfield.ai/f.png', is_final: true }]), null); assert.equal(deliverySource({}, [{ tool: 'video', url: 'https://evil.com/f.mp4', is_final: true }]), null); ok('sem vídeo final válido não dá para entregar')
+const migFinal = readFileSync('supabase/migrations/20261208180000_job_final.sql', 'utf8'); assert.ok(migFinal.includes('where is_final')); ok('um único vídeo final por pedido (banco)')
 console.log(`\n${n} ok`)

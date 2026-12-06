@@ -110,7 +110,14 @@ canais, roteiro-base, estilos, marca, provas só confirmadas e o que falta). Exe
 pedido na **fila do agente** (`agent_status = queued`). O agente (Claude com o Higgsfield) produz cena a cena a partir dos
 motions da Biblioteca, registra cada pedido ao Higgsfield, roda o Controle de Qualidade e deixa o vídeo no cofre; a ficha
 mostra na fila · produzindo · parou (com o motivo, ex.: sem créditos) · pronto. O dono não sobe vídeo: só assiste e clica
-"Aprovar e entregar". A mensagem para o cliente continua na ficha. O disparo automático do agente é um pedido 🔴 à parte.
+"Aprovar e entregar". A mensagem para o cliente continua na ficha.
+
+**O agente (tarefa agendada aprovada pelo dono em 07/12):** de hora em hora, das 8h às 22h (Brasília), abre um agente na
+nuvem com Supabase + Higgsfield. Regras: fila vazia → encerra sem gastar; teto por vídeo = 1,5 × a estimativa do storyboard
+(+ render medido) e nunca acima da verba restante de 250; sem saldo/verba → "parou" com o motivo; texto/logo/ícones só no
+Higgsedit; máx. 2 refações por cena; registra cada pedido em `presentation_jobs`; roda o Controle de Qualidade; marca o
+vídeo montado como **vídeo final** (`is_final`) e põe o pedido em "Aprovação final". O agente nunca entrega, nunca fala com
+o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o cofre e entrega num clique.
 
 ## 7b. Tipos de vídeo e revisões (dono, 07/12 (2))
 - **30 s:** Produto ou serviço em destaque · Oferta ou lançamento · Convite (evento ou inauguração).
