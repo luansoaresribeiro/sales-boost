@@ -1,14 +1,17 @@
-// Questionário do pedido de apresentação comercial em vídeo (dono, 06/12). Grátis. Rota /comecar (só com login): conta
-// nova sem empresa cai aqui; quem já tem pedido em análise volta aqui para editar. As perguntas e a validação vêm de
-// src/lib/presentationForm.ts (cópia idêntica da regra do servidor). O rascunho fica no navegador até enviar.
+// Jornada do pedido (fase 1, dono 06/12), rota pública /comecar: sem login → cadastro curto (StartForm, sem senha);
+// com login → briefing contínuo (salva sozinho na conta) → revisar e pagar (Stripe) → painel "Minha apresentação".
+// As perguntas e a validação vêm de src/lib/presentationForm.ts; pacotes e preços de src/lib/presentationFlow.ts
+// (cópias idênticas das regras do servidor).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
-import { type Answers, type FieldDef, firstStepWithError, PRESENTATION_STEPS, validateAnswers } from '../../lib/presentationForm'
+import { ALL_FIELDS, type Answers, type FieldDef, firstStepWithError, PRESENTATION_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRESENTATION_PATH } from '../../lib/productMode'
+import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import StartForm from './StartForm'
 import logo from '../../assets/logo.png'
 
 const ORANGE = '#FF6D29'
@@ -19,8 +22,8 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const MAX_MB = 8
 
 const TX = {
-  pt: { badge: 'Pedido grátis', title: 'Vamos montar a sua apresentação', step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Enviar pedido', sending: 'Enviando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Ver meu pedido' },
-  en: { badge: 'Free request', title: "Let's build your presentation", step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Send request', sending: 'Sending…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'See my request' },
+  pt: { badge: 'Briefing', title: 'Seu vídeo está tomando forma', pct: (n: number) => `Briefing ${n}% concluído`, saved: 'Salvo automaticamente', review: 'Revisar e pagar', reviewTitle: 'Revise e confirme', reviewSub: `Pagamento único. Seu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento e você acompanha tudo pelo painel.`, payBtn: (v: string) => `Pagar ${v} →`, paying: 'Abrindo o pagamento…', editBrief: '← Voltar ao briefing', cancelled: 'O pagamento não foi concluído. Você pode tentar de novo quando quiser.', includes: 'O que está incluído', inc: ['Roteiro feito a partir do seu briefing', 'Vídeo com a sua marca, pronto para baixar', 'Uso no site, redes, WhatsApp e propostas'], step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Revisar e pagar →', sending: 'Salvando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Ver meu pedido' },
+  en: { badge: 'Briefing', title: 'Your video is taking shape', pct: (n: number) => `Briefing ${n}% complete`, saved: 'Saved automatically', review: 'Review and pay', reviewTitle: 'Review and confirm', reviewSub: `One-time payment. Your video is ready within ${DELIVERY_BUSINESS_DAYS} business days after payment and you follow everything in your dashboard.`, payBtn: (v: string) => `Pay ${v} →`, paying: 'Opening payment…', editBrief: '← Back to the briefing', cancelled: 'The payment was not completed. You can try again whenever you like.', includes: "What's included", inc: ['Script built from your briefing', 'Video with your brand, ready to download', 'Use it on your website, social media, WhatsApp and proposals'], step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Review and pay →', sending: 'Saving…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'See my request' },
 } as const
 
 const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 10, color: 'white', fontSize: 15, padding: '12px 14px', fontFamily: 'inherit' }
@@ -39,6 +42,10 @@ export default function PresentationRequestPage() {
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [uploading, setUploading] = useState('')
+  const [review, setReview] = useState(false)
+  const [pkg, setPkg] = useState<PackageKey>('60')
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const cancelledPay = new URLSearchParams(window.location.search).get('pagamento') === 'cancelado'
   const top = useRef<HTMLDivElement>(null)
   const assetPrefix = `${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`
 
@@ -47,17 +54,36 @@ export default function PresentationRequestPage() {
     if (!session) return
     let alive = true
     void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
-      .then(r => r.json()).then((d: { request?: { answers: Answers; status: string } | null }) => {
+      .then(r => r.json()).then((d: { request?: { answers: Answers; status: string; package?: string } | null }) => {
         if (!alive) return
-        if (d.request && d.request.status !== 'submitted' && d.request.status !== 'declined') { navigate(PRESENTATION_PATH, { replace: true }); return }
+        const st = d.request?.status as Stage | undefined
+        // Já pagou (ou foi entregue): o lugar é o painel.
+        if (st && isPaidStage(st)) { navigate(PRESENTATION_PATH, { replace: true }); return }
+        const open = st && !['cancelled', 'declined'].includes(st)
         let draft: Answers | null = null
         try { draft = JSON.parse(localStorage.getItem(draftKey) ?? 'null') } catch { /* sem storage */ }
-        setAnswers(d.request?.status === 'submitted' ? d.request.answers : draft ?? (company?.business_name ? { business_name: company.business_name } : {}))
+        const server = open && d.request ? d.request.answers : null
+        // O que tem mais resposta ganha (a conta, salva sozinha, ou o rascunho deste navegador).
+        const filled = (a: Answers | null) => (a ? Object.keys(a).length : -1)
+        setAnswers(filled(server) >= filled(draft) && server ? server : draft ?? (company?.business_name ? { business_name: company.business_name } : {}))
+        const p = (d.request as { package?: string } | null | undefined)?.package as PackageKey | undefined
+        if (p && PACKAGE_KEYS.includes(p)) setPkg(p)
+        if (cancelledPay || st === 'briefing_done' || st === 'submitted') setReview(true)
         setLoaded(true)
       }).catch(() => { if (alive) setLoaded(true) })
     return () => { alive = false }
   }, [session]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loaded) try { localStorage.setItem(draftKey, JSON.stringify(answers)) } catch { /* sem storage */ } }, [answers, loaded, draftKey])
+  // Salva na conta sozinho (1,5 s depois da última mudança): o cliente continua em qualquer aparelho, pelo link do e-mail.
+  useEffect(() => {
+    if (!loaded || !session || review) return
+    const t = setTimeout(() => {
+      void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', answers, package: pkg }) })
+        .then(r => { if (r.ok) setSavedAt(Date.now()) }).catch(() => null)
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [answers, loaded, session, review, pkg])
+  const pct = briefingPercent(answers, ALL_FIELDS)
 
   const s = PRESENTATION_STEPS[step]
   const set = (k: string, v: Answers[string] | undefined) => setAnswers(a => { const n = { ...a }; if (v === undefined || v === '' || (Array.isArray(v) && !v.length)) delete n[k]; else n[k] = v; return n })
@@ -102,9 +128,18 @@ export default function PresentationRequestPage() {
       setMsg(d?.code === 'locked' ? tx.locked : d?.code === 'invalid' ? tx.fix : tx.fail)
       return
     }
-    try { localStorage.removeItem(draftKey) } catch { /* sem storage */ }
     await refreshCompany()
-    navigate(PRESENTATION_PATH, { replace: true })
+    setBusy(false); setReview(true); top.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const pay = async () => {
+    if (!session) return
+    setBusy(true); setMsg('')
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout', package: pkg }) }).catch(() => null)
+    const d = await r?.json().catch(() => ({})) as { url?: string; error?: string } | undefined
+    if (!r?.ok || !d?.url) { setBusy(false); setMsg(d?.error ?? tx.fail); return }
+    try { localStorage.removeItem(draftKey) } catch { /* sem storage */ }
+    window.location.href = d.url
   }
 
   const field = (f: FieldDef) => {
@@ -149,32 +184,70 @@ export default function PresentationRequestPage() {
 
   const n = PRESENTATION_STEPS.length
   const last = step === n - 1
+  const p = PACKAGES[pkg]
+  const header = (
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', fontWeight: 800 }}><img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 8 }} />SalesBoost</Link>
+      {user && <div style={{ display: 'flex', gap: 8 }}>
+        {company && <Link to={PRESENTATION_PATH} style={{ padding: '8px 12px', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, textDecoration: 'none' }}>{tx.panel}</Link>}
+        <button onClick={async () => { await signOut(); navigate('/') }} style={{ padding: '8px 12px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, cursor: 'pointer' }}>{tx.exit}</button>
+      </div>}
+    </header>
+  )
+  // Sem login: o cadastro curto. Entrou (conta nova) → recarrega a empresa e segue para o briefing.
+  if (!user) return (
+    <div ref={top} style={{ minHeight: '100vh', background: '#0E0B0A', color: 'white' }}>
+      {header}
+      <main style={{ maxWidth: 680, margin: '0 auto', padding: '32px 16px 80px' }}><StartForm onReady={() => { void refreshCompany() }} /></main>
+    </div>
+  )
   return (
     <div ref={top} style={{ minHeight: '100vh', background: '#0E0B0A', color: 'white' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', fontWeight: 800 }}><img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 8 }} />SalesBoost</Link>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {company && <Link to={PRESENTATION_PATH} style={{ padding: '8px 12px', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, textDecoration: 'none' }}>{tx.panel}</Link>}
-          <button onClick={async () => { await signOut(); navigate('/') }} style={{ padding: '8px 12px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, cursor: 'pointer' }}>{tx.exit}</button>
-        </div>
-      </header>
+      {header}
       <main style={{ maxWidth: 680, margin: '0 auto', padding: '32px 16px 80px' }}>
-        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {tx.badge}</div>
-        <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{tx.title}</h1>
-        <div style={{ display: 'flex', gap: 5, marginBottom: 8 }} aria-hidden>
-          {PRESENTATION_STEPS.map((x, i) => <button key={x.key} type="button" onClick={() => i < step && go(i)} title={x.title[lang]} style={{ flex: 1, height: 5, borderRadius: 4, border: 'none', padding: 0, cursor: i < step ? 'pointer' : 'default', background: i <= step ? ORANGE : 'rgba(255,255,255,0.1)' }} />)}
-        </div>
-        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 26 }}>{tx.step(step + 1, n)}</div>
-        {!loaded ? <div style={{ color: MUTED }}>{tx.loading}</div> : (
+        {review ? (
           <>
-            <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 800, margin: 0 }}>{s.title[lang]}</h2>
-            <p style={{ color: MUTED, fontSize: 14, margin: '4px 0 22px' }}>{s.intro[lang]}</p>
-            {s.fields.map(field)}
-            {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
-              <button type="button" onClick={() => go(step - 1)} disabled={step === 0 || busy} style={{ padding: '13px 18px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'transparent', color: step === 0 ? 'rgba(255,255,255,0.3)' : 'white', fontSize: 15, cursor: step === 0 ? 'default' : 'pointer' }}>{tx.back}</button>
-              <button type="button" onClick={last ? submit : next} disabled={busy || !!uploading} style={{ padding: '13px 22px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 15, cursor: busy ? 'default' : 'pointer', minWidth: 150 }}>{last ? (busy ? tx.sending : tx.send) : `${tx.next} →`}</button>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {tx.pct(pct)}</div>
+            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 10px' }}>{tx.reviewTitle}</h1>
+            <p style={{ color: MUTED, fontSize: 14.5, lineHeight: 1.55, margin: '0 0 20px' }}>{tx.reviewSub}</p>
+            {cancelledPay && <div role="status" style={{ padding: 12, borderRadius: 10, border: '1px solid rgba(251,191,36,0.4)', color: '#FBBF24', fontSize: 14, marginBottom: 16 }}>{tx.cancelled}</div>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginBottom: 18 }}>
+              {PACKAGE_KEYS.map(k => { const q = PACKAGES[k]; const on = pkg === k; return (
+                <button key={k} type="button" aria-pressed={on} onClick={() => setPkg(k)} style={{ textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${on ? ORANGE : BORDER}`, background: on ? 'rgba(255,109,41,0.12)' : 'transparent', color: 'white' }}>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>{q.name[lang]}</div>
+                  <div style={{ fontFamily: D, fontSize: 24, fontWeight: 900, margin: '4px 0' }}>{brl(q.cents)}</div>
+                  <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{q.scope[lang]}</div>
+                </button>) })}
             </div>
+            <div style={{ padding: 18, borderRadius: 14, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.03)', marginBottom: 18 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>{tx.includes}</div>
+              {tx.inc.map(x => <div key={x} style={{ fontSize: 14, color: 'white', padding: '3px 0' }}>✓ {x}</div>)}
+              <div style={{ fontSize: 14, color: 'white', padding: '3px 0' }}>✓ {p.name[lang]} · {p.scope[lang]}</div>
+            </div>
+            {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
+            <button type="button" onClick={pay} disabled={busy} style={{ width: '100%', padding: '15px', borderRadius: 12, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 16, cursor: busy ? 'default' : 'pointer' }}>{busy ? tx.paying : tx.payBtn(brl(p.cents))}</button>
+            <button type="button" onClick={() => { setReview(false); setStep(0) }} disabled={busy} style={{ marginTop: 12, background: 'none', border: 'none', color: MUTED, fontSize: 14, cursor: 'pointer' }}>{tx.editBrief}</button>
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {tx.pct(pct)}{savedAt && <span style={{ color: MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}> · {tx.saved}</span>}</div>
+            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{tx.title}</h1>
+            <div style={{ display: 'flex', gap: 5, marginBottom: 8 }} aria-hidden>
+              {PRESENTATION_STEPS.map((x, i) => <button key={x.key} type="button" onClick={() => i < step && go(i)} title={x.title[lang]} style={{ flex: 1, height: 5, borderRadius: 4, border: 'none', padding: 0, cursor: i < step ? 'pointer' : 'default', background: i <= step ? ORANGE : 'rgba(255,255,255,0.1)' }} />)}
+            </div>
+            <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 26 }}>{tx.step(step + 1, n)}</div>
+            {!loaded ? <div style={{ color: MUTED }}>{tx.loading}</div> : (
+              <>
+                <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 800, margin: 0 }}>{s.title[lang]}</h2>
+                <p style={{ color: MUTED, fontSize: 14, margin: '4px 0 22px' }}>{s.intro[lang]}</p>
+                {s.fields.map(field)}
+                {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
+                  <button type="button" onClick={() => go(step - 1)} disabled={step === 0 || busy} style={{ padding: '13px 18px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'transparent', color: step === 0 ? 'rgba(255,255,255,0.3)' : 'white', fontSize: 15, cursor: step === 0 ? 'default' : 'pointer' }}>{tx.back}</button>
+                  <button type="button" onClick={last ? submit : next} disabled={busy || !!uploading} style={{ padding: '13px 22px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 15, cursor: busy ? 'default' : 'pointer', minWidth: 150 }}>{last ? (busy ? tx.sending : tx.send) : `${tx.next} →`}</button>
+                </div>
+              </>
+            )}
           </>
         )}
       </main>

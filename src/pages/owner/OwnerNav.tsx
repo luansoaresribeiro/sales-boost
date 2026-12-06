@@ -1,16 +1,18 @@
 // Menu fixo do painel do dono (dono, 02/12): as mesmas abas em todas as telas do dono, no modelo novo.
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { OWNER_LEGACY } from '../../lib/productMode'
 
 const ORANGE = '#FF6D29'
 const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 
-const TABS: [string, string][] = [
-  ['/owner', '📊 Visão geral'], ['/owner/pedidos', '🎬 Pedidos'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
+// Painel do dono no modelo da apresentação (06/12): só Visão geral, CRM e Produção. As abas antigas ficam guardadas.
+const TABS: [string, string][] = OWNER_LEGACY ? [
+  ['/owner', '📊 Visão geral'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
-]
+] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/producao', '🎬 Produção']]
 
 export default function OwnerNav() {
   const { signOut } = useAuth()

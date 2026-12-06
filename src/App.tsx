@@ -721,8 +721,8 @@ export default function App() {
   // já abre login, cadastro e painel em inglês.
   const { lang, setLang } = useLang()
   const navigate = useNavigate()
-  // Pedido da apresentação (dono, 06/12): criar a conta → questionário. O diagnóstico antigo fica guardado em /diagnostico.
-  const goDiag = () => navigate('/signup')
+  // Pedido da apresentação (fase 1, 06/12): cadastro curto sem senha → briefing → pagamento. Diagnóstico antigo guardado.
+  const goDiag = () => navigate('/comecar')
   return (
     <div style={{ background: BG }}>
       <FireCursor />

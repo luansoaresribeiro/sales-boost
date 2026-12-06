@@ -1,6 +1,7 @@
 export type Lang = 'pt' | 'en'
 
-// Site (dono, 06/12): apresentação comercial em vídeo para qualquer empresa, pedida por um questionário grátis. Hero com
+// Site (dono, 06/12; fase 1 com pagamento): apresentação comercial em vídeo para qualquer empresa — escolha o pacote
+// (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, os mesmos de src/lib/presentationFlow.ts), responda o briefing e pague no fim. Hero com
 // título curto e grande + explicação embaixo. Nunca prometer prazo nem número que não temos (regra 5). Os preços do modelo
 // anterior (pricing) ficam guardados aqui, mas a seção não aparece mais na página.
 export const t = {
@@ -9,16 +10,16 @@ export const t = {
       features: 'O que entregamos',
       how: 'Como funciona',
       pricing: 'Para quem',
-      cta: 'Pedir grátis',
+      cta: 'Pedir meu vídeo',
     },
     hero: {
       kicker: 'Sales Boost · apresentação comercial em vídeo',
       headlineLight: '',
       headline: ['Sua empresa,', 'impossível de ignorar.'],
-      lead: 'Conte o que você vende num questionário rápido. A gente transforma isso num vídeo de apresentação comercial que mostra seu valor, apresenta seus produtos e faz o cliente querer saber mais.',
-      cta: 'Pedir minha apresentação grátis',
+      lead: 'Conte o que você vende num briefing guiado. A gente transforma isso num vídeo de apresentação comercial que mostra seu valor, apresenta seus produtos e faz o cliente querer saber mais.',
+      cta: 'Pedir minha apresentação',
       sub: 'Sem câmera, sem produtora, sem reunião de briefing. Você responde, nós produzimos.',
-      meta: [['Pedido', 'Grátis'], ['Formato', 'Vídeo para usar onde quiser'], ['Você só', 'Responde o questionário']],
+      meta: [['A partir de', 'R$ 490'], ['Prazo', 'Até 5 dias úteis'], ['Você só', 'Responde o briefing']],
       sideLabels: ['Quem somos', 'O que fazemos', 'Por que nós', 'Fale com a gente'],
       bgWord: 'APRESENTE-SE',
       phoneTag: 'Ilustração',
@@ -30,9 +31,9 @@ export const t = {
       badge: 'Por que existe',
       intro: 'Toda empresa tem algo de valor. O difícil é explicar isso em poucos segundos, para quem nunca ouviu falar de você. A Sales Boost transforma o conhecimento do seu negócio numa apresentação comercial clara, bonita e pronta para gerar ações.',
       items: [
-        { value: 'R$ 0', label: 'Para pedir: o questionário e a análise são gratuitos' },
+        { value: '5', label: 'Dias úteis, no máximo, para o vídeo ficar pronto depois do pagamento' },
         { value: '1', label: 'Vídeo que resume o que você vende e por que escolher você' },
-        { value: '7', label: 'Etapas curtas no questionário, sem reunião' },
+        { value: '7', label: 'Etapas curtas no briefing, salvas sozinhas, sem reunião' },
       ],
     },
     features: {
@@ -50,8 +51,8 @@ export const t = {
       title1: 'Como',
       title2: 'funciona',
       steps: [
-        { num: '01', title: 'Responda o questionário', desc: 'Conte sobre a empresa, o que vende, para quem e qual o objetivo do vídeo. Envie logo e fotos se tiver.' },
-        { num: '02', title: 'Nós analisamos e produzimos', desc: 'Nossa equipe avalia cada pedido e transforma suas respostas em roteiro e vídeo. Você acompanha tudo no painel.' },
+        { num: '01', title: 'Escolha e conte', desc: 'Escolha o vídeo (30, 60 ou 90 s) e responda o briefing: a empresa, o que vende, para quem e o objetivo. Tudo fica salvo.' },
+        { num: '02', title: 'Pague e acompanhe', desc: 'Você revisa, paga e o prazo começa: até 5 dias úteis. Acompanhe cada etapa no seu painel.' },
         { num: '03', title: 'Use para vender', desc: 'Site, redes sociais, WhatsApp, proposta comercial ou reunião com cliente. O vídeo é seu.' },
       ],
     },
@@ -87,7 +88,7 @@ export const t = {
       line1: 'Não é só um vídeo.',
       line2: 'É o seu argumento de venda.',
       sub: 'Antes de produzir, entendemos o que você vende, para quem e por quê. O vídeo nasce do seu negócio, não de um modelo pronto.',
-      cta: 'Pedir minha apresentação grátis',
+      cta: 'Pedir minha apresentação',
     },
     icp: {
       badge: 'Para quem é',
@@ -104,14 +105,14 @@ export const t = {
       ],
       secondaryLabel: '',
       secondaryText: '',
-      cta: 'Pedir grátis',
+      cta: 'Pedir meu vídeo',
     },
     diag: {
-      badge: 'Grátis',
-      title1: 'Peça a sua',
+      badge: 'Pacotes',
+      title1: 'Escolha a sua',
       title2: 'apresentação comercial',
-      sub: 'Crie sua conta, responda o questionário e acompanhe o pedido no painel. Analisamos cada pedido e avisamos por lá quando o vídeo estiver pronto.',
-      items: ['Questionário grátis', 'Análise da nossa equipe', 'Vídeo para usar onde quiser'],
+      sub: 'Você só paga no fim, depois de revisar o briefing. O vídeo fica pronto em até 5 dias úteis e você acompanha tudo pelo painel.',
+      items: ['30 s · R$ 490', '60 s · R$ 550', '90 s · R$ 590'],
       cta: 'Começar meu pedido',
     },
     footer: {
@@ -124,16 +125,16 @@ export const t = {
       features: 'What you get',
       how: 'How it works',
       pricing: "Who it's for",
-      cta: 'Request free',
+      cta: 'Request my video',
     },
     hero: {
       kicker: 'Sales Boost · business presentation video',
       headlineLight: '',
       headline: ['Your business,', 'impossible to ignore.'],
-      lead: 'Tell us what you sell in a quick questionnaire. We turn it into a business presentation video that shows your value, presents your products and makes customers want to know more.',
-      cta: 'Request my free presentation',
+      lead: 'Tell us what you sell in a guided briefing. We turn it into a business presentation video that shows your value, presents your products and makes customers want to know more.',
+      cta: 'Request my presentation',
       sub: 'No camera, no production company, no briefing meeting. You answer, we produce.',
-      meta: [['Request', 'Free'], ['Format', 'Video to use anywhere'], ['You just', 'Answer the questionnaire']],
+      meta: [['From', 'R$ 490'], ['Turnaround', 'Up to 5 business days'], ['You just', 'Answer the briefing']],
       sideLabels: ['Who we are', 'What we do', 'Why us', 'Get in touch'],
       bgWord: 'STAND OUT',
       phoneTag: 'Illustration',
@@ -145,9 +146,9 @@ export const t = {
       badge: 'Why it exists',
       intro: 'Every business has something valuable. The hard part is explaining it in a few seconds to someone who has never heard of you. Sales Boost turns what you know about your business into a clear, beautiful presentation, ready to drive actions.',
       items: [
-        { value: '$0', label: 'To request: the questionnaire and the review are free' },
+        { value: '5', label: 'Business days, at most, for the video to be ready after payment' },
         { value: '1', label: 'Video that sums up what you sell and why choose you' },
-        { value: '7', label: 'Short questionnaire steps, no meeting' },
+        { value: '7', label: 'Short briefing steps, saved automatically, no meeting' },
       ],
     },
     features: {
@@ -165,8 +166,8 @@ export const t = {
       title1: 'How it',
       title2: 'works',
       steps: [
-        { num: '01', title: 'Answer the questionnaire', desc: 'Tell us about the business, what you sell, to whom and the goal of the video. Send your logo and photos if you have them.' },
-        { num: '02', title: 'We review and produce', desc: 'Our team reviews every request and turns your answers into a script and a video. You follow it all in your dashboard.' },
+        { num: '01', title: 'Choose and tell us', desc: 'Choose the video (30, 60 or 90 s) and answer the briefing: the business, what you sell, to whom and the goal. Everything is saved.' },
+        { num: '02', title: 'Pay and follow along', desc: 'You review, pay and the clock starts: up to 5 business days. Follow every step in your dashboard.' },
         { num: '03', title: 'Use it to sell', desc: 'Website, social media, WhatsApp, proposals or client meetings. The video is yours.' },
       ],
     },
@@ -202,7 +203,7 @@ export const t = {
       line1: 'Not just a video.',
       line2: 'Your sales pitch.',
       sub: 'Before producing, we understand what you sell, to whom and why. The video comes from your business, not from a template.',
-      cta: 'Request my free presentation',
+      cta: 'Request my presentation',
     },
     icp: {
       badge: "Who it's for",
@@ -219,14 +220,14 @@ export const t = {
       ],
       secondaryLabel: '',
       secondaryText: '',
-      cta: 'Request free',
+      cta: 'Request my video',
     },
     diag: {
-      badge: 'Free',
-      title1: 'Request your',
+      badge: 'Packages',
+      title1: 'Choose your',
       title2: 'business presentation',
-      sub: 'Create your account, answer the questionnaire and follow your request in the dashboard. We review every request and let you know there when the video is ready.',
-      items: ['Free questionnaire', 'Reviewed by our team', 'Video to use anywhere'],
+      sub: 'You only pay at the end, after reviewing the briefing. The video is ready within 5 business days and you follow everything in your dashboard.',
+      items: ['30 s · R$ 490', '60 s · R$ 550', '90 s · R$ 590'],
       cta: 'Start my request',
     },
     footer: {
