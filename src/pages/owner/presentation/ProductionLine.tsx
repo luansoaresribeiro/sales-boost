@@ -3,7 +3,8 @@
 // créditos, resultado e refações. Fica na ficha do cliente. O cliente só vê o passo (os robozinhos seguem o passo real).
 import { useState } from 'react'
 import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobInput, type JobStatus, type JobTool, MAX_RETRIES, nextStep, PROD_STEPS, type ProdStep, scenesOverRetry, STEP_INFO, stepAllowed } from '../../../lib/motionProduction'
-import { revisionState } from '../../../lib/presentationFlow'
+import { PACKAGES, revisionState } from '../../../lib/presentationFlow'
+import { beatPlan, videoType } from '../../../lib/videoTypes'
 import type { Job, PresentationData, Req } from './data'
 
 const ORANGE = '#FF6D29'
@@ -39,6 +40,17 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
         <span style={{ fontSize: 13, fontWeight: 800, color: 'white' }}>🎬 Linha de produção</span>
         <span style={{ fontSize: 12, color: MUTED }}>{creditsOf(jobs)} créditos · {jobs.length} {jobs.length === 1 ? 'pedido' : 'pedidos'}</span>
       </div>
+
+      {/* Tipo de vídeo + roteiro-base (07/12 (2)): o ponto de partida do Diretor Criativo, cena a cena, com os segundos. */}
+      {(() => { const t = videoType(r.answers.video_type); if (!t) return <div style={{ fontSize: 12.5, color: '#FBBF24', marginBottom: 10 }}>Tipo de vídeo ainda não escolhido no briefing.</div>
+        const secs = r.package ? PACKAGES[r.package].seconds : Number(r.answers.duration) || 60
+        return (
+          <details style={{ marginBottom: 10 }}>
+            <summary style={{ fontSize: 12.5, color: 'white', cursor: 'pointer' }}><b>{t.name.pt}</b> · {secs} s · roteiro-base · estilos sugeridos: {t.styles.join(', ')}</summary>
+            <ol style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 12.5, color: MUTED }}>
+              {beatPlan(t.key, secs).map(x => <li key={x.from} style={{ marginBottom: 3 }}><span style={{ color: 'white', fontWeight: 700 }}>{x.from}–{x.to} s · {x.title.pt}</span> — {x.what.pt}</li>)}
+            </ol>
+          </details>) })()}
 
       {/* Passos: no computador em linha, no celular em lista (o CSS do painel quebra a linha). */}
       <ol className="ow-steps" style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>

@@ -966,4 +966,9 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   colunas `revision_*` e `pending_video_*` (o pedido continua `delivered`). Cliente `revise {text}` (uma vez; e-mail ao dono).
   Durante a revisão, `upload_url`/`attach`/`use_job` gravam em `pending_*` (o cliente segue vendo o vídeo anterior); dono
   `revision_done` troca pendente → vídeo e manda o e-mail "pronto". Telas: `RevisionBox.tsx` (cliente) e a ficha do dono.
+- **Tipos de vídeo (07/12 (2)):** `_shared/videoTypes.ts` (cópia idêntica em `src/lib/`): 6 tipos (30 s: produto,
+  oferta, convite; 60/90 s: empresa, comercial, pitch), cada um com descrição, estilos sugeridos e cenas (`beatPlan` dá os
+  segundos). Guardado em `answers.video_type` (sem coluna nova); perguntas próprias com `onlyFor` em `presentationForm.ts`
+  (`activeFields`; `briefingPercent` ignora as de outro tipo). `start` aceita `video_type` opcional; `checkout` recusa tipo
+  que não combina com o pacote; o briefing iguala `answers.duration` ao pacote.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

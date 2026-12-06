@@ -4,6 +4,8 @@
 // A cópia da tela (src/lib/presentationFlow.ts) tem de ser IDÊNTICA — scripts/test-presentation-flow.mjs confere.
 // PURO (sem Deno/rede).
 
+import { typeFits } from './videoTypes.ts'
+
 export type FLang = 'pt' | 'en'
 
 // ── Pacotes (dono, 06/12: 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590) ───────────────────────────────────────────────
@@ -74,7 +76,7 @@ export function deadlineState(due: Date | null, now: Date, stage: Stage): 'none'
 }
 
 // ── Cadastro inicial ──────────────────────────────────────────────────────────────────────────────────────────
-export interface StartForm { name: string; email: string; whatsapp: string; company: string; package: PackageKey }
+export interface StartForm { name: string; email: string; whatsapp: string; company: string; package: PackageKey; video_type?: string }
 export function validateStart(raw: unknown): { data: StartForm | null; errors: Record<string, string> } {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '')
@@ -88,9 +90,12 @@ export function validateStart(raw: unknown): { data: StartForm | null; errors: R
   if (company.length < 2) errors.company = 'obrigatório'
   const pkg = String(r.package ?? '') as PackageKey
   if (!PACKAGE_KEYS.includes(pkg)) errors.package = 'escolha um pacote'
+  // Tipo de vídeo (07/12 (2)): opcional no cadastro; se vier, tem de combinar com a duração do pacote.
+  const vt = typeof r.video_type === 'string' && r.video_type ? r.video_type : ''
+  if (vt && PACKAGE_KEYS.includes(pkg) && !typeFits(vt, pkg)) errors.video_type = 'tipo não combina com o pacote'
   if (typeof r.website_hp === 'string' && r.website_hp.trim()) errors._bot = 'bot' // campo invisível: robô preenche
   // Com "+" na frente = número com código do país (fica assim); sem "+" = número do Brasil.
-  return Object.keys(errors).length ? { data: null, errors } : { data: { name, email, whatsapp: rawW.startsWith('+') ? `+${digits}` : digits, company, package: pkg }, errors }
+  return Object.keys(errors).length ? { data: null, errors } : { data: { name, email, whatsapp: rawW.startsWith('+') ? `+${digits}` : digits, company, package: pkg, ...(vt ? { video_type: vt } : {}) }, errors }
 }
 
 /** Link do WhatsApp com a mensagem pronta (o dono só aperta enviar). Número do Brasil sem DDI ganha 55; com "+" fica como está. */
@@ -117,8 +122,9 @@ export function emailFor(kind: EmailKind, lang: FLang, v: { name: string; link: 
 }
 
 /** Quanto do briefing está preenchido (obrigatórios contam o dobro). Para a barra "Briefing 65% concluído" e o CRM. */
-export function briefingPercent(answers: Record<string, unknown>, fields: { key: string; required?: boolean; type: string }[]): number {
-  const fs = fields.filter(f => f.type !== 'confirm')
+export function briefingPercent(answers: Record<string, unknown>, fields: { key: string; required?: boolean; type: string; onlyFor?: string[] }[]): number {
+  // Perguntas de outro tipo de vídeo não contam (07/12 (2)).
+  const fs = fields.filter(f => f.type !== 'confirm' && (!f.onlyFor || f.onlyFor.includes(String(answers.video_type ?? ''))))
   const total = fs.reduce((a, f) => a + (f.required ? 2 : 1), 0)
   const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && String(v).trim() !== '')
   const got = fs.reduce((a, f) => a + (filled(answers[f.key]) ? (f.required ? 2 : 1) : 0), 0)

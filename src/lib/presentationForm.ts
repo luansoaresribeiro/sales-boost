@@ -1,12 +1,14 @@
 // Pedido de apresentação comercial em vídeo (dono, 06/12): o questionário grátis, as regras de validação e os estados do
 // pedido. UM lugar só para as perguntas: o servidor (presentation-request) e a tela usam este arquivo. A cópia da tela
 // (src/lib/presentationForm.ts) tem de ser IDÊNTICA — scripts/test-presentation-request.mjs confere.
+// Tipos de vídeo (07/12 (2)): `video_type` no passo do objetivo; perguntas com `onlyFor` só valem para aquele tipo.
 // PURO (sem Deno/rede).
+import { typeFits, VIDEO_TYPES } from './videoTypes.ts'
 
 export type PLang = 'pt' | 'en'
 type L = Record<PLang, string>
 export type FieldType = 'text' | 'textarea' | 'url' | 'select' | 'multi' | 'list' | 'image' | 'images' | 'confirm'
-export interface FieldDef { key: string; type: FieldType; label: L; hint?: L; required?: boolean; max?: number; items?: number; options?: { value: string; label: L }[] }
+export interface FieldDef { key: string; type: FieldType; label: L; hint?: L; required?: boolean; max?: number; items?: number; options?: { value: string; label: L }[]; onlyFor?: string[] }
 export interface StepDef { key: string; title: L; intro: L; fields: FieldDef[] }
 
 const o = (value: string, pt: string, en: string) => ({ value, label: { pt, en } })
@@ -49,6 +51,15 @@ export const PRESENTATION_STEPS: StepDef[] = [
   {
     key: 'objetivo', title: { pt: 'Objetivo do vídeo', en: 'Video goal' }, intro: { pt: 'Para que e onde você vai usar.', en: 'What it is for and where you will use it.' },
     fields: [
+      { key: 'video_type', type: 'select', required: true, label: { pt: 'Tipo de vídeo', en: 'Video type' }, hint: { pt: 'Para que serve o vídeo. As opções mudam com a duração do pacote.', en: 'What the video is for. Options depend on the package length.' }, options: VIDEO_TYPES.map(t => ({ value: t.key, label: t.name })) },
+      { key: 'hero_item', type: 'textarea', required: true, max: 300, onlyFor: ['produto'], label: { pt: 'Qual produto ou serviço é o destaque?', en: 'Which product or service is the star?' }, hint: { pt: 'Nome e o que ele faz de melhor.', en: 'Name and what it does best.' } },
+      { key: 'offer_details', type: 'textarea', required: true, max: 300, onlyFor: ['oferta'], label: { pt: 'Qual é a oferta ou o lançamento?', en: 'What is the offer or launch?' }, hint: { pt: 'Condição e preço só se forem reais.', en: 'Terms and price only if real.' } },
+      { key: 'offer_deadline', type: 'text', max: 80, onlyFor: ['oferta'], label: { pt: 'Até quando vale? (opcional)', en: 'Valid until? (optional)' } },
+      { key: 'event_info', type: 'textarea', required: true, max: 300, onlyFor: ['convite'], label: { pt: 'O evento: o que é, data, hora e local', en: 'The event: what, date, time and place' } },
+      { key: 'company_story', type: 'textarea', max: 400, onlyFor: ['empresa'], label: { pt: 'A história da empresa em 2 ou 3 frases (opcional)', en: 'Your story in 2 or 3 sentences (optional)' } },
+      { key: 'sales_context', type: 'textarea', max: 300, onlyFor: ['comercial'], label: { pt: 'Para quem você vai mandar o vídeo e o que quer que ele faça? (opcional)', en: 'Who will you send it to and what should they do? (optional)' } },
+      { key: 'pitch_offer', type: 'textarea', required: true, max: 400, onlyFor: ['pitch'], label: { pt: 'O que o patrocinador ou parceiro ganha?', en: 'What does the sponsor or partner get?' } },
+      { key: 'pitch_reach', type: 'textarea', max: 300, onlyFor: ['pitch'], label: { pt: 'Quem vocês alcançam? (opcional)', en: 'Who do you reach? (optional)' }, hint: { pt: 'Público e números só se forem reais.', en: 'Audience and numbers only if real.' } },
       { key: 'goal', type: 'select', required: true, label: { pt: 'Objetivo principal', en: 'Main goal' }, options: [o('vender', 'Vender mais', 'Sell more'), o('apresentar', 'Apresentar a empresa', 'Introduce the business'), o('proposta', 'Acompanhar propostas comerciais', 'Support sales proposals'), o('parcerias', 'Atrair parceiros', 'Attract partners'), o('recrutar', 'Atrair talentos', 'Attract talent'), o('investidores', 'Falar com investidores', 'Pitch to investors')] },
       { key: 'channels', type: 'multi', label: { pt: 'Onde vai usar', en: 'Where you will use it' }, options: [o('site', 'Site', 'Website'), o('instagram', 'Instagram', 'Instagram'), o('whatsapp', 'WhatsApp', 'WhatsApp'), o('linkedin', 'LinkedIn', 'LinkedIn'), o('proposta', 'Propostas', 'Proposals'), o('reuniao', 'Reuniões', 'Meetings')] },
       { key: 'tone', type: 'select', required: true, label: { pt: 'Tom', en: 'Tone' }, options: [o('profissional', 'Profissional', 'Professional'), o('proximo', 'Próximo', 'Friendly'), o('inspirador', 'Inspirador', 'Inspiring'), o('divertido', 'Descontraído', 'Playful')] },
@@ -89,6 +100,7 @@ export function validateAnswers(raw: unknown, assetPrefix: string): { answers: A
   const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   const asset = (u: unknown) => typeof u === 'string' && isHttps(u) && u.startsWith(assetPrefix)
   for (const f of ALL_FIELDS) {
+    if (f.onlyFor && !f.onlyFor.includes(String(answers.video_type ?? ''))) continue // pergunta de outro tipo de vídeo
     const v = src[f.key]
     const max = f.max ?? 200
     if (f.type === 'text' || f.type === 'textarea') { const t = txt(v, max); if (t) answers[f.key] = t }
@@ -101,9 +113,13 @@ export function validateAnswers(raw: unknown, assetPrefix: string): { answers: A
     else if (f.type === 'confirm') { if (v === true) answers[f.key] = true }
     if (f.required && answers[f.key] === undefined && !errors[f.key]) errors[f.key] = 'obrigatório'
   }
+  if (answers.video_type && answers.duration && !typeFits(answers.video_type, answers.duration)) errors.video_type = 'esse tipo não combina com a duração escolhida'
   if (answers.proof && answers.proof_confirmed !== true) errors.proof_confirmed = 'confirme que os números são reais'
   return { answers, errors }
 }
+
+/** Perguntas que valem para estas respostas (as de outro tipo de vídeo ficam de fora). */
+export const activeFields = (answers: Answers, fields: FieldDef[] = ALL_FIELDS) => fields.filter(f => !f.onlyFor || f.onlyFor.includes(String(answers.video_type ?? '')))
 
 /** Primeira etapa com erro (a tela volta para ela). -1 = tudo certo. */
 export function firstStepWithError(errors: Record<string, string>): number {
