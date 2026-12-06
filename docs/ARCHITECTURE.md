@@ -961,4 +961,9 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   **"Usar como vídeo final" (07/12 (2)):** dono `use_job {id, job_id, meta?}` — o servidor baixa o `url` do pedido ao
   Higgsfield (só `RESULT_HOSTS` de `motionProduction.ts`, https, até 3 redirecionamentos conferidos um a um, até 50 MB) e
   grava no cofre; o pedido ao Higgsfield vira "aprovado". No piloto o agente registra o pedido com o link do resultado.
+- **Revisões (07/12 (2)):** regras em `presentationFlow.ts` (`REVISIONS_INCLUDED=1`, `REVISION_BUSINESS_DAYS=2`,
+  `revisionState`, `canRequestRevision`, `validateRevision`, `REVISION_RULE`). Banco (migration `20261208140000_revisoes.sql`):
+  colunas `revision_*` e `pending_video_*` (o pedido continua `delivered`). Cliente `revise {text}` (uma vez; e-mail ao dono).
+  Durante a revisão, `upload_url`/`attach`/`use_job` gravam em `pending_*` (o cliente segue vendo o vídeo anterior); dono
+  `revision_done` troca pendente → vídeo e manda o e-mail "pronto". Telas: `RevisionBox.tsx` (cliente) e a ficha do dono.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.

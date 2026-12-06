@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-presentation-flow.mjs
 // Jornada da apresentação — fase 1 (dono, 06/12): pacotes e preços, etapas, prazo de 5 dias úteis, cadastro curto, WhatsApp e e-mails.
-import { deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
+import { canRequestRevision, REVISION_BUSINESS_DAYS, REVISION_RULE, REVISIONS_INCLUDED, revisionState, validateRevision, deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
 import { ALL_FIELDS } from '../supabase/functions/_shared/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
@@ -74,5 +74,13 @@ assert.ok(deliveryPathOk(deliveryPath(rid, 1765000000000, 'mp4'), rid)); ok('cam
 assert.ok(!deliveryPathOk(deliveryPath('3f1c2a9e-0000-4222-8333-444455556666', 1765000000000, 'mp4'), rid)); assert.ok(!deliveryPathOk(`${rid}/../x.mp4`, rid)); assert.ok(!deliveryPathOk(`${rid}/1765000000000.exe`, rid)); ok('caminho de outro pedido ou estranho é recusado')
 assert.equal(deliveryFileName('Clínica Sorriso & Cia', '60', 'mp4'), 'Clinica-Sorriso-Cia-SalesBoost-60s.mp4'); assert.equal(deliveryFileName('', null, 'mov'), 'Video-SalesBoost.mov'); ok('nome do arquivo baixado: limpo, com empresa e duração')
 assert.equal(deliveryInfo(50_595_000, { width: 1080, height: 1920, duration: 58.4 }), '48,3 MB · 1080×1920 · 0:58'); assert.equal(deliveryInfo(null, null), ''); ok('tamanho, resolução e duração para a tela')
+
+// Revisões (dono, 07/12 (2))
+assert.equal(REVISIONS_INCLUDED, 1); assert.equal(REVISION_BUSINESS_DAYS, 2); ok('1 rodada incluída, em até 2 dias úteis')
+assert.ok(REVISION_RULE.pt.includes('roteiro') && REVISION_RULE.en.includes('storyboard')); ok('regra diz que mudar o roteiro é pedido novo (PT e EN)')
+assert.ok(canRequestRevision({ status: 'delivered' })); assert.ok(!canRequestRevision({ status: 'in_production' })); ok('só pede revisão depois da entrega')
+assert.ok(!canRequestRevision({ status: 'delivered', revision_requested_at: '2026-12-08' })); ok('a rodada incluída só pode ser pedida uma vez')
+assert.equal(revisionState({ status: 'delivered' }), 'none'); assert.equal(revisionState({ status: 'delivered', revision_requested_at: 'x' }), 'open'); assert.equal(revisionState({ status: 'delivered', revision_requested_at: 'x', revision_delivered_at: 'y' }), 'done'); ok('estados da revisão: nenhuma → aberta → entregue')
+assert.ok(validateRevision('curto').error); assert.equal(validateRevision('Trocar o telefone no final').text, 'Trocar o telefone no final'); assert.equal(validateRevision('x'.repeat(3000)).text.length, 1500); ok('pedido de ajuste: mínimo 10 letras, corta em 1500')
 
 console.log(`\n${n} ok`)

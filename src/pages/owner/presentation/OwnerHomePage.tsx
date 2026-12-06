@@ -2,7 +2,7 @@
 // conversão entre etapas, a receita do mês (pagamentos reais) e os prazos que pedem atenção. Dados do CRM.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { brl, deadlineState, isPaidStage, viewStage } from '../../../lib/presentationFlow'
+import { brl, deadlineState, isPaidStage, revisionState, viewStage } from '../../../lib/presentationFlow'
 import { STEP_INFO } from '../../../lib/motionProduction'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
@@ -29,7 +29,7 @@ export default function OwnerHomePage() {
     .sort((a, b) => new Date(a.r.due_at!).getTime() - new Date(b.r.due_at!).getTime())
   const stuck = rs.filter(r => viewStage(r.status) === 'briefing_done' && Date.now() - new Date(r.updated_at).getTime() > 86400_000)
   const byId = new Map(rs.map(r => [r.id, r]))
-  const waiting = rs.filter(r => r.status === 'in_production' && r.production_step && STEP_INFO[r.production_step].owner)
+  const waiting = rs.filter(r => (r.status === 'in_production' && r.production_step && STEP_INFO[r.production_step].owner) || revisionState(r) === 'open')
 
   const stat = (label: string, value: string | number, sub?: string, color = 'white') => (
     <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '18px 20px' }}>
@@ -55,10 +55,10 @@ export default function OwnerHomePage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 14 }}>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: 'white', marginBottom: 10 }}>🎬 Esperando a sua aprovação</div>
-              {waiting.length === 0 ? <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>Nenhum storyboard ou vídeo final esperando você.</div> : <div style={{ marginBottom: 16 }}>{waiting.map(r => (
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'white', marginBottom: 10 }}>🎬 Esperando você</div>
+              {waiting.length === 0 ? <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>Nenhum storyboard, vídeo final ou revisão esperando você.</div> : <div style={{ marginBottom: 16 }}>{waiting.map(r => (
                 <button key={r.id} onClick={() => setOpen(r)} style={{ ...rowBtn, fontSize: 13 }}>
-                  <span>{nameOf(r)}</span><span style={{ color: ORANGE, fontWeight: 800 }}>{STEP_INFO[r.production_step!].label} →</span>
+                  <span>{nameOf(r)}</span><span style={{ color: revisionState(r) === 'open' ? '#FBBF24' : ORANGE, fontWeight: 800 }}>{revisionState(r) === 'open' ? '✏️ Revisão pedida' : STEP_INFO[r.production_step!].label} →</span>
                 </button>))}</div>}
               <div style={{ fontSize: 13, fontWeight: 800, color: 'white', marginBottom: 10 }}>⏱ Prazos que pedem atenção</div>
               {alerts.length === 0 ? <div style={{ fontSize: 13, color: MUTED }}>Nenhum prazo perto de vencer.</div> : alerts.map(({ r, d }) => (

@@ -12,6 +12,7 @@
 //   · get                         → {company, request}
 //   · save {answers, package?}    → salva o rascunho (respostas limpas, sem exigir obrigatórios). Só até pagar.
 //   · submit {answers}            → briefing completo (valida tudo) → 'briefing_done'.
+//   · revise {text}               → pede a 1 rodada de revisão incluída (vídeo entregue; prazo de 2 dias úteis)
 //   · checkout {package}          → sessão de pagamento do Stripe (preço do pacote, definido aqui); devolve {url}.
 //  Dono (user_roles.role = owner)
 //   · list                        → {requests, events} para o CRM e a Produção
@@ -25,13 +26,14 @@
 //   · attach {id, path, meta?}    → liga o arquivo enviado ao pedido (o servidor confere o arquivo no cofre)
 //   · use_job {id, job_id, meta?} → "Usar como vídeo final": o servidor copia o resultado do Higgsfield (link do pedido)
 //                                   para o cofre, sem o dono baixar e enviar. Só hosts do Higgsfield (RESULT_HOSTS).
+//   · revision_done {id, video_url?, note?} → entrega a revisão: o arquivo pendente vira o vídeo (ou o link); e-mail ao cliente
 //   · stage → delivered aceita o arquivo anexado OU um link https (plano B).
 //  Arquivo no cofre: `get` (cliente) e `list` (dono) devolvem video_play_url e video_file_url (download com o nome
 //  bonito) — links temporários de 1 hora; o arquivo baixado é o mesmo enviado, byte por byte.
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
@@ -46,8 +48,14 @@ const err = (code: string, error: string, status: number, extra: Record<string, 
 type Row = Record<string, unknown> & { id?: string; video_path?: string | null; package?: string | null; answers?: Record<string, unknown>; companies?: { business_name?: string | null } | null }
 /** Arquivo no cofre → links temporários (1 hora): um para tocar, outro para baixar com o nome bonito. Sem arquivo: igual. */
 // deno-lint-ignore no-explicit-any
-async function withVideo(admin: any, row: Row | null): Promise<Row | null> {
-  if (!row?.video_path) return row
+async function withVideo(admin: any, row: Row | null, owner = false): Promise<Row | null> {
+  if (!row) return row
+  if (!owner) { const { pending_video_path: _p, pending_video_bytes: _b, pending_video_meta: _m, ...rest } = row; row = rest as Row }
+  else if (row.pending_video_path) {
+    const { data } = await admin.storage.from('entregas').createSignedUrl(String(row.pending_video_path), 3600)
+    row = { ...row, pending_play_url: data?.signedUrl ?? null }
+  }
+  if (!row.video_path) return row
   const ext = String(row.video_path).endsWith('.mov') ? 'mov' : 'mp4'
   const pkg = (['30', '60', '90'].includes(String(row.package)) ? row.package : null) as PackageKey | null
   const name = deliveryFileName(String(row.answers?.business_name ?? row.companies?.business_name ?? 'Video'), pkg, ext)
@@ -55,7 +63,7 @@ async function withVideo(admin: any, row: Row | null): Promise<Row | null> {
   const [play, file] = await Promise.all([b.createSignedUrl(row.video_path, 3600), b.createSignedUrl(row.video_path, 3600, { download: name })])
   return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
 }
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, created_at, updated_at'
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -127,7 +135,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job', 'revision_done'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -136,7 +144,7 @@ Deno.serve(async (req) => {
         const ids = (requests ?? []).map((r: { id: string }) => r.id)
         const { data: events } = ids.length ? await admin.from('presentation_events').select('id, request_id, kind, detail, created_at').in('request_id', ids).order('created_at', { ascending: false }).limit(2000) : { data: [] }
         const { data: jobs } = ids.length ? await admin.from('presentation_jobs').select('id, request_id, step, tool, scene, ref, credits, status, url, note, created_at, updated_at').in('request_id', ids).order('created_at', { ascending: false }).limit(3000) : { data: [] }
-        const signed = await Promise.all((requests ?? []).map(r => withVideo(admin, r as unknown as Row)))
+        const signed = await Promise.all((requests ?? []).map(r => withVideo(admin, r as unknown as Row, true)))
         return json({ ok: true, requests: signed, events: events ?? [], jobs: jobs ?? [] })
       }
       if (action === 'job_update') {
@@ -160,15 +168,33 @@ Deno.serve(async (req) => {
       if (action === 'upload_url') {
         const bad = deliveryFileProblem(body.mime, body.bytes)
         if (bad) return err('invalid', bad, 400)
-        if (!['paid', 'approved', 'in_production'].includes(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção recebe o arquivo final.', 409)
+        if (!stepAllowed(cur.status) && revisionState(cur) !== 'open') return err('bad_stage', 'Só pedido pago, em produção ou com revisão aberta recebe o arquivo.', 409)
         const path = deliveryPath(cur.id, Date.now(), DELIVERY_MIMES[String(body.mime)])
         const { data: up, error } = await admin.storage.from('entregas').createSignedUploadUrl(path)
         if (error || !up) throw error ?? new Error('upload_url')
         return json({ ok: true, path, token: up.token })
       }
+      if (action === 'revision_done') {
+        if (revisionState(cur) !== 'open') return err('bad_stage', 'Não há revisão aberta neste pedido.', 409)
+        const link = deliveryUrlOk(body.video_url) ? body.video_url : null
+        if (!cur.pending_video_path && !link) return err('bad_request', 'Envie o vídeo revisado (arquivo ou link) antes de entregar.', 400)
+        const now = new Date().toISOString()
+        const patch: Record<string, unknown> = cur.pending_video_path
+          ? { video_path: cur.pending_video_path, video_bytes: cur.pending_video_bytes, video_meta: cur.pending_video_meta, pending_video_path: null, pending_video_bytes: null, pending_video_meta: null }
+          : { video_url: link, video_path: null, video_bytes: null, video_meta: null }
+        Object.assign(patch, { revision_delivered_at: now, updated_at: now })
+        if (typeof body.note === 'string') patch.owner_note = body.note.trim().slice(0, 600) || null
+        const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).is('revision_delivered_at', null).select(COLS).maybeSingle()
+        if (error) throw error
+        if (!row) return err('bad_stage', 'O pedido mudou enquanto isso. Atualize.', 409)
+        await logEvent(admin, row.id, row.company_id, 'system', { revision_delivered: true, by: user.email })
+        const { data: co } = await admin.from('companies').select('language').eq('id', row.company_id).maybeSingle()
+        await journeyEmail(admin, row, 'delivered', co?.language === 'en' ? 'en' : 'pt', { link: `${siteUrl()}/dashboard/apresentacao` })
+        return json({ ok: true, request: await withVideo(admin, row, true) })
+      }
       if (action === 'use_job') {
         if (!isUuid(body.job_id)) return err('bad_request', 'Pedido ao Higgsfield inválido.', 400)
-        if (!stepAllowed(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção recebe o vídeo final.', 409)
+        if (!stepAllowed(cur.status) && revisionState(cur) !== 'open') return err('bad_stage', 'Só pedido pago, em produção ou com revisão aberta recebe o vídeo.', 409)
         const { data: job } = await admin.from('presentation_jobs').select('id, request_id, tool, url').eq('id', body.job_id).eq('request_id', cur.id).maybeSingle()
         if (!job) return err('not_found', 'Pedido ao Higgsfield não encontrado.', 404)
         if (!FINAL_TOOLS.includes(job.tool as JobTool)) return err('bad_request', 'Esse pedido não é um vídeo.', 400)
@@ -197,11 +223,11 @@ Deno.serve(async (req) => {
         const num = (v: unknown, max: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 100) / 100 : undefined }
         const meta = { width: num(m.width, 10000), height: num(m.height, 10000), duration: num(m.duration, 3600) }
         const now = new Date().toISOString()
-        const { data: row, error } = await admin.from('presentation_requests').update({ video_path: path, video_bytes: buf.byteLength, video_meta: meta, updated_at: now }).eq('id', cur.id).select(COLS).maybeSingle()
+        const { data: row, error } = await admin.from('presentation_requests').update(cur.status === 'delivered' ? { pending_video_path: path, pending_video_bytes: buf.byteLength, pending_video_meta: meta, updated_at: now } : { video_path: path, video_bytes: buf.byteLength, video_meta: meta, updated_at: now }).eq('id', cur.id).select(COLS).maybeSingle()
         if (error) throw error
         await admin.from('presentation_jobs').update({ status: 'ok', updated_at: now }).eq('id', job.id)
         await logEvent(admin, cur.id, cur.company_id, 'system', { file_attached: path, bytes: buf.byteLength, from_job: job.id, by: user.email })
-        return json({ ok: true, request: row ? await withVideo(admin, row) : null })
+        return json({ ok: true, request: row ? await withVideo(admin, row, true) : null })
       }
       if (action === 'attach') {
         if (!deliveryPathOk(body.path, cur.id)) return err('bad_request', 'Arquivo inválido.', 400)
@@ -212,10 +238,10 @@ Deno.serve(async (req) => {
         const m = (body.meta && typeof body.meta === 'object' ? body.meta : {}) as Record<string, unknown>
         const num = (v: unknown, max: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 100) / 100 : undefined }
         const meta = { width: num(m.width, 10000), height: num(m.height, 10000), duration: num(m.duration, 3600) }
-        const { data: row, error } = await admin.from('presentation_requests').update({ video_path: body.path, video_bytes: obj.metadata?.size ?? null, video_meta: meta, updated_at: new Date().toISOString() }).eq('id', cur.id).select(COLS).maybeSingle()
+        const { data: row, error } = await admin.from('presentation_requests').update(cur.status === 'delivered' ? { pending_video_path: body.path, pending_video_bytes: obj.metadata?.size ?? null, pending_video_meta: meta, updated_at: new Date().toISOString() } : { video_path: body.path, video_bytes: obj.metadata?.size ?? null, video_meta: meta, updated_at: new Date().toISOString() }).eq('id', cur.id).select(COLS).maybeSingle()
         if (error) throw error
         await logEvent(admin, cur.id, cur.company_id, 'system', { file_attached: body.path, bytes: obj.metadata?.size ?? null, by: user.email })
-        return json({ ok: true, request: row ? await withVideo(admin, row) : null })
+        return json({ ok: true, request: row ? await withVideo(admin, row, true) : null })
       }
       if (action === 'job') {
         const { data: j, errors } = validateJob(body.job)
@@ -267,6 +293,21 @@ Deno.serve(async (req) => {
     const { data: company } = await admin.from('companies').select('id, business_name, language').eq('user_id', user.id).maybeSingle()
     const latest = async (companyId: string) => (await admin.from('presentation_requests').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(1).maybeSingle()).data
     if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name } : null, request: company ? await withVideo(admin, await latest(company.id)) : null })
+    if (action === 'revise') {
+      const cur = company ? await latest(company.id) : null
+      if (!cur || !canRequestRevision(cur)) return err('bad_stage', 'A revisão já foi pedida ou o vídeo ainda não foi entregue.', 409)
+      const { text, error: bad } = validateRevision(body.text)
+      if (!text) return err('invalid', bad ?? 'Descreva o ajuste.', 400)
+      const now = new Date()
+      const due = addBusinessDays(now, REVISION_BUSINESS_DAYS)
+      const { data: row, error } = await admin.from('presentation_requests').update({ revision_requested_at: now.toISOString(), revision_text: text, revision_due_at: due.toISOString(), updated_at: now.toISOString() })
+        .eq('id', cur.id).eq('status', 'delivered').is('revision_requested_at', null).select(COLS).maybeSingle()
+      if (error) throw error
+      if (!row) return err('bad_stage', 'A revisão já foi pedida.', 409)
+      await logEvent(admin, row.id, row.company_id, 'system', { revision_requested: true, text })
+      await sendOwnerEmail(admin, `✏️ Revisão pedida: ${company!.business_name ?? 'cliente'}`, `${company!.business_name ?? 'O cliente'} pediu a revisão do vídeo (entrega até ${due.toLocaleDateString('pt-BR')}):\n\n${text}\n\nProdução: ${siteUrl()}/owner/producao`).catch(() => null)
+      return json({ ok: true, request: await withVideo(admin, row) })
+    }
     if (!['save', 'submit', 'checkout'].includes(action)) return err('bad_request', 'Ação desconhecida.', 400)
 
     const assetPrefix = `${url}/storage/v1/object/public/post-images/references/pedido/${user.id}/`

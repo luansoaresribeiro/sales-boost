@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { ALL_FIELDS, type Answers } from '../../lib/presentationForm'
+import RevisionBox from './RevisionBox'
 import MotionStudio from './motionStudio/MotionStudio'
 import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, deliveryInfo, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
 
@@ -17,7 +18,8 @@ const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
 interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string
-  video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null }
+  video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null
+  revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null }
 
 const TX = {
   pt: {
@@ -134,6 +136,7 @@ export default function PresentationPage() {
                     <a href={req.video_url!} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '12px 18px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>⬇ {tx.watch}</a>
                   </>
                 )}
+                {session && <RevisionBox req={req} lang={lang} token={session.access_token} onChange={() => void load()} />}
               </div>
             )}
             {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}

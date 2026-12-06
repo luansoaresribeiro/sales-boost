@@ -3,7 +3,7 @@
 // produção (07/12). No celular ocupa a tela toda.
 import { useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
-import { brl, briefingPercent, deadlineState, isPaidStage, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { brl, briefingPercent, deadlineState, isPaidStage, revisionState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
 import FinalFile from './FinalFile'
 import ProductionLine from './ProductionLine'
@@ -50,13 +50,23 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
             </div>))}
         </div>
 
+        {revisionState(r) !== 'none' && (
+          <div role="status" style={{ padding: 14, borderRadius: 12, marginBottom: 16, border: `1px solid ${revisionState(r) === 'open' ? '#FBBF24' : BORDER}`, background: revisionState(r) === 'open' ? 'rgba(251,191,36,0.07)' : 'transparent' }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: revisionState(r) === 'open' ? '#FBBF24' : '#4ade80' }}>
+              {revisionState(r) === 'open' ? `✏️ Revisão pedida · entregar até ${r.revision_due_at ? new Date(r.revision_due_at).toLocaleDateString('pt-BR') : '—'}` : `✅ Revisão entregue em ${fmt(r.revision_delivered_at ?? null)}`}
+            </div>
+            <div style={{ fontSize: 13, color: 'white', whiteSpace: 'pre-wrap', marginTop: 6 }}>{r.revision_text}</div>
+            {revisionState(r) === 'open' && <div style={{ fontSize: 11.5, color: MUTED, marginTop: 6 }}>Incluído: texto, cor ou troca de imagem. Mudar o roteiro é pedido novo.</div>}
+          </div>)}
+
         {isPaidStage(r.status) && <ProductionLine r={r} data={data} />}
 
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: 'white' }}>Ações</div>
           <textarea value={clientMsg} onChange={e => setClientMsg(e.target.value)} rows={2} maxLength={600} placeholder="Mensagem para o cliente (aparece no painel dele; opcional)" style={field} />
-          {(ownerCan(r.status, 'delivered') || r.video_path) && <FinalFile r={r} data={data} editable={ownerCan(r.status, 'delivered')} />}
-          {ownerCan(r.status, 'delivered') && (
+          {revisionState(r) === 'open' && <FinalFile r={r} data={data} editable pending />}
+          {(ownerCan(r.status, 'delivered') || r.video_path) && revisionState(r) !== 'open' && <FinalFile r={r} data={data} editable={ownerCan(r.status, 'delivered')} />}
+          {(ownerCan(r.status, 'delivered') || revisionState(r) === 'open') && (
             <details>
               <summary style={{ fontSize: 12, color: MUTED, cursor: 'pointer' }}>Plano B: entregar por link (arquivo acima de 50 MB)</summary>
               <input value={video} onChange={e => setVideo(e.target.value)} placeholder="Link do vídeo pronto (https://…)" style={{ ...field, marginTop: 8 }} />
@@ -64,6 +74,7 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {ownerCan(r.status, 'in_production') && btn('Iniciar produção', '#A78BFA', () => run(() => setStage(r.id, 'in_production', { note: clientMsg })))}
             {ownerCan(r.status, 'delivered') && btn('✓ Aprovar e entregar', '#4ade80', () => { if (confirm('Entregar ao cliente agora? O vídeo aparece na tela dele e sai o e-mail "Seu vídeo está pronto".')) void run(() => setStage(r.id, 'delivered', { ...(/^https:\/\//.test(video.trim()) ? { video_url: video.trim() } : {}), note: clientMsg })) }, !r.video_path && !/^https:\/\//.test(video.trim()))}
+            {revisionState(r) === 'open' && btn('✓ Entregar revisão', '#4ade80', () => { if (confirm('Entregar a revisão agora? O vídeo novo substitui o anterior na tela do cliente e sai o e-mail "Seu vídeo está pronto".')) void run(() => data.revisionDone(r.id, { ...(/^https:\/\//.test(video.trim()) ? { video_url: video.trim() } : {}), note: clientMsg })) }, !r.pending_video_path && !/^https:\/\//.test(video.trim()))}
             {ownerCan(r.status, 'cancelled') && btn('Cancelar pedido', '#f87171', () => { if (confirm(r.paid_at ? 'Cancelar este pedido pago? O reembolso é feito à parte, no Stripe.' : 'Cancelar este pedido?')) void run(() => setStage(r.id, 'cancelled', { note: clientMsg })) })}
           </div>
           {r.video_url && <a href={r.video_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 13 }}>Ver vídeo entregue</a>}
