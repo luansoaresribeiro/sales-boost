@@ -971,7 +971,7 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   segundos). Guardado em `answers.video_type` (sem coluna nova); perguntas próprias com `onlyFor` em `presentationForm.ts`
   (`activeFields`; `briefingPercent` ignora as de outro tipo). `start` aceita `video_type` opcional; `checkout` recusa tipo
   que não combina com o pacote; o briefing iguala `answers.duration` ao pacote.
-- **Biblioteca do motion (07/12):** tabela `motion_library` (migration `20261208150000_biblioteca_motion.sql`; RLS sem
+- **Biblioteca do motion (07/12; motions e storyboard no pedido — migration `20261208160000_motions_storyboard_pedido.sql`):** `kind` passa a ter `motion` (18 tipos em `MOTION_TYPES`, por estilo; `data.motion_type`); storyboard sai da biblioteca e vai para `presentation_requests.storyboard`/`storyboard_status`/`storyboard_note` (só o dono vê), ações `storyboard_save` e `storyboard_review`; tela `StoryboardView.tsx` na linha de produção. Tabela `motion_library` (migration `20261208150000_biblioteca_motion.sql`; RLS sem
   políticas, só o servidor): `kind` style/storyboard/element, `status` draft → proposed → approved → archived (nada é
   apagado). Função `motion-library` (só dono): `list`, `save`, `status`. Regras em `_shared/motionLibrary.ts` (cópia em
   `src/lib`): `storyboardIssues` (cenas sem buraco, regra de ouro: texto/logo nunca pedidos à IA, vídeo de IA ≤ 10 s por

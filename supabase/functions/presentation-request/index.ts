@@ -27,6 +27,9 @@
 //   · use_job {id, job_id, meta?} → "Usar como vídeo final": o servidor copia o resultado do Higgsfield (link do pedido)
 //                                   para o cofre, sem o dono baixar e enviar. Só hosts do Higgsfield (RESULT_HOSTS).
 //   · revision_done {id, video_url?, note?} → entrega a revisão: o arquivo pendente vira o vídeo (ou o link); e-mail ao cliente
+//   · storyboard_save {id, storyboard} → grava o storyboard do pedido (checagem de cenas + regra de ouro) e põe o pedido em
+//                                   "Aprovar storyboard"
+//   · storyboard_review {id, decision: approve|changes, note?} → aprova (vai para Produção) ou pede ajuste (volta ao Storyboard)
 //   · stage → delivered aceita o arquivo anexado OU um link https (plano B).
 //  Arquivo no cofre: `get` (cliente) e `list` (dono) devolvem video_play_url e video_file_url (download com o nome
 //  bonito) — links temporários de 1 hora; o arquivo baixado é o mesmo enviado, byte por byte.
@@ -36,6 +39,7 @@ import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
+import { type Storyboard, storyboardIssues } from '../_shared/motionLibrary.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
 import { sendOwnerEmail } from '../_shared/ownerEmail.ts'
@@ -51,7 +55,7 @@ type Row = Record<string, unknown> & { id?: string; video_path?: string | null; 
 // deno-lint-ignore no-explicit-any
 async function withVideo(admin: any, row: Row | null, owner = false): Promise<Row | null> {
   if (!row) return row
-  if (!owner) { const { pending_video_path: _p, pending_video_bytes: _b, pending_video_meta: _m, ...rest } = row; row = rest as Row }
+  if (!owner) { const { pending_video_path: _p, pending_video_bytes: _b, pending_video_meta: _m, storyboard: _s, storyboard_status: _ss, storyboard_note: _sn, ...rest } = row; row = rest as Row }
   else if (row.pending_video_path) {
     const { data } = await admin.storage.from('entregas').createSignedUrl(String(row.pending_video_path), 3600)
     row = { ...row, pending_play_url: data?.signedUrl ?? null }
@@ -64,7 +68,7 @@ async function withVideo(admin: any, row: Row | null, owner = false): Promise<Ro
   const [play, file] = await Promise.all([b.createSignedUrl(row.video_path, 3600), b.createSignedUrl(row.video_path, 3600, { download: name })])
   return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
 }
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, created_at, updated_at'
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -136,7 +140,7 @@ Deno.serve(async (req) => {
     if (!user) return err('unauthorized', 'Unauthorized', 401)
 
     // ── Dono ───────────────────────────────────────────────────────────────────────────────────────────────
-    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job', 'revision_done'].includes(action)) {
+    if (['list', 'stage', 'note', 'step', 'job', 'job_update', 'upload_url', 'attach', 'use_job', 'revision_done', 'storyboard_save', 'storyboard_review'].includes(action)) {
       const { data: roleRow } = await admin.from('user_roles').select('role').eq('email', user.email!).maybeSingle()
       if (roleRow?.role !== 'owner') return err('forbidden', 'Forbidden', 403)
       if (action === 'list') {
@@ -174,6 +178,30 @@ Deno.serve(async (req) => {
         const { data: up, error } = await admin.storage.from('entregas').createSignedUploadUrl(path)
         if (error || !up) throw error ?? new Error('upload_url')
         return json({ ok: true, path, token: up.token })
+      }
+      if (action === 'storyboard_save' || action === 'storyboard_review') {
+        if (!stepAllowed(cur.status)) return err('bad_stage', 'Só pedido pago ou em produção tem storyboard.', 409)
+        const now = new Date().toISOString()
+        let patch: Record<string, unknown>
+        if (action === 'storyboard_save') {
+          const sb = body.storyboard as Storyboard | undefined
+          if (!sb || typeof sb !== 'object' || JSON.stringify(sb).length > 60000) return err('bad_request', 'Storyboard inválido.', 400)
+          const issues = storyboardIssues(sb)
+          if (issues.length) return err('invalid', `Storyboard com problemas: ${issues.join(' · ')}`, 400)
+          patch = { storyboard: sb, storyboard_status: 'proposed', storyboard_note: null, production_step: 'storyboard_review', updated_at: now }
+        } else {
+          if (!cur.storyboard) return err('bad_stage', 'Ainda não há storyboard neste pedido.', 409)
+          const approve = body.decision === 'approve'
+          const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : ''
+          if (!approve && note.length < 3) return err('invalid', 'Diga o que ajustar no storyboard.', 400)
+          patch = approve ? { storyboard_status: 'approved', production_step: 'production', updated_at: now } : { storyboard_status: 'changes', storyboard_note: note, production_step: 'storyboard', updated_at: now }
+        }
+        if (cur.status !== 'in_production') { patch.status = 'in_production'; patch.in_production_at = now }
+        const { data: row, error } = await admin.from('presentation_requests').update(patch).eq('id', cur.id).eq('status', cur.status).select(COLS).maybeSingle()
+        if (error) throw error
+        if (!row) return err('bad_stage', 'O pedido mudou enquanto isso. Atualize.', 409)
+        await logEvent(admin, row.id, row.company_id, 'system', action === 'storyboard_save' ? { storyboard: 'proposed', by: user.email } : { storyboard: row.storyboard_status, note: row.storyboard_note, by: user.email })
+        return json({ ok: true, request: await withVideo(admin, row, true) })
       }
       if (action === 'revision_done') {
         if (revisionState(cur) !== 'open') return err('bad_stage', 'Não há revisão aberta neste pedido.', 409)

@@ -29,8 +29,9 @@
   | M0 | Teste de bancada do Higgsedit (5 s, sem IA) | Agente | recarga + aprovação de gasto | MP4 + custo e tempo do render | ⏳ |
   | M1 | Catálogo dos 3 estilos (ficha + modelo Higgsedit) | Agente | M0, referências do dono | 3 fichas + 3 modelos com prévia | ⏳ |
   | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ✅ `clientSheet.ts` + `scripts/test-client-sheet.mjs` 11 ok com a empresa fictícia "Café Brasa" ([exemplo](motion/ficha-exemplo.md)); ficha no painel com "copiar". Estilos do piloto confirmados pelo dono (07/12) |
-  | B | Biblioteca do motion no painel: estilos, storyboards, elementos (dono, 07/12) | Agente | — | dono vê, aprova e arquiva; elementos cadastráveis | ✅ `/owner/biblioteca` + função `motion-library` + tabela `motion_library` (só acrescenta); `scripts/test-motion-library.mjs` 14 ok; já tem as 3 fichas de estilo e o storyboard do Café Brasa |
-  | M3 | Diretor Criativo: estilos + storyboard | Agente → Dono | M2 | storyboard aprovado pelo dono | 🧪 storyboard do Café Brasa feito pelo agente nesta sessão (sem custo de IA): tipografia cinética, 6 cenas, 30 s, 9:16, ~0,75 crédito + render; **esperando o dono aprovar na Biblioteca** |
+  | B | Biblioteca do motion no painel: estilos + **motions** (18 tipos × 3 estilos); storyboard fica no pedido (dono, 07/12) | Agente | — | dono vê os motions prontos/a fazer e registra os gerados | ✅ `/owner/biblioteca` (Motions · Estilos) + `motion-library`; storyboard na linha de produção (`storyboard_save`/`storyboard_review`); `test-motion-library` 19 ok |
+  | MO | Gerar os motions (começar pelos ~10 mais usados) | Agente | M0 (custo do render), recarga, aprovação de gasto | motions com prévia na Biblioteca | ⏳ |
+  | M3 | Diretor Criativo: estilos + storyboard | Agente → Dono | M2 | storyboard aprovado pelo dono | 🧪 storyboard do Café Brasa feito pelo agente nesta sessão (sem custo de IA): tipografia cinética, 6 cenas, 30 s, 9:16, ~0,75 crédito + render; **esperando o dono aprovar na Produção** (pedido de piloto Café Brasa) |
   | M4 | Produção: 3 vídeos de ~30 s | Agente | M3, verba | vídeos prontos | ⏳ |
   | M5 | Controle de Qualidade com refação limitada | Agente | M4 | relatório sem erro bloqueante | ⏳ |
   | M6 | Aprovação do vídeo final + custo real × estimado | Dono | M5 | decisão: seguir / ajustar / parar | ⏳ |

@@ -64,6 +64,7 @@ ordem proposta ("Sim sim e sim").
 - **Revisões:** 1 rodada incluída — ajustes de texto, cor ou troca de imagem — entregue em até 2 dias úteis. Mudar o
   roteiro (storyboard) é pedido novo.
 - **Estilos do piloto (confirmado depois, mesmo dia):** tipografia cinética, 2D flat e premium minimalista — "Os estilos ficam assim, pode seguir".
+- **Biblioteca (mesmo dia):** "ao invés de elementos visuais, o certo seriam os motions" → a biblioteca guarda estilos e motions (18 tipos × 3 estilos), gerados aos poucos e com custo aprovado antes; "os storyboards… vão ser gerados ali, dentro da produção" → o storyboard vive no pedido.
 - **Nome:** continua "Premium Motion Graphics" (a sugestão "Premium Commercial Presentations" não foi adotada).
 - **Entrega:** o vídeo sai da produção direto para o cofre (sem o dono baixar e enviar): no piloto, o agente produz no
   Higgsfield e o resultado é copiado para o cofre; o dono só assiste e aprova. Envio manual e link ficam de reserva.
