@@ -117,7 +117,7 @@ export default function PresentationPage() {
             <p style={{ color: 'white', fontSize: 15, lineHeight: 1.55, margin: 0 }}>{tx.explain[stage]}</p>
             {req.due_at && (stage === 'paid' || stage === 'in_production') && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: ORANGE }}>⏱ {tx.due(dueTxt, businessDaysLeft(new Date(req.due_at), new Date()))}</div>}
             {/* Os 4 robozinhos (07/12): a equipe trabalhando enquanto o vídeo é feito; o destaque segue a etapa real. */}
-            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} lang={lang} />}
+            {(stage === 'paid' || stage === 'in_production' || stage === 'delivered') && <MotionStudio stage={stage} inProductionAt={req.in_production_at} dueAt={req.due_at} note={req.owner_note} lang={lang} />}
             {stage === 'delivered' && req.video_url && (
               <div style={{ marginTop: 18 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#4ade80', marginBottom: 10 }}>✓ {tx.ready}</div>
@@ -125,7 +125,8 @@ export default function PresentationPage() {
                 <a href={req.video_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '12px 18px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>⬇ {tx.watch}</a>
               </div>
             )}
-            {req.owner_note && <div style={{ marginTop: 16, padding: 14, borderRadius: 10, border: `1px solid ${BORDER}`, color: 'white', fontSize: 14 }}><b>{tx.note}:</b> {req.owner_note}</div>}
+            {/* Com os robozinhos na tela, a mensagem da equipe vai no balão deles (dono, 07/12); fora disso, aqui. */}
+            {req.owner_note && !['paid', 'in_production', 'delivered'].includes(stage) && <div style={{ marginTop: 16, padding: 14, borderRadius: 10, border: `1px solid ${BORDER}`, color: 'white', fontSize: 14 }}><b>{tx.note}:</b> {req.owner_note}</div>}
             <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
               {stage === 'started' && btn(tx.cont, '/comecar')}
               {stage === 'briefing_done' && btn(tx.pay, '/comecar')}

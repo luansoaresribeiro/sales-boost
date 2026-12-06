@@ -10,7 +10,8 @@ const BG = 0x0e0b0a, ORANGE = 0xff6d29
 const DESK_X: Record<RobotKey, number> = { briefing: -3.9, director: -1.3, production: 1.3, quality: 3.9 }
 const DESK_Z = -1.4
 const HOME: Record<RobotKey, [number, number]> = { briefing: [-3.9, -0.55], director: [-1.3, -0.55], production: [1.3, -0.55], quality: [3.9, -0.55] }
-const CENTER: [number, number] = [0, -2.0]   // diante do quadro do storyboard, no fundo
+// Diante do quadro do storyboard, no fundo — cada robô tem o seu lugar (não se amontoam nem escondem o nome um do outro).
+const SPOT: Record<RobotKey, [number, number]> = { briefing: [-1.05, -1.95], director: [-0.35, -2.05], production: [0.35, -2.05], quality: [1.05, -1.95] }
 const PERIOD: Record<RobotKey, number> = { briefing: 9, director: 11, production: 10, quality: 12 }
 const OFFSET: Record<RobotKey, number> = { briefing: 0, director: 3.1, production: 5.7, quality: 1.9 }
 
@@ -18,7 +19,10 @@ interface Bot { key: RobotKey; root: THREE.Group; head: THREE.Group; armL: THREE
 
 export interface Studio { setFocus: (f: Focus) => void; dispose: () => void }
 
-export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low: boolean; onFail: () => void }): Studio {
+/** Onde fica, na tela (px dentro do `el`), o ponto logo acima da cabeça de cada robô — para os nomes e o balão (HTML por cima). */
+export type Places = Record<RobotKey, { x: number; y: number }>
+
+export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low: boolean; onFail: () => void; onPlace?: (p: Places) => void }): Studio {
   const tracked: { dispose(): void }[] = []
   const track = <T extends { dispose(): void }>(x: T) => { tracked.push(x); return x }
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.low, powerPreference: 'low-power' })
@@ -33,7 +37,7 @@ export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low
 
   const scene = new THREE.Scene(); scene.background = new THREE.Color(BG)
   const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 100)
-  const aim = new THREE.Vector3(0, 0.75, -0.6)
+  const aim = new THREE.Vector3(0, 0.85, -1.15)
   scene.add(new THREE.HemisphereLight(0xdde3ec, 0x2e2620, 2.0))
   const key = new THREE.DirectionalLight(0xfff0dc, 2.8); key.position.set(-5, 10, 7); key.castShadow = !opts.low
   key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6 }); scene.add(key)
@@ -98,9 +102,10 @@ export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low
         b.root.position.set(hx, 0, hz); b.root.rotation.y = Math.PI + (hx > 0 ? -0.55 : 0.55)   // de 3/4, olhando a tela
         b.armL.rotation.x = -1.1 + 0.25 * Math.sin(t * 7); b.armR.rotation.x = -1.1 + 0.25 * Math.sin(t * 7 + Math.PI); b.head.rotation.y = 0.25 * Math.sin(t * 1.3); continue
       }
-      const w = walkPos([hx, hz], CENTER, t, PERIOD[b.key], OFFSET[b.key])
+      const c = SPOT[b.key]
+      const w = walkPos([hx, hz], c, t, PERIOD[b.key], OFFSET[b.key])
       b.root.position.set(w.x, 0, w.z)
-      b.root.rotation.y = Math.atan2((CENTER[0] - hx) * w.dir, (CENTER[1] - hz) * w.dir)
+      b.root.rotation.y = Math.atan2((c[0] - hx) * w.dir, (c[1] - hz) * w.dir)
       if (w.walking) { const s = Math.sin(t * 9); b.legL.rotation.x = 0.5 * s; b.legR.rotation.x = -0.5 * s; b.armL.rotation.x = -0.4 * s; b.armR.rotation.x = 0.4 * s; b.root.position.y = Math.abs(s) * 0.03 }
       else { b.head.rotation.y = 0.4 * Math.sin(t * 1.1 + hx); b.armR.rotation.x = -0.6 + 0.15 * Math.sin(t * 3) }
     }
@@ -109,11 +114,25 @@ export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low
   // Câmera fixa; em tela estreita (celular) recua para caber as 4 bancadas.
   const resize = () => {
     const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h
-    const k = Math.max(1, 2.2 / camera.aspect)
-    camera.position.set(0, 3.6 * k ** 0.85, 6.6 * k ** 0.85); camera.lookAt(aim); camera.updateProjectionMatrix()
+    const k = Math.max(1, 2.1 / camera.aspect)
+    // Tela estreita: a câmera recua e mira um pouco mais alto, para os robôs descerem e não sobrar chão vazio embaixo.
+    aim.y = 0.85 + 0.9 * (k - 1)
+    camera.position.set(0, 3.1 * k ** 0.8, 5.7 * k ** 0.8); camera.lookAt(aim); camera.updateProjectionMatrix()
   }
   resize()
-  const ro = new ResizeObserver(() => { resize(); renderer.render(scene, camera) }); ro.observe(el)
+  // Desenha e avisa onde cada cabeça ficou na tela (os nomes e o balão acompanham o robô andando).
+  const head = new THREE.Vector3()
+  const draw = () => {
+    renderer.render(scene, camera)
+    if (!opts.onPlace) return
+    const w = el.clientWidth, h = el.clientHeight, out = {} as Places
+    for (const b of bots) {
+      head.set(b.root.position.x, b.root.position.y + 1.65, b.root.position.z).project(camera)
+      out[b.key] = { x: (head.x * 0.5 + 0.5) * w, y: (-head.y * 0.5 + 0.5) * h }
+    }
+    opts.onPlace(out)
+  }
+  const ro = new ResizeObserver(() => { resize(); draw() }); ro.observe(el)
   let visible = true, raf = 0, last = 0
   const io = new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); if (visible) loop(performance.now()) })
   io.observe(el)
@@ -124,11 +143,11 @@ export function createStudio(el: HTMLElement, opts: { reduceMotion: boolean; low
     raf = requestAnimationFrame(loop)
     if (now - last < 1000 / 30) return
     last = now
-    pose((now - t0) / 1000); renderer.render(scene, camera)
+    pose((now - t0) / 1000); draw()
   }
   const onVis = () => { if (!document.hidden) loop(performance.now()) }
   document.addEventListener('visibilitychange', onVis)
-  const still = () => { pose(2.4); renderer.render(scene, camera) }   // "reduzir movimento": pose parada, mesmo destaque
+  const still = () => { pose(2.4); draw() }   // "reduzir movimento": pose parada, mesmo destaque
 
   return {
     setFocus: f => { focus = f; look(); if (opts.reduceMotion) still(); else loop(performance.now()) },

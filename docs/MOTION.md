@@ -48,7 +48,9 @@ As referências são **inspiração**: não copiar o trabalho de outros estúdio
 ## 6. Na tela do cliente: os 4 robozinhos
 Enquanto o vídeo é produzido (prazo de 5 dias úteis depois do pagamento), "Minha apresentação" mostra **4 robôs** —
 Briefing · Diretor Criativo · Produção · Controle de Qualidade — andando e trabalhando (animação ilustrativa, reaproveita a
-fábrica 3D guardada). O robô em destaque segue a **etapa real** do pedido; a legenda nunca afirma o que não está acontecendo.
+fábrica 3D guardada). O robô em destaque segue a **etapa real** do pedido. Tudo fica **dentro da animação** (dono, 07/12):
+o nome de cada robô flutua sobre a cabeça dele, e a mensagem da equipe (o comentário do dono no CRM) aparece num balão
+apontando para o robô em destaque — sem mensagem, o balão diz a etapa real. Nada afirma o que não está acontecendo.
 
 ## 7. Piloto (antes do catálogo inteiro)
 3 estilos (sugestão: tipografia cinética, 2D flat, premium minimalista), 1 briefing de uma empresa fictícia, o storyboard
