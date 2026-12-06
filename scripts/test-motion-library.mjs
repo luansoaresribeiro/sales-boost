@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-motion-library.mjs
 // Biblioteca do motion (dono, 07/12): estilos, storyboards e elementos — e o storyboard do Café Brasa (empresa fictícia).
-import { MOTION_GROUPS, MOTION_TYPES, motionType, canMove, MODE_CREDITS, STYLES, storyboardCredits, storyboardIssues, validateItem } from '../supabase/functions/_shared/motionLibrary.ts'
+import { CORE_MOTIONS, MOTION_GROUPS, MOTION_TYPES, motionType, canMove, MODE_CREDITS, STYLES, storyboardCredits, storyboardIssues, validateItem } from '../supabase/functions/_shared/motionLibrary.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/motionLibrary.ts', 'utf8'), readFileSync('supabase/functions/_shared/motionLibrary.ts', 'utf8')); ok('cópia da tela idêntica')
@@ -32,6 +32,8 @@ const long = { ...sb, scenes: [{ ...sb.scenes[0], to: 30, mode: 'video', visual:
 assert.ok(storyboardIssues(long).some(x => x.includes('acima de 10 s'))); assert.equal(storyboardCredits(long), 210); ok('vídeo de IA longo é apontado e o custo aparece (6 × 35)')
 assert.equal(MOTION_TYPES.length, 18); assert.equal(new Set(MOTION_TYPES.map(m => m.key)).size, 18); for (const m of MOTION_TYPES) assert.ok(m.group in MOTION_GROUPS && m.name && m.desc, m.key)
 ok('18 tipos de motion, sem repetição, cada um num grupo')
+assert.equal(CORE_MOTIONS.length, 10); for (const k of CORE_MOTIONS) assert.ok(motionType(k)?.core, k)
+assert.equal(MOTION_TYPES.filter(m => m.core).length, 10); ok('10 essenciais, todos tipos existentes (dono, 07/12)')
 assert.ok(motionType('texto-contador').desc.includes('real')); ok('contador só com número real do cliente')
 assert.deepEqual(validateItem({ kind: 'motion', name: 'Palavra a palavra — 2D flat', style_key: '2d-flat', data: { motion_type: 'texto-palavra' }, preview_url: 'https://cdn.higgsfield.ai/p.mp4' }).errors, {}); ok('motion válido: estilo + tipo + prévia https')
 const mErr = validateItem({ kind: 'motion', name: 'X motion', data: { motion_type: 'nada' }, media_url: 'http://x' }).errors

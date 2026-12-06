@@ -43,6 +43,8 @@ export default function OwnerLibraryPage() {
   const styles = all.filter(i => i.kind === 'style' && i.status !== 'archived')
   const motionAt = (type: string, style: StyleKey) => motions.find(m => m.data.motion_type === type && m.style_key === style) ?? null
   const ready = motions.filter(m => m.status === 'approved').length
+  const coreReady = motions.filter(m => m.status === 'approved' && MOTION_TYPES.find(t => t.key === m.data.motion_type)?.core).length
+  const coreTotal = MOTION_TYPES.filter(t => t.core).length * STYLE_KEYS.length
   const total = MOTION_TYPES.length * STYLE_KEYS.length
 
   return (
@@ -56,14 +58,15 @@ export default function OwnerLibraryPage() {
       </div>
       {!items ? <div style={{ color: MUTED, fontSize: 13 }}>Carregando…</div> : tab === 'motion' ? (
         <>
+          <div style={{ padding: '10px 14px', borderRadius: 10, border: `1px solid ${ORANGE}`, color: 'white', fontSize: 13, marginBottom: 12 }}>⭐ <b>Essenciais primeiro:</b> {coreReady} de {coreTotal} prontos (os 10 mais usados × 3 estilos). Os outros só quando um storyboard pedir.</div>
           <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>Toque num estilo para registrar o motion gerado (link da prévia) ou ver o que já existe. <span style={{ color: '#4ade80' }}>● pronto</span> · <span style={{ color: '#FBBF24' }}>● em teste</span> · <span>○ a fazer</span></div>
           {(Object.keys(MOTION_GROUPS) as MotionGroup[]).map(g => (
             <section key={g} style={{ marginBottom: 14 }}>
               <h2 style={{ fontSize: 13, fontWeight: 800, color: 'white', margin: '0 0 6px' }}>{MOTION_GROUPS[g]}</h2>
-              {MOTION_TYPES.filter(m => m.group === g).map(m => (
+              {MOTION_TYPES.filter(m => m.group === g).sort((a, b) => Number(!!b.core) - Number(!!a.core)).map(m => (
                 <div key={m.key} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 11, padding: '10px 12px', marginBottom: 6 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px 12px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span><b style={{ color: 'white', fontSize: 13.5 }}>{m.name}</b> <span style={{ color: MUTED, fontSize: 12 }}>— {m.desc}</span></span>
+                    <span>{m.core && <span title="Essencial" style={{ color: ORANGE }}>⭐ </span>}<b style={{ color: 'white', fontSize: 13.5 }}>{m.name}</b> <span style={{ color: MUTED, fontSize: 12 }}>— {m.desc}</span></span>
                     <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {STYLE_KEYS.map(st => { const it = motionAt(m.key, st); const on = cell?.type === m.key && cell.style === st; const c = it ? ST_COLOR[it.status] : MUTED; return (
                         <button key={st} onClick={() => setCell(on ? null : { type: m.key, style: st })} aria-pressed={on} style={{ padding: '4px 10px', borderRadius: 99, fontSize: 11.5, fontWeight: 800, cursor: 'pointer', border: `1px solid ${c}`, background: on ? 'rgba(255,255,255,0.08)' : 'transparent', color: c }}>{it ? '●' : '○'} {STYLES[st]}</button>) })}

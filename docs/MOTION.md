@@ -30,7 +30,7 @@ As referências são **inspiração**: não copiar o trabalho de outros estúdio
 os **motions** — animações prontas, **18 tipos × 3 estilos = 54** (texto: palavra a palavra, máscara, destaque, riscar,
 troca, contador · logo: revelação, assinatura final · transições: varredura, zoom através, máscara circular, deslize/corte
 · ícones: traço, formas e setas · fundo animado · foto/produto: zoom com profundidade, moldura de celular/tela · chamada:
-botão e WhatsApp). Montados no Higgsedit, sem IA de vídeo; gerados aos poucos (começando pelos ~10 mais usados), com
+botão e WhatsApp). Montados no Higgsedit, sem IA de vídeo; gerados aos poucos: primeiro os **10 essenciais × 3 estilos = 30** (dono, 07/12), os outros só quando um storyboard pedir; a IA escolhe motions prontos (sem crédito) em vez de gerar a cada vídeo, com
 custo informado antes (render medido no M0). "Elementos visuais" viraram motions (dono, 07/12). Nada é apagado.
 
 **Storyboard fica no pedido (dono, 07/12):** cada pedido tem o seu storyboard na linha de produção (Produção → ficha →
