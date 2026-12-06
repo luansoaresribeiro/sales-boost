@@ -22,6 +22,7 @@ import { CATALOG_PATH } from './plusOptions'
 import logo from '../../assets/logo.png'
 import BrandLoader from '../../components/BrandLoader'
 import { prefetchGroup } from '../../lib/lazyPage'
+import { LEGACY_DASHBOARD, PRESENTATION_PATH } from '../../lib/productMode'
 
 const ORANGE = '#FF6D29'
 const SIDEBAR_BG = '#0D0A07'
@@ -35,6 +36,13 @@ type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean
 type NavSection = { section?: string; accent?: boolean; items: NavItem[] }
 
 function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: boolean; marketingAi: boolean }, businessName: string | null, approvalsCount = 0, catalogLabel: string | null = null, postsOn = true, metaOn = true): NavSection[] {
+  // Virada 06/12: só a apresentação comercial. O menu antigo fica guardado abaixo (LEGACY_DASHBOARD).
+  if (!LEGACY_DASHBOARD) return [{
+    items: [{
+      to: PRESENTATION_PATH, label: T.layout.nav.presentation,
+      icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>,
+    }],
+  }]
   return [
     // O nome cadastrado da empresa aparece aqui no lugar de "Marketing AI" —
     // é a porta de entrada do Growth OS dessa empresa.
@@ -288,14 +296,16 @@ function DashboardShell() {
   const paid = !!company?.stripe_subscription_id || company?.manual_access === true
   // Três níveis (30/11): a conta nova grátis (readOnly = ainda não pagou) também ganha a 1ª estratégia — estratégia é
   // do grátis. Conta antiga sem plano continua sem estratégia automática (regra "liga quando pagar").
-  useFirstStrategy(paid || readOnly ? company?.id ?? null : null, false)
+  // Virada 06/12: com o painel antigo guardado, nenhuma estratégia nasce sozinha (zero custo de IA na conta nova).
+  useFirstStrategy(LEGACY_DASHBOARD && (paid || readOnly) ? company?.id ?? null : null, false)
   const [mobileOpen, setMobileOpen] = useState(false)
   useEffect(() => { if (!isMobile) setMobileOpen(false) }, [isMobile])
   // Painel aberto → baixa as outras páginas em segundo plano (navegador ocioso): trocar de aba fica instantâneo.
-  useEffect(() => prefetchGroup('dashboard'), [])
+  useEffect(() => { if (LEGACY_DASHBOARD) prefetchGroup('dashboard') }, [])
   // Respostas do diagnóstico → empresa (antes era o /setup; saiu em 2026-10-19).
   const companyId = company?.id ?? null, verticalKey = company?.vertical_key ?? 'generico'
-  useEffect(() => { if (companyId) void importDiagnosisAnswers(companyId, verticalKey) }, [companyId, verticalKey])
+  useEffect(() => { if (LEGACY_DASHBOARD && companyId) void importDiagnosisAnswers(companyId, verticalKey) }, [companyId, verticalKey])
+  const legacy = LEGACY_DASHBOARD
 
   return (
     <>
@@ -307,32 +317,32 @@ function DashboardShell() {
         <main style={{ flex: 1, marginLeft: isMobile ? 0 : '240px', display: 'flex', flexDirection: 'column', minHeight: '100vh', minWidth: 0, overflowX: 'hidden' }}>
           {/* Faixa do modo vitrine + barra do celular grudadas no topo juntas. */}
           <div style={{ position: 'sticky', top: 0, zIndex: 30 }}>
-            <ShowcaseBanner />
-            <AiPausedBanner />
+            {legacy && <ShowcaseBanner />}
+            {legacy && <AiPausedBanner />}
             {isMobile && (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', background: '#0E0B0A', borderBottom: `1px solid ${BORDER}` }}>
                 <button onClick={() => setMobileOpen(true)} aria-label={TX[lang].open}
                   style={{ width: '38px', height: '38px', background: SIDEBAR_BG, border: `1px solid ${BORDER}`, borderRadius: '9px', color: 'white', fontSize: '17px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   ☰
                 </button>
-                <PendenciasBell items={pend.items} count={pend.count} isMobile onOpen={() => setMobileOpen(false)} />
+                {legacy && <PendenciasBell items={pend.items} count={pend.count} isMobile onOpen={() => setMobileOpen(false)} />}
               </div>
             )}
           </div>
-          {!isMobile && (
+          {legacy && !isMobile && (
             <div style={{ position: 'fixed', top: '14px', right: '20px', zIndex: 55 }}>
               <PendenciasBell items={pend.items} count={pend.count} isMobile={false} />
             </div>
           )}
-          {!readOnly && <TrialStatusWidget />}
+          {legacy && !readOnly && <TrialStatusWidget />}
           {/* Trocar de página: o menu fica, só o conteúdo mostra o logo enquanto a página baixa. */}
           <Suspense fallback={<BrandLoader />}><Outlet /></Suspense>
         </main>
       </div>
-      {!readOnly && <TrialStartModal />}
+      {legacy && !readOnly && <TrialStartModal />}
       {/* Pop-up inteligente (30/11 (7)) no lugar do ProgressPopup diário de posts/leads. Também na conta grátis. */}
-      <SmartPopup />
-      {company && <BusinessContextButton />}
+      {legacy && <SmartPopup />}
+      {legacy && company && <BusinessContextButton />}
     </>
   )
 }

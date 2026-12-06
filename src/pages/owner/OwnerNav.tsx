@@ -8,7 +8,7 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 
 const TABS: [string, string][] = [
-  ['/owner', '📊 Visão geral'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
+  ['/owner', '📊 Visão geral'], ['/owner/pedidos', '🎬 Pedidos'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
 ]
 

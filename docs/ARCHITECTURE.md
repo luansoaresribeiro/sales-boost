@@ -908,3 +908,24 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   teste grátis/plano anual, Telegram. Saúde mostra só IA com crédito, funções, site e Higgsfield (`video_paused`);
   `platform_services` de Hermes, Telegram, Meta, VPS e o agente antigo estão com `enabled=false`.
 
+
+## Apresentação comercial em vídeo (virada 06/12)
+- **Fluxo:** site → `/signup` → login → conta sem empresa cai em `/comecar` (questionário de 7 etapas,
+  `src/pages/request/PresentationRequestPage.tsx`) → `presentation-request` `submit` cria a empresa (sem diagnóstico, sem
+  trial, `vertical_key` pelo gatilho = `generico`) e o pedido → painel `/dashboard/apresentacao` (status, respostas, vídeo).
+- **Regra única:** `supabase/functions/_shared/presentationForm.ts` (perguntas, validação, estados). Cópia idêntica em
+  `src/lib/presentationForm.ts`, conferida por `scripts/test-presentation-request.mjs`.
+- **Tabela `presentation_requests`** (migration `20261206120000_pedido_apresentacao.sql`): `submitted → approved →
+  in_production → delivered` ou `declined`; 1 pedido aberto por empresa (índice único parcial). RLS: a conta só lê o seu;
+  `insert/update/delete` revogados de anon/authenticated (só o servidor grava).
+- **Função `presentation-request`** (contrato no topo): cliente `get`/`submit`; dono `list`/`set_status`/`deliver`
+  (transições de `canTransition`, mudança condicional no status atual). Imagens só da pasta
+  `post-images/references/pedido/<user>/` (bucket de leitura pública: o link do arquivo é aberto). Aviso por e-mail só
+  para o dono. Sem IA e sem custo.
+- **Dono:** aba **Pedidos** (`/owner/pedidos`, `OwnerRequestsPage.tsx`) e faixa "pedidos esperando" na Visão geral. O vídeo é
+  produzido fora da plataforma, com aprovação de gasto do dono para cada um; a entrega é o link colado.
+- **Painel antigo guardado:** `src/lib/productMode.ts` (`LEGACY_DASHBOARD = false`). Desligado: menu só com "Minha
+  apresentação" e Configurações; rotas antigas (`marketing-ai`, `agentes`, `catalogo`, `tour-virtual`, `oportunidades`,
+  `progresso`, `aprovacoes`…) levam à apresentação; `/onboarding` e `/diagnostico` levam ao `/comecar`; a estratégia
+  automática da conta nova, o sino, o pop-up, o teste grátis e a faixa de vitrine não rodam. Código, funções e dados
+  intactos; religar = `true`.

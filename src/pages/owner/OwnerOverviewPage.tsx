@@ -38,6 +38,8 @@ export default function OwnerOverviewPage() {
   const [ov, setOv] = useState<Overview | null>(null)
   const [flags, setFlags] = useState<Record<string, boolean>>({})
   const [cost, setCost] = useState<number | null>(null)
+  // Pedidos de apresentação (06/12): quantos esperam a decisão do dono.
+  const [newReqs, setNewReqs] = useState<number | null>(null)
   const [err, setErr] = useState('')
 
   useEffect(() => {
@@ -47,6 +49,8 @@ export default function OwnerOverviewPage() {
       if (d.error || !d.overview) { setErr(d.error ?? 'Não consegui carregar.'); return }
       setOv(d.overview); setFlags(d.flags ?? {})
     }).catch(() => setErr('Não consegui carregar.'))
+    void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list', status: 'submitted' }) })
+      .then(r => r.json()).then((d: { requests?: unknown[] }) => setNewReqs(d.requests?.length ?? null)).catch(() => setNewReqs(null))
     const month = new Date().toISOString().slice(0, 7)
     void fetch(`${SUPABASE_URL}/functions/v1/api-usage`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'costs', month }) })
       .then(r => r.json()).then((d: { summary?: { variable?: { total?: number } } }) => setCost(d.summary?.variable?.total ?? null)).catch(() => setCost(null))
@@ -62,6 +66,11 @@ export default function OwnerOverviewPage() {
       <p style={{ color: MUTED, fontSize: 13.5, marginBottom: 22 }}>Este mês: receita, clientes e o que o Estúdio produziu.</p>
       {err && <div role="alert" style={{ color: '#f87171', fontSize: 13, marginBottom: 16 }}>{err}</div>}
 
+      {(newReqs ?? 0) > 0 && (
+        <div role="status" style={{ padding: '12px 16px', marginBottom: 18, borderRadius: 12, background: 'rgba(255,109,41,0.12)', border: '1px solid rgba(255,109,41,0.4)', color: 'white', fontSize: 13 }}>
+          🎬 {newReqs} {newReqs === 1 ? 'pedido de apresentação esperando' : 'pedidos de apresentação esperando'} a sua decisão — <button onClick={() => navigate('/owner/pedidos')} style={{ background: 'none', border: 'none', color: ORANGE, cursor: 'pointer', fontWeight: 700, padding: 0 }}>ver Pedidos</button>
+        </div>
+      )}
       {pauses.length > 0 && (
         <div role="status" style={{ padding: '12px 16px', marginBottom: 18, borderRadius: 12, background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.4)', color: 'white', fontSize: 13 }}>
           ⚠️ {pauses.map(([, l]) => l).join(' · ')} — <button onClick={() => navigate('/owner/health')} style={{ background: 'none', border: 'none', color: ORANGE, cursor: 'pointer', fontWeight: 700, padding: 0 }}>ver Saúde</button>

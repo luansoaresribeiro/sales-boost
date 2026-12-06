@@ -14,6 +14,7 @@ import CookieConsent from './components/CookieConsent.tsx'
 import FloatingLangSwitch from './components/FloatingLangSwitch.tsx'
 import BrandLoader from './components/BrandLoader.tsx'
 import { lazyPage } from './lib/lazyPage.ts'
+import { LEGACY_DASHBOARD, PRESENTATION_PATH } from './lib/productMode.ts'
 
 // Cada página baixa só quando é aberta (ver src/lib/lazyPage.ts). O grupo "dashboard" é pré-baixado com o painel aberto.
 const App = lazyPage(() => import('./App.tsx'))
@@ -38,6 +39,8 @@ const TrialSummaryPage = lazyPage(() => import('./pages/dashboard/TrialSummaryPa
 const AccessBlockedPage = lazyPage(() => import('./pages/dashboard/AccessBlockedPage.tsx'), 'dashboard')
 const MarketingAiSectionPage = lazyPage(() => import('./pages/dashboard/MarketingAiSectionPage.tsx'), 'dashboard')
 const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx'), 'dashboard')
+const PresentationPage = lazyPage(() => import('./pages/dashboard/PresentationPage.tsx'))
+const PresentationRequestPage = lazyPage(() => import('./pages/request/PresentationRequestPage.tsx'))
 import OwnerNav from './pages/owner/OwnerNav.tsx'
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
 const OwnerOverviewPage = lazyPage(() => import('./pages/owner/OwnerOverviewPage.tsx'))
@@ -47,6 +50,7 @@ const LeadDiscoverySettingsPage = lazyPage(() => import('./pages/owner/LeadDisco
 const OwnerSettingsPage = lazyPage(() => import('./pages/owner/OwnerSettingsPage.tsx'))
 const PlatformHealthPage = lazyPage(() => import('./pages/owner/PlatformHealthPage.tsx'))
 const OwnerCostsPage = lazyPage(() => import('./pages/owner/OwnerCostsPage.tsx'))
+const OwnerRequestsPage = lazyPage(() => import('./pages/owner/OwnerRequestsPage.tsx'))
 const FreePage = lazyPage(() => import('./pages/free/FreePage.tsx'))
 const OnboardingPage = lazyPage(() => import('./pages/onboarding/OnboardingPage.tsx'))
 const DiagnosticoPage = lazyPage(() => import('./pages/diagnostico/DiagnosticoPage.tsx'))
@@ -72,7 +76,21 @@ const LoadRetry = ({ onRetry }: { onRetry: () => void }) => {
 function DashboardIndex() {
   const { loading } = useCompany()
   if (loading) return <Spinner />
-  return <Navigate to="/dashboard/marketing-ai" replace />
+  // Virada 06/12: com o painel antigo guardado, o painel abre na apresentação.
+  return <Navigate to={LEGACY_DASHBOARD ? '/dashboard/marketing-ai' : PRESENTATION_PATH} replace />
+}
+
+/** Rota do painel antigo: guardada (dono, 06/12). Com LEGACY_DASHBOARD desligado, leva à apresentação. */
+function legacy(el: React.ReactNode) { return LEGACY_DASHBOARD ? el : <Navigate to={PRESENTATION_PATH} replace /> }
+
+/** Questionário (/comecar): só precisa de login de cliente — é aqui que a conta nova ganha a empresa. */
+function UserRoute({ children }: { children: React.ReactNode }) {
+  const { user, role, loading } = useAuth()
+  const { loading: companyLoading } = useCompany()
+  if (loading || companyLoading) return <Spinner />
+  if (!user) return <Navigate to="/login" replace />
+  if (role === 'owner') return <Navigate to="/owner" replace />
+  return <>{children}</>
 }
 
 function ClientRoute({ children }: { children: React.ReactNode }) {
@@ -89,7 +107,7 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
   // Every client account must have a business profile — this is the one
   // place that gate is enforced, so it can't be skipped regardless of how
   // the account was created (signup, magic link, abandoned onboarding...).
-  if (!company) return <Navigate to="/onboarding" replace />
+  if (!company) return <Navigate to={LEGACY_DASHBOARD ? '/onboarding' : '/comecar'} replace />
   // Acesso negado — mesma função central (company_access_status) que o
   // botão Liberar/Bloquear do Owner usa, então os dois nunca discordam.
   // access===null só acontece enquanto ainda está carregando (companyLoading
@@ -115,7 +133,8 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
   // Quem NÃO é vitrine (antiga, paga, liberada, bloqueada) não tem o que fazer
   // em /gratis — volta pro painel.
   if (location.pathname === '/gratis') return <Navigate to={`/dashboard${location.search}`} replace />
-  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked')
+  // O pedido de apresentação é grátis (06/12): nunca preso no fim do teste.
+  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked') || (!LEGACY_DASHBOARD && location.pathname.startsWith(PRESENTATION_PATH))
   if (access && !access.granted && !exempt) {
     return <Navigate to={access.source === 'blocked' ? '/dashboard/access-blocked' : '/dashboard/trial'} replace />
   }
@@ -150,6 +169,7 @@ function RouterRoot() {
       <Route path="/owner/settings" element={<OwnerRoute><OwnerSettingsPage /></OwnerRoute>} />
       <Route path="/owner/health" element={<OwnerRoute><PlatformHealthPage /></OwnerRoute>} />
       <Route path="/owner/costs" element={<OwnerRoute><OwnerCostsPage /></OwnerRoute>} />
+      <Route path="/owner/pedidos" element={<OwnerRoute><OwnerRequestsPage /></OwnerRoute>} />
 
       {/* Client dashboard */}
       <Route
@@ -161,32 +181,33 @@ function RouterRoot() {
         }
       >
         <Route index element={<DashboardIndex />} />
+        <Route path="apresentacao" element={<PresentationPage />} />
         {/* Relatórios (07/11): relatórios em destaque + histórico de atividades. A rota antiga redireciona. */}
         {/* Relatórios fora (dono, 30/11 (7)): as rotas antigas levam ao painel; os dados ficam guardados. */}
         <Route path="relatorios" element={<Navigate to="/dashboard/marketing-ai" replace />} />
         <Route path="atividades" element={<Navigate to="/dashboard/marketing-ai" replace />} />
-        <Route path="diagnostico" element={<DiagnosticsPage />} />
-        <Route path="insights" element={<InsightsPage />} />
+        <Route path="diagnostico" element={legacy(<DiagnosticsPage />)} />
+        <Route path="insights" element={legacy(<InsightsPage />)} />
         <Route path="integrations" element={<Navigate to="/dashboard/marketing-ai/conexoes" replace />} />
         {/* Agente Geral removido — rotas antigas redirecionam pro Marketing AI. */}
         <Route path="posts/*" element={<Navigate to="/dashboard/marketing-ai" replace />} />
         <Route path="agente" element={<Navigate to="/dashboard/marketing-ai" replace />} />
-        <Route path="marketing-ai" element={<MarketingAiHubPage />} />
+        <Route path="marketing-ai" element={legacy(<MarketingAiHubPage />)} />
         {/* Aba Agentes (C.2): fábrica 3D (carregada à parte) + cartões dos 5 agentes. */}
-        <Route path="agentes" element={<AgentsPage />} />
+        <Route path="agentes" element={legacy(<AgentsPage />)} />
         {/* Catálogo (imóveis/itens): página própria, aberta pelo botão "+" (2026-11-01). */}
-        <Route path="catalogo" element={<CatalogPage />} />
-        <Route path="tour-virtual" element={<TourVirtualPage />} />
-        <Route path="marketing-ai/:section" element={<MarketingAiSectionPage />} />
+        <Route path="catalogo" element={legacy(<CatalogPage />)} />
+        <Route path="tour-virtual" element={legacy(<TourVirtualPage />)} />
+        <Route path="marketing-ai/:section" element={legacy(<MarketingAiSectionPage />)} />
         <Route path="meta-ads" element={<Navigate to="/dashboard/marketing-ai/content?tab=campanha" replace />} />
-        <Route path="progresso" element={<BusinessProgressPage />} />
+        <Route path="progresso" element={legacy(<BusinessProgressPage />)} />
         <Route path="trial" element={<TrialSummaryPage />} />
         <Route path="access-blocked" element={<AccessBlockedPage />} />
-        <Route path="oportunidades" element={<OpportunitiesPage />} />
+        <Route path="oportunidades" element={legacy(<OpportunitiesPage />)} />
         {/* Inteligência comercial (2026-10-28): tabela growth_opportunities — outra coisa que a /oportunidades acima. */}
-        <Route path="opportunities" element={<GrowthOpportunitiesPage />} />
+        <Route path="opportunities" element={legacy(<GrowthOpportunitiesPage />)} />
         <Route path="concorrentes" element={<Navigate to="/dashboard/marketing-ai/dados" replace />} />
-        <Route path="aprovacoes" element={<ApprovalsPage />} />
+        <Route path="aprovacoes" element={legacy(<ApprovalsPage />)} />
         <Route path="relatorio" element={<Navigate to="/dashboard/marketing-ai" replace />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
@@ -196,8 +217,10 @@ function RouterRoot() {
       <Route path="/setup" element={<Navigate to="/dashboard/settings?section=entendimento" replace />} />
       {/* Conta nova antes de pagar: só os vídeos grátis + plano/cupom */}
       <Route path="/gratis" element={<ClientRoute><FreePage /></ClientRoute>} />
-      <Route path="/onboarding" element={<OnboardingPage />} />
-      <Route path="/diagnostico" element={<OnboardingPage />} />
+      <Route path="/comecar" element={<UserRoute><PresentationRequestPage /></UserRoute>} />
+      {/* Diagnóstico antigo guardado (06/12): sem o painel antigo, leva ao questionário (o diagnóstico usava IA paga). */}
+      <Route path="/onboarding" element={LEGACY_DASHBOARD ? <OnboardingPage /> : <Navigate to="/comecar" replace />} />
+      <Route path="/diagnostico" element={LEGACY_DASHBOARD ? <OnboardingPage /> : <Navigate to="/comecar" replace />} />
       <Route path="/diagnostico/:id" element={<DiagnosticoPage />} />
       <Route path="/privacidade" element={<PrivacyPolicyPage />} />
       <Route path="/termos" element={<TermsOfUsePage />} />
