@@ -26,11 +26,17 @@ Cada estilo tem 3 partes:
 
 As referências são **inspiração**: não copiar o trabalho de outros estúdios cena por cena. Os modelos são nossos.
 
-**Biblioteca no painel (dono, 07/12):** `/owner/biblioteca` guarda **estilos** (ficha, referência, modelo Higgsedit, prévia),
-**storyboards** (proposto → aprovado pelo dono, reaproveitáveis por tipo de vídeo) e **elementos visuais** (link, estilo,
-etiquetas, créditos). Paga uma vez, barateia cada vídeo: o Diretor Criativo consulta aqui antes de pedir algo novo ao
-Higgsfield. Nada é apagado: item fora de uso fica arquivado. Já tem: as fichas dos 3 estilos (sem referência e sem modelo
-ainda — M1) e o storyboard do Café Brasa (M3, esperando o dono).
+**Biblioteca no painel (dono, 07/12):** `/owner/biblioteca` guarda os **estilos** (ficha, referência, modelo Higgsedit) e
+os **motions** — animações prontas, **18 tipos × 3 estilos = 54** (texto: palavra a palavra, máscara, destaque, riscar,
+troca, contador · logo: revelação, assinatura final · transições: varredura, zoom através, máscara circular, deslize/corte
+· ícones: traço, formas e setas · fundo animado · foto/produto: zoom com profundidade, moldura de celular/tela · chamada:
+botão e WhatsApp). Montados no Higgsedit, sem IA de vídeo; gerados aos poucos (começando pelos ~10 mais usados), com
+custo informado antes (render medido no M0). "Elementos visuais" viraram motions (dono, 07/12). Nada é apagado.
+
+**Storyboard fica no pedido (dono, 07/12):** cada pedido tem o seu storyboard na linha de produção (Produção → ficha →
+"🗒 Storyboard"), com "Aprovar storyboard e produzir" e "Pedir ajuste". Os roteiros-base por tipo continuam no sistema como
+ponto de partida. Piloto: o pedido de teste do agente virou o pedido do **Café Brasa** (empresa fictícia), com o storyboard
+esperando o dono.
 
 ## 4. As 4 responsabilidades (o Claude não decide tudo sozinho)
 1. **Briefing (Intake):** o questionário vira a ficha do cliente — negócio, produto, público, objetivo, tom, marca (logo,

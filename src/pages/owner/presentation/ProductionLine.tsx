@@ -6,6 +6,7 @@ import { FINAL_TOOLS, resultUrlOk, creditsOf, JOB_STATUS, JOB_TOOLS, type JobInp
 import { PACKAGES, revisionState } from '../../../lib/presentationFlow'
 import { beatPlan, videoType } from '../../../lib/videoTypes'
 import type { Job, PresentationData, Req } from './data'
+import StoryboardView from './StoryboardView'
 
 const ORANGE = '#FF6D29'
 const MUTED = '#BABABA'
@@ -73,10 +74,10 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
           {!cur && <div style={{ fontSize: 12.5, color: 'white', marginBottom: 8 }}>Ainda não começou. Comece pelo storyboard (o cliente vê o Diretor Criativo trabalhando).</div>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             {next && (
-              <button disabled={busy} onClick={() => run(() => data.setStep(r.id, next))} style={{ padding: '9px 13px', borderRadius: 9, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+              <button disabled={busy} onClick={() => run(() => cur === 'storyboard_review' && r.storyboard ? data.reviewStoryboard(r.id, 'approve') : data.setStep(r.id, next))} style={{ padding: '9px 13px', borderRadius: 9, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
                 {cur === 'storyboard_review' ? '✓ Aprovar storyboard e produzir' : !cur ? 'Começar: storyboard' : `Avançar: ${STEP_INFO[next].label}`}
               </button>)}
-            {cur === 'storyboard_review' && <button disabled={busy} onClick={() => run(() => data.setStep(r.id, 'storyboard'))} style={{ padding: '9px 13px', borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: 'white', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Pedir ajuste no storyboard</button>}
+            {cur === 'storyboard_review' && <button disabled={busy} onClick={() => { if (!r.storyboard) { void run(() => data.setStep(r.id, 'storyboard')); return } const note = prompt('O que ajustar no storyboard?') ?? ''; if (note.trim().length >= 3) void run(() => data.reviewStoryboard(r.id, 'changes', note)) }} style={{ padding: '9px 13px', borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: 'white', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Pedir ajuste no storyboard</button>}
             {cur === 'final_review' && <span style={{ fontSize: 12.5, color: '#4ade80' }}>Envie o arquivo final em "Ações", logo abaixo, assista e clique em "Aprovar e entregar".</span>}
             {cur && (
               <select aria-label="Voltar para um passo" value="" disabled={busy} onChange={e => { const v = e.target.value as ProdStep; if (v) void run(() => data.setStep(r.id, v)) }} style={{ ...field, width: 'auto', padding: '8px 9px' }}>
@@ -86,6 +87,15 @@ export default function ProductionLine({ r, data }: { r: Req; data: Presentation
           </div>
         </div>
       )}
+
+      {/* Storyboard do pedido (dono, 07/12): vive aqui, na Produção; aprovar leva o pedido para "Produção". */}
+      {r.storyboard && (
+        <details open={cur === 'storyboard_review'} style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: `1px solid ${r.storyboard_status === 'proposed' ? ORANGE : BORDER}` }}>
+          <summary style={{ fontSize: 13, fontWeight: 800, color: 'white', cursor: 'pointer' }}>🗒 Storyboard <span style={{ fontWeight: 700, color: r.storyboard_status === 'approved' ? '#4ade80' : r.storyboard_status === 'changes' ? '#FBBF24' : ORANGE }}>· {r.storyboard_status === 'approved' ? 'aprovado' : r.storyboard_status === 'changes' ? 'ajuste pedido' : 'esperando você'}</span></summary>
+          {r.storyboard_status === 'changes' && r.storyboard_note && <div style={{ fontSize: 12.5, color: '#FBBF24', marginTop: 8 }}>Ajuste pedido: {r.storyboard_note}</div>}
+          <StoryboardView sb={r.storyboard} />
+        </details>)}
+      {!r.storyboard && (cur === 'storyboard' || cur === 'storyboard_review') && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 10 }}>O storyboard aparece aqui assim que o Diretor Criativo terminar.</div>}
 
       {over.length > 0 && <div role="alert" style={{ fontSize: 12.5, color: '#FBBF24', marginBottom: 10 }}>⚠ Passou de {MAX_RETRIES} refações: {over.join(', ')}. Decida antes de gastar mais.</div>}
 
