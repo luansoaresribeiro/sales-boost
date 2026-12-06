@@ -14,6 +14,15 @@
 
 ## Painel (atualizar a cada item)
 
+- **FRENTE ATUAL 06/12 — "Apresentação comercial em vídeo"** ([decisão](DECISIONS.md#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário)). Substitui a de 02/12 (#270 e #273 ⏸ pausados, sem juntar) e a "Vídeo como produto" (30/11):
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | A | Site: apresentação comercial (hero curta, PT/EN), sem CNPJ nos termos e rodapé | Agente | — | bundle no ar com a hero nova; `/privacidade` sem CNPJ | 🧪 PR #274 juntado |
+  | B | Questionário grátis `/comecar` (7 etapas) + "Minha apresentação" + aba Pedidos do dono + painel antigo guardado | Agente | A | conta nova envia, vê "Recebido"; dono aprova e entrega; cliente vê o vídeo | 🧪 PR #275 juntado; tabela criada; RLS provado por SQL (outra conta lê 0); `scripts/test-presentation-request.mjs` 30 ok. Falta o teste com uma conta nova de verdade |
+  | C | Primeiro pedido real produzido e entregue | Dono + Agente | B, recarga do Higgsfield, verba aprovada | vídeo entregue no painel do cliente | ⏳ |
+  | D | Preço da apresentação (ou do que vem depois dela) | Dono | C | decisão registrada | ⏳ em aberto |
+
 - **O1 — Painel do dono no modelo novo (dono, 02/12)** 🧪: menu fixo; Visão geral com receita do mês (assinaturas + avulsos), clientes por plano, vídeos/criativos/downloads do mês e interruptores; lista de clientes com plano, vídeos, nível e última geração; ficha com "Estúdio e compras"; Saúde só com o essencial (Hermes, Telegram, Meta, VPS desligados no monitor, sem apagar); Configurações sem Telegram/VPS e com o segmento de cada tipo de negócio. ✅ com o bundle no ar e os números da Visão geral batendo com o SQL.
 - **Inteligência com nomes novos (02/12)** 🧪: Radar do Mercado · Oportunidades · Pauta de Vendas · Diretor de Criação · Aprendizado. ✅ com o bundle no ar.
 

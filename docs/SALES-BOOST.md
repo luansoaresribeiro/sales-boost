@@ -23,6 +23,14 @@
 > **Legenda usada neste documento:** ✅ existe e está em uso · 🔨 em desenvolvimento · 🔭 visão (ainda não existe).
 
 ## 1. O que é o Sales Boost
+> **Virada de 06/12 ([decisão](DECISIONS.md#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário)) — vale
+> por cima de todo o resto deste documento:** o Sales Boost faz **apresentações comerciais em vídeo para qualquer
+> empresa**. A empresa responde um **questionário grátis** (o que vende, para quem, diferenciais, objetivo, chamada) e
+> recebe um vídeo que comunica o seu valor, apresenta os produtos e desperta interesse. Cada pedido passa pela aprovação
+> do dono antes de produzir; o preço para o cliente está em aberto. O texto abaixo (imobiliárias, Estúdio, Pauta, plano
+> R$ 199) descreve o produto anterior, **guardado** (não aparece no site nem no painel) e mantido como histórico até ser
+> revisto.
+
 > **Virada de 30/11 (5) ([decisão](DECISIONS.md#2026-11-30-5--virada-vender-a-tecnologia-vídeos-profissionais-automáticos-não-o-resultado)):**
 > o Sales Boost vende a **tecnologia** — vídeos profissionais automáticos do imóvel (tour inteiro, mobiliado, reel,
 > vídeo de oportunidade) — com a **inteligência de mercado** dizendo qual vídeo fazer e por quê. Não publica mais posts

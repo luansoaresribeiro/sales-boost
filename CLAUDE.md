@@ -1,31 +1,23 @@
 # Sales Boost — manual de bordo
 
 ## 1. Quem somos
-- **Definição operacional (dono, 30/11 (5)):** **tecnologia de vídeo profissional automático + inteligência de mercado**
-  para imobiliárias. O cliente gera e baixa o vídeo; a inteligência diz qual vídeo fazer e por quê. Medida de sucesso:
-  **vídeo entregue e usado** (substitui "visita ao imóvel"). Posts diários e publicação no Instagram: desligados, sem apagar.
-- **Posicionamento (dono, 23/11):** "Sales Boost — Real Estate Opportunity & Growth Platform": "Identificamos oportunidades
-  comerciais para imobiliárias e ajudamos a transformá-las em ações." Visita garantida nunca é prometida. Documento
-  institucional: [docs/SALES-BOOST.md](docs/SALES-BOOST.md), **fonte oficial de verdade**: site, documentação de produto e
-  estratégia comercial derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create
-  content. We help them identify opportunities and turn them into action."*
-- **Mercado agora:** Brasil, principalmente o Rio (ficha `imoveis_rio`, canal Instagram), e **EUA, aberto em 17/11** sem a
-  revisão jurídica (risco aceito pelo dono). Ficha dos EUA (`imoveis_us`) criada em 17/11 (E1 ✅).
-- **Modelo (dono, 30/11 (6)):** **Grátis** = inteligência de mercado; **Plano pago R$ 199/mês** = desconto em todas as
-  gerações + **Pauta de vendas semanal** (3 imóveis para empurrar + 1 criativo de oferta pronto por semana);
-  **gerações avulsas** (qualquer conta): vídeo de apresentação da empresa, tour + mobiliado, criativo de oferta, reel.
-  Nada sai da plataforma (o cliente baixa); **sem conexão com a Meta**. Tem que ser bonito.
-  Lead qualificado e Boosts: sem preço, em aberto. A lista dos adicionais é do dono. Detalhe:
-  [SALES-BOOST §7](docs/SALES-BOOST.md) e [JORNADA-DO-CLIENTE](docs/JORNADA-DO-CLIENTE.md).
+- **Definição (dono, 06/12):** **apresentação comercial em vídeo para qualquer empresa.** A empresa responde um
+  questionário grátis (o que vende, para quem, diferenciais, objetivo) e recebe um vídeo que comunica o valor dela,
+  apresenta os produtos e desperta interesse. Cada pedido passa pela **aprovação do dono** antes de produzir (fila
+  "Pedidos"). Substitui 30/11 (5) e a direção de 02/12 (PRs #270 e #273 pausados).
+- **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
+  funções e dados intactos, escondidos pela chave `LEGACY_DASHBOARD` (`src/lib/productMode.ts`). Nada disso é apagado.
+- **Mercado:** qualquer empresa que vende, em PT e EN. **Modelo:** pedido grátis; preço em aberto (decisão do dono). O
+  modelo de 30/11 (6) (plano R$ 199 e avulsos) fica guardado. Responsável legal: **Luan Soares Ribeiro, sem CNPJ**.
+- Documento institucional: [docs/SALES-BOOST.md](docs/SALES-BOOST.md) (fonte oficial; a nota de 06/12 no §1 vale por cima
+  do texto anterior).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
 
 ## 2. Direção atual
 - **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial.
-- **Frente aberta (dono, 30/11 (5)): "Vídeo como produto"** — V1 prova (tour + mobiliado na A3) → V2 desligar posts e
-  publicação → V3 créditos mensais → V4 reel curto + Estúdio de vídeos → V5 vídeo de oportunidade → V6 painel e site.
-  Substitui a Frente de conteúdo (13/11); a Frente 1 (tour) entra nela.
-- **Dois produtos separados:** o **agente de conteúdo** cuida dos posts e da estratégia editorial; o **tour do imóvel
-  inteiro** tem fluxo e modelo comercial próprios.
+- **Frente aberta (dono, 06/12): "Apresentação comercial em vídeo"** — A site → B questionário `/comecar` + "Minha
+  apresentação" + aba Pedidos → C primeiro pedido real produzido e entregue → D preço (dono). Cada vídeo produzido é gasto
+  externo: pede aprovação (🔴) e depende da recarga do Higgsfield.
 - **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): preço do tour, Boosts, preço
   de lead e Fase 4. Não citar o assunto nos relatórios até o dono retomar.
 - **Próximo item e quem espera o quê:** [docs/PENDENCIAS.md](docs/PENDENCIAS.md) (topo).
@@ -87,7 +79,7 @@ Quando o dono disser "continue a frente atual", ou pedir qualquer tarefa:
 0. **Se o pedido traz direção nova:** aplicar primeiro a seção 6 (registrar e conferir conflito com as decisões em
    vigor). Só depois executar.
 1. Ler este arquivo e o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
-2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Vídeo como produto", V1–V6) que seja do Agente e tenha as
+2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Apresentação comercial em vídeo", A–D) que seja do Agente e tenha as
    dependências ✅.
    - Se não houver, reportar o que está bloqueado e o que depende do dono, e parar.
 3. **Ler a seção do item** no [docs/PLANO-TOUR-COMPLETO.md](docs/PLANO-TOUR-COMPLETO.md) e os docs da área.
