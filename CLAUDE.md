@@ -1,23 +1,23 @@
 # Sales Boost — manual de bordo
 
 ## 1. Quem somos
-- **Definição (dono, 06/12):** **apresentação comercial em vídeo para qualquer empresa.** A empresa responde um
-  questionário grátis (o que vende, para quem, diferenciais, objetivo) e recebe um vídeo que comunica o valor dela,
-  apresenta os produtos e desperta interesse. Cada pedido passa pela **aprovação do dono** antes de produzir (fila
-  "Pedidos"). Substitui 30/11 (5) e a direção de 02/12 (PRs #270 e #273 pausados).
+- **Definição (dono, 07/12):** **sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield.
+  Briefing → Diretor Criativo (estilo do catálogo + storyboard) → Produção (**Higgsedit no centro**; texto, logo, ícones e
+  gráficos sempre nele) → Controle de Qualidade. Aprovação humana só no storyboard e no vídeo final. Fonte:
+  [docs/MOTION.md](docs/MOTION.md). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
+- **Portal e venda (06/12 (2)):** cadastro sem senha → briefing → pagamento por pacote (30 s R$ 490 · 60 s R$ 550 ·
+  90 s R$ 590) → vídeo em até 5 dias úteis → CRM do dono. Os 4 robozinhos aparecem para o cliente durante a produção.
 - **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
   funções e dados intactos, escondidos pela chave `LEGACY_DASHBOARD` (`src/lib/productMode.ts`). Nada disso é apagado.
-- **Mercado:** qualquer empresa que vende, em PT e EN. **Modelo:** pedido grátis; preço em aberto (decisão do dono). O
-  modelo de 30/11 (6) (plano R$ 199 e avulsos) fica guardado. Responsável legal: **Luan Soares Ribeiro, sem CNPJ**.
+- **Mercado:** qualquer empresa, em PT e EN. O modelo de 30/11 (6) (plano R$ 199 e avulsos) fica guardado. Responsável legal: **Luan Soares Ribeiro, sem CNPJ**.
 - Documento institucional: [docs/SALES-BOOST.md](docs/SALES-BOOST.md) (fonte oficial; a nota de 06/12 no §1 vale por cima
   do texto anterior).
 - O que vale hoje, tema a tema: [docs/DECISIONS.md → Decisões em vigor](docs/DECISIONS.md#decisões-em-vigor).
 
 ## 2. Direção atual
 - **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial.
-- **Frente aberta (dono, 06/12): "Apresentação comercial em vídeo"** — A site → B questionário `/comecar` + "Minha
-  apresentação" + aba Pedidos → C primeiro pedido real produzido e entregue → D preço (dono). Cada vídeo produzido é gasto
-  externo: pede aprovação (🔴) e depende da recarga do Higgsfield.
+- **Frente aberta (dono, 07/12): "Motion — piloto"** — registro → robozinhos na tela do cliente → fase 1 da jornada
+  (#277) → piloto M0–M6 ([MOTION §7](docs/MOTION.md)). Todo gasto no Higgsfield pede aprovação (🔴) e depende de recarga.
 - **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): preço do tour, Boosts, preço
   de lead e Fase 4. Não citar o assunto nos relatórios até o dono retomar.
 - **Próximo item e quem espera o quê:** [docs/PENDENCIAS.md](docs/PENDENCIAS.md) (topo).
@@ -57,7 +57,7 @@
   - **Na dúvida, é 🔴.**
 - 🔴 **Para e pede aprovação antes:**
   - **gasto externo além da verba aprovada** (Higgsfield/Kling, IA paga em teste, API, fornecedor ou nuvem nova).
-    **Verbas (13/11):** Frente 1 até US$ 15; Frente de conteúdo até US$ 2; **Vídeo como produto (30/11, a aprovar): até US$ 10**. Fora delas, US$ 0 sem aprovação;
+    **Verba (07/12):** piloto do motion até **250 créditos do Higgsfield**, com aprovação em cada etapa que gasta. As verbas antigas não valem para o motion. Fora delas, US$ 0 sem aprovação;
   - mudar direção, preço ou regra comercial, ou qualquer coisa que contradiga o DECISIONS;
   - publicar ou enviar em conta real (Instagram, DM, e-mail, WhatsApp, Telegram);
   - apagar ou desligar funcionalidade, infraestrutura, dado ou credencial;
@@ -79,7 +79,7 @@ Quando o dono disser "continue a frente atual", ou pedir qualquer tarefa:
 0. **Se o pedido traz direção nova:** aplicar primeiro a seção 6 (registrar e conferir conflito com as decisões em
    vigor). Só depois executar.
 1. Ler este arquivo e o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
-2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Apresentação comercial em vídeo", A–D) que seja do Agente e tenha as
+2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Motion — piloto", M0–M6, e os itens da PENDENCIAS) que seja do Agente e tenha as
    dependências ✅.
    - Se não houver, reportar o que está bloqueado e o que depende do dono, e parar.
 3. **Ler a seção do item** no [docs/PLANO-TOUR-COMPLETO.md](docs/PLANO-TOUR-COMPLETO.md) e os docs da área.

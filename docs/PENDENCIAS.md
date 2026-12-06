@@ -14,6 +14,21 @@
 
 ## Painel (atualizar a cada item)
 
+- **FRENTE ATUAL 07/12 — "Motion — piloto"** ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | R | 4 robozinhos (Briefing · Diretor Criativo · Produção · Controle de Qualidade) andando na tela do cliente durante a produção | Agente | — | aparecem em "Minha apresentação" com pedido pago/em produção; destaque segue a etapa real; versão leve no celular fraco | ⏳ |
+  | F1 | Fase 1 da jornada: cadastro sem senha, briefing salvo, pagamento por pacote, e-mails, CRM e Produção do dono | Agente | mudança no banco liberada pelo dono | conta de teste chega ao pagamento; CRM mostra histórico | 🧪 PR #277 aberto; mudança no banco esperando o dono |
+  | M0 | Teste de bancada do Higgsedit (5 s, sem IA) | Agente | recarga + aprovação de gasto | MP4 + custo e tempo do render | ⏳ |
+  | M1 | Catálogo dos 3 estilos (ficha + modelo Higgsedit) | Agente | M0, referências do dono | 3 fichas + 3 modelos com prévia | ⏳ |
+  | M2 | Briefing → ficha do cliente (empresa fictícia) | Agente | — | ficha validada | ⏳ |
+  | M3 | Diretor Criativo: estilos + storyboard | Agente → Dono | M1, M2 | storyboard aprovado pelo dono | ⏳ |
+  | M4 | Produção: 3 vídeos de ~30 s | Agente | M3, verba | vídeos prontos | ⏳ |
+  | M5 | Controle de Qualidade com refação limitada | Agente | M4 | relatório sem erro bloqueante | ⏳ |
+  | M6 | Aprovação do vídeo final + custo real × estimado | Dono | M5 | decisão: seguir / ajustar / parar | ⏳ |
+  | D | Referências de motion, 3 estilos do piloto, briefing final, cobrança do motion | Dono | — | decisões registradas | ⏳ |
+
 - **FRENTE ATUAL 06/12 — "Apresentação comercial em vídeo"** ([decisão](DECISIONS.md#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário)). Substitui a de 02/12 (#270 e #273 ⏸ pausados, sem juntar) e a "Vídeo como produto" (30/11):
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |

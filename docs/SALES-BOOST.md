@@ -23,6 +23,10 @@
 > **Legenda usada neste documento:** ✅ existe e está em uso · 🔨 em desenvolvimento · 🔭 visão (ainda não existe).
 
 ## 1. O que é o Sales Boost
+> **07/12 ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa)):** o Sales Boost é um **sistema de
+> vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield. Fonte do produto: [MOTION.md](MOTION.md).
+> Venda (06/12 (2)): pacotes 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, vídeo em até 5 dias úteis depois do pagamento.
+
 > **Virada de 06/12 ([decisão](DECISIONS.md#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário)) — vale
 > por cima de todo o resto deste documento:** o Sales Boost faz **apresentações comerciais em vídeo para qualquer
 > empresa**. A empresa responde um **questionário grátis** (o que vende, para quem, diferenciais, objetivo, chamada) e
