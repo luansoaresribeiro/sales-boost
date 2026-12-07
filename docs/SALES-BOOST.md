@@ -23,6 +23,8 @@
 > **Legenda usada neste documento:** ✅ existe e está em uso · 🔨 em desenvolvimento · 🔭 visão (ainda não existe).
 
 ## 1. O que é o Sales Boost
+> **07/12 (3) ([decisão](DECISIONS.md#2026-12-07-3--plataforma-formulário-único-da-empresa--o-que-criar-vídeo-de-apresentação-e-tour-virtual--espaços--guia)):** a plataforma passa a ter um **formulário único da empresa** no cadastro e, dentro, **"o que você quer criar"**: vídeo de apresentação e **tour virtual de qualquer espaço** (tour completo R$ 97, mobiliar R$ 19 por ambiente), com a aba **Espaços** e um guia na primeira entrada.
+>
 > **07/12 ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa)):** o Sales Boost é um **sistema de
 > vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield. Fonte do produto: [MOTION.md](MOTION.md).
 > Venda (06/12 (2)): pacotes 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, vídeo em até 5 dias úteis depois do pagamento.

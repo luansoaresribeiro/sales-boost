@@ -14,7 +14,19 @@
 
 ## Painel (atualizar a cada item)
 
-- **FRENTE ATUAL 07/12 — "Motion — piloto"** ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
+- **FRENTE ATUAL 07/12 (3) — "Plataforma"** ([decisão](DECISIONS.md#2026-12-07-3--plataforma-formulário-único-da-empresa--o-que-criar-vídeo-de-apresentação-e-tour-virtual--espaços--guia)): formulário único da empresa + "o que criar" (vídeo e tour) + Espaços + guia.
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | P0 | Registrar a direção (DECISIONS, CLAUDE.md, PENDENCIAS) | Agente → Dono | — | PR revisado pelo dono | 🧪 PR espera o dono |
+  | P1 | Cadastro = formulário único da empresa (ficha) + "O que você quer criar?"; vídeo pede só duração/tipo/chamada | Agente | — | conta nova chega ao "o que criar" e pede um vídeo | ⏳ |
+  | P2 | Aba "Espaços" (a partir do antigo "Meus imóveis"): cadastrar espaço e fotos dos ambientes | Agente | P1 | cliente cadastra espaço com fotos | ⏳ |
+  | P3 | Tour virtual na tela: escolher espaço e forma, preço (tour R$ 97, mobiliar R$ 19) e pagar | Agente | P2 | pedido de tour pago no Stripe | ⏳ |
+  | P4 | Produção do tour (motor guardado) + aprovação e entrega pelo painel do dono | Agente | P3, verba de teste | 1 tour de teste entregue | ⏳ |
+  | P5 | Guia na primeira entrada (tela escurece e destaca onde tocar) | Agente | P1 | conta nova é guiada até criar o 1º pedido | ⏳ |
+  | PD | Preço de "um ambiente", "passagem" e "abertura com vista"; verba para testar o tour | Dono | — | definidos | ⏳ |
+
+- **Frente 07/12 — "Motion — piloto"** (continua) ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|
