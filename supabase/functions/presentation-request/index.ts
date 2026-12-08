@@ -364,6 +364,24 @@ Deno.serve(async (req) => {
       if (error || !co) throw error ?? new Error('empresa não criada')
       companyId = co.id as string
     }
+    // Ficha da empresa (07/12 (3)): é da EMPRESA, não do pedido — pode ser editada a qualquer momento, inclusive com vídeo
+    // já pago (antes caía no "pedido já pago" e a tela fechava). Só copia para o pedido se ele ainda estiver em edição.
+    // Não abre pedido novo: editar a ficha não é pedir vídeo.
+    if (action === 'brief') {
+      const { answers, errors } = validateAnswers(body.answers, assetPrefix)
+      const bad = companyErrors(errors)
+      if (Object.keys(bad).length) return err('invalid', 'Confira os campos marcados.', 400, { fields: bad })
+      const now = new Date().toISOString()
+      const part = companyPart(answers)
+      const { error: bErr } = await admin.from('companies').update({ brief: part, brief_updated_at: now, ...(typeof answers.business_name === 'string' && answers.business_name.trim() ? { business_name: answers.business_name.trim() } : {}) }).eq('id', companyId)
+      if (bErr) throw bErr
+      const open = await latest(companyId)
+      if (open && clientCanEditBriefing(open.status as Stage)) {
+        await admin.from('presentation_requests').update({ answers: { ...(open.answers as Record<string, unknown> ?? {}), ...part }, updated_at: now }).eq('id', open.id)
+        if (!company?.brief) await logEvent(admin, open.id, companyId, 'system', { brief_done: true })
+      }
+      return json({ ok: true })
+    }
     let cur = await latest(companyId)
     if (!cur || !isOpenStage(cur.status as Stage)) {
       // Pedido novo já nasce com a ficha da empresa (formulário único, 07/12 (3)): o cliente só responde o que é do vídeo.
@@ -401,16 +419,6 @@ Deno.serve(async (req) => {
     if (!clientCanEditBriefing(cur.status as Stage)) return err('locked', 'Seu pedido já foi pago; fale com a gente para mudar algo.', 409)
     const { answers, errors } = validateAnswers(body.answers, assetPrefix)
     const pkg = PACKAGE_KEYS.includes(String(body.package) as PackageKey) ? String(body.package) as PackageKey : null
-    if (action === 'brief') {
-      // Formulário único da empresa (07/12 (3)): valida só as perguntas da empresa, grava no pedido e na ficha da empresa.
-      const bad = companyErrors(errors)
-      if (Object.keys(bad).length) return err('invalid', 'Confira os campos marcados.', 400, { fields: bad })
-      const now = new Date().toISOString()
-      await admin.from('presentation_requests').update({ answers: { ...(cur.answers as Record<string, unknown> ?? {}), ...answers }, updated_at: now }).eq('id', cur.id)
-      await admin.from('companies').update({ brief: companyPart(answers), brief_updated_at: now, ...(typeof answers.business_name === 'string' ? { business_name: answers.business_name } : {}) }).eq('id', companyId)
-      if (!company?.brief) await logEvent(admin, cur.id, companyId, 'system', { brief_done: true })
-      return json({ ok: true })
-    }
     if (action === 'save') {
       await admin.from('presentation_requests').update({ answers, ...(pkg ? { package: pkg, price_cents: PACKAGES[pkg].cents } : {}), updated_at: new Date().toISOString() }).eq('id', cur.id)
       return json({ ok: true })
