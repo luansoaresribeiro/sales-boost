@@ -6,3 +6,6 @@ export const PRESENTATION_PATH = '/dashboard/apresentacao'
 // Painel do dono (06/12): só a operação da apresentação (Visão geral, CRM e Produção). As telas antigas (clientes do
 // modelo anterior, receita e custos, saúde, prospecção, configurações) ficam GUARDADAS e saem do menu. Religar = `true`.
 export const OWNER_LEGACY = false
+
+/** "O que você quer criar?" (dono, 07/12 (3)): a porta de entrada do painel novo. */
+export const CREATE_PATH = '/dashboard/criar'

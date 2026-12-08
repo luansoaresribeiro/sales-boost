@@ -18,6 +18,7 @@ export const PRESENTATION_STEPS: StepDef[] = [
     key: 'empresa', title: { pt: 'A empresa', en: 'The business' }, intro: { pt: 'Comece pelo básico.', en: 'Start with the basics.' },
     fields: [
       { key: 'business_name', type: 'text', required: true, max: 120, label: { pt: 'Nome da empresa', en: 'Business name' } },
+      { key: 'company_goals', type: 'textarea', required: true, max: 400, label: { pt: 'Objetivos da empresa hoje', en: 'Your business goals right now' }, hint: { pt: 'Ex.: vender mais, abrir uma filial, atrair clientes de outra cidade', en: 'E.g. sell more, open a new location, reach customers in another city' } },
       { key: 'segment', type: 'text', required: true, max: 80, label: { pt: 'Segmento', en: 'Industry' }, hint: { pt: 'Ex.: clínica odontológica, loja de móveis, consultoria', en: 'E.g. dental clinic, furniture store, consulting' } },
       { key: 'city', type: 'text', max: 80, label: { pt: 'Cidade / país', en: 'City / country' } },
       { key: 'website', type: 'url', max: 200, label: { pt: 'Site (se tiver)', en: 'Website (if any)' } },
@@ -86,6 +87,18 @@ export const PRESENTATION_STEPS: StepDef[] = [
 ]
 
 export const ALL_FIELDS: FieldDef[] = PRESENTATION_STEPS.flatMap(s => s.fields)
+
+// Formulário único da empresa (dono, 07/12 (3)): o cadastro pergunta só sobre a EMPRESA (ficha base de todos os produtos);
+// as perguntas do vídeo (objetivo do vídeo, tipo, chamada) ficam na hora de criar o vídeo, dentro da plataforma.
+export const COMPANY_STEP_KEYS = ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']
+export const VIDEO_STEP_KEYS = ['objetivo', 'chamada']
+export const COMPANY_STEPS = PRESENTATION_STEPS.filter(s => COMPANY_STEP_KEYS.includes(s.key))
+export const VIDEO_STEPS = PRESENTATION_STEPS.filter(s => VIDEO_STEP_KEYS.includes(s.key))
+export const COMPANY_FIELD_KEYS = COMPANY_STEPS.flatMap(s => s.fields.map(f => f.key))
+/** Só a parte da empresa das respostas (é o que vai para a ficha da empresa e é reaproveitado em todo pedido). */
+export const companyPart = (a: Answers): Answers => Object.fromEntries(Object.entries(a).filter(([k]) => COMPANY_FIELD_KEYS.includes(k)))
+/** Erros só das perguntas da empresa. */
+export const companyErrors = (errors: Record<string, string>) => Object.fromEntries(Object.entries(errors).filter(([k]) => COMPANY_FIELD_KEYS.includes(k)))
 export type Answers = Record<string, string | string[] | boolean>
 
 const isHttps = (u: string) => { try { return new URL(u).protocol === 'https:' } catch { return false } }

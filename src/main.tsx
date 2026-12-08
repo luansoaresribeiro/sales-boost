@@ -14,7 +14,7 @@ import CookieConsent from './components/CookieConsent.tsx'
 import FloatingLangSwitch from './components/FloatingLangSwitch.tsx'
 import BrandLoader from './components/BrandLoader.tsx'
 import { lazyPage } from './lib/lazyPage.ts'
-import { LEGACY_DASHBOARD, OWNER_LEGACY, PRESENTATION_PATH } from './lib/productMode.ts'
+import { CREATE_PATH, LEGACY_DASHBOARD, OWNER_LEGACY, PRESENTATION_PATH } from './lib/productMode.ts'
 
 // Cada página baixa só quando é aberta (ver src/lib/lazyPage.ts). O grupo "dashboard" é pré-baixado com o painel aberto.
 const App = lazyPage(() => import('./App.tsx'))
@@ -40,6 +40,7 @@ const AccessBlockedPage = lazyPage(() => import('./pages/dashboard/AccessBlocked
 const MarketingAiSectionPage = lazyPage(() => import('./pages/dashboard/MarketingAiSectionPage.tsx'), 'dashboard')
 const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx'), 'dashboard')
 const PresentationPage = lazyPage(() => import('./pages/dashboard/PresentationPage.tsx'))
+const CreateHubPage = lazyPage(() => import('./pages/dashboard/CreateHubPage.tsx'))
 const PresentationRequestPage = lazyPage(() => import('./pages/request/PresentationRequestPage.tsx'))
 import OwnerNav from './pages/owner/OwnerNav.tsx'
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
@@ -80,7 +81,8 @@ function DashboardIndex() {
   const { loading } = useCompany()
   if (loading) return <Spinner />
   // Virada 06/12: com o painel antigo guardado, o painel abre na apresentação.
-  return <Navigate to={LEGACY_DASHBOARD ? '/dashboard/marketing-ai' : PRESENTATION_PATH} replace />
+  // 07/12 (3): o painel abre em "O que você quer criar?".
+  return <Navigate to={LEGACY_DASHBOARD ? '/dashboard/marketing-ai' : CREATE_PATH} replace />
 }
 
 /** Tela antiga do dono: guardada (06/12). Com OWNER_LEGACY desligado, volta para a Visão geral nova. */
@@ -139,7 +141,7 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
   // em /gratis — volta pro painel.
   if (location.pathname === '/gratis') return <Navigate to={`/dashboard${location.search}`} replace />
   // O pedido de apresentação é grátis (06/12): nunca preso no fim do teste.
-  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked') || (!LEGACY_DASHBOARD && location.pathname.startsWith(PRESENTATION_PATH))
+  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked') || (!LEGACY_DASHBOARD && (location.pathname.startsWith(PRESENTATION_PATH) || location.pathname.startsWith(CREATE_PATH)))
   if (access && !access.granted && !exempt) {
     return <Navigate to={access.source === 'blocked' ? '/dashboard/access-blocked' : '/dashboard/trial'} replace />
   }
@@ -191,6 +193,7 @@ function RouterRoot() {
       >
         <Route index element={<DashboardIndex />} />
         <Route path="apresentacao" element={<PresentationPage />} />
+        <Route path="criar" element={<CreateHubPage />} />
         {/* Relatórios (07/11): relatórios em destaque + histórico de atividades. A rota antiga redireciona. */}
         {/* Relatórios fora (dono, 30/11 (7)): as rotas antigas levam ao painel; os dados ficam guardados. */}
         <Route path="relatorios" element={<Navigate to="/dashboard/marketing-ai" replace />} />
@@ -227,6 +230,7 @@ function RouterRoot() {
       {/* Conta nova antes de pagar: só os vídeos grátis + plano/cupom */}
       <Route path="/gratis" element={<ClientRoute><FreePage /></ClientRoute>} />
       <Route path="/comecar" element={<UserRoute><PresentationRequestPage /></UserRoute>} />
+      <Route path="/comecar/video" element={<UserRoute><PresentationRequestPage mode="video" /></UserRoute>} />
       {/* Diagnóstico antigo guardado (06/12): sem o painel antigo, leva ao questionário (o diagnóstico usava IA paga). */}
       <Route path="/onboarding" element={LEGACY_DASHBOARD ? <OnboardingPage /> : <Navigate to="/comecar" replace />} />
       <Route path="/diagnostico" element={LEGACY_DASHBOARD ? <OnboardingPage /> : <Navigate to="/comecar" replace />} />

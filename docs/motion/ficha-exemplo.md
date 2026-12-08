@@ -3,6 +3,7 @@
 # Ficha do cliente — Café Brasa
 
 ## Empresa
+- **Objetivos da empresa:** Trazer mais gente do centro na hora do almoço
 - **Segmento:** Cafeteria e torrefação
 - **Cidade:** Rio de Janeiro
 - **Instagram:** @cafebrasa

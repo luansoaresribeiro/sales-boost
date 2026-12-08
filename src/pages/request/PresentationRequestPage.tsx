@@ -1,5 +1,6 @@
-// Jornada do pedido (fase 1, dono 06/12), rota pública /comecar: sem login → cadastro curto (StartForm, sem senha);
-// com login → briefing contínuo (salva sozinho na conta) → revisar e pagar (Stripe) → painel "Minha apresentação".
+// Jornada (dono 06/12 → 07/12 (3)). /comecar: sem login → cadastro curto (StartForm, sem senha); com login → FORMULÁRIO
+// ÚNICO DA EMPRESA (ficha base de todos os produtos; salva sozinho) → "O que você quer criar?" (/dashboard/criar).
+// /comecar/video: as perguntas do vídeo (pacote, tipo, objetivo, chamada) → revisar e pagar (Stripe) → "Meus vídeos".
 // As perguntas e a validação vêm de src/lib/presentationForm.ts; pacotes e preços de src/lib/presentationFlow.ts
 // (cópias idênticas das regras do servidor).
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -8,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
-import { ALL_FIELDS, type Answers, type FieldDef, firstStepWithError, PRESENTATION_STEPS, validateAnswers } from '../../lib/presentationForm'
+import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRESENTATION_PATH } from '../../lib/productMode'
 import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { typeFits, typesFor } from '../../lib/videoTypes'
@@ -23,13 +24,15 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const MAX_MB = 8
 
 const TX = {
-  pt: { badge: 'Briefing', title: 'Seu vídeo está tomando forma', pct: (n: number) => `Briefing ${n}% concluído`, saved: 'Salvo automaticamente', review: 'Revisar e pagar', reviewTitle: 'Revise e confirme', reviewSub: `Pagamento único. Seu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento e você acompanha tudo pelo painel.`, payBtn: (v: string) => `Pagar ${v} →`, paying: 'Abrindo o pagamento…', editBrief: '← Voltar ao briefing', cancelled: 'O pagamento não foi concluído. Você pode tentar de novo quando quiser.', includes: 'O que está incluído', inc: ['Roteiro feito a partir do seu briefing', 'Vídeo com a sua marca, pronto para baixar', 'Uso no site, redes, WhatsApp e propostas'], step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Revisar e pagar →', sending: 'Salvando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Ver meu pedido' },
-  en: { badge: 'Briefing', title: 'Your video is taking shape', pct: (n: number) => `Briefing ${n}% complete`, saved: 'Saved automatically', review: 'Review and pay', reviewTitle: 'Review and confirm', reviewSub: `One-time payment. Your video is ready within ${DELIVERY_BUSINESS_DAYS} business days after payment and you follow everything in your dashboard.`, payBtn: (v: string) => `Pay ${v} →`, paying: 'Opening payment…', editBrief: '← Back to the briefing', cancelled: 'The payment was not completed. You can try again whenever you like.', includes: "What's included", inc: ['Script built from your briefing', 'Video with your brand, ready to download', 'Use it on your website, social media, WhatsApp and proposals'], step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Review and pay →', sending: 'Saving…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'See my request' },
+  pt: { badge: 'Briefing', title: 'Seu vídeo está tomando forma', pct: (n: number) => `Briefing ${n}% concluído`, saved: 'Salvo automaticamente', review: 'Revisar e pagar', reviewTitle: 'Revise e confirme', reviewSub: `Pagamento único. Seu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento e você acompanha tudo pelo painel.`, payBtn: (v: string) => `Pagar ${v} →`, paying: 'Abrindo o pagamento…', editBrief: '← Voltar ao briefing', cancelled: 'O pagamento não foi concluído. Você pode tentar de novo quando quiser.', includes: 'O que está incluído', inc: ['Roteiro feito a partir do seu briefing', 'Vídeo com a sua marca, pronto para baixar', 'Uso no site, redes, WhatsApp e propostas'], step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Revisar e pagar →', sending: 'Salvando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Painel', saveBrief: 'Salvar e continuar →', titleCo: 'Conte sobre a sua empresa', badgeCo: (n: number) => `Ficha da empresa ${n}%`, pickPkg: 'Duração do vídeo' },
+  en: { badge: 'Briefing', title: 'Your video is taking shape', pct: (n: number) => `Briefing ${n}% complete`, saved: 'Saved automatically', review: 'Review and pay', reviewTitle: 'Review and confirm', reviewSub: `One-time payment. Your video is ready within ${DELIVERY_BUSINESS_DAYS} business days after payment and you follow everything in your dashboard.`, payBtn: (v: string) => `Pay ${v} →`, paying: 'Opening payment…', editBrief: '← Back to the briefing', cancelled: 'The payment was not completed. You can try again whenever you like.', includes: "What's included", inc: ['Script built from your briefing', 'Video with your brand, ready to download', 'Use it on your website, social media, WhatsApp and proposals'], step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Review and pay →', sending: 'Saving…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'Dashboard', saveBrief: 'Save and continue →', titleCo: 'Tell us about your business', badgeCo: (n: number) => `Business profile ${n}%`, pickPkg: 'Video length' },
 } as const
 
 const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 10, color: 'white', fontSize: 15, padding: '12px 14px', fontFamily: 'inherit' }
 
-export default function PresentationRequestPage() {
+export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: 'empresa' | 'video' }) {
+  const STEPS = mode === 'video' ? VIDEO_STEPS : COMPANY_STEPS
+  const stepWithError = (errs: Record<string, string>) => STEPS.findIndex(st => st.fields.some(f => errs[f.key]))
   const { session, user, signOut } = useAuth()
   const { company, refreshCompany } = useCompany()
   const { lang } = useLang()
@@ -69,7 +72,7 @@ export default function PresentationRequestPage() {
         setAnswers(filled(server) >= filled(draft) && server ? server : draft ?? (company?.business_name ? { business_name: company.business_name } : {}))
         const p = (d.request as { package?: string } | null | undefined)?.package as PackageKey | undefined
         if (p && PACKAGE_KEYS.includes(p)) setPkg(p)
-        if (cancelledPay || st === 'briefing_done' || st === 'submitted') setReview(true)
+        if (mode === 'video' && (cancelledPay || st === 'briefing_done' || st === 'submitted')) setReview(true)
         setLoaded(true)
       }).catch(() => { if (alive) setLoaded(true) })
     return () => { alive = false }
@@ -94,9 +97,9 @@ export default function PresentationRequestPage() {
       return n
     })
   }, [pkg, loaded])
-  const pct = briefingPercent(answers, ALL_FIELDS)
+  const pct = briefingPercent(answers, mode === 'video' ? ALL_FIELDS : COMPANY_STEPS.flatMap(x => x.fields))
 
-  const s = PRESENTATION_STEPS[step]
+  const s = STEPS[step]
   const set = (k: string, v: Answers[string] | undefined) => setAnswers(a => { const n = { ...a }; if (v === undefined || v === '' || (Array.isArray(v) && !v.length)) delete n[k]; else n[k] = v; return n })
   const stepErrors = useMemo(() => {
     const { errors: all } = validateAnswers(answers, assetPrefix)
@@ -129,18 +132,34 @@ export default function PresentationRequestPage() {
   const submit = async () => {
     if (!session) return
     const { errors: all } = validateAnswers(answers, assetPrefix)
-    if (Object.keys(all).length) { setErrors(all); setMsg(tx.fix); go(Math.max(0, firstStepWithError(all))); return }
+    if (Object.keys(companyErrors(all)).length) { navigate('/comecar'); return } // falta algo da ficha da empresa
+    if (Object.keys(all).length) { setErrors(all); setMsg(tx.fix); go(Math.max(0, stepWithError(all))); return }
     setBusy(true); setMsg('')
     const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'submit', answers }) }).catch(() => null)
     const d = await r?.json().catch(() => ({})) as { error?: string; code?: string; fields?: Record<string, string> } | undefined
     if (!r?.ok) {
       setBusy(false)
-      if (d?.fields) { setErrors(d.fields); go(Math.max(0, firstStepWithError(d.fields))) }
+      if (d?.fields) { setErrors(d.fields); go(Math.max(0, stepWithError(d.fields))) }
       setMsg(d?.code === 'locked' ? tx.locked : d?.code === 'invalid' ? tx.fix : tx.fail)
       return
     }
     await refreshCompany()
     setBusy(false); setReview(true); top.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  // Formulário único da empresa (07/12 (3)): grava a ficha e leva para "O que você quer criar?".
+  const saveBrief = async () => {
+    if (!session) return
+    const { errors: all } = validateAnswers(answers, assetPrefix)
+    const bad = companyErrors(all)
+    if (Object.keys(bad).length) { setErrors(bad); setMsg(tx.fix); go(Math.max(0, stepWithError(bad))); return }
+    setBusy(true); setMsg('')
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'brief', answers }) }).catch(() => null)
+    const d = await r?.json().catch(() => ({})) as { fields?: Record<string, string> } | undefined
+    setBusy(false)
+    if (!r?.ok) { if (d?.fields) { setErrors(d.fields); go(Math.max(0, stepWithError(d.fields))) } setMsg(d?.fields ? tx.fix : tx.fail); return }
+    await refreshCompany()
+    navigate('/dashboard/criar')
   }
 
   const pay = async () => {
@@ -202,7 +221,7 @@ export default function PresentationRequestPage() {
     return box(<input id={`f-${f.key}`} type={f.type === 'url' ? 'url' : 'text'} maxLength={f.max} value={(v as string) ?? ''} onChange={e => set(f.key, e.target.value)} style={st} />)
   }
 
-  const n = PRESENTATION_STEPS.length
+  const n = STEPS.length
   const last = step === n - 1
   const p = PACKAGES[pkg]
   const header = (
@@ -210,7 +229,7 @@ export default function PresentationRequestPage() {
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 112px 14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
       <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'white', fontWeight: 800 }}><img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 8 }} />SalesBoost</Link>
       {user && <div style={{ display: 'flex', gap: 8 }}>
-        {company && <Link to={PRESENTATION_PATH} style={{ padding: '8px 12px', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, textDecoration: 'none' }}>{tx.panel}</Link>}
+        {company && <Link to="/dashboard" style={{ padding: '8px 12px', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, textDecoration: 'none' }}>{tx.panel}</Link>}
         <button onClick={async () => { await signOut(); navigate('/') }} style={{ padding: '8px 12px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 8, color: MUTED, fontSize: 13, cursor: 'pointer' }}>{tx.exit}</button>
       </div>}
     </header>
@@ -251,21 +270,28 @@ export default function PresentationRequestPage() {
           </>
         ) : (
           <>
-            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {tx.pct(pct)}{savedAt && <span style={{ color: MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}> · {tx.saved}</span>}</div>
-            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{tx.title}</h1>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {mode === 'video' ? tx.pct(pct) : tx.badgeCo(pct)}{savedAt && <span style={{ color: MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}> · {tx.saved}</span>}</div>
+            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{mode === 'video' ? tx.title : tx.titleCo}</h1>
             <div style={{ display: 'flex', gap: 5, marginBottom: 8 }} aria-hidden>
-              {PRESENTATION_STEPS.map((x, i) => <button key={x.key} type="button" onClick={() => i < step && go(i)} title={x.title[lang]} style={{ flex: 1, height: 5, borderRadius: 4, border: 'none', padding: 0, cursor: i < step ? 'pointer' : 'default', background: i <= step ? ORANGE : 'rgba(255,255,255,0.1)' }} />)}
+              {STEPS.map((x, i) => <button key={x.key} type="button" onClick={() => i < step && go(i)} title={x.title[lang]} style={{ flex: 1, height: 5, borderRadius: 4, border: 'none', padding: 0, cursor: i < step ? 'pointer' : 'default', background: i <= step ? ORANGE : 'rgba(255,255,255,0.1)' }} />)}
             </div>
             <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 26 }}>{tx.step(step + 1, n)}</div>
             {!loaded ? <div style={{ color: MUTED }}>{tx.loading}</div> : (
               <>
                 <h2 style={{ fontFamily: D, fontSize: 24, fontWeight: 800, margin: 0 }}>{s.title[lang]}</h2>
                 <p style={{ color: MUTED, fontSize: 14, margin: '4px 0 22px' }}>{s.intro[lang]}</p>
+                {mode === 'video' && step === 0 && (
+                  <div style={{ marginBottom: 22 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 8 }}>{tx.pickPkg}<span style={{ color: ORANGE }}> *</span></div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {PACKAGE_KEYS.map(k => <button key={k} type="button" aria-pressed={pkg === k} onClick={() => setPkg(k)} style={{ padding: '10px 16px', borderRadius: 10, fontSize: 15, fontWeight: 800, cursor: 'pointer', border: `1.5px solid ${pkg === k ? ORANGE : BORDER}`, background: pkg === k ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white' }}>{PACKAGES[k].seconds} s</button>)}
+                    </div>
+                  </div>)}
                 {s.fields.filter(f => f.key !== 'duration' && (!f.onlyFor || f.onlyFor.includes(String(answers.video_type ?? '')))).map(field)}
                 {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
                   <button type="button" onClick={() => go(step - 1)} disabled={step === 0 || busy} style={{ padding: '13px 18px', borderRadius: 10, border: `1px solid ${BORDER}`, background: 'transparent', color: step === 0 ? 'rgba(255,255,255,0.3)' : 'white', fontSize: 15, cursor: step === 0 ? 'default' : 'pointer' }}>{tx.back}</button>
-                  <button type="button" onClick={last ? submit : next} disabled={busy || !!uploading} style={{ padding: '13px 22px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 15, cursor: busy ? 'default' : 'pointer', minWidth: 150 }}>{last ? (busy ? tx.sending : tx.send) : `${tx.next} →`}</button>
+                  <button type="button" onClick={last ? (mode === 'video' ? submit : saveBrief) : next} disabled={busy || !!uploading} style={{ padding: '13px 22px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 15, cursor: busy ? 'default' : 'pointer', minWidth: 150 }}>{last ? (busy ? tx.sending : mode === 'video' ? tx.send : tx.saveBrief) : `${tx.next} →`}</button>
                 </div>
               </>
             )}

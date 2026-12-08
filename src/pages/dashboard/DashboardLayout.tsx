@@ -22,7 +22,7 @@ import { CATALOG_PATH } from './plusOptions'
 import logo from '../../assets/logo.png'
 import BrandLoader from '../../components/BrandLoader'
 import { prefetchGroup } from '../../lib/lazyPage'
-import { LEGACY_DASHBOARD, PRESENTATION_PATH } from '../../lib/productMode'
+import { CREATE_PATH, LEGACY_DASHBOARD, PRESENTATION_PATH } from '../../lib/productMode'
 
 const ORANGE = '#FF6D29'
 const SIDEBAR_BG = '#0D0A07'
@@ -37,8 +37,12 @@ type NavSection = { section?: string; accent?: boolean; items: NavItem[] }
 
 function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: boolean; marketingAi: boolean }, businessName: string | null, approvalsCount = 0, catalogLabel: string | null = null, postsOn = true, metaOn = true): NavSection[] {
   // Virada 06/12: só a apresentação comercial. O menu antigo fica guardado abaixo (LEGACY_DASHBOARD).
+  // 07/12 (3): "Criar" (o que você quer criar) + "Meus vídeos"; Espaços entra na etapa P2.
   if (!LEGACY_DASHBOARD) return [{
     items: [{
+      to: CREATE_PATH, label: T.layout.nav.create,
+      icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="M12 4.5v15m7.5-7.5h-15" /></svg>,
+    }, {
       to: PRESENTATION_PATH, label: T.layout.nav.presentation,
       icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>,
     }],

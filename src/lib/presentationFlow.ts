@@ -76,7 +76,7 @@ export function deadlineState(due: Date | null, now: Date, stage: Stage): 'none'
 }
 
 // ── Cadastro inicial ──────────────────────────────────────────────────────────────────────────────────────────
-export interface StartForm { name: string; email: string; whatsapp: string; company: string; package: PackageKey; video_type?: string; video_type_other?: string }
+export interface StartForm { name: string; email: string; whatsapp: string; company: string; package?: PackageKey; video_type?: string; video_type_other?: string }
 export function validateStart(raw: unknown): { data: StartForm | null; errors: Record<string, string> } {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '')
@@ -88,8 +88,9 @@ export function validateStart(raw: unknown): { data: StartForm | null; errors: R
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'e-mail inválido'
   if (digits.length < 10 || digits.length > 15) errors.whatsapp = 'WhatsApp inválido'
   if (company.length < 2) errors.company = 'obrigatório'
+  // Pacote é opcional no cadastro (dono, 07/12 (3)): o cliente escolhe na hora de criar o vídeo.
   const pkg = String(r.package ?? '') as PackageKey
-  if (!PACKAGE_KEYS.includes(pkg)) errors.package = 'escolha um pacote'
+  if (r.package && !PACKAGE_KEYS.includes(pkg)) errors.package = 'escolha um pacote'
   // Tipo de vídeo (07/12 (2)): opcional no cadastro; se vier, tem de combinar com a duração do pacote.
   const vt = typeof r.video_type === 'string' && r.video_type ? r.video_type : ''
   if (vt && PACKAGE_KEYS.includes(pkg) && !typeFits(vt, pkg)) errors.video_type = 'tipo não combina com o pacote'
@@ -97,7 +98,7 @@ export function validateStart(raw: unknown): { data: StartForm | null; errors: R
   if (vt === 'outro' && other.length < 3) errors.video_type_other = 'conte para que é o vídeo'
   if (typeof r.website_hp === 'string' && r.website_hp.trim()) errors._bot = 'bot' // campo invisível: robô preenche
   // Com "+" na frente = número com código do país (fica assim); sem "+" = número do Brasil.
-  return Object.keys(errors).length ? { data: null, errors } : { data: { name, email, whatsapp: rawW.startsWith('+') ? `+${digits}` : digits, company, package: pkg, ...(vt ? { video_type: vt } : {}), ...(other ? { video_type_other: other } : {}) }, errors }
+  return Object.keys(errors).length ? { data: null, errors } : { data: { name, email, whatsapp: rawW.startsWith('+') ? `+${digits}` : digits, company, ...(PACKAGE_KEYS.includes(pkg) ? { package: pkg } : {}), ...(vt ? { video_type: vt } : {}), ...(other ? { video_type_other: other } : {}) }, errors }
 }
 
 /** Link do WhatsApp com a mensagem pronta (o dono só aperta enviar). Número do Brasil sem DDI ganha 55; com "+" fica como está. */
