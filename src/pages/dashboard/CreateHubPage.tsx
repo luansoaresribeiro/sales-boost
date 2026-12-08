@@ -8,6 +8,8 @@ import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
 import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { PRESENTATION_PATH, SPACES_PATH } from '../../lib/productMode'
+import GuideOverlay from '../../components/GuideOverlay'
+import { CREATE_GUIDE, GUIDE_KEY, shouldShowGuide, visibleSteps, type GuideStep } from '../../lib/guideSteps'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -23,7 +25,7 @@ const TX = {
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
     tourT: '🏠 Tour virtual', tourD: 'Um passeio em vídeo pelo seu espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.',
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     hi: 'What do you want to create?', sub: 'Your business profile guides everything. Choose what to do now.',
@@ -31,7 +33,7 @@ const TX = {
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
     tourT: '🏠 Virtual tour', tourD: 'A video walk through your space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.',
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -51,6 +53,25 @@ export default function CreateHubPage() {
       }).catch(() => setState({ briefDone: false, stage: null }))
   }, [session, user?.id])
 
+  // Guia na tela (P5): na 1ª vez, depois que a página carrega; "Rever o guia" mostra de novo.
+  const [guide, setGuide] = useState<GuideStep[] | null>(null)
+  const startGuide = (forced: boolean) => {
+    let seen: string | null = null
+    try { seen = localStorage.getItem(GUIDE_KEY) } catch { /* sem armazenamento: mostra */ }
+    if (!shouldShowGuide(seen, forced)) return
+    const steps = visibleSteps(CREATE_GUIDE, t => !!document.querySelector(`[data-guide="${t}"]`))
+    if (!steps.length) return
+    setGuide(steps)
+    // marca como visto já ao abrir: se a pessoa tocar no ponto destacado e sair da página, não volta sozinho
+    try { localStorage.setItem(GUIDE_KEY, '1') } catch { /* ok */ }
+  }
+  useEffect(() => {
+    if (!state) return
+    const t = window.setTimeout(() => startGuide(false), 400)
+    return () => window.clearTimeout(t)
+  }, [state])
+  const endGuide = () => setGuide(null)
+
   const card = (children: React.ReactNode, on = true) => (
     <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, padding: 20, display: 'grid', gap: 10, opacity: on ? 1 : 0.75 }}>{children}</div>
   )
@@ -61,7 +82,8 @@ export default function CreateHubPage() {
   return (
     <div style={{ padding: '28px 20px 60px', maxWidth: 900, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
       <h1 style={{ fontFamily: D, fontSize: '1.9rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', margin: 0 }}>{tx.hi}</h1>
-      <p style={{ color: MUTED, fontSize: 14, margin: '6px 0 18px' }}>{tx.sub}</p>
+      <p style={{ color: MUTED, fontSize: 14, margin: '6px 0 18px' }}>{tx.sub} <button onClick={() => startGuide(true)} style={{ background: 'none', border: 'none', padding: 0, color: ORANGE, fontWeight: 700, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>{tx.guide}</button></p>
+      {guide && <GuideOverlay steps={guide} lang={lang} onDone={endGuide} />}
       {state && (
         <div data-guide="brief" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '12px 16px', borderRadius: 12, border: `1px solid ${state.briefDone ? BORDER : ORANGE}`, marginBottom: 16 }}>
           <span style={{ color: 'white', fontSize: 14, fontWeight: 700 }}>📋 {tx.brief} · <span style={{ color: state.briefDone ? '#4ade80' : ORANGE }}>{state.briefDone ? tx.briefOk : tx.briefTodo}</span></span>
