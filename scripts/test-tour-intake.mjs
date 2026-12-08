@@ -102,3 +102,23 @@ assert.equal(s.prefs.style, 'realista'); assert.equal(s.prefs.target_seconds, 30
 console.log(`\n${n} ok`)
 const blur = T.seedFromSpace([{ url: U(30), path: 'b', ambiente: 'Sala' }], uid); blur.photos[0].quality = { ...good, sharp: 2 }
 const rb = T.validateDraft(blur); assert.ok(rb.ok); assert.ok(rb.issues.some(i => i.code === 'borrada' && i.sev === 'aviso')); console.log('ok - foto tremida é aviso, não bloqueio (medida ainda não calibrada)')
+
+// ── Partes (dono, 08/12 (3)) ──
+{
+  const names = [['Entrada', 'entrada'], ['Sala', 'sala'], ['Jantar', 'jantar'], ['Cozinha', 'cozinha'], ['Lavabo', 'lavabo'], ['Corredor', 'corredor'], ['Quarto 1', 'quarto'], ['Banheiro 1', 'banheiro'], ['Quarto 2', 'quarto'], ['Suíte', 'suite'], ['Varanda', 'varanda'], ['Piscina', 'piscina']]
+  const big = T.seedFromSpace(names.map(([n], i) => ({ url: U(100 + i), path: 'b' + i, ambiente: n })), uid)
+  big.rooms.forEach((r, i) => { r.category = names[i][1] }); big.photos.forEach(p => { p.quality = good })
+  for (let i = 1; i < big.rooms.length; i++) big.connections.push({ id: uid(), a: big.rooms[i - 1].id, b: big.rooms[i].id, kind: 'porta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+  const raw = T.buildScenes(big).reduce((s, x) => s + x.seconds, 0)
+  const { parts, scenes } = T.planParts(big)
+  assert.ok(raw > T.SPLIT_OVER_SECONDS); assert.ok(parts.length >= 2); ok(`imóvel grande (${raw} s) vira ${parts.length} partes`)
+  assert.ok(parts.every(p => p.seconds <= T.PART_MAX_SECONDS + 12), JSON.stringify(parts.map(p => p.seconds))); ok('cada parte fica perto de 50 s no máximo')
+  assert.deepEqual([...new Set(big.rooms.map(r => r.id))].sort(), [...new Set(scenes.filter(s => s.kind === 'ambiente').map(s => s.room))].sort()); ok('juntas, as partes cobrem todos os ambientes do tour')
+  for (const p of parts) { const last = p.scenes[p.scenes.length - 1]; if (p.index < parts.length) { assert.equal(last.kind, 'ambiente'); assert.equal(last.transition_after, 'corte') } }
+  ok('a caminhada que cruzaria de uma parte para outra não é gerada (vira corte)')
+  assert.ok(scenes.every((s, i) => s.order === i + 1 && s.part >= 1)); ok('cenas renumeradas e marcadas com a parte')
+  assert.match(parts[0].label, /Parte 1 — área social/); assert.ok(parts.some(p => /área íntima/.test(p.label))); ok('partes nomeadas pela área (social, íntima, lazer)')
+  assert.ok(T.estimateSeconds(big) < raw); ok('a estimativa desconta as caminhadas que não serão geradas')
+  const small = T.planParts(d)
+  assert.equal(small.parts.length, 1); assert.equal(small.parts[0].label, 'Tour completo'); ok('até 1 minuto: um vídeo só')
+}

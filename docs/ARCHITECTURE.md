@@ -1010,3 +1010,6 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - **Regras:** `src/lib/tourIntake.ts` = `_shared/tourIntake.ts` (cópia idêntica).
 - **Função:** `tour-intake`, com as ações `get`, `save` e `lock`. Não gasta nada.
 - **Tabelas:** `tour_projects`, `tour_rooms`, `tour_connections`, `tour_photos` e `tour_scenes`, fechadas ao navegador, mais a gravação atômica `tour_save_draft`.
+- **Produção (08/12 (3)):** função `tour-produce` (só o dono: `list`, `produce`, `redo`) + regras `src/lib/tourProduction.ts`
+  = `_shared/tourProduction.ts`. Cada parte do roteiro vira uma linha em `video_tours`, que a rotina `item-videos` (5 em 5 min)
+  gera e manda montar. Simulação do motor: `scripts/sim-tour-engine.ts` (Deno).

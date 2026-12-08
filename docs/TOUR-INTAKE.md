@@ -56,18 +56,37 @@ Espaços → **🎬 Montar tour virtual** → assistente em 7 passos, com grava�
 - **`tour_save_draft`:** gravação atômica com conferência de versão. Outra aba gravou antes: devolve −1 e a tela avisa. Recusa um id de ambiente de outro tour. Testada no banco com rollback.
 - **Fatos, preferências e geração ficam separados:** fatos em `overview`, `facts` e `tour_connections`; preferências em `prefs`; geração em `tour_scenes`.
 
-## 5. Geração no Higgsfield (fase T3, depende de verba aprovada)
-- **Modelo:** um trecho por cena, a partir do roteiro travado.
-  - Cena de **ambiente**: foto principal como quadro inicial.
-  - **Caminhada**: foto da passagem (ou principal) como quadro inicial e foto principal do próximo ambiente como quadro final (`last_image_url` do Kling 3.0, já usado em produção).
-  - **Corte**: não gera trecho.
-  - Sempre sem som e sem texto.
-- **Cada cena tem situação própria** em `tour_scenes`:
-  - cena que falha é refeita sozinha, sem refazer as que deram certo;
-  - repetir o pedido não cria trabalho duplicado (chave: tour + versão + posição);
-  - a montagem final reaproveita o trabalhador atual.
-- **Antes de enviar:** revalida, confere o saldo e o teto da verba, e mostra o custo estimado. Hoje a estimativa é US$ 0,084/s, medida no extrato de 11/10.
-- **Não é tour 3D nem 360°:** é um vídeo que passeia pelos ambientes. A tela diz isso.
+## 5. Geração no Higgsfield (construída 08/12 (3); teste real espera verba)
+- **Partes** (dono, 08/12 (3): "divide em partes como você recomendou"):
+  - o roteiro cobre o espaço inteiro;
+  - passou de 1 minuto, `planParts` divide em partes de até ~50 s, cortando de preferência onde muda a área (social, íntima, lazer, serviço, fachada), seguindo a regra de 20/11;
+  - a caminhada que cruzaria de uma parte para outra não é gerada (vira corte e não se paga);
+  - uma última parte com menos de 12 s junta com a anterior.
+- **Motor:** é o mesmo que já produziu tours no produto antigo.
+  - Cada parte vira uma linha em `video_tours` (`plan.kind='tour'`, `plan.tour_project_id`, `plan.part`), criada pela função `tour-produce`.
+  - A rotina que já existe (`item-videos-tick-5min` → `creative-generate` → `item-videos` tick) manda cada cena ao Higgsfield:
+    - Kling 3.0 Standard, sem som;
+    - cena de ambiente com a foto principal como quadro inicial;
+    - caminhada com o quadro inicial e a foto principal do próximo ambiente como quadro final (`last_image_url`);
+    - as restrições vão junto no texto.
+  - Acompanha a geração e, com as cenas prontas, entrega ao estúdio (fila do GitHub Actions), que monta o vídeo vertical da parte.
+  - **Nenhum cron novo.**
+- **Controle de gasto:**
+  - o "Produzir" do dono só cria as partes; o envio começa no tick seguinte (até 5 min);
+  - o dono define o teto do tour (padrão: 1,5 × estimativa; máximo US$ 60), e a estimativa precisa caber nele;
+  - cena gerada que falha **não é refeita sozinha** (decisão de 11/11); o dono usa **"Refazer cena"**, que reabre só aquela cena e só se couber no teto;
+  - o que foi gasto na tentativa anterior soma em `redo_usd`;
+  - pedido que o Higgsfield nem aceitou (sem cobrança) é reenviado sozinho até 2 vezes;
+  - sem crédito, a cena falha com "sem crédito no Higgsfield".
+- **Idempotência:**
+  - "Produzir" passa `ready/paid → producing` numa troca condicional (duas abas não criam partes em dobro);
+  - "Refazer" é condicional na data da última mudança da parte;
+  - criar as partes falhou: elas são canceladas e o tour volta.
+- **Painel do dono** (Produção → 🏠 Tours virtuais): situação do tour, cada parte (na fila / gerando / montando / pronta / parou), cada cena (✓ … ✕ com o motivo), gasto × teto e o vídeo de cada parte.
+  - Todas as partes prontas: o tour vai para `review`.
+  - Sem pagamento ainda (P3), só sai "Produzir (teste)".
+- **Não é tour 3D nem 360°**, e a tela diz isso.
+- **Falta:** pagamento (P3), entrega ao cliente e o 1º teste real (verba).
 
 ## 6. Casos-limite
 | Caso | Comportamento |
@@ -101,7 +120,9 @@ Espaços → **🎬 Montar tour virtual** → assistente em 7 passos, com grava�
 |---|---|---|---|
 | T1 | Dados, regras, função `tour-intake`, testes | 0 | 🧪 este PR |
 | T2 | Assistente de 7 passos, gravação automática, medida das fotos | 0 | 🧪 este PR |
-| T3 | Pagamento (R$ 97) → painel do dono → geração cena a cena + montagem + entrega | Higgsfield: **pede verba ao dono** | ⏳ |
+| T3a | Partes + produção cena a cena pelo motor existente + painel do dono ("Produzir", "Refazer cena") | 0 | 🧪 08/12 |
+| T3b | 1º tour de teste no Higgsfield | Higgsfield: **pede verba ao dono** | ⏳ |
+| T3c | Pagamento (R$ 97) e entrega ao cliente | 0 | ⏳ |
 | T4 | IA opcional: sugerir o tipo do ambiente pela foto e ler a planta (sugestão, o cliente confirma) | IA paga: **pede teto ao dono** | ⏳ |
 | T5 | Inglês no assistente (hoje só português) | 0 | ⏳ |
 
@@ -111,7 +132,14 @@ Espaços → **🎬 Montar tour virtual** → assistente em 7 passos, com grava�
   "cortes", fato × inferido × faltando, duração, sanitização.
 - **Banco** (rollback): gravação, conflito de versão, remoção em cascata.
 - **Navegador** (Playwright, celular e computador, dados de exemplo): os 7 passos, gravação automática (2 gravações; ligações e medidas das fotos gravadas), "Gerar roteiro". Sem rolagem lateral.
-- **Ponta a ponta até o vídeo:** só na T3, com verba aprovada.
+- `scripts/test-tour-production.mjs` (13): trechos na ordem, foto final só na caminhada, nada enviado ao montar, gasto,
+  situação das partes, refazer só a cena que falhou e só dentro do teto.
+- `scripts/sim-tour-engine.ts` (10, `deno run --allow-env`): o motor que já existe, com um Higgsfield falso.
+  - O 1º tick envia as 3 cenas com as fotos e durações certas.
+  - Cena que falha não é reenviada.
+  - "Refazer cena" reenvia só ela.
+  - As URLs saem na ordem do roteiro para a montagem.
+- **Ponta a ponta até o vídeo:** só no T3b, com verba aprovada.
 
 ## 10. Limites conhecidos
 - As fotos do Espaço já chegam recortadas em 4:5 e 1080×1350. Por isso "pequena demais" só é medida em foto enviada pelo assistente, onde se mede a original.

@@ -253,6 +253,7 @@ export interface Scene {
   prompt: string; negative: string; preserve: string[]
   facts: Record<string, string>; inferred: string[]; missing: string[]
   transition_after: TransitionKind | null
+  part?: number
 }
 const STYLE_TEXT: Record<Style, string> = {
   realista: 'natural realistic walkthrough, true-to-life colors', cinematografico: 'cinematic, smooth gimbal movement, gentle contrast',
@@ -306,8 +307,65 @@ export function buildScenes(d: TourDraft): Scene[] {
   return scenes
 }
 
+// ── Partes (dono, 08/12 (3)): um roteiro só para o espaço inteiro; passou de 1 minuto, o sistema divide sozinho em
+// partes de até ~50 s (regra de 20/11: social, íntima e lazer). Corta de preferência onde muda a área; a caminhada que
+// cruzaria de uma parte para a outra não é gerada (vira corte, e não se paga por ela).
+export const SPLIT_OVER_SECONDS = 60
+export const PART_MAX_SECONDS = 50
+const PART_MIN_TO_BREAK = 25
+export type Area = 'social' | 'intima' | 'lazer' | 'servico' | 'fora'
+export const AREA_OF: Record<RoomCategory, Area> = {
+  entrada: 'social', sala: 'social', jantar: 'social', cozinha: 'social', escritorio: 'social', salao: 'social', recepcao: 'social', atendimento: 'social',
+  corredor: 'intima', escada: 'intima', quarto: 'intima', suite: 'intima', banheiro: 'intima', lavabo: 'social',
+  varanda: 'lazer', externa: 'lazer', piscina: 'lazer', garagem: 'servico', servico: 'servico', deposito: 'servico', fachada: 'fora', vista: 'fora', outro: 'social',
+}
+export const AREA_LABEL: Record<Area, string> = { social: 'área social', intima: 'área íntima', lazer: 'área externa e lazer', servico: 'área de serviço', fora: 'fachada e vista' }
+export interface TourPart { index: number; label: string; seconds: number; scenes: Scene[] }
+
+export function planParts(d: TourDraft): { parts: TourPart[]; scenes: Scene[] } {
+  const raw = buildScenes(d)
+  const total = raw.reduce((s, x) => s + x.seconds, 0)
+  const areaOf = (id: string) => AREA_OF[d.rooms.find(r => r.id === id)?.category ?? 'outro']
+  // unidade = cena do ambiente + a caminhada que sai dele (se houver)
+  const units: Scene[][] = []
+  for (const s of raw) { if (s.kind === 'ambiente') units.push([s]); else units[units.length - 1]?.push(s) }
+  const groups: Scene[][][] = [[]]
+  let sec = 0, area: Area | null = null
+  for (const u of units) {
+    const a = areaOf(u[0].room)
+    const us = u.reduce((x, s) => x + s.seconds, 0)
+    const cur = groups[groups.length - 1]
+    const brk = total > SPLIT_OVER_SECONDS && cur.length > 0 && (sec + us > PART_MAX_SECONDS || (a !== area && sec >= PART_MIN_TO_BREAK))
+    if (brk) { groups.push([u]); sec = us } else { cur.push(u); sec += us }
+    area = a
+  }
+  // última parte muito curta (< 12 s) junta com a anterior
+  if (groups.length > 1) {
+    const last = groups[groups.length - 1].flat().reduce((x, s) => x + s.seconds, 0)
+    if (last < 12) { const tail = groups.pop()!; groups[groups.length - 1].push(...tail) }
+  }
+  const parts: TourPart[] = []
+  const scenes: Scene[] = []
+  groups.forEach((g, gi) => {
+    const list = g.flatMap((u, ui) => {
+      const lastUnit = ui === g.length - 1
+      // a caminhada do último ambiente da parte iria para a parte seguinte: não gera, vira corte
+      if (lastUnit && u.length > 1 && gi < groups.length - 1) return [{ ...u[0], transition_after: 'corte' as TransitionKind }]
+      return u
+    })
+    const count = new Map<Area, number>()
+    for (const s of list) if (s.kind === 'ambiente') { const a = areaOf(s.room); count.set(a, (count.get(a) ?? 0) + s.seconds) }
+    const main = [...count.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'social'
+    const withPart = list.map(s => ({ ...s, part: gi + 1 }))
+    parts.push({ index: gi + 1, label: groups.length > 1 ? `Parte ${gi + 1} — ${AREA_LABEL[main]}` : 'Tour completo', seconds: withPart.reduce((x, s) => x + s.seconds, 0), scenes: withPart })
+    scenes.push(...withPart)
+  })
+  scenes.forEach((s, i) => { s.order = i + 1 })
+  return { parts, scenes }
+}
+
 export function estimateSeconds(d: TourDraft): number {
-  return buildScenes(d).reduce((s, x) => s + x.seconds, 0)
+  return planParts(d).scenes.reduce((s, x) => s + x.seconds, 0)
 }
 export function estimateCostUsd(d: TourDraft): number {
   return Math.round(estimateSeconds(d) * COST_PER_SECOND_USD * 100) / 100

@@ -7,6 +7,7 @@ import { creditsOf, PILOT_CREDITS, STEP_INFO } from '../../../lib/motionProducti
 import { revisionState, brl, businessDaysLeft, deadlineState, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
+import TourProduction from './TourProduction'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -96,6 +97,7 @@ export default function OwnerProductionPage() {
             </section>)}
         </>
       )}
+      <TourProduction />
       {open && <RequestDrawer r={(requests ?? []).find(x => x.id === open.id) ?? open} data={data} onClose={() => setOpen(null)} />}
     </div>
   )
