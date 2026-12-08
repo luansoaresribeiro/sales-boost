@@ -9,3 +9,6 @@ export const OWNER_LEGACY = false
 
 /** "O que você quer criar?" (dono, 07/12 (3)): a porta de entrada do painel novo. */
 export const CREATE_PATH = '/dashboard/criar'
+
+/** Aba "Espaços" (dono, 07/12 (3), Plataforma P2): o cliente cadastra o espaço físico com as fotos de cada ambiente. */
+export const SPACES_PATH = '/dashboard/espacos'

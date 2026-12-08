@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
 import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
-import { PRESENTATION_PATH } from '../../lib/productMode'
+import { PRESENTATION_PATH, SPACES_PATH } from '../../lib/productMode'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -23,7 +23,7 @@ const TX = {
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
     tourT: '🏠 Tour virtual', tourD: 'Um passeio em vídeo pelo seu espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.',
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     hi: 'What do you want to create?', sub: 'Your business profile guides everything. Choose what to do now.',
@@ -31,7 +31,7 @@ const TX = {
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
     tourT: '🏠 Virtual tour', tourD: 'A video walk through your space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.',
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -82,6 +82,7 @@ export default function CreateHubPage() {
           </div>
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.tourD}</div>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.tourP}</div>
+          <Link to={SPACES_PATH} style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5, textDecoration: 'none' }}>{tx.spacesGo}</Link>
         </>, false)}</div>
       </div>
     </div>
