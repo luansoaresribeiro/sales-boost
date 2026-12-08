@@ -10,7 +10,7 @@ assert.equal(readFileSync('src/lib/clientSheet.ts', 'utf8'), readFileSync('supab
 const PREFIX = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
 // Empresa fictícia do piloto (nada aqui é cliente real).
 const ficticia = {
-  business_name: 'Café Brasa', segment: 'Cafeteria e torrefação', city: 'Rio de Janeiro', instagram: '@cafebrasa', video_language: 'pt',
+  business_name: 'Café Brasa', company_goals: 'Trazer mais gente do centro na hora do almoço', segment: 'Cafeteria e torrefação', city: 'Rio de Janeiro', instagram: '@cafebrasa', video_language: 'pt',
   offer: 'Café especial torrado na casa, para tomar no balcão ou levar em grão.', products: ['Espresso da casa', 'Café em grão 250 g', 'Brunch de sábado'],
   audience: 'Quem trabalha no centro e gosta de café bom', problem: 'Café de escritório ruim e sem graça',
   differentials: 'Torra própria toda semana e barista que explica cada café', proof: 'Desde 2019', proof_confirmed: true,

@@ -3,13 +3,15 @@
 //
 // CONTRATO
 //  Público (chave anônima no Authorization, sem login)
-//   · start {name, email, whatsapp, company, package, website_hp?, origin?, lang?}
+//   · start {name, email, whatsapp, company, package?, website_hp?, origin?, lang?}  (pacote opcional desde 07/12 (3))
 //       Conta nova → cria a conta (sem senha), a empresa e o pedido 'started'; manda o e-mail "Sua solicitação foi iniciada"
 //       (com link de acesso) e devolve {status:'ready', token_hash} para a tela entrar na hora.
 //       E-mail que já tem conta → só manda o link de acesso por e-mail e devolve {status:'check_email'} (ninguém entra na
 //       conta de outra pessoa). Limite: 5 cadastros por hora por rede; campo invisível contra robô.
 //  Cliente (login)
 //   · get                         → {company, request}
+//   · brief {answers}             → formulário único da EMPRESA (07/12 (3)): valida só a empresa; grava no pedido e em
+//                                   companies.brief (ficha reaproveitada em todo pedido novo)
 //   · save {answers, package?}    → salva o rascunho (respostas limpas, sem exigir obrigatórios). Só até pagar.
 //   · submit {answers}            → briefing completo (valida tudo) → 'briefing_done'.
 //   · revise {text}               → pede a 1 rodada de revisão incluída (vídeo entregue; prazo de 2 dias úteis)
@@ -39,7 +41,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
-import { deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
+import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
 import { type Storyboard, storyboardIssues } from '../_shared/motionLibrary.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
@@ -117,14 +119,14 @@ async function start(admin: Admin, req: Request, body: Record<string, unknown>) 
   await admin.from('companies').update({ language: lang }).eq('id', co.id)
   const origin = { ip_hash: ipHash, ...(body.origin && typeof body.origin === 'object' ? Object.fromEntries(Object.entries(body.origin as Record<string, unknown>).filter(([k, v]) => /^[a-z_]{1,30}$/.test(k) && typeof v === 'string').map(([k, v]) => [k, (v as string).slice(0, 200)])) : {}) }
   const { data: row, error: rErr } = await admin.from('presentation_requests').insert({
-    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, duration: data.package, ...(data.video_type ? { video_type: data.video_type } : {}), ...(data.video_type_other ? { video_type_other: data.video_type_other } : {}) }, package: data.package, price_cents: PACKAGES[data.package].cents,
+    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, ...(data.package ? { duration: data.package } : {}), ...(data.video_type ? { video_type: data.video_type } : {}), ...(data.video_type_other ? { video_type_other: data.video_type_other } : {}) }, package: data.package ?? null, price_cents: data.package ? PACKAGES[data.package].cents : null,
     contact_name: data.name, contact_email: data.email, contact_whatsapp: data.whatsapp, origin,
   }).select(COLS).single()
   if (rErr || !row) throw rErr ?? new Error('pedido não criado')
-  await logEvent(admin, row.id, co.id, 'stage', { to: 'started', by: 'cliente', package: data.package })
+  await logEvent(admin, row.id, co.id, 'stage', { to: 'started', by: 'cliente', package: data.package ?? null })
   const l = await accessLink(admin, data.email)
   await journeyEmail(admin, row, 'started', lang, { link: l?.link ?? `${siteUrl()}/login` })
-  await sendOwnerEmail(admin, `🆕 Novo contato: ${data.company}`, `${data.name} (${data.company}) começou um pedido de vídeo de ${data.package} s.\nWhatsApp: ${data.whatsapp} · ${data.email}\nCRM: ${siteUrl()}/owner/crm`).catch(() => null)
+  await sendOwnerEmail(admin, `🆕 Novo contato: ${data.company}`, `${data.name} (${data.company}) se cadastrou na plataforma${data.package ? ` (vídeo de ${data.package} s)` : ''}.\nWhatsApp: ${data.whatsapp} · ${data.email}\nCRM: ${siteUrl()}/owner/crm`).catch(() => null)
   return json({ ok: true, status: 'ready', token_hash: l?.tokenHash ?? null, email: data.email })
 }
 
@@ -332,9 +334,9 @@ Deno.serve(async (req) => {
     }
 
     // ── Cliente ────────────────────────────────────────────────────────────────────────────────────────────
-    const { data: company } = await admin.from('companies').select('id, business_name, language').eq('user_id', user.id).maybeSingle()
+    const { data: company } = await admin.from('companies').select('id, business_name, language, brief').eq('user_id', user.id).maybeSingle()
     const latest = async (companyId: string) => (await admin.from('presentation_requests').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(1).maybeSingle()).data
-    if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name } : null, request: company ? await withVideo(admin, await latest(company.id)) : null })
+    if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name, brief: company.brief ?? null } : null, request: company ? await withVideo(admin, await latest(company.id)) : null })
     if (action === 'revise') {
       const cur = company ? await latest(company.id) : null
       if (!cur || !canRequestRevision(cur)) return err('bad_stage', 'A revisão já foi pedida ou o vídeo ainda não foi entregue.', 409)
@@ -350,7 +352,7 @@ Deno.serve(async (req) => {
       await sendOwnerEmail(admin, `✏️ Revisão pedida: ${company!.business_name ?? 'cliente'}`, `${company!.business_name ?? 'O cliente'} pediu a revisão do vídeo (entrega até ${due.toLocaleDateString('pt-BR')}):\n\n${text}\n\nProdução: ${siteUrl()}/owner/producao`).catch(() => null)
       return json({ ok: true, request: await withVideo(admin, row) })
     }
-    if (!['save', 'submit', 'checkout'].includes(action)) return err('bad_request', 'Ação desconhecida.', 400)
+    if (!['save', 'submit', 'checkout', 'brief'].includes(action)) return err('bad_request', 'Ação desconhecida.', 400)
 
     const assetPrefix = `${url}/storage/v1/object/public/post-images/references/pedido/${user.id}/`
     // Conta antiga (entrou pelo cadastro com senha) sem empresa ou sem pedido aberto: abre um aqui.
@@ -364,7 +366,9 @@ Deno.serve(async (req) => {
     }
     let cur = await latest(companyId)
     if (!cur || !isOpenStage(cur.status as Stage)) {
-      const { data: row, error } = await admin.from('presentation_requests').insert({ company_id: companyId, user_id: user.id, status: 'started', contact_email: user.email ?? null, contact_name: (user.user_metadata?.name as string | undefined) ?? null }).select(COLS).single()
+      // Pedido novo já nasce com a ficha da empresa (formulário único, 07/12 (3)): o cliente só responde o que é do vídeo.
+      const brief = (company?.brief && typeof company.brief === 'object' ? company.brief : {}) as Record<string, unknown>
+      const { data: row, error } = await admin.from('presentation_requests').insert({ company_id: companyId, user_id: user.id, status: 'started', answers: brief, contact_email: user.email ?? null, contact_name: (user.user_metadata?.name as string | undefined) ?? (user.user_metadata?.full_name as string | undefined) ?? null, contact_whatsapp: (user.user_metadata?.whatsapp as string | undefined) ?? null }).select(COLS).single()
       if (error) { if (String(error.code) !== '23505') throw error } else { cur = row; await logEvent(admin, row.id, companyId, 'stage', { to: 'started', by: 'cliente' }) }
       cur = cur && isOpenStage(cur.status as Stage) ? cur : await latest(companyId)
     }
@@ -397,6 +401,16 @@ Deno.serve(async (req) => {
     if (!clientCanEditBriefing(cur.status as Stage)) return err('locked', 'Seu pedido já foi pago; fale com a gente para mudar algo.', 409)
     const { answers, errors } = validateAnswers(body.answers, assetPrefix)
     const pkg = PACKAGE_KEYS.includes(String(body.package) as PackageKey) ? String(body.package) as PackageKey : null
+    if (action === 'brief') {
+      // Formulário único da empresa (07/12 (3)): valida só as perguntas da empresa, grava no pedido e na ficha da empresa.
+      const bad = companyErrors(errors)
+      if (Object.keys(bad).length) return err('invalid', 'Confira os campos marcados.', 400, { fields: bad })
+      const now = new Date().toISOString()
+      await admin.from('presentation_requests').update({ answers: { ...(cur.answers as Record<string, unknown> ?? {}), ...answers }, updated_at: now }).eq('id', cur.id)
+      await admin.from('companies').update({ brief: companyPart(answers), brief_updated_at: now, ...(typeof answers.business_name === 'string' ? { business_name: answers.business_name } : {}) }).eq('id', companyId)
+      if (!company?.brief) await logEvent(admin, cur.id, companyId, 'system', { brief_done: true })
+      return json({ ok: true })
+    }
     if (action === 'save') {
       await admin.from('presentation_requests').update({ answers, ...(pkg ? { package: pkg, price_cents: PACKAGES[pkg].cents } : {}), updated_at: new Date().toISOString() }).eq('id', cur.id)
       return json({ ok: true })

@@ -13,7 +13,7 @@ ok('toda pergunta em português e inglês')
 
 const PREFIX = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
 const full = {
-  business_name: '  Clínica Sorriso  ', segment: 'Odontologia', video_language: 'pt', offer: 'Tratamentos odontológicos', audience: 'Famílias do bairro',
+  business_name: '  Clínica Sorriso  ', company_goals: 'Atrair mais famílias do bairro', segment: 'Odontologia', video_language: 'pt', offer: 'Tratamentos odontológicos', audience: 'Famílias do bairro',
   problem: 'Medo de dentista', differentials: 'Atendimento sem dor', video_type: 'empresa', goal: 'vender', tone: 'proximo', duration: '60', cta: 'Agendar avaliação', contact: '(21) 99999-0000',
   website: 'clinicasorriso.com.br', products: ['Clareamento', '', 'Implante', 'a', 'b', 'c', 'd'], channels: ['site', 'tiktok', 'site'],
   logo: PREFIX + 'logo.png', photos: [PREFIX + '1.jpg'], hacker: 'x', proof: '', proof_confirmed: false,
@@ -68,5 +68,14 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   assert.ok(!activeFields({ video_type: 'empresa' }).some(f => f.key === 'hero_item') && activeFields({ video_type: 'empresa' }).some(f => f.key === 'company_story')); ok('só as perguntas do tipo escolhido aparecem')
   const outro = validateAnswers({ ...full, video_type: 'outro' }, PREFIX)
   assert.equal(outro.errors.video_type_other, 'obrigatório'); assert.deepEqual(validateAnswers({ ...full, video_type: 'outro', video_type_other: 'Cardápio de inverno' }, PREFIX).errors, {}); ok('"Outro" exige o texto livre (dono, 07/12)')
-  console.log(`\n${n} ok`)
+    // Formulário único da empresa (07/12 (3))
+  return import('../supabase/functions/_shared/presentationForm.ts').then(({ COMPANY_STEPS, VIDEO_STEPS, COMPANY_FIELD_KEYS, companyPart, companyErrors }) => {
+    assert.deepEqual(COMPANY_STEPS.map(s => s.key), ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']); assert.deepEqual(VIDEO_STEPS.map(s => s.key), ['objetivo', 'chamada']); ok('cadastro = 5 etapas da empresa; o vídeo pergunta só objetivo e chamada')
+    assert.equal(COMPANY_STEPS.length + VIDEO_STEPS.length, PRESENTATION_STEPS.length); ok('nenhuma pergunta ficou de fora')
+    assert.ok(COMPANY_FIELD_KEYS.includes('company_goals') && !COMPANY_FIELD_KEYS.includes('video_type') && !COMPANY_FIELD_KEYS.includes('cta')); ok('objetivos da empresa na ficha; tipo e chamada do vídeo fora dela')
+    const part = companyPart(v.answers); assert.ok(part.business_name && !('video_type' in part) && !('cta' in part)); ok('a ficha guarda só a parte da empresa')
+    const only = validateAnswers({ business_name: 'X Ltda', company_goals: 'Vender mais', segment: 'Café', video_language: 'pt', offer: 'Café', audience: 'Gente', problem: 'Sono', differentials: 'Torra' }, PREFIX)
+    assert.deepEqual(companyErrors(only.errors), {}); assert.ok(only.errors.video_type || only.errors.cta); ok('a ficha pode ficar completa sem as perguntas do vídeo')
+    console.log(`\n${n} ok`)
+  })
 })

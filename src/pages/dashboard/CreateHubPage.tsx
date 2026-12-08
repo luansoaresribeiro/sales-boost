@@ -1,0 +1,89 @@
+// "O que você quer criar?" (dono, 07/12 (3)): a porta de entrada da plataforma. A ficha da empresa (formulário único) é a
+// base de tudo; aqui o cliente escolhe o produto: vídeo de apresentação (fluxo atual) ou tour virtual de qualquer espaço
+// (chega na etapa P3 da frente "Plataforma"; até lá aparece como "em breve", sem venda).
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import { useLang } from '../../contexts/LanguageContext'
+import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
+import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import { PRESENTATION_PATH } from '../../lib/productMode'
+
+const ORANGE = '#FF6D29'
+const CARD = '#150E08'
+const MUTED = '#BABABA'
+const BORDER = 'rgba(255,255,255,0.08)'
+const D = "'Bricolage Grotesque', system-ui, sans-serif"
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+
+const TX = {
+  pt: {
+    hi: 'O que você quer criar?', sub: 'A ficha da sua empresa já guia tudo. Escolha o que fazer agora.',
+    brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
+    videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
+    tourT: '🏠 Tour virtual', tourD: 'Um passeio em vídeo pelo seu espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', needBrief: 'Complete a ficha da empresa para criar.',
+  },
+  en: {
+    hi: 'What do you want to create?', sub: 'Your business profile guides everything. Choose what to do now.',
+    brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
+    videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
+    tourT: '🏠 Virtual tour', tourD: 'A video walk through your space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', needBrief: 'Complete your business profile to create.',
+  },
+} as const
+
+export default function CreateHubPage() {
+  const { session, user } = useAuth()
+  const { lang } = useLang()
+  const tx = TX[lang]
+  const [state, setState] = useState<{ briefDone: boolean; stage: Stage | null } | null>(null)
+
+  useEffect(() => {
+    if (!session) return
+    void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
+      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: Stage } | null }) => {
+        const prefix = `${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`
+        const src = d.company?.brief ?? d.request?.answers ?? {}
+        setState({ briefDone: Object.keys(companyErrors(validateAnswers(src, prefix).errors)).length === 0, stage: d.request?.status ?? null })
+      }).catch(() => setState({ briefDone: false, stage: null }))
+  }, [session, user?.id])
+
+  const card = (children: React.ReactNode, on = true) => (
+    <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, padding: 20, display: 'grid', gap: 10, opacity: on ? 1 : 0.75 }}>{children}</div>
+  )
+  const btn = (to: string, label: string) => <Link to={to} style={{ justifySelf: 'start', padding: '11px 16px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{label}</Link>
+  const st = state?.stage
+  const videoOpen = st && isOpenStage(st) && !isPaidStage(st)
+
+  return (
+    <div style={{ padding: '28px 20px 60px', maxWidth: 900, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+      <h1 style={{ fontFamily: D, fontSize: '1.9rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', margin: 0 }}>{tx.hi}</h1>
+      <p style={{ color: MUTED, fontSize: 14, margin: '6px 0 18px' }}>{tx.sub}</p>
+      {state && (
+        <div data-guide="brief" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '12px 16px', borderRadius: 12, border: `1px solid ${state.briefDone ? BORDER : ORANGE}`, marginBottom: 16 }}>
+          <span style={{ color: 'white', fontSize: 14, fontWeight: 700 }}>📋 {tx.brief} · <span style={{ color: state.briefDone ? '#4ade80' : ORANGE }}>{state.briefDone ? tx.briefOk : tx.briefTodo}</span></span>
+          <Link to="/comecar" style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5, textDecoration: 'none' }}>{state.briefDone ? tx.edit : tx.complete}</Link>
+        </div>)}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 14 }}>
+        <div data-guide="video">{card(<>
+          <div style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.videoT}</div>
+          <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.videoD}</div>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
+          {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
+            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}
+        </>)}</div>
+        <div data-guide="tour">{card(<>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.tourT}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 99, border: `1px solid ${MUTED}`, color: MUTED }}>{tx.soon}</span>
+          </div>
+          <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.tourD}</div>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.tourP}</div>
+        </>, false)}</div>
+      </div>
+    </div>
+  )
+}

@@ -20,7 +20,7 @@ export function formatFor(channels: string[]): { format: Format; why: string } {
 }
 
 export interface ClientSheet {
-  business: { name: string; segment: string; city: string; website: string; instagram: string }
+  business: { name: string; segment: string; city: string; website: string; instagram: string; goals: string }
   offer: { summary: string; products: string[]; price_range: string }
   audience: string; problem: string; differentials: string
   proof: string | null
@@ -42,7 +42,7 @@ export function buildSheet(a: A, seconds: number): ClientSheet {
   const f = formatFor(channels)
   const proofOk = !!str(a.proof) && a.proof_confirmed === true
   const sheet: ClientSheet = {
-    business: { name: str(a.business_name), segment: str(a.segment), city: str(a.city), website: str(a.website), instagram: str(a.instagram) },
+    business: { name: str(a.business_name), segment: str(a.segment), city: str(a.city), website: str(a.website), instagram: str(a.instagram), goals: str(a.company_goals) },
     offer: { summary: str(a.offer), products: list(a.products), price_range: str(a.price_range) },
     audience: str(a.audience), problem: str(a.problem), differentials: str(a.differentials),
     proof: proofOk ? str(a.proof) : null,
@@ -75,7 +75,7 @@ export function sheetText(s: ClientSheet): string {
   const L: string[] = []
   const add = (k: string, v: string | null | undefined) => { if (v) L.push(`- **${k}:** ${v}`) }
   L.push(`# Ficha do cliente — ${s.business.name || '—'}`, '')
-  L.push('## Empresa'); add('Segmento', s.business.segment); add('Cidade', s.business.city); add('Site', s.business.website); add('Instagram', s.business.instagram)
+  L.push('## Empresa'); add('Objetivos da empresa', s.business.goals); add('Segmento', s.business.segment); add('Cidade', s.business.city); add('Site', s.business.website); add('Instagram', s.business.instagram)
   L.push('', '## O que vende'); add('Resumo', s.offer.summary); if (s.offer.products.length) add('Produtos/serviços', s.offer.products.join(' · ')); add('Faixa de preço', s.offer.price_range)
   L.push('', '## Para quem e por quê'); add('Público', s.audience); add('Problema que resolve', s.problem); add('Diferenciais', s.differentials); add('Provas (confirmadas pelo cliente)', s.proof)
   L.push('', '## O vídeo')
