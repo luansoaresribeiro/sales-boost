@@ -28,7 +28,7 @@
   | P4b | IA opcional: sugerir o tipo do ambiente pela foto e ler a planta (sempre sugestão, o cliente confirma) | Agente | P3a, **teto de IA do dono** | sugestões aparecem como "confirme" | ⏳ |
   | P4c | Assistente do tour em inglês | Agente | P3a | modo EN sem texto em português | ⏳ |
   | P5 | Guia na primeira entrada (tela escurece e destaca onde tocar) | Agente | P1 | conta nova é guiada até criar o 1º pedido | 🧪 08/12 ([#297](https://github.com/luansoaresribeiro/sales-boost/pull/297)): guia de 3 passos no "Criar" (ficha → vídeo → tour/Espaços), ponto destacado tocável, "Rever o guia"; teste no navegador ok. ✅ quando uma conta nova passar por ele |
-  | PD | Preço de "um ambiente", "passagem" e "abertura com vista"; verba para testar o tour | Dono | — | definidos | ⏳ |
+  | PD | Verba para testar o tour (geração no Higgsfield). Preços de "um ambiente", "passagem" e "abertura com vista" ficam **por último** (dono, 08/12 (2)) | Dono | — | verba aprovada | ⏳ |
 
 - **Frente 07/12 — "Motion — piloto"** (continua) ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
 
