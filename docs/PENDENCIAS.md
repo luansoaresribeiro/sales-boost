@@ -14,7 +14,23 @@
 
 ## Painel (atualizar a cada item)
 
-- **FRENTE ATUAL 07/12 — "Motion — piloto"** ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
+- **FRENTE ATUAL 07/12 (3) — "Plataforma"** ([decisão](DECISIONS.md#2026-12-07-3--plataforma-formulário-único-da-empresa--o-que-criar-vídeo-de-apresentação-e-tour-virtual--espaços--guia)): formulário único da empresa + "o que criar" (vídeo e tour) + Espaços + guia.
+
+  | # | Item | Dono do item | Depende de | Pronto quando | Status |
+  |---|---|---|---|---|---|
+  | P0 | Registrar a direção (DECISIONS, CLAUDE.md, PENDENCIAS) | Agente → Dono | — | PR revisado pelo dono | 🧪 PR espera o dono |
+  | P1 | Cadastro = formulário único da empresa (ficha) + "O que você quer criar?"; vídeo pede só duração/tipo/chamada | Agente | — | conta nova chega ao "o que criar" e pede um vídeo | ✅ 08/12 ([#295](https://github.com/luansoaresribeiro/sales-boost/pull/295)): no ar (bundle com "O que você quer criar") |
+  | P2 | Aba "Espaços" (a partir do antigo "Meus imóveis"): cadastrar espaço e fotos dos ambientes | Agente | P1 | cliente cadastra espaço com fotos | 🧪 08/12 ([#296](https://github.com/luansoaresribeiro/sales-boost/pull/296)): aba no ar (bundle com "Cadastre os espaços da sua empresa"), 13 testes, prints celular/computador; mesmo registro do antigo "Meus imóveis" (o tour lê sem mudar o banco). ✅ quando o 1º espaço real for cadastrado |
+  | P3 | Tour virtual na tela: escolher espaço e forma, preço (tour R$ 97, mobiliar R$ 19) e pagar | Agente | P2 | pedido de tour pago no Stripe | ⏳ |
+  | P4 | Produção do tour (motor guardado) + aprovação e entrega pelo painel do dono | Agente | P3, verba de teste | 1 tour de teste entregue | ⏳ |
+  | P3a | **Coleta estruturada do tour** (08/12, [TOUR-INTAKE](TOUR-INTAKE.md)): assistente de 7 passos, ligações reais separadas da ordem, fotos por ambiente, validação antes de gastar, roteiro cena a cena | Agente | P2 | cliente monta o tour de um espaço e trava o roteiro só sem bloqueio | 🧪 08/12 ([#298](https://github.com/luansoaresribeiro/sales-boost/pull/298)): no ar (função responde, bundle com "Gerar roteiro do tour"); 31 testes; banco testado com rollback; passo a passo no navegador (celular e computador) com dados de exemplo. ✅ quando um cliente real travar o 1º roteiro |
+  | P4a | Geração cena a cena a partir do roteiro (`tour_scenes`): refaz só a cena que falhou, sem duplicar, montagem no trabalhador atual | Agente | P3, P3a, **verba do dono** | 1 tour de teste gerado do roteiro, conferido quadro a quadro | ⏳ |
+  | P4b | IA opcional: sugerir o tipo do ambiente pela foto e ler a planta (sempre sugestão, o cliente confirma) | Agente | P3a, **teto de IA do dono** | sugestões aparecem como "confirme" | ⏳ |
+  | P4c | Assistente do tour em inglês | Agente | P3a | modo EN sem texto em português | ⏳ |
+  | P5 | Guia na primeira entrada (tela escurece e destaca onde tocar) | Agente | P1 | conta nova é guiada até criar o 1º pedido | 🧪 08/12 ([#297](https://github.com/luansoaresribeiro/sales-boost/pull/297)): guia de 3 passos no "Criar" (ficha → vídeo → tour/Espaços), ponto destacado tocável, "Rever o guia"; teste no navegador ok. ✅ quando uma conta nova passar por ele |
+  | PD | Verba para testar o tour (geração no Higgsfield). Preços de "um ambiente", "passagem" e "abertura com vista" ficam **por último** (dono, 08/12 (2)) | Dono | — | verba aprovada | ⏳ |
+
+- **Frente 07/12 — "Motion — piloto"** (continua) ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
 
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|

@@ -5,8 +5,10 @@
   Briefing → Diretor Criativo (estilo do catálogo + storyboard) → Produção (**Higgsedit no centro**; texto, logo, ícones e
   gráficos sempre nele) → Controle de Qualidade. Aprovação humana só no storyboard e no vídeo final. Fonte:
   [docs/MOTION.md](docs/MOTION.md). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
-- **Portal e venda (06/12 (2)):** cadastro sem senha → briefing → pagamento por pacote (30 s R$ 490 · 60 s R$ 550 ·
-  90 s R$ 590) → vídeo em até 5 dias úteis → CRM do dono. Os 4 robozinhos aparecem para o cliente durante a produção.
+- **Plataforma (dono, 07/12 (3)):** cadastro = **formulário único da empresa** (ficha base de todos os produtos) →
+  dentro, **"O que você quer criar?"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
+  úteis) e **tour virtual de qualquer espaço** (motor guardado; tour completo R$ 97, mobiliar R$ 19/ambiente) · aba
+  **Espaços** · guia na primeira entrada · CRM do dono. Os 4 robozinhos aparecem durante a produção.
 - **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
   funções e dados intactos, escondidos pela chave `LEGACY_DASHBOARD` (`src/lib/productMode.ts`). Nada disso é apagado.
 - **Mercado:** qualquer empresa, em PT e EN. O modelo de 30/11 (6) (plano R$ 199 e avulsos) fica guardado. Responsável legal: **Luan Soares Ribeiro, sem CNPJ**.
@@ -16,10 +18,10 @@
 
 ## 2. Direção atual
 - **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial.
-- **Frente aberta (dono, 07/12): "Motion — piloto"** — registro → robozinhos na tela do cliente → fase 1 da jornada
-  (#277) → piloto M0–M6 ([MOTION §7](docs/MOTION.md)). Todo gasto no Higgsfield pede aprovação (🔴) e depende de recarga.
-- **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): preço do tour, Boosts, preço
-  de lead e Fase 4. Não citar o assunto nos relatórios até o dono retomar.
+- **Frente aberta (dono, 07/12 (3)): "Plataforma"** — formulário único → "o que criar" → Espaços + tour virtual → guia.
+  Segue junto o **"Motion — piloto"** (M0–M6, [MOTION §7](docs/MOTION.md)). Todo gasto no Higgsfield pede aprovação (🔴).
+- **Bloqueados até a validação comercial** (que não bloqueia trabalho técnico aprovado): Boosts, preço de lead e Fase 4.
+  Não citar o assunto nos relatórios até o dono retomar.
 - **Próximo item e quem espera o quê:** [docs/PENDENCIAS.md](docs/PENDENCIAS.md) (topo).
 
 ## 3. Regras invioláveis
@@ -28,7 +30,7 @@
    [DECISIONS](docs/DECISIONS.md): backup antes, nada apagado, peça de teste nasce arquivada, nada enviado à A3, custo avisado.
 3. Nunca publicar em Instagram real sem aprovação explícita. Isso inclui @getsaleboost; uso em teste só nas condições do
    [DECISIONS](docs/DECISIONS.md).
-4. Foto de imóvel é sempre real. A IA de imagem ou vídeo nunca escreve texto (texto só via `render-format` ou legenda).
+4. Foto de imóvel ou de espaço (tour) é sempre real. A IA de imagem ou vídeo nunca escreve texto (texto só via `render-format` ou legenda).
 5. Nunca inventar números (preço, m², mercado, métricas).
 6. Tudo que é de setor vive na ficha (`vertical_playbooks`), nunca em código.
 7. Respeitar o teto de custo de IA e de provedores.
@@ -79,7 +81,7 @@ Quando o dono disser "continue a frente atual", ou pedir qualquer tarefa:
 0. **Se o pedido traz direção nova:** aplicar primeiro a seção 6 (registrar e conferir conflito com as decisões em
    vigor). Só depois executar.
 1. Ler este arquivo e o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
-2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Motion — piloto", M0–M6, e os itens da PENDENCIAS) que seja do Agente e tenha as
+2. **Achar o próximo item ⏳ de uma frente aberta** (hoje: "Plataforma" P0–P5 e "Motion — piloto" M0–M6) que seja do Agente e tenha as
    dependências ✅.
    - Se não houver, reportar o que está bloqueado e o que depende do dono, e parar.
 3. **Ler a seção do item** no [docs/PLANO-TOUR-COMPLETO.md](docs/PLANO-TOUR-COMPLETO.md) e os docs da área.
