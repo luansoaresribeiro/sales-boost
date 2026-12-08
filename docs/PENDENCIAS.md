@@ -19,11 +19,11 @@
   | # | Item | Dono do item | Depende de | Pronto quando | Status |
   |---|---|---|---|---|---|
   | P0 | Registrar a direção (DECISIONS, CLAUDE.md, PENDENCIAS) | Agente → Dono | — | PR revisado pelo dono | 🧪 PR espera o dono |
-  | P1 | Cadastro = formulário único da empresa (ficha) + "O que você quer criar?"; vídeo pede só duração/tipo/chamada | Agente | — | conta nova chega ao "o que criar" e pede um vídeo | ⏳ |
-  | P2 | Aba "Espaços" (a partir do antigo "Meus imóveis"): cadastrar espaço e fotos dos ambientes | Agente | P1 | cliente cadastra espaço com fotos | ⏳ |
+  | P1 | Cadastro = formulário único da empresa (ficha) + "O que você quer criar?"; vídeo pede só duração/tipo/chamada | Agente | — | conta nova chega ao "o que criar" e pede um vídeo | ✅ 08/12 ([#295](https://github.com/luansoaresribeiro/sales-boost/pull/295)): no ar (bundle com "O que você quer criar") |
+  | P2 | Aba "Espaços" (a partir do antigo "Meus imóveis"): cadastrar espaço e fotos dos ambientes | Agente | P1 | cliente cadastra espaço com fotos | 🧪 08/12 ([#296](https://github.com/luansoaresribeiro/sales-boost/pull/296)): aba no ar (bundle com "Cadastre os espaços da sua empresa"), 13 testes, prints celular/computador; mesmo registro do antigo "Meus imóveis" (o tour lê sem mudar o banco). ✅ quando o 1º espaço real for cadastrado |
   | P3 | Tour virtual na tela: escolher espaço e forma, preço (tour R$ 97, mobiliar R$ 19) e pagar | Agente | P2 | pedido de tour pago no Stripe | ⏳ |
   | P4 | Produção do tour (motor guardado) + aprovação e entrega pelo painel do dono | Agente | P3, verba de teste | 1 tour de teste entregue | ⏳ |
-  | P5 | Guia na primeira entrada (tela escurece e destaca onde tocar) | Agente | P1 | conta nova é guiada até criar o 1º pedido | ⏳ |
+  | P5 | Guia na primeira entrada (tela escurece e destaca onde tocar) | Agente | P1 | conta nova é guiada até criar o 1º pedido | 🧪 08/12 ([#297](https://github.com/luansoaresribeiro/sales-boost/pull/297)): guia de 3 passos no "Criar" (ficha → vídeo → tour/Espaços), ponto destacado tocável, "Rever o guia"; teste no navegador ok. ✅ quando uma conta nova passar por ele |
   | PD | Preço de "um ambiente", "passagem" e "abertura com vista"; verba para testar o tour | Dono | — | definidos | ⏳ |
 
 - **Frente 07/12 — "Motion — piloto"** (continua) ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
