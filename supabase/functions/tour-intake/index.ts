@@ -8,7 +8,7 @@
 //  - lock {item_id, version}: "Gerar tour". Revalida no servidor; com bloqueio → 422. Sem bloqueio → trava a versão e grava o
 //    roteiro cena a cena (tour_scenes). Repetir com a mesma versão devolve o mesmo roteiro (idempotente).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { buildScenes, estimateCostUsd, estimateSeconds, sanitizeDraft, seedFromSpace, validateDraft, type TourDraft } from '../_shared/tourIntake.ts'
+import { estimateCostUsd, estimateSeconds, planParts, sanitizeDraft, seedFromSpace, validateDraft, type TourDraft } from '../_shared/tourIntake.ts'
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
@@ -102,13 +102,13 @@ Deno.serve(async (req) => {
       const readiness = validateDraft(draft)
       if (!readiness.ok) return err('not_ready', 'Ainda há pendências que impedem gerar o tour.', 422, { readiness })
       if (project.status === 'ready' && project.config_version === project.version) {
-        const { data: scenes } = await admin.from('tour_scenes').select('position, kind, room_id, to_room_id, seconds, brief').eq('project_id', project.id).eq('config_version', project.version).order('position')
+        const { data: scenes } = await admin.from('tour_scenes').select('position, part, kind, room_id, to_room_id, seconds, brief').eq('project_id', project.id).eq('config_version', project.version).order('position')
         return json({ ok: true, already: true, scenes, seconds: estimateSeconds(draft), cost_usd: estimateCostUsd(draft) })
       }
       const photoUrl = new Map(draft.photos.map(p => [p.id, p.url]))
-      const scenes = buildScenes(draft)
+      const { parts, scenes } = planParts(draft)
       const rows = scenes.map(s => ({
-        project_id: project.id, config_version: project.version, position: s.order, kind: s.kind, room_id: s.room, to_room_id: s.to_room ?? null,
+        project_id: project.id, config_version: project.version, position: s.order, part: s.part ?? 1, kind: s.kind, room_id: s.room, to_room_id: s.to_room ?? null,
         start_photo_url: photoUrl.get(s.start_photo), end_photo_url: s.end_photo ? photoUrl.get(s.end_photo) : null, seconds: s.seconds,
         brief: { prompt: s.prompt, negative: s.negative, move: s.move, preserve: s.preserve, facts: s.facts, inferred: s.inferred, missing: s.missing, transition_after: s.transition_after },
       }))
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
       const { error: e2 } = await admin.from('tour_projects').update({ status: 'ready', config_version: project.version, readiness, photos_sig: sig, step: 'gerar', updated_at: new Date().toISOString() })
         .eq('id', project.id).eq('version', project.version)
       if (e2) throw e2
-      return json({ ok: true, scenes: rows.map(r => ({ position: r.position, kind: r.kind, room_id: r.room_id, to_room_id: r.to_room_id, seconds: r.seconds, brief: r.brief })), seconds: estimateSeconds(draft), cost_usd: estimateCostUsd(draft) })
+      return json({ ok: true, parts: parts.map(p => ({ index: p.index, label: p.label, seconds: p.seconds })), scenes: rows.map(r => ({ position: r.position, part: r.part, kind: r.kind, room_id: r.room_id, to_room_id: r.to_room_id, seconds: r.seconds, brief: r.brief })), seconds: estimateSeconds(draft), cost_usd: estimateCostUsd(draft) })
     }
 
     return err('bad_action', 'Ação desconhecida.')

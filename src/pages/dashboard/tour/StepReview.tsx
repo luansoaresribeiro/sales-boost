@@ -2,7 +2,7 @@
 // separados em "impede gerar", "atenção" e "sugestão", cada um com o atalho para corrigir. Gerar trava esta versão e monta
 // o roteiro cena a cena no servidor (que revalida tudo). Nada é gasto aqui.
 import { useState } from 'react'
-import { CATEGORY_LABEL, CONNECTION_LABEL, buildScenes, tourRooms, type Readiness, type Severity, type TourDraft } from '../../../lib/tourIntake'
+import { CATEGORY_LABEL, CONNECTION_LABEL, planParts, tourRooms, type Readiness, type Severity, type TourDraft } from '../../../lib/tourIntake'
 import { BORDER, Btn, card, MUTED, ORANGE } from './ui'
 
 const SEV: Record<Severity, [string, string]> = { bloqueia: ['Impede gerar', '#f87171'], aviso: ['Atenção', '#FBBF24'], sugestao: ['Sugestão', MUTED] }
@@ -15,7 +15,7 @@ export default function StepReview({ draft, readiness, goto, lock, locked }: { d
   const [res, setRes] = useState<LockResult | null>(null)
   const name = (id: string | null) => draft.rooms.find(r => r.id === id)?.name ?? '?'
   const list = tourRooms(draft)
-  const scenes = buildScenes(draft)
+  const { parts, scenes } = planParts(draft)
   const secs = scenes.reduce((s, x) => s + x.seconds, 0)
   const section = (title: string, step: string, body: React.ReactNode) => (
     <div style={card}>
@@ -56,7 +56,8 @@ export default function StepReview({ draft, readiness, goto, lock, locked }: { d
       <div style={{ ...card, borderColor: 'rgba(255,109,41,0.4)' }}>
         <div style={{ color: 'white', fontWeight: 800, marginBottom: 6 }}>O que vai ser gerado</div>
         <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.6, marginBottom: 10 }}>
-          Um vídeo vertical de cerca de {secs} s, feito com as <b style={{ color: 'white' }}>fotos reais</b> de cada ambiente: {scenes.filter(s => s.kind === 'ambiente').length} cenas de ambiente e {scenes.filter(s => s.kind === 'caminhada').length} caminhadas entre ambientes ligados. Não é um tour 3D nem 360°: é um vídeo que passeia pelos ambientes na ordem escolhida. Nada de porta, janela, móvel ou vista que não esteja nas fotos é acrescentado.
+          {parts.length > 1 ? <>Como passa de 1 minuto, o tour sai em <b style={{ color: 'white' }}>{parts.length} vídeos</b> de até ~50 s ({parts.map(p => p.label.replace(/^Parte \d+ — /, '')).join(', ')}), juntos cobrindo o espaço inteiro. </> : null}
+          {parts.length > 1 ? 'No total, cerca de' : 'Um vídeo vertical de cerca de'} {secs} s, feito com as <b style={{ color: 'white' }}>fotos reais</b> de cada ambiente: {scenes.filter(s => s.kind === 'ambiente').length} cenas de ambiente e {scenes.filter(s => s.kind === 'caminhada').length} caminhadas entre ambientes ligados. Não é um tour 3D nem 360°: é um vídeo que passeia pelos ambientes na ordem escolhida. Nada de porta, janela, móvel ou vista que não esteja nas fotos é acrescentado.
         </div>
         {res?.ok || locked ? (
           <div style={{ color: '#4ade80', fontSize: 14, fontWeight: 700 }}>✓ Roteiro pronto e guardado ({(res?.scenes?.length ?? scenes.length)} cenas). Ele vai para a produção depois do pagamento.</div>
@@ -68,7 +69,7 @@ export default function StepReview({ draft, readiness, goto, lock, locked }: { d
         )}
         {(res?.ok || locked) && (
           <ol style={{ color: MUTED, fontSize: 12.5, margin: '10px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-            {scenes.map(s => <li key={s.order}>{s.kind === 'ambiente' ? `${name(s.room)} — ${s.move === 'avancar' ? 'entra devagar' : s.move === 'panoramica' ? 'gira mostrando o ambiente' : 'quase parada'}` : `caminha de ${name(s.room)} para ${name(s.to_room ?? null)}`} · {s.seconds} s{s.transition_after === 'corte' ? <span style={{ color: ORANGE }}> · corte</span> : null}</li>)}
+            {scenes.map(s => <li key={s.order}>{parts.length > 1 && (s.order === 1 || scenes[s.order - 2]?.part !== s.part) ? <b style={{ color: 'white' }}>{parts[(s.part ?? 1) - 1]?.label}: </b> : null}{s.kind === 'ambiente' ? `${name(s.room)} — ${s.move === 'avancar' ? 'entra devagar' : s.move === 'panoramica' ? 'gira mostrando o ambiente' : 'quase parada'}` : `caminha de ${name(s.room)} para ${name(s.to_room ?? null)}`} · {s.seconds} s{s.transition_after === 'corte' ? <span style={{ color: ORANGE }}> · corte</span> : null}</li>)}
           </ol>
         )}
       </div>
