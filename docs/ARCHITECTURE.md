@@ -1003,3 +1003,10 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - Roda no "Criar" (`/dashboard/criar`) na primeira visita, em 3 passos: ficha → vídeo → tour/Espaços. O "visto" fica no
   `localStorage` (`sb_guide_seen_v1`, sem banco, sem custo). "Rever o guia" abre de novo. Para um guia em outra tela,
   basta pôr `data-guide` no elemento e uma lista de passos.
+
+## Tour virtual — coleta estruturada (dono, 08/12)
+- **Detalhe completo:** [TOUR-INTAKE.md](TOUR-INTAKE.md).
+- **Tela:** `/dashboard/espacos/:itemId/tour` (`src/pages/dashboard/tour/`), assistente de 7 passos com gravação automática.
+- **Regras:** `src/lib/tourIntake.ts` = `_shared/tourIntake.ts` (cópia idêntica).
+- **Função:** `tour-intake`, com as ações `get`, `save` e `lock`. Não gasta nada.
+- **Tabelas:** `tour_projects`, `tour_rooms`, `tour_connections`, `tour_photos` e `tour_scenes`, fechadas ao navegador, mais a gravação atômica `tour_save_draft`.

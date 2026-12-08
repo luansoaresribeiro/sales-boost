@@ -42,6 +42,7 @@ const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx
 const PresentationPage = lazyPage(() => import('./pages/dashboard/PresentationPage.tsx'))
 const CreateHubPage = lazyPage(() => import('./pages/dashboard/CreateHubPage.tsx'))
 const SpacesPage = lazyPage(() => import('./pages/dashboard/SpacesPage.tsx'))
+const TourWizardPage = lazyPage(() => import('./pages/dashboard/tour/TourWizardPage.tsx'))
 const PresentationRequestPage = lazyPage(() => import('./pages/request/PresentationRequestPage.tsx'))
 import OwnerNav from './pages/owner/OwnerNav.tsx'
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
@@ -196,6 +197,7 @@ function RouterRoot() {
         <Route path="apresentacao" element={<PresentationPage />} />
         <Route path="criar" element={<CreateHubPage />} />
         <Route path="espacos" element={<SpacesPage />} />
+        <Route path="espacos/:itemId/tour" element={<TourWizardPage />} />
         {/* Relatórios (07/11): relatórios em destaque + histórico de atividades. A rota antiga redireciona. */}
         {/* Relatórios fora (dono, 30/11 (7)): as rotas antigas levam ao painel; os dados ficam guardados. */}
         <Route path="relatorios" element={<Navigate to="/dashboard/marketing-ai" replace />} />

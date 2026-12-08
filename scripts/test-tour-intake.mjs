@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+// Roda: node --experimental-strip-types scripts/test-tour-intake.mjs — tour virtual, coleta estruturada (dono, 08/12).
+import * as T from '../src/lib/tourIntake.ts'
+let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
+assert.equal(readFileSync('src/lib/tourIntake.ts', 'utf8'), readFileSync('supabase/functions/_shared/tourIntake.ts', 'utf8')); ok('cópia do servidor idêntica')
+
+let seq = 0; const uid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`
+const U = (i) => `https://x.supabase.co/storage/v1/object/public/post-images/renders/c1/catalog-${i}.jpg`
+const good = { width: 1080, height: 1350, sharp: 40, light: 120 }
+const hash = (h) => ({ ...good, hash: h })
+
+// ── semente a partir do Espaço ──
+const d = T.seedFromSpace([
+  { url: U(1), path: 'p1', ambiente: 'Entrada' }, { url: U(2), path: 'p2', ambiente: 'Sala' }, { url: U(3), path: 'p3', ambiente: 'sala' },
+  { url: U(4), path: 'p4', ambiente: 'Cozinha' }, { url: U(5), path: 'p5', ambiente: 'Quarto 1' }, { url: U(6), path: 'p6' }, { url: 'http://x/7.jpg', path: 'p7', ambiente: 'X' },
+], uid, { name: 'Apto Centro' })
+assert.deepEqual(d.rooms.map(r => [r.name, r.category, r.order]), [['Entrada', 'entrada', 1], ['Sala', 'sala', 2], ['Cozinha', 'cozinha', 3], ['Quarto 1', 'quarto', 4]]); ok('ambientes saem do cadastro (nome igual sem diferenciar maiúscula), com categoria e ordem')
+assert.equal(d.photos.length, 6); assert.equal(d.photos.filter(p => !p.room_id).length, 1); ok('foto sem ambiente fica solta; foto sem https é descartada')
+assert.deepEqual(d.photos.filter(p => p.role === 'principal').length, 4); ok('primeira foto de cada ambiente vira a principal')
+d.photos.forEach((p, i) => { p.quality = hash(i.toString(16).padStart(16, 'a')) })
+const [ent, sala, coz, qto] = d.rooms
+
+// ── ordem ≠ ligação ──
+let r = T.validateDraft(d)
+assert.ok(r.ok, JSON.stringify(r.issues.filter(i => i.sev === 'bloqueia'))); assert.ok(r.issues.some(i => i.code === 'sem_ligacoes')); assert.ok(r.issues.some(i => i.code === 'fotos_soltas')); ok('sem ligações: pode gerar, mas avisa que sai só com cortes; avisa foto solta')
+let sc = T.buildScenes(d)
+assert.deepEqual(sc.map(s => s.kind), ['ambiente', 'ambiente', 'ambiente', 'ambiente']); assert.ok(sc.slice(0, 3).every(s => s.transition_after === 'corte')); ok('ambientes seguidos NUNCA viram caminhada sem ligação informada')
+
+d.connections.push({ id: uid(), a: ent.id, b: sala.id, kind: 'aberta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+d.connections.push({ id: uid(), a: sala.id, b: coz.id, kind: 'porta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+sc = T.buildScenes(d)
+assert.deepEqual(sc.map(s => s.kind), ['ambiente', 'caminhada', 'ambiente', 'caminhada', 'ambiente', 'ambiente']); ok('caminhada só onde há ligação informada')
+const walk = sc[1]; assert.equal(walk.end_photo, T.mainPhoto(d, sala.id).id); assert.match(walk.prompt, /passagem aberta/); ok('caminhada termina na foto principal do próximo ambiente')
+assert.ok(sc.every(s => s.negative.includes('Do not add'))); ok('toda cena leva as restrições de não inventar')
+
+// ── ordem diferente da planta: a cozinha depois do quarto ──
+coz.order = 5
+sc = T.buildScenes(d)
+assert.deepEqual(sc.map(s => s.kind + ':' + (s.room === coz.id ? 'coz' : '')), ['ambiente:', 'caminhada:', 'ambiente:', 'ambiente:', 'ambiente:coz']); ok('ordem do vídeo muda sem inventar ligação (quarto → cozinha é corte)')
+d.connections.push({ id: uid(), a: sala.id, b: qto.id, kind: 'corredor', shown: true, accessible: true, source: 'cliente', confirmed: true })
+coz.order = 3
+
+// ── troca de andar só por escada ──
+qto.floor = 1
+d.connections.push({ id: uid(), a: coz.id, b: qto.id, kind: 'porta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+sc = T.buildScenes(d)
+assert.equal(sc.find(s => s.room === coz.id && s.kind === 'ambiente').transition_after, 'corte'); assert.ok(T.validateDraft(d).issues.some(i => i.code === 'andar_sem_escada')); ok('andares diferentes ligados por "porta": vira corte e avisa')
+d.connections.find(c => c.a === coz.id && c.b === qto.id).kind = 'escada'
+assert.equal(T.buildScenes(d).find(s => s.room === coz.id && s.kind === 'ambiente').transition_after, 'caminhada'); ok('com escada informada, caminha entre andares')
+qto.floor = 0; d.connections.pop()
+
+// ── sugestão de passagem (corredor) ──
+const corr = { id: uid(), name: 'Corredor', category: 'corredor', floor: 0, order: null, included: false }
+d.rooms.push(corr); d.connections.splice(2, 1)
+d.connections.push({ id: uid(), a: coz.id, b: corr.id, kind: 'aberta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+d.connections.push({ id: uid(), a: corr.id, b: qto.id, kind: 'porta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+r = T.validateDraft(d)
+assert.ok(r.issues.some(i => i.code === 'passagem_sugerida' && i.text.includes('Corredor'))); ok('sem passagem direta, sugere o ambiente do meio pelo caminho real')
+
+// ── fotos ruins, duplicadas, faltando ──
+const bad = T.seedFromSpace([{ url: U(9), path: 'p9', ambiente: 'Banheiro' }], uid)
+bad.photos[0].quality = { width: 600, height: 800, sharp: 4, light: 20 }
+r = T.validateDraft(bad)
+assert.ok(r.issues.some(i => i.code === 'sem_foto_boa' && i.sev === 'bloqueia')); assert.equal(r.ok, false); assert.ok(r.score < 50); ok('foto escura e pequena bloqueia; nota nunca passa de 49 com bloqueio')
+assert.deepEqual(T.photoFlags(bad.photos)[bad.photos[0].id].sort(), ['baixa_resolucao', 'borrada', 'escura']); ok('acusa resolução, nitidez e luz')
+const dup = T.seedFromSpace([{ url: U(10), path: 'a', ambiente: 'Sala' }, { url: U(11), path: 'b', ambiente: 'Sala' }], uid)
+dup.photos[0].quality = hash('ffff0000ffff0000'); dup.photos[1].quality = hash('ffff0000ffff0001')
+assert.ok(T.photoFlags(dup.photos)[dup.photos[1].id].includes('duplicada')); ok('foto quase igual é duplicada')
+const noPhoto = T.seedFromSpace([], uid); noPhoto.rooms.push({ id: uid(), name: 'Varanda', category: 'varanda', floor: 0, order: 1, included: true })
+assert.ok(T.validateDraft(noPhoto).issues.some(i => i.code === 'ambiente_sem_foto')); ok('ambiente do tour sem foto bloqueia')
+assert.ok(T.validateDraft(T.seedFromSpace([], uid)).issues.some(i => i.code === 'sem_ambientes')); ok('sem ambiente bloqueia')
+assert.equal(T.photoFlags([{ id: 'x', room_id: null, url: U(1), path: 'x', role: 'extra', position: 0, approved: true }]).x.length, 0); ok('foto sem medida não é acusada')
+
+// ── estúdio, externo, ordem repetida, ligação sugerida ──
+const studio = T.seedFromSpace([{ url: U(20), path: 's', ambiente: 'Studio' }], uid); studio.photos[0].quality = good
+assert.ok(T.validateDraft(studio).ok); assert.equal(T.buildScenes(studio).length, 1); ok('estúdio de um ambiente só gera 1 cena, sem caminhada')
+const out = T.seedFromSpace([{ url: U(21), path: 'v', ambiente: 'Varanda' }, { url: U(22), path: 'q', ambiente: 'Quarto' }], uid); out.photos.forEach(p => { p.quality = good })
+out.prefs.include_outdoor = false
+assert.deepEqual(T.tourRooms(out).map(x => x.name), ['Quarto']); ok('sem área externa quando o cliente não quer')
+out.prefs.include_outdoor = true; out.rooms[1].order = 1
+assert.ok(T.validateDraft(out).issues.some(i => i.code === 'ordem_repetida' && i.sev === 'bloqueia')); ok('duas posições iguais bloqueiam')
+out.rooms[1].order = 2
+out.connections.push({ id: uid(), a: out.rooms[0].id, b: out.rooms[1].id, kind: 'porta', shown: true, accessible: true, source: 'ia', confirmed: false })
+assert.equal(T.buildScenes(out)[0].transition_after, 'corte'); assert.ok(T.validateDraft(out).issues.some(i => i.code === 'ligacao_sugerida')); ok('ligação sugerida (IA/planta) só vale depois de confirmada')
+out.prefs.transitions = 'cortes'; out.connections[0].confirmed = true
+assert.equal(T.buildScenes(out)[0].transition_after, 'corte'); ok('cliente que prefere cortes: sem caminhada')
+
+// ── roteiro separa fato, inferido e faltando ──
+sala.facts = { piso: 'madeira clara', janelas: 'duas janelas à esquerda' }; sala.direction = { move: 'auto', highlight: 'pé-direito duplo' }
+const s1 = T.buildScenes(d).find(s => s.room === sala.id && s.kind === 'ambiente')
+assert.deepEqual(s1.facts, { piso: 'madeira clara', janelas: 'duas janelas à esquerda' }); assert.ok(s1.missing.includes('paredes')); assert.ok(s1.inferred.length === 1); assert.match(s1.prompt, /madeira clara/); assert.match(s1.prompt, /pé-direito duplo/); ok('fatos do cliente no prompt; o que falta fica listado; o inferido é declarado')
+d.prefs.target_seconds = 10
+assert.ok(T.validateDraft(d).issues.some(i => i.code === 'longo')); ok('avisa quando passa da duração desejada')
+assert.ok(T.estimateCostUsd(d) > 0); ok('estimativa de custo')
+
+// ── sanitização (não confia na tela) ──
+const s = T.sanitizeDraft({ rooms: [{ id: 'nope', name: 'x' }, { id: ent.id, name: ' A '.repeat(50), category: 'castelo', order: '2', floor: 'x' }], connections: [{ id: uid(), a: ent.id, b: ent.id }, { id: uid(), a: ent.id, b: uid() }], photos: [{ id: uid(), url: 'javascript:1', path: 'x' }, { id: uid(), url: U(1), path: 'p', room_id: uid(), quality: { hash: 'zz' } }], prefs: { style: 'hack', target_seconds: 9999 } })
+assert.equal(s.rooms.length, 1); assert.equal(s.rooms[0].category, 'outro'); assert.ok(s.rooms[0].name.length <= T.LIMITS.name); ok('id inválido, categoria inválida e nome longo tratados')
+assert.equal(s.connections.length, 0); assert.equal(s.photos.length, 1); assert.equal(s.photos[0].room_id, null); assert.equal(s.photos[0].quality.hash, undefined); ok('ligação consigo mesma, com ambiente inexistente e foto sem https caem fora')
+assert.equal(s.prefs.style, 'realista'); assert.equal(s.prefs.target_seconds, 300); ok('preferências com valores fora da lista voltam ao padrão')
+console.log(`\n${n} ok`)
+const blur = T.seedFromSpace([{ url: U(30), path: 'b', ambiente: 'Sala' }], uid); blur.photos[0].quality = { ...good, sharp: 2 }
+const rb = T.validateDraft(blur); assert.ok(rb.ok); assert.ok(rb.issues.some(i => i.code === 'borrada' && i.sev === 'aviso')); console.log('ok - foto tremida é aviso, não bloqueio (medida ainda não calibrada)')
