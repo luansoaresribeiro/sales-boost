@@ -58,15 +58,17 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     if (!session) return
     let alive = true
     void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
-      .then(r => r.json()).then((d: { request?: { answers: Answers; status: string; package?: string } | null }) => {
+      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: string; package?: string } | null }) => {
         if (!alive) return
         const st = d.request?.status as Stage | undefined
-        // Já pagou (ou foi entregue): o lugar é o painel.
-        if (st && isPaidStage(st)) { navigate(PRESENTATION_PATH, { replace: true }); return }
-        const open = st && !['cancelled', 'declined'].includes(st)
+        // Vídeo já pago (ou entregue): o lugar do VÍDEO é o painel. A ficha da empresa continua editável sempre —
+        // antes esta tela fechava sozinha para quem já tinha vídeo pago ("Completar a ficha" não abria).
+        if (mode === 'video' && st && isPaidStage(st)) { navigate(PRESENTATION_PATH, { replace: true }); return }
+        const open = st && !['cancelled', 'declined'].includes(st) && !isPaidStage(st)
         let draft: Answers | null = null
         try { draft = JSON.parse(localStorage.getItem(draftKey) ?? 'null') } catch { /* sem storage */ }
-        const server = open && d.request ? d.request.answers : null
+        const brief = d.company?.brief && typeof d.company.brief === 'object' ? d.company.brief : null
+        const server = open && d.request ? { ...(brief ?? {}), ...d.request.answers } : brief
         // O que tem mais resposta ganha (a conta, salva sozinha, ou o rascunho deste navegador).
         const filled = (a: Answers | null) => (a ? Object.keys(a).length : -1)
         setAnswers(filled(server) >= filled(draft) && server ? server : draft ?? (company?.business_name ? { business_name: company.business_name } : {}))
