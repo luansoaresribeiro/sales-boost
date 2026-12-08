@@ -995,3 +995,11 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   cadastrados na tela antiga aparecem aqui como "Imóvel".
 - Ao editar, a tela relê o `meta` antes de gravar e preserva o que a IA do tour (`spaces`) e o mobiliamento
   (`staged_photos`) já gravaram.
+
+## Guia na tela (Plataforma P5, dono 07/12 (3))
+- `src/components/GuideOverlay.tsx` escurece a tela e clareia o ponto `[data-guide=…]` com um balão "Próximo / Pular".
+  O ponto destacado continua tocável; tocar fora avança o guia. Passos e regras em `src/lib/guideSteps.ts` (teste
+  `scripts/test-guide.mjs`).
+- Roda no "Criar" (`/dashboard/criar`) na primeira visita, em 3 passos: ficha → vídeo → tour/Espaços. O "visto" fica no
+  `localStorage` (`sb_guide_seen_v1`, sem banco, sem custo). "Rever o guia" abre de novo. Para um guia em outra tela,
+  basta pôr `data-guide` no elemento e uma lista de passos.
