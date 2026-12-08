@@ -3,6 +3,7 @@
 // (module 'visual', kind 'product'), fotos 4:5 no bucket post-images. Cada foto pode dizer de que ambiente é (grátis, à
 // mão); o agrupamento automático pela IA fica para o tour (P4). Regras puras em src/lib/spaces.ts.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useCompany } from '../../contexts/CompanyContext'
 import { useLang } from '../../contexts/LanguageContext'
@@ -22,7 +23,7 @@ const TX = {
     kind: 'Tipo', address: 'Endereço ou bairro (opcional)', photos: 'Fotos', photosHint: `Pelo menos ${MIN_SPACE_PHOTOS} fotos reais. Diga de que ambiente é cada uma (ex.: Sala, Quarto 1).`,
     addPhotos: '＋ Adicionar fotos', sending: 'Enviando…', full: `Limite de ${MAX_SPACE_PHOTOS} fotos`, ambPh: 'Ambiente', save: 'Salvar espaço', saving: 'Salvando…', cancel: 'Cancelar',
     edit: 'Ver e editar', remove: 'Excluir', confirm: (t: string) => `Excluir "${t}"? As fotos são apagadas e não dá pra desfazer.`, nPhotos: (n: number) => `${n} foto${n === 1 ? '' : 's'}`,
-    errUpload: 'Não consegui enviar as fotos. Tente de novo.', errSave: 'Não consegui salvar. Tente de novo.', newT: 'Novo espaço', editT: 'Editar espaço', ambs: 'Ambientes',
+    tour: '🎬 Montar tour virtual', errUpload: 'Não consegui enviar as fotos. Tente de novo.', errSave: 'Não consegui salvar. Tente de novo.', newT: 'Novo espaço', editT: 'Editar espaço', ambs: 'Ambientes',
   },
   en: {
     title: 'Spaces', sub: 'Register your business spaces with real photos of each room. They are the base of the virtual tour.',
@@ -30,7 +31,7 @@ const TX = {
     kind: 'Type', address: 'Address or area (optional)', photos: 'Photos', photosHint: `At least ${MIN_SPACE_PHOTOS} real photos. Tell us which room each one shows (e.g. Living room, Bedroom 1).`,
     addPhotos: '＋ Add photos', sending: 'Uploading…', full: `Limit of ${MAX_SPACE_PHOTOS} photos`, ambPh: 'Room', save: 'Save space', saving: 'Saving…', cancel: 'Cancel',
     edit: 'View and edit', remove: 'Delete', confirm: (t: string) => `Delete "${t}"? Its photos are deleted and this can't be undone.`, nPhotos: (n: number) => `${n} photo${n === 1 ? '' : 's'}`,
-    errUpload: 'Could not upload the photos. Try again.', errSave: 'Could not save. Try again.', newT: 'New space', editT: 'Edit space', ambs: 'Rooms',
+    tour: '🎬 Build virtual tour', errUpload: 'Could not upload the photos. Try again.', errSave: 'Could not save. Try again.', newT: 'New space', editT: 'Edit space', ambs: 'Rooms',
   },
 } as const
 
@@ -179,6 +180,7 @@ export default function SpacesPage() {
                   <div style={{ color: 'white', fontWeight: 800, fontSize: 15 }}>{s.name}</div>
                   <div style={{ color: MUTED, fontSize: 12.5 }}>{SPACE_KIND_LABEL[s.kind][lang]} · {tx.nPhotos(s.photos.length)}</div>
                   {ambs.length > 0 && <div style={{ color: MUTED, fontSize: 12 }}>{tx.ambs}: {ambs.join(', ')}</div>}
+                  <Link to={`/dashboard/espacos/${r.id}/tour`} data-guide="tour-space" style={{ justifySelf: 'start', marginTop: 4, padding: '8px 12px', borderRadius: 9, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>{tx.tour}</Link>
                   <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
                     <button onClick={() => open(r)} style={{ background: 'none', border: 'none', padding: 0, color: ORANGE, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>{tx.edit}</button>
                     <button onClick={() => remove(r)} style={{ background: 'none', border: 'none', padding: 0, color: MUTED, fontSize: 13, cursor: 'pointer' }}>{tx.remove}</button>
