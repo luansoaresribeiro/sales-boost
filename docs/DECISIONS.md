@@ -29,7 +29,7 @@
 | Merge e publicação | O agente junta o próprio PR com tudo verde dentro da frente aprovada, **exceto** PR que muda `CLAUDE.md`, `.claude/agents/` ou `ORCHESTRATION`, que espera a revisão do dono (resumo de no máximo 6 linhas). Instruções da IA do produto seguem o fluxo normal com testes, salvo se mudarem a direção. Site e funções vão ao ar sozinhos depois do merge. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [11/11](#2026-11-11-noite-2--eu-junto-os-prs-conferência-de-ligação-v2-enquete-sem-bairro-na-frase) · [11/11](#2026-11-11-noite-5--funções-publicadas-sozinhas-depois-do-merge) · [12/11](#2026-11-12--o-site-já-é-publicado-sozinho-correção) |
 | Aprovação humana | Nada vai ao público (post, DM, resposta) sem aprovação humana. | [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--etapa-0-nenhuma-publicação-no-instagram-sem-aprovação-humana-dono) |
 | Conformidade | CRECI obrigatório para publicar. O texto público passa pela trava de proteção. | [09/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-09--etapa-1--parte-a-creci-obrigatório-para-publicar-dono-autorizada-em-0711) · [09/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-09--etapa-1--parte-b-proteção-do-texto-que-vai-ao-público-dono-autorizada-em-0711) |
-| Tour virtual | **Produto à parte** do agente de conteúdo, com fluxo e modelo comercial próprios. Pronto para cliente = **imóvel inteiro**, sem inventar passagem. Pode sair em várias partes. Vídeo do imóvel só no menu Tour virtual. Tour pronto **e cômodo mobiliado** podem virar **post extra**, além do post do dia, só com a aprovação do dono ([D8, 13/11 noite](#2026-11-13-noite--d8-tour-pronto-e-cômodo-mobiliado-viram-post-extra)). **Partes (D3, 20/11):** social, íntima e lazer, até ~8 passagens e ~50 s cada, respeitando a arquitetura real. Mobiliado nunca inventa arquitetura (trava 1.3c). | [13/11](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [13/11](#2026-11-13--tour-do-imóvel-inteiro-motor-próprio-e-saída-de-vpstelegram-planejamento-nada-implementado) · [11/11](#2026-11-11-noite--agente-de-conteúdo-só-com-foto-vídeo-do-imóvel-só-no-tour-virtual-avatar-em-breve) · [20/11 tarde](#2026-11-20-tarde--testes-do-tour-primeiro-na-a3-com-condições-d3-d2-trava-do-mobiliado-e-ritmo-de-trabalho) |
+| Tour virtual | **Produto à parte** do agente de conteúdo, com fluxo e modelo comercial próprios. Pronto para cliente = **imóvel inteiro**, sem inventar passagem. **08/12: coleta estruturada antes de gerar** (ordem ≠ ligação; caminhada só com passagem informada pelo cliente; validação antes de gastar; roteiro cena a cena; [TOUR-INTAKE](TOUR-INTAKE.md)). Pode sair em várias partes. Vídeo do imóvel só no menu Tour virtual. Tour pronto **e cômodo mobiliado** podem virar **post extra**, além do post do dia, só com a aprovação do dono ([D8, 13/11 noite](#2026-11-13-noite--d8-tour-pronto-e-cômodo-mobiliado-viram-post-extra)). **Partes (D3, 20/11):** social, íntima e lazer, até ~8 passagens e ~50 s cada, respeitando a arquitetura real. Mobiliado nunca inventa arquitetura (trava 1.3c). | [08/12](#2026-12-08--tour-virtual-coleta-estruturada-antes-de-gerar) · [13/11](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [13/11](#2026-11-13--tour-do-imóvel-inteiro-motor-próprio-e-saída-de-vpstelegram-planejamento-nada-implementado) · [11/11](#2026-11-11-noite--agente-de-conteúdo-só-com-foto-vídeo-do-imóvel-só-no-tour-virtual-avatar-em-breve) · [20/11 tarde](#2026-11-20-tarde--testes-do-tour-primeiro-na-a3-com-condições-d3-d2-trava-do-mobiliado-e-ritmo-de-trabalho) |
 | Conteúdo | O agente de conteúdo cuida **só dos posts e da estratégia editorial**, só com foto. Sem o formato "Quanto você pagaria?". Formatos novos só depois de o dono aprovar o **catálogo editorial** (8 a 10 formatos, com dado real). A Campanha saiu das abas do conteúdo e virou item do menu, no grupo **Pro** (13/11 noite). **23/11:** organizado por **6 objetivos comerciais**; **proprietários** passam a ser público (máx. 1 peça/semana no início); o C3 inclui as etapas 1 a 3 da [AUDITORIA-CONTEUDO](AUDITORIA-CONTEUDO.md). | [23/11 (4)](#2026-11-23-4--auditoria-do-conteúdo-aprovada-objetivo-comercial-proprietários-e-c3-ampliado) · [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) · [11/11](#2026-11-11-noite--agente-de-conteúdo-só-com-foto-vídeo-do-imóvel-só-no-tour-virtual-avatar-em-breve) · [11/11](#2026-11-11-noite-3--sai-o-formato-quanto-você-pagaria) |
 | Frequência de posts | **Plano pago (30/11):** o plano automático tem **exatamente 1 post por dia, 7 por semana**; no grátis a semana sai em temas e ideias, com o post bloqueado. DM, "Comente QUERO", stories e mensagens não contam. Faltou material para um dia: usar um formato que não depende de imóvel; nunca deixar o dia vazio nem repetir peça. "Gerar agora" é extra e continua permitido. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) |
 | Validação comercial | **Sem prazo** (o 17/11 saiu) e **não bloqueia** trabalho técnico aprovado. Continuam bloqueados até ela acontecer: Boosts, preço de lead e Fase 4 (o preço do tour saiu em 07/12 (3)). Não citar nos relatórios até o dono retomar. | [13/11 tarde](#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo) |
@@ -48,6 +48,33 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-08 — Tour virtual: coleta estruturada antes de gerar
+
+**O dono disse:** "Considere este prompt para o tour virtual… analise como está atualmente… entenda a melhor forma e
+implemente… para que garantamos que o fluxo do tour virtual esteja ultramente eficiente". O prompt é a especificação "AI
+Virtual Property Tour Intake System".
+
+**Decidido:**
+- **Coleta guiada antes de gastar:** visão geral, ambientes, ligações físicas, fotos por ambiente, sequência e estilo, revisão.
+- **A ordem do vídeo é guardada separada da ligação física.** Caminhada só onde o **cliente informou** uma passagem real;
+  troca de andar só por escada ou elevador; o resto é corte declarado.
+- **A ligação sugerida por IA ou planta só vale depois que o cliente confirma.** Isso segue a regra de 19/11: "melhor deixar
+  desconhecida do que criar uma conexão errada". A informação do cliente conta como fato; a proximidade, não.
+- **Validação antes do Higgsfield:** o que impede gerar, avisos e sugestões. A nota nunca compensa um bloqueio.
+- **Roteiro cena a cena:** separa fato, inferido, faltando e preferência. Nada é inventado: porta, janela, piso, cor,
+  móvel, vista.
+- **Escopo:** vale para qualquer espaço físico (07/12 (3)); campos de imóvel só aparecem quando cabem. Não é vendido como 3D/360°.
+
+**Motivo:** o motor antigo deduzia tudo das fotos e gerava passagens não confirmadas. A coleta reduz falha e gasto.
+
+**Fases:**
+- **T1 e T2:** coleta e assistente, no ar ([#298](https://github.com/luansoaresribeiro/sales-boost/pull/298)).
+- **T3:** pagamento e geração. Gasta, então espera verba.
+- **T4:** IA para tipo de ambiente e planta. Paga, então espera teto.
+- **T5:** inglês.
+
+**Detalhe:** [TOUR-INTAKE.md](TOUR-INTAKE.md).
 
 ## 2026-12-07 (3) — Plataforma: formulário único da empresa + "o que criar" (vídeo de apresentação e tour virtual) + Espaços + guia
 
