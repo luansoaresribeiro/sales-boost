@@ -983,3 +983,15 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   valida só a empresa e grava em `companies.brief` (migration `20261208190000_ficha_empresa.sql`); pedido novo nasce com a
   ficha. Menu do cliente: Criar · Meus vídeos.
 - **Landing:** o celular do topo toca `public/videos/salesboost-motion.mp4` (720x1280, ~3 MB, capa `.jpg`), mudo com botão de som.
+
+## Espaços (Plataforma P2, dono 07/12 (3))
+- **Tela:** `/dashboard/espacos` (`src/pages/dashboard/SpacesPage.tsx`, regras em `src/lib/spaces.ts`, teste
+  `scripts/test-spaces.mjs`). O cliente cadastra qualquer espaço físico (imóvel, Airbnb, hotel, restaurante, loja,
+  clínica, escritório, outro) com fotos reais e, em cada foto, o ambiente (à mão, sem custo).
+- **Dados:** o **mesmo registro do antigo "Meus imóveis"**: linha em `marketing_ai_knowledge` (`module='visual'`,
+  `kind='product'`), `image_url` = capa, `meta.photos = [{url, path, ambiente?}]`, `meta.fields = {name, space_kind, address?}`.
+  Fotos 4:5 no bucket `post-images` (`renders/{empresa}/catalog-*.jpg`). Nenhuma migration: é o formato que o motor do
+  tour (`item-videos`, `_shared/photoSpaces.ts`) já lê, então a etapa P4 reaproveita sem mudar o banco. Imóveis
+  cadastrados na tela antiga aparecem aqui como "Imóvel".
+- Ao editar, a tela relê o `meta` antes de gravar e preserva o que a IA do tour (`spaces`) e o mobiliamento
+  (`staged_photos`) já gravaram.

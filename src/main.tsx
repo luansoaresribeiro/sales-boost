@@ -14,7 +14,7 @@ import CookieConsent from './components/CookieConsent.tsx'
 import FloatingLangSwitch from './components/FloatingLangSwitch.tsx'
 import BrandLoader from './components/BrandLoader.tsx'
 import { lazyPage } from './lib/lazyPage.ts'
-import { CREATE_PATH, LEGACY_DASHBOARD, OWNER_LEGACY, PRESENTATION_PATH } from './lib/productMode.ts'
+import { CREATE_PATH, LEGACY_DASHBOARD, OWNER_LEGACY, PRESENTATION_PATH, SPACES_PATH } from './lib/productMode.ts'
 
 // Cada página baixa só quando é aberta (ver src/lib/lazyPage.ts). O grupo "dashboard" é pré-baixado com o painel aberto.
 const App = lazyPage(() => import('./App.tsx'))
@@ -41,6 +41,7 @@ const MarketingAiSectionPage = lazyPage(() => import('./pages/dashboard/Marketin
 const ApprovalsPage = lazyPage(() => import('./pages/dashboard/ApprovalsPage.tsx'), 'dashboard')
 const PresentationPage = lazyPage(() => import('./pages/dashboard/PresentationPage.tsx'))
 const CreateHubPage = lazyPage(() => import('./pages/dashboard/CreateHubPage.tsx'))
+const SpacesPage = lazyPage(() => import('./pages/dashboard/SpacesPage.tsx'))
 const PresentationRequestPage = lazyPage(() => import('./pages/request/PresentationRequestPage.tsx'))
 import OwnerNav from './pages/owner/OwnerNav.tsx'
 const OwnerPage = lazyPage(() => import('./pages/owner/OwnerPage.tsx'))
@@ -141,7 +142,7 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
   // em /gratis — volta pro painel.
   if (location.pathname === '/gratis') return <Navigate to={`/dashboard${location.search}`} replace />
   // O pedido de apresentação é grátis (06/12): nunca preso no fim do teste.
-  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked') || (!LEGACY_DASHBOARD && (location.pathname.startsWith(PRESENTATION_PATH) || location.pathname.startsWith(CREATE_PATH)))
+  const exempt = location.pathname.startsWith('/dashboard/trial') || location.pathname.startsWith('/dashboard/settings') || location.pathname.startsWith('/dashboard/access-blocked') || (!LEGACY_DASHBOARD && (location.pathname.startsWith(PRESENTATION_PATH) || location.pathname.startsWith(CREATE_PATH) || location.pathname.startsWith(SPACES_PATH)))
   if (access && !access.granted && !exempt) {
     return <Navigate to={access.source === 'blocked' ? '/dashboard/access-blocked' : '/dashboard/trial'} replace />
   }
@@ -194,6 +195,7 @@ function RouterRoot() {
         <Route index element={<DashboardIndex />} />
         <Route path="apresentacao" element={<PresentationPage />} />
         <Route path="criar" element={<CreateHubPage />} />
+        <Route path="espacos" element={<SpacesPage />} />
         {/* Relatórios (07/11): relatórios em destaque + histórico de atividades. A rota antiga redireciona. */}
         {/* Relatórios fora (dono, 30/11 (7)): as rotas antigas levam ao painel; os dados ficam guardados. */}
         <Route path="relatorios" element={<Navigate to="/dashboard/marketing-ai" replace />} />
