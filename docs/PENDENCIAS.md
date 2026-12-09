@@ -48,7 +48,7 @@
   | V3 | **Production Blueprint** (global + cena), validado antes de gerar | Agente | V2 | blueprint inválido não gera | 🧪 09/12: `storyboard_save` recusa blueprint incompleto (15 testes: direção serve à família, estilo de motion da direção, só referência aprovada, sem narração, foto real do pedido, "no text", giro só com vistas existentes e marcado como alto risco, ficha do produto); Fluxo mostra o Blueprint modelo; ficha do pedido mostra o bloco global |
   | V4 | Tour: prompt em 7 partes + planos novos (lateral, detalhe, ambiente) | Agente | — | todo prompt com as 7 partes; ritmo alterna | 🧪 09/12: 6 testes novos (7 partes em todo prompt, sem lente forçada, cabe no limite, ritmo alterna, rascunho antigo válido); 3 planos novos no assistente e na biblioteca do tour |
   | V5 | Showcase: 3 níveis + mapa de fotos + papéis lado/costas + CAD opcional | Agente | V3 | cada cena com foto de referência; giro só nas vistas existentes | ⏳ |
-  | V6 | Checagem criativa com nota (8 critérios; entrega com média ≥ 4 e nada < 3) | Agente | V3 | nota aparece nos testes do Fluxo | ⏳ |
+  | V6 | Checagem criativa com nota (8 critérios; entrega com média ≥ 4 e nada < 3) | Agente | V3 | nota aparece nos testes do Fluxo | 🧪 09/12: `deliveryVerdict` (entregar / refazer / segurar; alto risco sempre ao dono), checagem técnica ampliada; nota por critério nos testes e média da família no Fluxo (10 testes; navegador ok); coluna `flow_tests.scores` aplicada |
 
 - **Frente 07/12 — "Motion — piloto"** (continua) ([decisão](DECISIONS.md#2026-12-07--motion-graphics-para-qualquer-empresa) · [MOTION.md](MOTION.md)). Teto: 250 créditos do Higgsfield (conta hoje com 0).
 

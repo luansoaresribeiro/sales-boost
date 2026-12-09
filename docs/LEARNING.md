@@ -18,7 +18,7 @@ testes e ver o que a gente acertou, o que a gente errou, e que esse aprendizado 
 - **Onde aparece:** aba **Fluxo**, em cada tipo de vídeo, ao lado da receita e da biblioteca.
 - **Para o quê:** o storyboard automático lê as regras confirmadas antes de gerar; a mesma falha não se repete.
 - **Como o agente registra (SQL, conta de serviço):**
-  - teste: `insert into flow_tests (family, video_type, scene, title, request, result_url, credits, verdict, analysis, created_by) values (…, 'agente') returning id`, com `verdict` = `acertou` · `parcial` · `errou` e `request` = `{prompt, model, refs}`;
+  - teste: `insert into flow_tests (family, video_type, scene, title, request, result_url, credits, verdict, analysis, scores, created_by) values (…, 'agente') returning id`, com `verdict` = `acertou` · `parcial` · `errou`, `request` = `{prompt, model, refs}` e `scores` = nota de 1 a 5 nos 8 critérios (`qualityScore.ts`);
   - aprendizado: `insert into flow_learnings (family, video_type, kind, rule, why, test_id, created_by) values (…, 'agente')`, com `kind` = `funciona` · `evitar` e uma regra curta e verificável. Nasce `proposto`; o agente nunca grava `confirmado`.
   - O storyboard lê só `status = 'confirmado'` da família e do tipo.
 

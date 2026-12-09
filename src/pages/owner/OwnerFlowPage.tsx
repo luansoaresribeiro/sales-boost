@@ -9,6 +9,7 @@ import { type FlowLearning, type FlowTest, flowFor, type LearningStatus, VERDICT
 import { FAMILIES, TYPE_RECIPES, type FamilyKey } from '../../lib/videoRecipes'
 import { videoType } from '../../lib/videoTypes'
 import { BLUEPRINT_FIELDS } from '../../lib/blueprint'
+import { average, CRITERIA, CRITERION_LABEL, MIN_AVERAGE, MIN_EACH, TECH_CHECKS, validScores } from '../../lib/qualityScore'
 import FlowDirections from './FlowDirections'
 import OwnerLibraryPage from './presentation/OwnerLibraryPage'
 
@@ -38,7 +39,7 @@ function Learnings({ family, tests, learnings, decide, busy }: { family: FamilyK
   )
   return (
     <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '14px 18px' }}>
-      <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8 }}>{f.score.total} teste(s) · {f.score.ok} acerto(s) · {f.score.credits.toLocaleString('pt-BR')} crédito(s)</div>
+      <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8 }}>{f.score.total} teste(s) · {f.score.ok} acerto(s) · {f.score.credits.toLocaleString('pt-BR')} crédito(s){f.score.avg !== null && <> · nota média <b style={{ color: f.score.avg >= MIN_AVERAGE ? '#4ade80' : '#FBBF24' }}>{f.score.avg.toLocaleString('pt-BR')}</b></>}</div>
       {f.score.total === 0 && f.proposed.length === 0 && f.works.length === 0 && f.avoid.length === 0 && <div style={{ color: MUTED, fontSize: 13 }}>Nenhum teste ainda. Depois de cada teste, o agente registra aqui o que acertou e o que errou; você confirma o que vira regra.</div>}
       {(f.works.length > 0 || f.avoid.length > 0) && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
         {([['✓ Regra — funciona', f.works, '#4ade80'], ['✕ Regra — evitar', f.avoid, '#f87171']] as const).map(([t, ls, c]) => (
@@ -70,6 +71,12 @@ function Learnings({ family, tests, learnings, decide, busy }: { family: FamilyK
         <div style={{ display: 'grid', gap: 6 }}>{f.tests.map(t => (
           <details key={t.id} style={{ border: `1px solid ${BORDER}`, borderRadius: 10, padding: '8px 12px', fontSize: 13 }}>
             <summary style={{ cursor: 'pointer' }}>{VERDICT_LABEL[t.verdict]} · {t.title}{t.scene ? ` · ${t.scene}` : ''} <span style={{ color: MUTED }}>· {Number(t.credits).toLocaleString('pt-BR')} créd. · {new Date(t.created_at).toLocaleDateString('pt-BR')}</span></summary>
+            {validScores(t.scores) && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                <span style={{ fontWeight: 800 }}>Nota {average(t.scores).toLocaleString('pt-BR')}</span>
+                {CRITERIA.map(c => <span key={c} style={{ fontSize: 11.5, padding: '2px 7px', borderRadius: 99, border: `1px solid ${BORDER}`, color: t.scores![c] < MIN_EACH ? '#f87171' : t.scores![c] >= 4 ? '#4ade80' : '#FBBF24' }}>{CRITERION_LABEL[c]} {t.scores![c]}</span>)}
+              </div>
+            )}
             {t.analysis && <div style={{ color: MUTED, marginTop: 6, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{t.analysis}</div>}
             {typeof t.request?.prompt === 'string' && <div style={{ color: MUTED, marginTop: 6, fontSize: 12 }}><b style={{ color: 'white' }}>Pedido:</b> {t.request.prompt}</div>}
             {t.result_url && <a href={t.result_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 12.5 }}>ver resultado</a>}
@@ -126,6 +133,8 @@ export default function OwnerFlowPage() {
               </div>
               <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '4px 18px 16px' }}>
                 <List title="Checagem automática (antes de entregar)" items={f.qc} />
+                <List title="Checagem técnica (todas as famílias)" items={[...TECH_CHECKS]} />
+                <List title={`Checagem criativa — entrega sozinho com média ≥ ${MIN_AVERAGE} e nada abaixo de ${MIN_EACH}`} items={CRITERIA.map(c => CRITERION_LABEL[c])} />
                 <List title="Quando algo falha" items={f.failure} />
                 <List title="🔊 Som (sem narração)" items={f.sound} />
                 <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Custo</div>
