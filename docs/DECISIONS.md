@@ -67,6 +67,7 @@
   - **Só vence quem passa na fidelidade.**
 - **Áudio:** a API não tem modelo só de música ou de efeitos. O caminho do som fica para depois do benchmark.
 - **F3 (motor):** só depois do relatório do benchmark e da decisão do dono.
+- **Referências (09/12):** o dono aprovou as 40 propostas: "pode aprovar todas as novidades que você botou no fluxo das referências". O produto do benchmark pode vir de um **vídeo** do dono; os quadros mais nítidos de cada ângulo viram as fotos do cadastro.
 
 ## 2026-12-09 (8) — Production Engine: Higgsfield (API) no visual, nosso estúdio na pós; testes na Tespon; sem cadeado
 
