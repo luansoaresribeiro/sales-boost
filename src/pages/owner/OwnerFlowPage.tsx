@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { type FlowLearning, type FlowTest, flowFor, type LearningStatus, VERDICT_LABEL } from '../../lib/flowLearning'
 import { FAMILIES, TYPE_RECIPES, type FamilyKey } from '../../lib/videoRecipes'
 import { videoType } from '../../lib/videoTypes'
+import { BLUEPRINT_FIELDS } from '../../lib/blueprint'
 import FlowDirections from './FlowDirections'
 import OwnerLibraryPage from './presentation/OwnerLibraryPage'
 
@@ -146,6 +147,13 @@ export default function OwnerFlowPage() {
                 </div>
               </div>
             )}
+            <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '4px 18px 16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
+                <List title="Blueprint — regras globais do vídeo" items={BLUEPRINT_FIELDS.global} />
+                <List title="Blueprint — cada cena" items={BLUEPRINT_FIELDS.scene[f.key]} />
+              </div>
+              <div style={{ color: MUTED, fontSize: 12.5, marginTop: 10 }}>Blueprint incompleto não gera: é a trava automática antes de gastar.</div>
+            </div>
             <div>
               <H2>Direções visuais e referências</H2>
               <FlowDirections family={f.key} />
