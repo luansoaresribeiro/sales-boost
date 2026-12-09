@@ -43,6 +43,7 @@ import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
+import { showcaseAnswers, type Product } from '../_shared/products.ts'
 import { type Storyboard, storyboardIssues } from '../_shared/motionLibrary.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
@@ -354,7 +355,8 @@ Deno.serve(async (req) => {
     }
     if (!['save', 'submit', 'checkout', 'brief'].includes(action)) return err('bad_request', 'Ação desconhecida.', 400)
 
-    const assetPrefix = `${url}/storage/v1/object/public/post-images/references/pedido/${user.id}/`
+    // Fotos aceitas: as enviadas no pedido e (09/12) as da aba Produtos da própria empresa.
+    const assetPrefix = [`${url}/storage/v1/object/public/post-images/references/pedido/${user.id}/`, ...(company?.id ? [`${url}/storage/v1/object/public/post-images/renders/${company.id}/`] : [])]
     // Conta antiga (entrou pelo cadastro com senha) sem empresa ou sem pedido aberto: abre um aqui.
     let companyId = company?.id as string | undefined
     if (!companyId) {
@@ -418,6 +420,12 @@ Deno.serve(async (req) => {
 
     if (!clientCanEditBriefing(cur.status as Stage)) return err('locked', 'Seu pedido já foi pago; fale com a gente para mudar algo.', 409)
     const { answers, errors } = validateAnswers(body.answers, assetPrefix)
+    // Product Showcase com produto da aba Produtos: nome, fotos e especificações vêm do CADASTRO (nunca do que a tela mandou).
+    if (typeof answers.product_id === 'string') {
+      const { data: prod } = await admin.from('company_products').select('id, name, summary, specs, photos').eq('id', answers.product_id).eq('company_id', companyId).eq('archived', false).maybeSingle()
+      if (prod) { Object.assign(answers, showcaseAnswers({ ...(prod as Product & { id: string }), summary: prod.summary ?? '', specs: prod.specs ?? '' })); for (const k of ['product_name', 'product_photos']) delete errors[k] }
+      else delete answers.product_id
+    }
     const pkg = PACKAGE_KEYS.includes(String(body.package) as PackageKey) ? String(body.package) as PackageKey : null
     if (action === 'save') {
       await admin.from('presentation_requests').update({ answers, ...(pkg ? { package: pkg, price_cents: PACKAGES[pkg].cents } : {}), updated_at: new Date().toISOString() }).eq('id', cur.id)

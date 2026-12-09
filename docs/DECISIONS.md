@@ -49,6 +49,21 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-09 (4) — Aba Produtos; cada geração escolhe só o que é dela
+
+**O dono disse:** "devemos criar a tab de produtos… quando a gente clica em gerar o vídeo dos produtos, só vai aparecer
+o produto para a gente escolher. E clicar no tour virtual… só vai aparecer os espaços. A apresentação de empresa… não vai
+ter ninguém". Resposta: "Sim, nessa ordem".
+
+**Decidido:**
+- **Aba Produtos:** o cliente cadastra cada produto uma vez, com nome, descrição, especificações reais e no mínimo 3 fotos
+  reais (frente, detalhe, uso).
+- **Na hora de gerar:**
+  - o Product Showcase mostra só os produtos para escolher; nome, fotos e especificações vêm do cadastro, e o servidor confere;
+  - o tour mostra só os espaços;
+  - a apresentação usa só a ficha.
+- **Próximo:** a "receita" de cada tipo de vídeo (cenas, recursos, regras e checagem), com o mesmo controle do tour.
+
 ## 2026-12-09 (3) — Geração e entrega automáticas com checagem; ficha curta + perguntas por vídeo
 
 **O dono disse:**

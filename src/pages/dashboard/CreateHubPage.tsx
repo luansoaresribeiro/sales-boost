@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
 import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
-import { PRESENTATION_PATH, SPACES_PATH } from '../../lib/productMode'
+import { PRESENTATION_PATH, PRODUCTS_PATH, SPACES_PATH } from '../../lib/productMode'
 import GuideOverlay from '../../components/GuideOverlay'
 import { CREATE_GUIDE, GUIDE_KEY, shouldShowGuide, visibleSteps, type GuideStep } from '../../lib/guideSteps'
 
@@ -24,7 +24,7 @@ const TX = {
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
-    showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Criar Product Showcase →',
+    showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Criar Product Showcase →', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Tour virtual', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
     tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
@@ -33,7 +33,7 @@ const TX = {
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
-    showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create Product Showcase →',
+    showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create Product Showcase →', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Virtual tour', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
     tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
@@ -74,6 +74,14 @@ export default function CreateHubPage() {
   }, [state])
   const endGuide = () => setGuide(null)
 
+  // Product Showcase só com produto cadastrado (09/12): sem produto, o botão leva à aba Produtos.
+  const [nProducts, setNProducts] = useState<number | null>(null)
+  useEffect(() => {
+    if (!session) return
+    void fetch(`${SUPABASE_URL}/functions/v1/products`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list' }) })
+      .then(r => r.json()).then((d: { ok?: boolean; products?: unknown[] }) => setNProducts(d.ok ? d.products?.length ?? 0 : 0)).catch(() => setNProducts(0))
+  }, [session])
+
   const card = (children: React.ReactNode, on = true) => (
     <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, padding: 20, display: 'grid', gap: 10, opacity: on ? 1 : 0.75 }}>{children}</div>
   )
@@ -105,7 +113,8 @@ export default function CreateHubPage() {
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.showL.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
-            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video?linha=showcase', tx.showGo)}
+            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee)
+              : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : btn('/comecar/video?linha=showcase', tx.showGo)}
         </>)}</div>
         <div data-guide="tour">{card(<>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

@@ -7,10 +7,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
+import { showcaseAnswers, type Product } from '../../lib/products'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
-import { PRESENTATION_PATH } from '../../lib/productMode'
+import { PRESENTATION_PATH, PRODUCTS_PATH } from '../../lib/productMode'
 import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { isLine, lineOf, typeFits, typesFor, videoType, type VideoLine } from '../../lib/videoTypes'
 import StartForm from './StartForm'
@@ -51,7 +52,8 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const cancelledPay = new URLSearchParams(window.location.search).get('pagamento') === 'cancelado'
   const top = useRef<HTMLDivElement>(null)
-  const assetPrefix = `${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`
+  // Fotos aceitas: as do pedido e (09/12) as da aba Produtos da própria empresa (mesma regra do servidor).
+  const assetPrefix = useMemo(() => [`${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`, ...(company?.id ? [`${SUPABASE_URL}/storage/v1/object/public/post-images/renders/${company.id}/`] : [])], [user?.id, company?.id])
 
   // Carrega: pedido já enviado (para editar) > rascunho do navegador > nome da empresa, se houver.
   useEffect(() => {
@@ -190,7 +192,34 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     window.location.href = d.url
   }
 
+  // Product Showcase (09/12): o produto vem da aba Produtos — aqui só se escolhe; nome, fotos e especificações vêm do cadastro.
+  const [products, setProducts] = useState<(Product & { id: string })[] | null>(null)
+  useEffect(() => {
+    if (mode !== 'video' || line !== 'showcase' || !session || products) return
+    void fetch(`${SUPABASE_URL}/functions/v1/products`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list' }) })
+      .then(r => r.json()).then((d: { ok?: boolean; products?: (Product & { id: string })[] }) => setProducts(d.ok ? d.products ?? [] : [])).catch(() => setProducts([]))
+  }, [mode, line, session, products])
+  const pickProduct = (p: Product & { id: string }) => setAnswers(a => ({ ...a, ...showcaseAnswers(p) }))
+  const productPicker = () => (
+    <div key="product-picker" style={{ marginBottom: 22 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 8 }}>{lang === 'pt' ? 'Qual produto?' : 'Which product?'}<span style={{ color: ORANGE }}> *</span></div>
+      {products === null ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.loading}</div> : products.length === 0 ? (
+        <div style={{ color: MUTED, fontSize: 13.5 }}>{lang === 'pt' ? 'Você ainda não cadastrou produtos.' : 'You have no products yet.'} <Link to={PRODUCTS_PATH} style={{ color: ORANGE, fontWeight: 800 }}>{lang === 'pt' ? 'Cadastrar produto →' : 'Add a product →'}</Link></div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
+          {products.map(p => { const on = answers.product_id === p.id; return (
+            <button key={p.id} type="button" aria-pressed={on} onClick={() => pickProduct(p)} style={{ textAlign: 'left', padding: 0, borderRadius: 11, overflow: 'hidden', cursor: 'pointer', border: `2px solid ${on ? ORANGE : errors.product_name ? '#f87171' : BORDER}`, background: 'transparent', color: 'white' }}>
+              {p.photos[0] && <img src={p.photos[0].url} alt="" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />}
+              <div style={{ padding: '8px 10px', fontSize: 13, fontWeight: 800 }}>{on ? '✓ ' : ''}{p.name}<div style={{ color: MUTED, fontWeight: 500, fontSize: 11.5 }}>{p.photos.length} {lang === 'pt' ? 'fotos' : 'photos'}</div></div>
+            </button>) })}
+        </div>)}
+      {errors.product_name && <div role="alert" style={{ fontSize: 12, color: '#f87171', marginTop: 6 }}>{lang === 'pt' ? 'Escolha um produto.' : 'Pick a product.'}</div>}
+    </div>
+  )
+
   const field = (f: FieldDef) => {
+    if (line === 'showcase' && f.key === 'product_name') return productPicker()
+    if (line === 'showcase' && (f.key === 'product_photos' || f.key === 'product_specs')) return null
     const v = answers[f.key]
     const err = errors[f.key]
     const label = <label htmlFor={`f-${f.key}`} style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 6 }}>{f.label[lang]}{f.required && <span style={{ color: ORANGE }}> *</span>}</label>

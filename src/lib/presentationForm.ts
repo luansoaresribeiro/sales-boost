@@ -164,12 +164,14 @@ const isHttps = (u: string) => { try { return new URL(u).protocol === 'https:' }
  * Limpa e valida as respostas: só chaves conhecidas, textos aparados no tamanho, opções da lista, link de site só https e
  * imagens só do nosso armazenamento (`assetPrefix`). Número citado sem a confirmação de que é real = erro (regra 5).
  */
-export function validateAnswers(raw: unknown, assetPrefix: string): { answers: Answers; errors: Record<string, string> } {
+export function validateAnswers(raw: unknown, assetPrefix: string | string[]): { answers: Answers; errors: Record<string, string> } {
   const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const answers: Answers = {}
   const errors: Record<string, string> = {}
   const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
-  const asset = (u: unknown) => typeof u === 'string' && isHttps(u) && u.startsWith(assetPrefix)
+  // Fotos só do nosso armazenamento: as enviadas no pedido e (09/12) as da aba Produtos da própria empresa.
+  const prefixes = Array.isArray(assetPrefix) ? assetPrefix : [assetPrefix]
+  const asset = (u: unknown) => typeof u === 'string' && isHttps(u) && prefixes.some(p => !!p && u.startsWith(p))
   for (const f of ALL_FIELDS) {
     if (f.onlyFor && !f.onlyFor.includes(String(answers.video_type ?? ''))) continue // pergunta de outro tipo de vídeo
     const v = src[f.key]
@@ -185,6 +187,8 @@ export function validateAnswers(raw: unknown, assetPrefix: string): { answers: A
     if (f.required && answers[f.key] === undefined && !errors[f.key]) errors[f.key] = 'obrigatório'
   }
   if (answers.video_type && answers.duration && !typeFits(answers.video_type, answers.duration)) errors.video_type = 'esse tipo não combina com a duração escolhida'
+  // Produto escolhido na aba Produtos (09/12): o servidor troca nome, fotos e especificações pelos do cadastro.
+  if (typeof src.product_id === 'string' && /^[0-9a-f-]{36}$/i.test(src.product_id) && String(answers.video_type ?? '').startsWith('showcase_')) answers.product_id = src.product_id
   // Linha do vídeo (dono, 09/12): apresentação (padrão) ou Product Showcase; o tipo tem de ser da mesma linha.
   if (isLine(src.line) && src.line !== 'apresentacao') answers.line = src.line
   const vt = videoType(answers.video_type)

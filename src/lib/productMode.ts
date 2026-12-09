@@ -12,3 +12,6 @@ export const CREATE_PATH = '/dashboard/criar'
 
 /** Aba "Espaços" (dono, 07/12 (3), Plataforma P2): o cliente cadastra o espaço físico com as fotos de cada ambiente. */
 export const SPACES_PATH = '/dashboard/espacos'
+
+/** Aba "Produtos" (dono, 09/12): o produto é cadastrado uma vez e escolhido no Product Showcase. */
+export const PRODUCTS_PATH = '/dashboard/produtos'

@@ -1017,3 +1017,9 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   - `tour-intake` ganha `publish`, `unpublish` e `public_get` (sem login, por `share_token`);
   - página pública `/t/:token` (`src/pages/tour/`), com 360 em three.js;
   - regras em `interactiveTour`/`isPanorama` (`tourIntake.ts`).
+
+## Produtos (09/12 (4))
+- **Tabela e função:** `company_products` (só o servidor), função `products` (`list`, `save`, `archive`).
+- **Tela:** `/dashboard/produtos`. Fotos em `post-images/renders/{empresa}/prod-*`, sem recorte, até 2048 px.
+- **Regras:** `src/lib/products.ts` = `_shared/products.ts`.
+- **No Product Showcase:** o briefing escolhe o produto (`answers.product_id`). O servidor (`presentation-request`) troca nome, fotos e especificações pelos do cadastro. `validateAnswers` aceita as fotos do pedido e as da empresa.
