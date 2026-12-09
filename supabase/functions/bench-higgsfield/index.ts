@@ -23,15 +23,20 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 
 // US$ por segundo, das páginas oficiais (open.higgsfield.ai/models/<slug>, 09/12). Sempre o maior valor da faixa
 // usada, para a reserva nunca ficar abaixo do cobrado.
-export const MODELS: Record<string, { usd_s: number; usd_s_sound?: number; images: string[] }> = {
+export const MODELS: Record<string, { usd_s: number; usd_s_sound?: number; images: string[]; per_image?: number }> = {
   'kling-video/v3.0/pro/image-to-video': { usd_s: 0.144, usd_s_sound: 0.144, images: ['image_url', 'last_image_url'] },
   'kling-video/o3/image-reference': { usd_s: 0.086, usd_s_sound: 0.1075, images: ['image_urls', 'first_frame_url', 'last_frame_url'] },
   'kling-video/o3/first-last-frame': { usd_s: 0.086, usd_s_sound: 0.1075, images: ['first_frame_url', 'last_frame_url'] },
   'minimax/h3-highspeed/image-to-video': { usd_s: 0.06, images: ['image_url', 'end_image_url'] },
+  // Imagem (09/12 (11), passo 1 do Showcase: trocar o fundo mantendo o produto). Preço por imagem, o maior da faixa usada.
+  'bytedance/seedream/v5.0/pro/edit': { usd_s: 0, per_image: 0.108, images: ['image_urls'] },
+  'alibaba/qwen-image-3/edit': { usd_s: 0, per_image: 0.075, images: ['image_urls'] },
+  'kling-image/v4.0/edit': { usd_s: 0, per_image: 0.063, images: ['image_urls'] },
 }
 
 export function estimate(model: string, seconds: number, sound: boolean): number | null {
   const m = MODELS[model]
+  if (m?.per_image) return m.per_image
   if (!m || !Number.isInteger(seconds) || seconds < 3 || seconds > 10) return null
   return Math.round((sound && m.usd_s_sound ? m.usd_s_sound : m.usd_s) * seconds * 10000) / 10000
 }
@@ -164,17 +169,23 @@ Deno.serve(async (req) => {
       const st = String(d.status ?? '')
       if (row.state !== 'aceito') return json({ ok: true, state: row.state, provider: d })
       if (st === 'completed') {
-        const v = (d.video as { url?: string } | undefined)?.url
+        const img = (d.images as { url?: string }[] | undefined)?.[0]?.url ?? (d.image as { url?: string } | undefined)?.url
+        const v = (d.video as { url?: string } | undefined)?.url ?? img
         let stored: string | null = null
         if (v) {
-          const bytes = new Uint8Array(await (await fetch(v)).arrayBuffer())
-          const path = `bench/${row.company_id}/${rid}.mp4`
-          const { error } = await admin.storage.from('videos').upload(path, bytes, { contentType: 'video/mp4', upsert: true })
-          if (!error) stored = pub(path, 'videos')
+          const res = await fetch(v)
+          const type = img ? (res.headers.get('content-type') ?? 'image/png').split(';')[0] : 'video/mp4'
+          const bytes = new Uint8Array(await res.arrayBuffer())
+          const okType = TYPES[type] ? type : 'image/png'
+          const bucket = img ? 'post-images' : 'videos'
+          const path = img ? `renders/${row.company_id}/bench/${rid}.${TYPES[okType]}` : `bench/${row.company_id}/${rid}.mp4`
+          const { error } = await admin.storage.from(bucket).upload(path, bytes, { contentType: okType, upsert: true })
+          if (!error) stored = pub(path, bucket)
+          else console.log('[bench] guardar', error.message)
         }
         // Cobrado = estimado (tabela) até a conciliação com o extrato do Higgsfield.
-        await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'concluido', p_charged_usd: row.estimated_usd, p_note: stored ? `vídeo: ${stored}`.slice(0, 500) : 'sem vídeo' })
-        return json({ ok: true, state: 'concluido', video: stored, provider_url: v ?? null })
+        await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'concluido', p_charged_usd: row.estimated_usd, p_note: stored ? `${img ? 'imagem' : 'vídeo'}: ${stored}`.slice(0, 500) : 'sem arquivo' })
+        return json({ ok: true, state: 'concluido', video: img ? null : stored, image: img ? stored : null, provider_url: v ?? null })
       }
       if (['failed', 'nsfw', 'canceled'].includes(st)) {
         await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'falhou', p_charged_usd: 0, p_note: `${st}: ${JSON.stringify(d.error ?? d.detail ?? '').slice(0, 300)}` })
