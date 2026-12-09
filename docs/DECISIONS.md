@@ -49,6 +49,27 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-09 (2) — Logo no canto de todo vídeo e perguntas de som e estilo
+
+**O dono perguntou** se a ficha tem o necessário e se todo vídeo terá "a logo da empresa pequena no canto inferior
+direito".
+
+**O dono respondeu:**
+- logo no canto: "**Sim, mas o cliente pode desligar**";
+- perguntas novas: "Música e narração, Vídeo de referência, O que evitar, Legenda na tela".
+
+**Decidido:**
+- **Logo:** obrigatório na ficha da empresa. Por padrão, todo vídeo leva o logo pequeno no canto inferior direito (some na
+  abertura e no final), e o cliente pode desligar.
+- **Briefing do vídeo:** ganha a etapa "Som, estilo e marca":
+  - música e narração, obrigatórias;
+  - legenda (padrão: sim), vídeo de referência e o que evitar, opcionais.
+
+**Motivo:** a marca vai junto quando o vídeo é repostado, e a equipe não precisa adivinhar música, voz e estilo, o que
+evita refação.
+
+**Detalhe:** [MOTION §7b2](MOTION.md).
+
 ## 2026-12-09 — Product Showcase (4 tipos) e tour imersivo
 
 **O dono disse:** "adicione mais um formato de vídeo… Product Showcase… Hero Product Film… Lifestyle Product Film…

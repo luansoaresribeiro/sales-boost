@@ -129,6 +129,21 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
 - **Revisões:** 1 rodada incluída (texto, cor, troca de imagem), entregue em até 2 dias úteis; mudar o roteiro é pedido novo.
 - **Entrega:** o resultado do Higgsfield vai direto para o cofre ("Usar como vídeo final"); o dono só assiste e aprova.
 
+## 7b2. Som, estilo e marca (dono, 09/12)
+- **Logo:**
+  - **obrigatório na ficha da empresa**;
+  - por padrão, todo vídeo leva o **logo pequeno, discreto e um pouco transparente no canto inferior direito**, o vídeo inteiro;
+  - ele some na abertura e no final, onde o logo aparece grande;
+  - o cliente pode desligar ("Logo pequeno no canto: Não");
+  - sempre feito no Higgsedit, nunca pela IA de vídeo.
+- **Novas perguntas no fim do briefing do vídeo:**
+  - **clima da música** (animada, calma, elegante, impactante ou sem música);
+  - **narração** (sem, voz feminina ou voz masculina);
+  - **legenda na tela** (sim, o padrão, ou não);
+  - **vídeo de referência** (link, opcional);
+  - **o que NÃO pode aparecer** (opcional).
+- **Ficha de produção:** traz tudo isso na seção "Som, estilo e marca". O storyboard segue a ficha.
+
 ## 7c. Product Showcase (dono, 09/12)
 - **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.
 - **Pacotes:** os mesmos do vídeo de apresentação (30/60/90 s). O preço é definido por último.

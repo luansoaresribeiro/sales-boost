@@ -29,6 +29,7 @@ export interface ClientSheet {
   type_answers: Record<string, string>
   cta: string; contact: string
   brand: { logo: string | null; colors: string; photos: string[] }
+  sound: { music: string; voice: string; subtitles: boolean; logo_corner: boolean; reference: string; avoid: string }
   product_photos: string[]  // Product Showcase (09/12): o produto vem SEMPRE destas fotos reais
   notes: string
   missing: string[]
@@ -55,13 +56,17 @@ export function buildSheet(a: A, seconds: number): ClientSheet {
     type_answers: Object.fromEntries(TYPE_KEYS.filter(k => str(a[k])).map(k => [k, str(a[k])])),
     cta: str(a.cta), contact: str(a.contact),
     brand: { logo: str(a.logo) || null, colors: str(a.brand_colors), photos: list(a.photos) },
+    // Som e marca (09/12): legenda e logo no canto vêm LIGADOS quando o cliente não escolheu.
+    sound: { music: str(a.music_mood), voice: str(a.voiceover), subtitles: a.subtitles !== 'nao', logo_corner: a.logo_corner !== 'nao', reference: str(a.reference_url), avoid: str(a.avoid) },
     product_photos: list(a.product_photos),
     notes: str(a.notes),
     missing: [],
   }
   const m = sheet.missing
   if (!t) m.push('tipo de vídeo')
-  if (!sheet.brand.logo) m.push('logo (o vídeo sai com o nome da empresa em texto)')
+  if (!sheet.brand.logo) m.push(sheet.sound.logo_corner ? 'logo (obrigatório: o vídeo leva o logo no canto)' : 'logo (o vídeo sai com o nome da empresa em texto)')
+  if (!sheet.sound.music) m.push('clima da música')
+  if (!sheet.sound.voice) m.push('narração (com ou sem voz)')
   if (!sheet.brand.colors) m.push('cores da marca (o Diretor Criativo propõe a partir do logo/estilo)')
   if (!sheet.offer.products.length) m.push('lista de produtos/serviços')
   if (!channels.length) m.push('onde vai usar (formato escolhido por padrão)')
@@ -88,6 +93,9 @@ export function sheetText(s: ClientSheet): string {
   for (const [k, v] of Object.entries(s.type_answers)) add(labelOf(k), v)
   if (s.product_photos.length) { L.push('', '## Produto (Product Showcase)'); add('Fotos reais do produto', `${s.product_photos.length}`); L.push('- **Regra:** o produto é sempre o das fotos (cor, veio, acabamento e medidas nunca inventados); no Lifestyle só o ambiente em volta pode ser criado.') }
   if (s.video.plan.length) { L.push('', '## Roteiro-base (ponto de partida)'); for (const p of s.video.plan) L.push(`${p.from}–${p.to} s · **${p.title}** — ${p.what}`) }
+  L.push('', '## Som, estilo e marca'); add('Música', optionOf('music_mood', s.sound.music)); add('Narração', optionOf('voiceover', s.sound.voice)); add('Legenda na tela', s.sound.subtitles ? 'sim' : 'não')
+  add('Logo no canto', s.sound.logo_corner ? 'sim — pequeno, discreto, canto inferior direito, o vídeo todo (some na abertura e no final, onde o logo aparece grande); sempre no Higgsedit' : 'não')
+  add('Vídeo de referência', s.sound.reference); add('NÃO pode aparecer', s.sound.avoid)
   L.push('', '## Chamada e marca'); add('Chamada', s.cta); add('Contato no vídeo', s.contact); add('Logo', s.brand.logo ? 'enviado' : null); add('Cores', s.brand.colors); if (s.brand.photos.length) add('Fotos', `${s.brand.photos.length}`); add('Observações', s.notes)
   if (s.missing.length) { L.push('', '## Falta / atenção'); for (const x of s.missing) L.push(`- ${x}`) }
   L.push('', '_Regra: texto, logo e números só do que está nesta ficha (nada inventado). Texto, logo e gráficos sempre no Higgsedit._')

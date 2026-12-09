@@ -83,9 +83,21 @@ export const PRESENTATION_STEPS: StepDef[] = [
     ],
   },
   {
-    key: 'materiais', title: { pt: 'Materiais', en: 'Materials' }, intro: { pt: 'Opcional, mas ajuda muito.', en: 'Optional, but it helps a lot.' },
+    // Som, estilo e marca (dono, 09/12): música, narração, legenda, referência, o que evitar e o logo no canto.
+    key: 'som', title: { pt: 'Som, estilo e marca', en: 'Sound, style and brand' }, intro: { pt: 'Como o vídeo deve soar e o que evitar.', en: 'How the video should sound and what to avoid.' },
     fields: [
-      { key: 'logo', type: 'image', label: { pt: 'Logo', en: 'Logo' } },
+      { key: 'music_mood', type: 'select', required: true, label: { pt: 'Clima da música', en: 'Music mood' }, options: [o('animada', 'Animada', 'Upbeat'), o('calma', 'Calma', 'Calm'), o('elegante', 'Elegante', 'Elegant'), o('impactante', 'Impactante', 'Powerful'), o('sem_musica', 'Sem música', 'No music')] },
+      { key: 'voiceover', type: 'select', required: true, label: { pt: 'Narração', en: 'Voice-over' }, hint: { pt: 'Uma voz lendo o texto do vídeo.', en: 'A voice reading the video text.' }, options: [o('sem', 'Sem narração', 'No voice-over'), o('feminina', 'Voz feminina', 'Female voice'), o('masculina', 'Voz masculina', 'Male voice')] },
+      { key: 'subtitles', type: 'select', label: { pt: 'Legenda na tela', en: 'On-screen captions' }, hint: { pt: 'O texto da narração também aparece escrito — bom para quem assiste sem som.', en: 'The voice-over text also appears written — good for people watching without sound.' }, options: [o('sim', 'Sim (recomendado)', 'Yes (recommended)'), o('nao', 'Não', 'No')] },
+      { key: 'logo_corner', type: 'select', label: { pt: 'Logo pequeno no canto do vídeo', en: 'Small logo in the corner' }, hint: { pt: 'Discreto, no canto inferior direito, o vídeo todo (some na abertura e no final, onde o logo aparece grande).', en: 'Subtle, bottom-right corner, the whole video (hidden at the opening and the end, where the logo appears large).' }, options: [o('sim', 'Sim (recomendado)', 'Yes (recommended)'), o('nao', 'Não', 'No')] },
+      { key: 'reference_url', type: 'url', max: 300, label: { pt: 'Vídeo que você gosta (opcional)', en: 'A video you like (optional)' }, hint: { pt: 'Link do YouTube, Instagram ou outro — ajuda a acertar o estilo.', en: 'YouTube, Instagram or other link — helps us match the style.' } },
+      { key: 'avoid', type: 'textarea', max: 400, label: { pt: 'O que NÃO pode aparecer no vídeo? (opcional)', en: 'What must NOT appear in the video? (optional)' }, hint: { pt: 'Ex.: cores, palavras, concorrentes, promessas.', en: 'E.g. colours, words, competitors, promises.' } },
+    ],
+  },
+  {
+    key: 'materiais', title: { pt: 'Materiais', en: 'Materials' }, intro: { pt: 'O logo é obrigatório; o resto ajuda muito.', en: 'The logo is required; the rest helps a lot.' },
+    fields: [
+      { key: 'logo', type: 'image', required: true, label: { pt: 'Logo', en: 'Logo' }, hint: { pt: 'De preferência PNG com fundo transparente. Ele aparece na abertura, no final e pequeno no canto do vídeo.', en: 'Ideally a PNG with a transparent background. It appears at the opening, the end and small in the corner.' } },
       { key: 'photos', type: 'images', items: 8, label: { pt: 'Fotos da empresa, produtos ou equipe (até 8)', en: 'Photos of the business, products or team (up to 8)' } },
       { key: 'brand_colors', type: 'text', max: 80, label: { pt: 'Cores da marca', en: 'Brand colors' } },
       { key: 'notes', type: 'textarea', max: 600, label: { pt: 'Algo mais que devemos saber?', en: 'Anything else we should know?' } },
@@ -98,7 +110,7 @@ export const ALL_FIELDS: FieldDef[] = PRESENTATION_STEPS.flatMap(s => s.fields)
 // Formulário único da empresa (dono, 07/12 (3)): o cadastro pergunta só sobre a EMPRESA (ficha base de todos os produtos);
 // as perguntas do vídeo (objetivo do vídeo, tipo, chamada) ficam na hora de criar o vídeo, dentro da plataforma.
 export const COMPANY_STEP_KEYS = ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']
-export const VIDEO_STEP_KEYS = ['objetivo', 'chamada']
+export const VIDEO_STEP_KEYS = ['objetivo', 'chamada', 'som']
 export const COMPANY_STEPS = PRESENTATION_STEPS.filter(s => COMPANY_STEP_KEYS.includes(s.key))
 export const VIDEO_STEPS = PRESENTATION_STEPS.filter(s => VIDEO_STEP_KEYS.includes(s.key))
 export const COMPANY_FIELD_KEYS = COMPANY_STEPS.flatMap(s => s.fields.map(f => f.key))
