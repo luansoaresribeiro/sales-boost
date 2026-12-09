@@ -163,6 +163,13 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   - Os 3 estilos de motion antigos viram a camada de motion delas.
   - **Referências:** o agente grava em `direction_refs` (status `proposto`, só links públicos, uma nota curta de por quê);
     o dono aprova no Fluxo. O blueprint usa só as aprovadas.
+- **Production Blueprint** (`src/lib/blueprint.ts`): é o storyboard com `version: 2`, `family`, `global` (conceito, emoção,
+  direção + por quê, referências aprovadas, paleta, luz, contraste, câmera, motion e som) e, em cada cena, o propósito, o
+  plano, a câmera, a luz, a composição e o som.
+  - **Apresentação:** a cena também traz hierarquia, tipografia e fundo.
+  - **Showcase/tour:** a cena também traz a foto real, a vista e o prompt com "no text".
+  - **Showcase:** traz ainda a ficha de identidade do produto e o nível (1/2/3).
+  - Gravado por `storyboard_save`, que recusa o blueprint incompleto (`blueprintIssues`). O storyboard antigo continua aceito.
 
 ## 7c. Product Showcase (dono, 09/12)
 - **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.

@@ -45,6 +45,7 @@ import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_
 import { typeFits } from '../_shared/videoTypes.ts'
 import { showcaseAnswers, type Product } from '../_shared/products.ts'
 import { type Storyboard, storyboardIssues } from '../_shared/motionLibrary.ts'
+import { blueprintIssues, isBlueprint, type ProductView } from '../_shared/blueprint.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
 import { journeyEmail, logEvent, sendClientEmail, siteUrl } from '../_shared/presentationOps.ts'
 import { sendOwnerEmail } from '../_shared/ownerEmail.ts'
@@ -199,7 +200,22 @@ Deno.serve(async (req) => {
         if (action === 'storyboard_save') {
           const sb = body.storyboard as Storyboard | undefined
           if (!sb || typeof sb !== 'object' || JSON.stringify(sb).length > 60000) return err('bad_request', 'Storyboard inválido.', 400)
-          const issues = storyboardIssues(sb)
+          // Blueprint (09/12 (7)): direção de arte + cena a cena; fotos só as do pedido/produto, referências só as aprovadas.
+          let issues: string[]
+          if (isBlueprint(sb)) {
+            const a = (cur.answers ?? {}) as Record<string, unknown>
+            const urls = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+            let photos = [...urls(a.photos), ...urls(a.product_photos)]
+            let views: ProductView[] = []
+            if (typeof a.product_id === 'string') {
+              const { data: prod } = await admin.from('company_products').select('photos').eq('id', a.product_id).eq('company_id', cur.company_id).maybeSingle()
+              const ph = (Array.isArray(prod?.photos) ? prod.photos : []) as { url?: string; role?: string }[]
+              photos = [...photos, ...ph.map(x => x.url ?? '').filter(Boolean)]
+              views = ph.map(x => x.role as ProductView).filter(Boolean)
+            }
+            const { data: refs } = await admin.from('direction_refs').select('url').eq('status', 'aprovado').limit(1000)
+            issues = blueprintIssues(sb, { photos, views, approvedRefs: (refs ?? []).map(r => r.url as string) })
+          } else issues = storyboardIssues(sb)
           if (issues.length) return err('invalid', `Storyboard com problemas: ${issues.join(' · ')}`, 400)
           patch = { storyboard: sb, storyboard_status: 'proposed', storyboard_note: null, production_step: 'storyboard_review', updated_at: now }
         } else {
