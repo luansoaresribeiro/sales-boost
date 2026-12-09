@@ -53,9 +53,12 @@ esperando o dono.
    - **falhou:** refaz só a cena, **no máximo 2 tentativas**, com teto de custo; se ainda falhar, vai para o dono com o
      motivo.
 
-## 5. Aprovação humana: só em dois pontos
-1. **o storyboard**, antes de qualquer custo;
-2. **o vídeo final**, que chega com o relatório do Controle de Qualidade.
+## 5. Aprovação humana — substituída em 09/12 (3)
+- **Desde 09/12** (dono: "confiar que o produto seja gerado e entregue na hora"), o vídeo é gerado e entregue sozinho.
+  - A **checagem automática** do Controle de Qualidade segura só o vídeo com problema e avisa o dono.
+  - Há teto de gasto por vídeo e por dia.
+  - O logo é usado sempre **sem fundo** (removido na produção).
+- **Antes:** o dono aprovava o storyboard, antes de qualquer custo, e o vídeo final. Ver [DECISIONS 09/12 (3)](DECISIONS.md).
 
 ## 6. Na tela do cliente: os 4 robozinhos
 Enquanto o vídeo é produzido (prazo de 5 dias úteis depois do pagamento), "Minha apresentação" mostra **4 robôs** —
