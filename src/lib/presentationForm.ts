@@ -13,7 +13,8 @@ export interface StepDef { key: string; title: L; intro: L; fields: FieldDef[] }
 
 const o = (value: string, pt: string, en: string) => ({ value, label: { pt, en } })
 
-export const PRESENTATION_STEPS: StepDef[] = [
+// Banco de perguntas (cada pergunta definida uma vez). As ETAPAS de verdade ficam em PRESENTATION_STEPS, logo abaixo.
+const BANK: StepDef[] = [
   {
     key: 'empresa', title: { pt: 'A empresa', en: 'The business' }, intro: { pt: 'Comece pelo básico.', en: 'Start with the basics.' },
     fields: [
@@ -105,12 +106,49 @@ export const PRESENTATION_STEPS: StepDef[] = [
   },
 ]
 
+// Ficha curta + perguntas por vídeo (dono, 09/12 (3)): "melhor ter algumas perguntas antes de gerar cada vídeo".
+// A FICHA (uma vez) guarda só o que é da empresa e não muda; o que muda a cada vídeo é perguntado na hora de gerar.
+// Saíram da ficha: objetivos da empresa (vira o objetivo de cada vídeo), lista de produtos, faixa de preço, problema,
+// números e fotos gerais (cada vídeo pede o que usa). O contato foi para a ficha (vale para todos os vídeos).
+const BANK_FIELDS = new Map(BANK.flatMap(s => s.fields).map(f => [f.key, f] as const))
+const fld = (key: string, patch: Partial<FieldDef> = {}): FieldDef => ({ ...BANK_FIELDS.get(key)!, ...patch })
+const PRESENTATION_TYPES = VIDEO_TYPES.filter(t => (t.line ?? 'apresentacao') === 'apresentacao').map(t => t.key as string)
+const objetivo = BANK.find(s => s.key === 'objetivo')!.fields.filter(f => f.key !== 'tone')
+export const PRESENTATION_STEPS: StepDef[] = [
+  { key: 'empresa', title: BANK[0].title, intro: BANK[0].intro, fields: ['business_name', 'segment', 'city', 'video_language', 'website', 'instagram'].map(k => fld(k)) },
+  {
+    key: 'oferta', title: { pt: 'O que vende e para quem', en: 'What you sell and to whom' }, intro: { pt: 'Três respostas curtas.', en: 'Three short answers.' },
+    fields: [
+      fld('offer', { max: 300, label: { pt: 'O que a sua empresa vende, numa frase', en: 'What your business sells, in one sentence' } }),
+      fld('audience', { max: 300 }),
+      fld('differentials', { max: 400 }),
+    ],
+  },
+  {
+    key: 'materiais', title: { pt: 'Marca e contato', en: 'Brand and contact' }, intro: { pt: 'Vale para todos os seus vídeos.', en: 'Used in all your videos.' },
+    fields: [fld('logo', { hint: { pt: 'Pode enviar como estiver: o fundo é removido automaticamente. Ele aparece na abertura, no final e pequeno no canto do vídeo.', en: 'Send it as it is: the background is removed automatically. It appears at the opening, the end and small in the corner.' } }), fld('brand_colors'), fld('contact', { label: { pt: 'Contato que aparece nos vídeos', en: 'Contact shown in your videos' } })],
+  },
+  { key: 'objetivo', title: { pt: 'Este vídeo', en: 'This video' }, intro: { pt: 'Para que serve e o que a pessoa faz no final.', en: 'What it is for and what viewers do at the end.' }, fields: [...objetivo, fld('cta')] },
+  {
+    key: 'detalhes', title: { pt: 'Conteúdo (opcional)', en: 'Content (optional)' }, intro: { pt: 'Ajuda o vídeo a ficar mais certeiro. Pule o que não se aplicar.', en: 'Helps make the video sharper. Skip what does not apply.' },
+    fields: [
+      fld('problem', { required: false, onlyFor: PRESENTATION_TYPES, label: { pt: 'Que problema você resolve para o cliente? (opcional)', en: 'What problem do you solve for customers? (optional)' } }),
+      fld('products', { onlyFor: ['empresa', 'comercial', 'produto', 'pitch', 'outro'], label: { pt: 'Produtos ou serviços para mostrar (opcional, até 5)', en: 'Products or services to show (optional, up to 5)' } }),
+      fld('price_range', { onlyFor: ['oferta'], label: { pt: 'Preço ou condição (opcional, só se for real)', en: 'Price or terms (optional, real only)' } }),
+      fld('proof', { onlyFor: PRESENTATION_TYPES }), fld('proof_confirmed', { onlyFor: PRESENTATION_TYPES }),
+      fld('photos', { label: { pt: 'Fotos para este vídeo (opcional, até 8)', en: 'Photos for this video (optional, up to 8)' } }),
+      fld('notes'),
+    ],
+  },
+  { key: 'som', title: BANK.find(s => s.key === 'som')!.title, intro: BANK.find(s => s.key === 'som')!.intro, fields: [fld('tone'), ...BANK.find(s => s.key === 'som')!.fields] },
+]
+
 export const ALL_FIELDS: FieldDef[] = PRESENTATION_STEPS.flatMap(s => s.fields)
 
 // Formulário único da empresa (dono, 07/12 (3)): o cadastro pergunta só sobre a EMPRESA (ficha base de todos os produtos);
 // as perguntas do vídeo (objetivo do vídeo, tipo, chamada) ficam na hora de criar o vídeo, dentro da plataforma.
-export const COMPANY_STEP_KEYS = ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']
-export const VIDEO_STEP_KEYS = ['objetivo', 'chamada', 'som']
+export const COMPANY_STEP_KEYS = ['empresa', 'oferta', 'materiais']
+export const VIDEO_STEP_KEYS = ['objetivo', 'detalhes', 'som']
 export const COMPANY_STEPS = PRESENTATION_STEPS.filter(s => COMPANY_STEP_KEYS.includes(s.key))
 export const VIDEO_STEPS = PRESENTATION_STEPS.filter(s => VIDEO_STEP_KEYS.includes(s.key))
 export const COMPANY_FIELD_KEYS = COMPANY_STEPS.flatMap(s => s.fields.map(f => f.key))

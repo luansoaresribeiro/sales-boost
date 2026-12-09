@@ -6,7 +6,7 @@ import { activeFields, ALL_FIELDS, PRESENTATION_STEPS, canTransition, clientCanE
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/presentationForm.ts', 'utf8'), readFileSync('supabase/functions/_shared/presentationForm.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
-assert.equal(PRESENTATION_STEPS.length, 8); ok('8 etapas: 5 da empresa + 3 do vídeo (objetivo, chamada, som e marca — dono, 09/12)')
+assert.equal(PRESENTATION_STEPS.length, 6); ok('6 etapas: ficha curta (3) + 3 do vídeo (dono, 09/12 (3))')
 assert.equal(new Set(ALL_FIELDS.map(f => f.key)).size, ALL_FIELDS.length); ok('nenhuma pergunta repetida')
 for (const f of ALL_FIELDS) assert.ok(f.label.pt && f.label.en, f.key)
 ok('toda pergunta em português e inglês')
@@ -30,7 +30,7 @@ assert.equal(v.answers.proof_confirmed, undefined); ok('confirmação desmarcada
 const miss = validateAnswers({ business_name: 'X' }, PREFIX)
 assert.equal(miss.errors.segment, 'obrigatório'); assert.equal(miss.errors.goal, 'obrigatório'); assert.equal(miss.errors.contact, 'obrigatório'); ok('obrigatórios cobrados')
 assert.equal(firstStepWithError(miss.errors), 0); ok('volta para a 1ª etapa com erro')
-assert.equal(firstStepWithError({ cta: 'obrigatório' }), 5); ok('erro só na chamada → etapa 6')
+assert.equal(firstStepWithError({ cta: 'obrigatório' }), 3); ok('erro só na chamada → etapa do vídeo (4ª)')
 assert.equal(firstStepWithError({}), -1); ok('sem erro → -1')
 
 assert.equal(validateAnswers({ ...full, goal: 'dominar_o_mundo' }, PREFIX).errors.goal, 'obrigatório'); ok('objetivo fora da lista = vazio')
@@ -70,11 +70,11 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   assert.equal(outro.errors.video_type_other, 'obrigatório'); assert.deepEqual(validateAnswers({ ...full, video_type: 'outro', video_type_other: 'Cardápio de inverno' }, PREFIX).errors, {}); ok('"Outro" exige o texto livre (dono, 07/12)')
     // Formulário único da empresa (07/12 (3))
   return import('../supabase/functions/_shared/presentationForm.ts').then(({ COMPANY_STEPS, VIDEO_STEPS, COMPANY_FIELD_KEYS, companyPart, companyErrors }) => {
-    assert.deepEqual(COMPANY_STEPS.map(s => s.key), ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']); assert.deepEqual(VIDEO_STEPS.map(s => s.key), ['objetivo', 'chamada', 'som']); ok('cadastro = 5 etapas da empresa; o vídeo pergunta só objetivo e chamada')
+    assert.deepEqual(COMPANY_STEPS.map(s => s.key), ['empresa', 'oferta', 'materiais']); assert.deepEqual(VIDEO_STEPS.map(s => s.key), ['objetivo', 'detalhes', 'som']); ok('cadastro = 5 etapas da empresa; o vídeo pergunta só objetivo e chamada')
     assert.equal(COMPANY_STEPS.length + VIDEO_STEPS.length, PRESENTATION_STEPS.length); ok('nenhuma pergunta ficou de fora')
-    assert.ok(COMPANY_FIELD_KEYS.includes('company_goals') && !COMPANY_FIELD_KEYS.includes('video_type') && !COMPANY_FIELD_KEYS.includes('cta')); ok('objetivos da empresa na ficha; tipo e chamada do vídeo fora dela')
+    assert.ok(COMPANY_FIELD_KEYS.includes('contact') && COMPANY_FIELD_KEYS.includes('logo') && !COMPANY_FIELD_KEYS.includes('company_goals') && !COMPANY_FIELD_KEYS.includes('products') && !COMPANY_FIELD_KEYS.includes('problem') && !COMPANY_FIELD_KEYS.includes('video_type') && !COMPANY_FIELD_KEYS.includes('cta')); assert.equal(COMPANY_FIELD_KEYS.length, 12); ok('ficha curta (12 perguntas, 09/12 (3)): contato e logo nela; objetivos, produtos, problema, tipo e chamada fora')
     const part = companyPart(v.answers); assert.ok(part.business_name && !('video_type' in part) && !('cta' in part)); ok('a ficha guarda só a parte da empresa')
-    const only = validateAnswers({ business_name: 'X Ltda', company_goals: 'Vender mais', segment: 'Café', video_language: 'pt', offer: 'Café', audience: 'Gente', problem: 'Sono', differentials: 'Torra', logo: PREFIX + 'logo.png' }, PREFIX)
+    const only = validateAnswers({ business_name: 'X Ltda', company_goals: 'Vender mais', segment: 'Café', video_language: 'pt', offer: 'Café', audience: 'Gente', problem: 'Sono', differentials: 'Torra', logo: PREFIX + 'logo.png', contact: '(21) 9999-0000' }, PREFIX)
     assert.deepEqual(companyErrors(only.errors), {}); assert.ok(only.errors.video_type || only.errors.cta); ok('a ficha pode ficar completa sem as perguntas do vídeo'); assert.ok(companyErrors(validateAnswers({ business_name: 'X Ltda' }, PREFIX).errors).logo); ok('o logo é obrigatório na ficha da empresa (09/12)')
     console.log(`\n${n} ok`)
   })

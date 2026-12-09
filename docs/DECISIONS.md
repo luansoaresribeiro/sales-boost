@@ -49,6 +49,29 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-09 (3) — Geração e entrega automáticas com checagem; ficha curta + perguntas por vídeo
+
+**O dono disse:**
+- "a gente não vai mais precisar ter a tab produção no dashboard do owner. A gente vai confiar que o produto seja gerado e entregue na hora";
+- "eu pessoalmente acho que é melhor ter algumas perguntas antes de gerar cada vídeo";
+- "o logo da empresa deve sempre ter o fundo removido".
+
+**Respostas do dono:** "Automático + checagem"; "Sim, pode construir"; "Teto por vídeo + por dia".
+
+**Decidido** (substitui em 09/12 a regra de 07/12 "aprovação humana só no storyboard e no vídeo final"):
+- **Produção:**
+  - o vídeo é gerado e **entregue ao cliente sem aprovação do dono**;
+  - uma **checagem automática** (texto letra por letra, logo, quadro preto ou congelado) segura só o vídeo com problema e avisa o dono;
+  - **teto por vídeo** (1,5× a estimativa) e **teto por dia**: passou, para e avisa.
+- **Painel do dono:** a aba Produção sai do menu e fica guardada no código.
+- **Ficha da empresa curta** (3 etapas, 12 perguntas): nome, segmento, cidade, idioma, site, Instagram, o que vende (numa frase),
+  cliente ideal, diferenciais, logo, cores e contato.
+- **Perguntas por vídeo**, antes de gerar: este vídeo (tipo, objetivo, chamada), conteúdo opcional e som e estilo.
+- **Painel do cliente:** "Criar" vira **"Gerar meus vídeos"**.
+- **Logo:** sempre com o **fundo removido** (automático na produção).
+
+**Motivo:** entrega rápida sem depender do dono; menos perguntas para o cliente; controle pela estrutura e pela checagem.
+
 ## 2026-12-09 (2) — Logo no canto de todo vídeo e perguntas de som e estilo
 
 **O dono perguntou** se a ficha tem o necessário e se todo vídeo terá "a logo da empresa pequena no canto inferior
