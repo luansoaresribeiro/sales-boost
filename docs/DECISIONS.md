@@ -64,6 +64,10 @@
   vezes". O produto do benchmark é o material real de um cliente (vídeo comprimido 464x832 + 1 foto); o sistema precisa
   render com esse tipo de entrada, e o benchmark mede isso em vez de pedir material melhor.
 - **Motivo:** contas paradas geram custo e confusão; um cliente real dá os testes mais úteis.
+- **Depois (dono: "sim para tudo"):** apagados também os arquivos das contas apagadas (649: 625 fotos e 24 vídeos;
+  conferido 0 restante). Criada a **senha interna** do benchmark: a função `bench-higgsfield` só abre para quem mostra a
+  senha; o banco guarda só a impressão digital dela (`bench_access`); desligar = desativar a linha. A bancada do cliente foi
+  cadastrada nos Produtos da A3 (1 foto + 4 quadros do vídeo; o vídeo original guardado como referência de fidelidade).
 
 ## 2026-12-09 (9) — Orçamento da API aprovado; benchmark adaptativo; fidelidade eliminatória
 

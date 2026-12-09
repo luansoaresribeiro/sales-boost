@@ -229,6 +229,18 @@ catálogo platform.higgsfield.ai/models.
 - **Cobrança:** a API é cobrada em dólar, separada dos créditos do app. Há um endpoint de preço que dá o valor exato.
 - **Orçamento aprovado (dono, 09/12):** US$ 15 por dia e US$ 40 no total, gravados em `api_budget`.
 
+### F1.4 — função do benchmark `bench-higgsfield` (09/12 (10))
+- **Acesso:** só com a senha interna do agente (cabeçalho `x-bench-token`). O banco guarda só o SHA-256 em `bench_access`
+  (só `service_role`); desligar = `active=false`. Não é usada pelo site nem por clientes.
+- **Ações:** `upload` (imagem → `post-images/renders/<empresa>/bench`, mp4 → `videos/bench/<empresa>`), `product`
+  (mesma validação da aba Produtos), `price`, `submit`, `status`, `cancel`, `ledger` e `cleanup_deleted` (só caminhos de
+  empresa apagada que está em `deleted_companies_backup`).
+- **Gasto:** `submit` estima pelo preço oficial por segundo (o maior da faixa) → `reserve_budget` (teto do dia e total) →
+  envio → `budget_accepted`; recusa se já há 2 rodando; só aceita imagens da própria conta. `status` copia o vídeo pronto
+  para `videos/bench/<empresa>/<reserva>.mp4` e fecha a reserva com o estimado (conciliação com o extrato depois).
+- **Modelos liberados:** Kling 3.0 Pro (foto→vídeo), Kling O3 (referência e primeiro/último quadro), MiniMax H3 Highspeed.
+  Seedance entra quando o caminho exato da API for confirmado.
+
 ## Estúdio de vídeo na VPS (2026-10-12)
 
 Peças:
