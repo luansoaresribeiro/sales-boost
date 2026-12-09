@@ -6,20 +6,18 @@
 > - **Ordens antigas** (11/11, 06/11, 01/11, P0–P4, pedidos de outubro): [histórico](historico/ROADMAP-ate-2026-11-12.md).
 >   Nenhuma delas vale mais como prioridade.
 
-## Direção atual (dono, 2026-11-13 — D1 aprovado)
+## Direção atual (dono, 07/12 a 09/12)
 
-- **Estratégica, acima de tudo:** construir o sistema de inteligência e geração de demanda comercial para imobiliárias.
-- **Validação comercial (13/11, tarde):** sem prazo; não bloqueia trabalho técnico aprovado. Bloqueia preço do tour, Boosts, preço de lead e Fase 4 ([decisão](DECISIONS.md#2026-11-13-tarde--decisões-do-dono-frequência-catálogo-editorial-revisão-de-prs-verbas-e-frente-de-conteúdo)).
-- **Frente de conteúdo, em paralelo com a Frente 1:** 1 post por dia → catálogo editorial → formatos aprovados → tela simples (junto com a Frente 4).
-- **Do produto, uma frente por vez:**
-  1. **Tour do imóvel inteiro** ← frente atual;
-  2. **motor próprio de vídeo;**
-  3. **infraestrutura:** substituir e só então desligar VPS e Telegram, sem apagar;
-  4. **experiência do usuário.**
-- **Depois das 4 frentes:** mobiliamento virtual em vídeo (especificação em [MEDIA-ENGINE.md](MEDIA-ENGINE.md)).
-- **Anúncios pagos:** voltaram à plataforma como Campanha (grupo Pro, 13/11 noite). Entrar no preço está em aberto (pergunta ao dono).
-- **Telegram:** desligado em 13/11 (sem apagar). **VPS:** fica até a Frente 2.
-- **Em aberto:** Boosts e qualquer preço.
+- **Estratégica:** sistema de vídeo premium para qualquer empresa ([SALES-BOOST](SALES-BOOST.md)).
+- **Frentes abertas:** **"Plataforma"** (P0–P5 e itens de 09/12) e **"Motion — piloto"** (M0–M6). Próximo item:
+  [PENDENCIAS](PENDENCIAS.md).
+- **Ordem combinada (09/12):** documentos alinhados → Biblioteca e aprendizados no Fluxo → geração e entrega
+  automáticas (PB) → 1º teste real (depende de recarga e verba do dono) → preços por último.
+- **Bloqueados até a validação comercial:** Boosts, preço de lead e Fase 4.
+
+> A direção de 13/11 (tour do imóvel inteiro, motor próprio, infraestrutura, UX) foi substituída em 07/12. Texto
+> anterior: [historico/ROADMAP-direcao-ate-2026-12-09.md](historico/ROADMAP-direcao-ate-2026-12-09.md). Os gates abaixo são
+> do tour imobiliário e ficam como referência do motor do tour.
 
 ## Gates do Tour virtual (técnico e comercial)
 

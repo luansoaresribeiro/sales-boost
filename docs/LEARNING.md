@@ -3,6 +3,21 @@
 > Etapa 10 do ciclo (ver [ARCHITECTURE.md](ARCHITECTURE.md)). O que medir,
 > e como isso realimenta as etapas 1-4.
 
+## Aprendizado dos testes de vídeo (dono, 09/12 (6)) — vale acima do resto
+
+> As seções abaixo medem posts e Instagram (produto anterior, desligado em 30/11) e ficam como histórico.
+
+**O dono:** "a gente vai começar a fazer os testes e preciso que a gente tenha inteligência suficiente de analisar os
+testes e ver o que a gente acertou, o que a gente errou, e que esse aprendizado vá aparecendo no fluxo".
+
+- **Cada teste** (tipo de vídeo, cena) registra: o que foi pedido (prompt, modelo, referências), o resultado (link), o
+  custo em créditos e a análise quadro a quadro do agente.
+- **Cada aprendizado** diz o que acertou (✅ funciona) ou errou (❌ evitar), com a prova (o teste).
+- **Situação:** *proposto* pelo agente → *confirmado* pelo dono (um toque) → vira **regra da receita** no Fluxo. O dono
+  também pode *descartar*. Nada vira regra sozinho (dono, 09/12 (6): "Você confirma").
+- **Onde aparece:** aba **Fluxo**, em cada tipo de vídeo, ao lado da receita e da biblioteca.
+- **Para o quê:** o storyboard automático lê as regras confirmadas antes de gerar; a mesma falha não se repete.
+
 ## O que medir
 
 - **Métrica principal:** DMs + comentários-palavra-chave por
