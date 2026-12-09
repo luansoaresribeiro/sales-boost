@@ -68,6 +68,9 @@ o nome de cada robô flutua sobre a cabeça dele, e a mensagem da equipe (o come
 apontando para o robô em destaque — sem mensagem, o balão diz a etapa real. Nada afirma o que não está acontecendo.
 
 ## 6b. No painel do dono: a linha de produção (dono, 07/12)
+> **09/12 (3) e (5):** a aba Produção saiu do menu (guardada no código; a entrega passa a ser automática). A receita de
+> cada tipo fica na aba **Fluxo**; em 09/12 (6) a Biblioteca e os aprendizados dos testes entram nela.
+
 Cada vídeo pago tem, na ficha do cliente, a **linha de produção**: o passo atual (Storyboard → **Aprovar storyboard** →
 Produção → Controle de Qualidade → **Aprovação final**) e **cada pedido feito ao Higgsfield** (Higgsedit, imagem, vídeo,
 Katana) ou ao Claude, com cena, referência do job, créditos gastos, link do resultado e situação (rodando, aprovado,

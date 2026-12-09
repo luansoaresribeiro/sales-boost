@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -48,6 +48,27 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-09 (6) — Biblioteca dentro do Fluxo; aprendizado dos testes; documentos alinhados
+
+**O dono disse:**
+- "a tab biblioteca que temos no dashboard do Owner talvez deva entrar em cada um dos tipos de vídeos dentro de fluxo";
+- "a gente precisa atualizar os documentos da empresa nessa direção. Mas antes de atualizar, a gente precisa analisar se elas já estão nesse direcionamento";
+- "preciso que a gente tenha inteligência suficiente de analisar os testes e ver o que a gente acertou, o que a gente errou, e que esse aprendizado vá aparecendo no fluxo".
+
+**Respostas do dono:** "Sim, dentro do Fluxo"; aprendizado vira regra quando "Você confirma".
+
+**Decidido:**
+- **Biblioteca no Fluxo:** cada família de vídeo tem a sua biblioteca. Apresentação = os motions atuais. Product
+  Showcase = movimentos de produto. Tour = movimentos de câmera e passagens. Itens novos entram como lista "a criar",
+  sem gastar crédito. A aba Biblioteca sai do menu e fica guardada no código.
+- **Aprendizado dos testes:** cada teste registra o pedido, o resultado, o custo e a análise do agente. O agente
+  **propõe** o aprendizado (acertou/errou); vira **regra da receita** só quando o dono confirma.
+- **Documentos:** a análise mostrou SALES-BOOST, PRODUCT, ROADMAP e LEARNING ainda no produto imobiliário (só com notas
+  por cima). Foram reescritos para a direção atual; o texto antigo foi para `docs/historico/`. O site ainda fala só do
+  vídeo de apresentação (pendência).
+
+**Motivo:** uma tela por tipo de vídeo (receita, biblioteca, aprendizados) e controle do resultado teste a teste.
 
 ## 2026-12-09 (5) — Aba "Fluxo" no painel do dono; cartões do "Gerar" iguais e com exemplo
 
