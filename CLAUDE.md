@@ -3,10 +3,14 @@
 ## 1. Quem somos
 - **Definição (dono, 07/12):** **sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield.
   Briefing → Diretor Criativo (estilo do catálogo + storyboard) → Produção (**Higgsedit no centro**; texto, logo, ícones e
-  gráficos sempre nele) → Controle de Qualidade. Aprovação humana só no storyboard e no vídeo final. Fonte:
-  [docs/MOTION.md](docs/MOTION.md). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
-- **Plataforma (dono, 07/12 (3)):** cadastro = **formulário único da empresa** (ficha base de todos os produtos) →
-  dentro, **"O que você quer criar?"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
+  gráficos sempre nele) → Controle de Qualidade. **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
+  checagem automática e teto por vídeo e por dia. Fonte: [docs/MOTION.md](docs/MOTION.md) e [SALES-BOOST](docs/SALES-BOOST.md)
+  (reescrito em 09/12 (6)). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
+- **Produtos (09/12):** vídeo de apresentação · **Product Showcase** (aba Produtos, fotos reais) · tour virtual (vídeo +
+  interativo, 360° opcional). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
+  aprendizado vira regra só com a confirmação do dono (09/12 (6)).
+- **Plataforma (dono, 07/12 (3); 09/12 (3)):** cadastro = **ficha curta da empresa** + perguntas por vídeo →
+  dentro, **"Gerar meus vídeos"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
   úteis) e **tour virtual de qualquer espaço** (motor guardado; tour completo R$ 97, mobiliar R$ 19/ambiente) · aba
   **Espaços** · guia na primeira entrada · CRM do dono. Os 4 robozinhos aparecem durante a produção.
 - **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
