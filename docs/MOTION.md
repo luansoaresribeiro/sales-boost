@@ -196,6 +196,12 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   - texto e números só no Higgsedit e só os do briefing.
 - **Ficha de produção:** traz o produto, as fotos e essa regra.
 
+- **3 níveis (09/12 (7)):**
+  - **1, preso às fotos (padrão):** cada cena parte de uma foto real, e o movimento fica dentro da vista que existe.
+  - **2, reconstrução:** só com 4+ ângulos, incluindo lado e trás. É conferida contra as fotos e vale como alto risco.
+  - **3, CAD do fabricante:** link na aba Produtos; é a geometria exata.
+  - **Mapa de fotos:** cada cena diz a foto e a vista (frente, lado, costas, detalhe, uso). Girar sem fotos de lado e de trás
+    é recusado.
 ## 8. Em aberto (decisão do dono)
 - as referências de motion que viram os primeiros estilos (links ou vídeos);
 - o formato final do briefing (quais perguntas) — hoje o de 7 etapas;
