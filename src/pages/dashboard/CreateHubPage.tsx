@@ -17,11 +17,13 @@ const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.08)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
-// Exemplos (dono, 09/12): vídeo de apresentação = o motion da Sales Boost (o mesmo do site); tour = o da Tespon, autorizado
-// pelo dono como exemplo público em 20/11. Product Showcase ainda sem exemplo.
-const DEMO = {
-  video: { src: '/videos/salesboost-motion.mp4', poster: '/videos/salesboost-motion.jpg' },
-  tour: { src: `${SUPABASE_URL}/storage/v1/object/public/videos/plan/f8f602ee-4089-4536-b2ff-2a11d759c80a/9d8805f4-9660-430f-abd3-20f504e3c1bf.mp4`, poster: `${SUPABASE_URL}/storage/v1/object/public/post-images/renders/f8f602ee-4089-4536-b2ff-2a11d759c80a/catalog-c4614a0b-9cfa-43b1-bd76-9630a9556b81.jpg` },
+// Exemplos (dono, 09/12): vídeo de apresentação = o motion da Sales Boost (o mesmo do site), inteiro na caixa (bordas pretas);
+// tour = o da Tespon (exemplo público autorizado em 20/11), cortado antes da tela final azul com a marca (dono, 09/12 (6)).
+// Product Showcase ainda sem exemplo.
+type Demo = { src: string; poster?: string; fit?: 'cover' | 'contain' }
+const DEMO: Record<'video' | 'tour', Demo> = {
+  video: { src: '/videos/salesboost-motion.mp4', poster: '/videos/salesboost-motion.jpg', fit: 'contain' },
+  tour: { src: '/videos/tour-exemplo.mp4', poster: '/videos/tour-exemplo.jpg' },
 }
 
 const TX = {
@@ -29,19 +31,19 @@ const TX = {
     demo: 'Exemplo', demoSoon: 'Exemplo em breve', hi: 'Gerar meus vídeos', sub: 'A ficha da sua empresa já guia tudo. Escolha o vídeo, responda poucas perguntas e pronto.',
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
-    showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Criar Product Showcase →', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Gerar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
+    showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Gerar vídeo →', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Tour virtual', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Montar meu tour →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Gerar vídeo →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     demo: 'Example', demoSoon: 'Example coming soon', hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
-    showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create Product Showcase →', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Generate video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
+    showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Generate video →', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Virtual tour', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Build my tour →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Generate video →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -89,11 +91,11 @@ export default function CreateHubPage() {
   }, [session])
 
   // Cartões do mesmo tamanho (dono, 09/12): exemplo em vídeo no topo, texto no meio, botão sempre embaixo.
-  const card = (children: React.ReactNode, on = true, demo?: { src: string; poster?: string } | null) => (
+  const card = (children: React.ReactNode, on = true, demo?: Demo | null) => (
     <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ aspectRatio: '4 / 3', background: '#0B0704', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
+      <div style={{ aspectRatio: '4 / 3', background: demo?.fit === 'contain' ? '#000' : '#0B0704', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
         {demo
-          ? <video src={demo.src} poster={demo.poster} controls muted playsInline preload="none" aria-label={tx.demo} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          ? <video src={demo.src} poster={demo.poster} controls muted playsInline preload="none" aria-label={tx.demo} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: demo.fit ?? 'cover', display: 'block' }} />
           : <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: MUTED, fontSize: 13 }}>{tx.demoSoon}</div>}
         {demo && <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 99, background: 'rgba(0,0,0,.6)', color: 'white' }}>{tx.demo}</span>}
       </div>
