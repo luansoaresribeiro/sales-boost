@@ -13,6 +13,9 @@ export interface Family {
   qc: string[]              // checagem automática antes de entregar
   failure: string[]         // o que acontece quando algo falha
   cost: string              // de onde vem o custo (sem inventar número)
+  /** Biblioteca da família (dono, 09/12 (6)): peças reaproveitáveis. A apresentação usa os motions (motion-library); as
+   *  outras famílias começam como lista "a criar" — nada é gerado sem aprovação de gasto. */
+  library: { name: string; desc: string }[]
 }
 export interface TypeRecipe { type: VideoTypeKey; family: FamilyKey; focus: string; scenes: { beat: string; how: string }[]; extra?: string[] }
 
@@ -28,6 +31,7 @@ export const FAMILIES: Family[] = [
     qc: ['Texto da tela = texto do storyboard, letra por letra', 'Logo presente, sem fundo, no canto (quando ligado)', 'Duração e formato certos', 'Sem quadro preto ou congelado', 'Áudio: música e narração sem corte'],
     failure: ['Cena falhou → refaz só ela (máx. 2 vezes)', 'Passou do teto do vídeo ou do dia → para e avisa o dono', 'Checagem reprovou → segura o vídeo e avisa o dono (não vai ao cliente)'],
     cost: 'Higgsedit por render + IA só nas cenas marcadas (imagem ~0,75 crédito; vídeo ~35 créditos por 5 s, preço de 07/12).',
+    library: [],
   },
   {
     key: 'showcase', name: 'Product Showcase',
@@ -40,6 +44,17 @@ export const FAMILIES: Family[] = [
     qc: ['Consistência: o produto de cada cena comparado com as fotos de referência (forma, cor, proporção)', 'Sem deformação ou objeto duplicado', 'Texto e especificações = cadastro, letra por letra', 'Logo, duração, formato, sem quadro preto'],
     failure: ['Cena com produto deformado → refaz só ela (máx. 2); persistiu → segura e avisa o dono', 'Foto do produto ruim (escura, pequena) → pede outra ao cliente antes de gastar'],
     cost: 'IA de vídeo por cena de produto (~35 créditos por 5 s, preço de 07/12) + Higgsedit. Modelo 3D do produto, se usado: custo próprio a medir.',
+    library: [
+      { name: 'Órbita lenta', desc: 'câmera gira em volta do produto parado, mesma escala' },
+      { name: 'Macro de textura', desc: 'aproximação deslizando sobre veio, trama ou acabamento' },
+      { name: 'Revelação na luz', desc: 'o produto sai da sombra com luz rasante' },
+      { name: 'Giro na mesa', desc: 'produto em base giratória de estúdio (só com modelo 3D ou fotos de vários lados)' },
+      { name: 'Deslize lateral', desc: 'câmera passa de lado mostrando volume e espessura' },
+      { name: 'Aproximação ao detalhe', desc: 'do produto inteiro até um detalhe escolhido' },
+      { name: 'Produto no ambiente', desc: 'o produto real inserido no ambiente criado, escala correta' },
+      { name: 'Fundo de estúdio', desc: 'fundo neutro com luz suave, reaproveitado em todo Hero' },
+      { name: 'Rótulo de especificação', desc: 'etiqueta animada no Higgsedit (material, medida) apontando o detalhe' },
+    ],
   },
   {
     key: 'tour', name: 'Tour virtual (vídeo e interativo)',
@@ -52,6 +67,16 @@ export const FAMILIES: Family[] = [
     qc: ['Roteiro só gera sem bloqueio', 'Cada cena: ambiente reconhecível na foto de referência', 'Caminhada termina no ambiente certo', 'Montagem: duração, 9:16, sem quadro preto'],
     failure: ['Cena falhou → "Refazer cena" só aquela, dentro do teto (decisão de 11/11: não refaz sozinha)', 'Pedido não aceito pelo Higgsfield → reenviado sem custo (até 2 vezes)'],
     cost: '~US$ 0,084 por segundo gerado (medido em 11/10); estimativa mostrada antes; teto por tour.',
+    library: [
+      { name: 'Avançar (dolly)', desc: 'câmera entra devagar no ambiente' },
+      { name: 'Panorâmica', desc: 'giro horizontal do mesmo ponto' },
+      { name: 'Quase parada', desc: 'câmera parada com leve aproximação' },
+      { name: 'Passagem por porta', desc: 'caminhada de um ambiente ao outro por uma porta real' },
+      { name: 'Passagem por corredor', desc: 'caminhada contínua por corredor real' },
+      { name: 'Escada / elevador', desc: 'troca de andar só por ligação real' },
+      { name: 'Abertura com vista', desc: 'começa na janela ou varanda com a vista real' },
+      { name: 'Fechamento com logo', desc: 'última cena + logo e contato no Higgsedit' },
+    ],
   },
 ]
 
