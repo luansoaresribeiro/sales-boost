@@ -157,6 +157,12 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   direção visual (8 opções, escolhida pelo sistema) → referências aprovadas pelo dono → **Production Blueprint** (regras
   globais + cada cena) → cenas → checagem técnica + **checagem criativa com nota** (entrega sozinho com média ≥ 4 e nada
   abaixo de 3). Itens V1–V6 no [PENDENCIAS](PENDENCIAS.md).
+- **Direções visuais:** Luxury Editorial, Cinematic Commercial, Modern Minimal, Futuristic, Industrial Premium, Lifestyle,
+  Bold Advertising e Architectural Film.
+  - Cada uma tem câmera, luz, cor, composição, ritmo, motion e som.
+  - Os 3 estilos de motion antigos viram a camada de motion delas.
+  - **Referências:** o agente grava em `direction_refs` (status `proposto`, só links públicos, uma nota curta de por quê);
+    o dono aprova no Fluxo. O blueprint usa só as aprovadas.
 
 ## 7c. Product Showcase (dono, 09/12)
 - **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.
