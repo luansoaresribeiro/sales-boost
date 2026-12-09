@@ -1022,6 +1022,8 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - **Receitas:** `src/lib/videoRecipes.ts` (famílias + estrutura de cenas por tipo; `missingRecipes()` garante que todo tipo tem receita). Teste: `scripts/test-video-recipes.mjs`.
 - **Tela:** `/owner/fluxo` (`src/pages/owner/OwnerFlowPage.tsx`), só o dono.
 - **"Gerar meus vídeos":** cartões com vídeo de exemplo (`DEMO` em `CreateHubPage.tsx`).
+- **Biblioteca no Fluxo (09/12 (6)):** apresentação = `OwnerLibraryPage embedded`; Showcase e tour = `library` em `videoRecipes.ts` ("a criar"). Rota `/owner/biblioteca` guardada, fora do menu.
+- **Aprendizados (09/12 (6)):** tabelas `flow_tests` e `flow_learnings` (só o servidor), função `flow-learnings` (`list`, `decide`; só o dono). Regras: `src/lib/flowLearning.ts` = `_shared/flowLearning.ts`. Teste: `scripts/test-flow-learning.mjs`.
 
 ## Produtos (09/12 (4))
 - **Tabela e função:** `company_products` (só o servidor), função `products` (`list`, `save`, `archive`).
