@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { type FlowLearning, type FlowTest, flowFor, type LearningStatus, VERDICT_LABEL } from '../../lib/flowLearning'
 import { FAMILIES, TYPE_RECIPES, type FamilyKey } from '../../lib/videoRecipes'
 import { videoType } from '../../lib/videoTypes'
+import FlowDirections from './FlowDirections'
 import OwnerLibraryPage from './presentation/OwnerLibraryPage'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -145,6 +146,10 @@ export default function OwnerFlowPage() {
                 </div>
               </div>
             )}
+            <div>
+              <H2>Direções visuais e referências</H2>
+              <FlowDirections family={f.key} />
+            </div>
             <div>
               <H2>Aprendizados dos testes</H2>
               {error ? <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>

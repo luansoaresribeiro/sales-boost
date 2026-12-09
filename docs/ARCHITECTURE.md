@@ -1023,6 +1023,7 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - **Tela:** `/owner/fluxo` (`src/pages/owner/OwnerFlowPage.tsx`), só o dono.
 - **"Gerar meus vídeos":** cartões com vídeo de exemplo (`DEMO` em `CreateHubPage.tsx`).
 - **Biblioteca no Fluxo (09/12 (6)):** apresentação = `OwnerLibraryPage embedded`; Showcase e tour = `library` em `videoRecipes.ts` ("a criar"). Rota `/owner/biblioteca` guardada, fora do menu.
+- **Direções visuais (09/12 (7)):** `src/lib/visualDirections.ts` (= `_shared`): 8 direções, `pickDirection` (sugestão justificada). Referências em `direction_refs` (só o servidor), função `direction-refs` (`list`, `decide`; só o dono). Tela: `FlowDirections.tsx` dentro do Fluxo. Teste: `scripts/test-visual-directions.mjs`.
 - **Aprendizados (09/12 (6)):** tabelas `flow_tests` e `flow_learnings` (só o servidor), função `flow-learnings` (`list`, `decide`; só o dono). Regras: `src/lib/flowLearning.ts` = `_shared/flowLearning.ts`. Teste: `scripts/test-flow-learning.mjs`.
 
 ## Produtos (09/12 (4))
