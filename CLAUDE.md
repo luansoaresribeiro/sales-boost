@@ -2,8 +2,9 @@
 
 ## 1. Quem somos
 - **Definição (dono, 07/12):** **sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield.
-  Briefing → Diretor Criativo (estilo do catálogo + storyboard) → Produção (**Higgsedit no centro**; texto, logo, ícones e
-  gráficos sempre nele) → Controle de Qualidade. **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
+  **Desde 09/12 (8): Production Engine** — direção criativa (nossa) → **Higgsfield pela API no visual** → **nosso estúdio
+  na pós** (texto, logo, tipografia, som e cor) → controle de qualidade com fidelidade ao produto. O "Higgsedit no centro"
+  de 07/12 foi substituído. O motor só é construído depois do benchmark de modelos (F1.5). **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
   checagem automática e teto por vídeo e por dia. Fonte: [docs/MOTION.md](docs/MOTION.md) e [SALES-BOOST](docs/SALES-BOOST.md)
   (reescrito em 09/12 (6)). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
 - **Produtos (09/12):** vídeo de apresentação · **Product Showcase** (aba Produtos, fotos reais) · tour virtual (vídeo +
@@ -33,7 +34,7 @@
 
 ## 3. Regras invioláveis
 1. Nada vai ao público sem aprovação do dono (post, DM, resposta, anúncio).
-2. **Liga dos Sonhos:** nunca tocar, nem ler. Contas de teste: Teste Zero, Tespon e **A3** (28/11), esta nas condições do
+2. **Liga dos Sonhos:** o agente nunca toca nem lê (o dono pode excluir qualquer empresa; sem cadeado desde 09/12 (8)). Contas de teste: Teste Zero, Tespon e **A3** (28/11), esta nas condições do
    [DECISIONS](docs/DECISIONS.md): backup antes, nada apagado, peça de teste nasce arquivada, nada enviado à A3, custo avisado.
 3. Nunca publicar em Instagram real sem aprovação explícita. Isso inclui @getsaleboost; uso em teste só nas condições do
    [DECISIONS](docs/DECISIONS.md).
