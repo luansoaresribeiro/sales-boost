@@ -43,10 +43,10 @@
   | FB | **Biblioteca dentro do Fluxo** (dono, 09/12 (6)): biblioteca por família; aba Biblioteca fora do menu | Agente | RC | cada família mostra a sua biblioteca | 🧪 09/12: apresentação com os motions dentro do Fluxo; Showcase (9) e tour (8) com lista "a criar"; aba fora do menu. Navegador: celular e computador sem rolagem lateral |
   | FA | **Aprendizado dos testes no Fluxo** (dono, 09/12 (6)): registro de cada teste, aprendizado proposto pelo agente, regra só com a confirmação do dono | Agente | RC | 1º teste real aparece analisado no Fluxo | 🔨 09/12: registro, aprovação ("Confirmar como regra"/"Descartar"/"desfazer") e placar no Fluxo; 8 testes; navegador ok. Falta o 1º teste real (recarga) e o storyboard automático ler as regras (PB) |
   | SW | Site: mostrar Product Showcase e tour, além do vídeo de apresentação | Agente | — | site fala dos 3 produtos | ⏳ |
-  | V1 | **Sem narração + som como camada** (dono, 09/12 (7)) | Agente | — | briefing sem narração, com "Sons"; receita com direção de som | 🧪 09/12: testes e ficha-exemplo regenerada |
+  | V1 | **Sem narração + som como camada** (dono, 09/12 (7)) | Agente | — | briefing sem narração, com "Sons"; receita com direção de som | ✅ 09/12 ([#311](https://github.com/luansoaresribeiro/sales-boost/pull/311)): testes, ficha-exemplo; navegador sem "Narração"/"Legenda", com "Sons" |
   | V2 | 8 direções visuais + referências propostas pelo agente e aprovadas no Fluxo | Agente | V1 | Fluxo mostra direções e vagas de referência | ⏳ |
   | V3 | **Production Blueprint** (global + cena), validado antes de gerar | Agente | V2 | blueprint inválido não gera | ⏳ |
-  | V4 | Tour: prompt em 7 partes + planos novos (lateral, detalhe, ambiente) | Agente | — | todo prompt com as 7 partes; ritmo alterna | ⏳ |
+  | V4 | Tour: prompt em 7 partes + planos novos (lateral, detalhe, ambiente) | Agente | — | todo prompt com as 7 partes; ritmo alterna | 🧪 09/12: 6 testes novos (7 partes em todo prompt, sem lente forçada, cabe no limite, ritmo alterna, rascunho antigo válido); 3 planos novos no assistente e na biblioteca do tour |
   | V5 | Showcase: 3 níveis + mapa de fotos + papéis lado/costas + CAD opcional | Agente | V3 | cada cena com foto de referência; giro só nas vistas existentes | ⏳ |
   | V6 | Checagem criativa com nota (8 critérios; entrega com média ≥ 4 e nada < 3) | Agente | V3 | nota aparece nos testes do Fluxo | ⏳ |
 
