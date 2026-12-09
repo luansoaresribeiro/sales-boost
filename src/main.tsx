@@ -179,8 +179,8 @@ function RouterRoot() {
       <Route path="/owner/producao" element={<OwnerRoute><OwnerProductionPage /></OwnerRoute>} />
       <Route path="/owner/biblioteca" element={<OwnerRoute><OwnerLibraryPage /></OwnerRoute>} />
       <Route path="/owner/fluxo" element={<OwnerRoute><OwnerFlowPage /></OwnerRoute>} />
-      <Route path="/owner/clients" element={<OwnerRoute>{ownerLegacy(<OwnerPage />)}</OwnerRoute>} />
-      <Route path="/owner/company/:id" element={<OwnerRoute>{ownerLegacy(<CompanyDetailPage />)}</OwnerRoute>} />
+      <Route path="/owner/clients" element={<OwnerRoute><OwnerPage /></OwnerRoute>} />
+      <Route path="/owner/company/:id" element={<OwnerRoute><CompanyDetailPage /></OwnerRoute>} />
       <Route path="/owner/prospects" element={<OwnerRoute>{ownerLegacy(<ProspectsPage />)}</OwnerRoute>} />
       <Route path="/owner/prospects/settings" element={<OwnerRoute>{ownerLegacy(<LeadDiscoverySettingsPage />)}</OwnerRoute>} />
       <Route path="/owner/settings" element={<OwnerRoute>{ownerLegacy(<OwnerSettingsPage />)}</OwnerRoute>} />
