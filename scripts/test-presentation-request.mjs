@@ -93,8 +93,10 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   // Som, estilo e marca + logo obrigatório (dono, 09/12)
   const P = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
   const r = validateAnswers({ business_name: 'XY Ltda' }, P)
-  if (!r.errors.logo || !r.errors.music_mood || !r.errors.voiceover) throw new Error('logo, música e narração são obrigatórios')
-  if (r.errors.subtitles || r.errors.logo_corner || r.errors.reference_url || r.errors.avoid) throw new Error('legenda, logo no canto, referência e o que evitar são opcionais')
+  if (!r.errors.logo || !r.errors.music_mood) throw new Error('logo e música são obrigatórios')
+  if (r.errors.voiceover || r.errors.subtitles) throw new Error('sem narração nem legenda (09/12 (7))')
+  if (validateAnswers({ voiceover: 'feminina' }, P).answers.voiceover !== undefined) throw new Error('narração antiga é ignorada')
+  if (r.errors.sound_ideas || r.errors.logo_corner || r.errors.reference_url || r.errors.avoid) throw new Error('legenda, logo no canto, referência e o que evitar são opcionais')
   if (!validateAnswers({ reference_url: 'javascript:alert(1)' }, P).errors.reference_url) throw new Error('link de referência inválido tem de ser recusado')
   console.log('ok - logo obrigatório; música e narração obrigatórias; legenda, logo no canto, referência e "o que evitar" opcionais')
 }

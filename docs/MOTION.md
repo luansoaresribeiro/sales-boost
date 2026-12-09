@@ -144,11 +144,19 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   - sempre feito no Higgsedit, nunca pela IA de vídeo.
 - **Novas perguntas no fim do briefing do vídeo:**
   - **clima da música** (animada, calma, elegante, impactante ou sem música);
-  - **narração** (sem, voz feminina ou voz masculina);
-  - **legenda na tela** (sim, o padrão, ou não);
+  - ~~narração~~ e ~~legenda na tela~~: **saíram em 09/12 (7)** (ver abaixo);
+  - **sons que combinam com o negócio** (opcional, 09/12 (7));
   - **vídeo de referência** (link, opcional);
   - **o que NÃO pode aparecer** (opcional).
 - **Ficha de produção:** traz tudo isso na seção "Som, estilo e marca". O storyboard segue a ficha.
+
+## 7b3. Som sem narração e produção v2 (dono, 09/12 (7))
+- **Nenhum vídeo tem narração.** O som é uma camada própria: música no clima escolhido + ambiente + efeitos do material ou
+  mecânicos + transições. "O áudio reforça a imagem, não compete." A direção de som de cada família está na aba Fluxo.
+- **Produção v2** (a partir da análise externa do fluxo, aprovada pelo dono): direção de arte antes das cenas. O caminho é
+  direção visual (8 opções, escolhida pelo sistema) → referências aprovadas pelo dono → **Production Blueprint** (regras
+  globais + cada cena) → cenas → checagem técnica + **checagem criativa com nota** (entrega sozinho com média ≥ 4 e nada
+  abaixo de 3). Itens V1–V6 no [PENDENCIAS](PENDENCIAS.md).
 
 ## 7c. Product Showcase (dono, 09/12)
 - **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.

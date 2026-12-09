@@ -37,8 +37,8 @@
 
 ## Som, estilo e marca
 - **Música:** Calma
-- **Narração:** Voz feminina
-- **Legenda na tela:** sim
+- **Sons pedidos pelo cliente:** Moedor de café, xícara na mesa, vapor da máquina
+- **Narração:** nenhuma (dono, 09/12 (7)). O som é música + ambiente + efeitos do material ou mecânicos, casados com a imagem; o áudio reforça a imagem, não compete.
 - **Logo no canto:** sim — pequeno, discreto, canto inferior direito, o vídeo todo (some na abertura e no final, onde o logo aparece grande); sempre no Higgsedit
 
 ## Chamada e marca
