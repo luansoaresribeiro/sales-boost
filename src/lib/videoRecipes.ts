@@ -13,6 +13,8 @@ export interface Family {
   qc: string[]              // checagem automática antes de entregar
   failure: string[]         // o que acontece quando algo falha
   cost: string              // de onde vem o custo (sem inventar número)
+  /** Direção de som (dono, 09/12 (7)): SEM narração; música + ambiente + efeitos que reforçam a imagem. */
+  sound: string[]
   /** Biblioteca da família (dono, 09/12 (6)): peças reaproveitáveis. A apresentação usa os motions (motion-library); as
    *  outras famílias começam como lista "a criar" — nada é gerado sem aprovação de gasto. */
   library: { name: string; desc: string }[]
@@ -24,26 +26,28 @@ export const FAMILIES: Family[] = [
     key: 'apresentacao', name: 'Vídeo de apresentação (motion graphics)',
     center: 'A MENSAGEM e a marca: o que a empresa faz, para quem e por que escolher — dita em poucas palavras fortes.',
     approach: 'Motion graphics montado por código no Higgsedit: texto animado, formas, ícones, logo e transições. IA de imagem/vídeo só em cena marcada (ilustração ou ambiente), nunca para texto.',
-    inputs: ['Ficha da empresa (nome, o que vende, cliente ideal, diferenciais, logo sem fundo, cores, contato)', 'Tipo, duração, objetivo e chamada do vídeo', 'Música, narração, legenda e logo no canto', 'Números só os confirmados pelo cliente'],
-    pipeline: ['Ficha + respostas → ficha de produção', 'Roteiro-base do tipo (divisão em partes com tempo)', 'Storyboard automático: cada cena com texto (só do briefing), visual, motion da Biblioteca, transição e modo', 'Produção cena a cena no Higgsedit (+ IA só nas cenas marcadas)', 'Narração e música', 'Checagem automática', 'Entrega ao cliente'],
+    inputs: ['Ficha da empresa (nome, o que vende, cliente ideal, diferenciais, logo sem fundo, cores, contato)', 'Tipo, duração, objetivo e chamada do vídeo', 'Música, sons pedidos e logo no canto (sem narração)', 'Números só os confirmados pelo cliente'],
+    pipeline: ['Ficha + respostas → ficha de produção', 'Roteiro-base do tipo (divisão em partes com tempo)', 'Storyboard automático: cada cena com texto (só do briefing), visual, motion da Biblioteca, transição e modo', 'Produção cena a cena no Higgsedit (+ IA só nas cenas marcadas)', 'Desenho de som: música + ambiente + efeitos casados com cada movimento (sem narração)', 'Checagem automática', 'Entrega ao cliente'],
     always: ['Texto, logo, ícones, números e gráficos no Higgsedit', 'Logo sem fundo; pequeno no canto (se o cliente não desligou), grande na abertura e no final', 'Frases curtas, legíveis em 1 segundo', 'Formato pelos canais (9:16 redes, 16:9 site/propostas)'],
     never: ['IA de vídeo escrevendo texto ou logo', 'Número, preço ou resultado que não veio confirmado', 'Promessa que o cliente não fez', 'O que está em "O que NÃO pode aparecer"'],
-    qc: ['Texto da tela = texto do storyboard, letra por letra', 'Logo presente, sem fundo, no canto (quando ligado)', 'Duração e formato certos', 'Sem quadro preto ou congelado', 'Áudio: música e narração sem corte'],
+    qc: ['Texto da tela = texto do storyboard, letra por letra', 'Logo presente, sem fundo, no canto (quando ligado)', 'Duração e formato certos', 'Sem quadro preto ou congelado', 'Áudio: música e efeitos sem corte, volume equilibrado'],
     failure: ['Cena falhou → refaz só ela (máx. 2 vezes)', 'Passou do teto do vídeo ou do dia → para e avisa o dono', 'Checagem reprovou → segura o vídeo e avisa o dono (não vai ao cliente)'],
     cost: 'Higgsedit por render + IA só nas cenas marcadas (imagem ~0,75 crédito; vídeo ~35 créditos por 5 s, preço de 07/12).',
+    sound: ['Música no clima escolhido, com batidas que casam com a entrada do texto', 'Whoosh suave nas transições; toque sutil quando um ícone ou palavra aparece', 'Impacto discreto na revelação do logo; final resolvido junto com a chamada', 'Nunca narração; o texto na tela conta a história'],
     library: [],
   },
   {
     key: 'showcase', name: 'Product Showcase',
     center: 'O PRODUTO é o centro: ele é o protagonista em todas as cenas e tem que ser SEMPRE o mesmo objeto — mesmo volume, proporção, cor, veio, acabamento e escala.',
     approach: '"Inteligência 3D" do produto: as fotos reais (frente, detalhe, uso) viram a referência fixa do objeto; cada cena parte de uma foto real (quadro inicial) e a câmera se move em volta dele como num estúdio. Quando o produto precisa girar de verdade, o caminho é montar um modelo 3D a partir das 3–4 fotos e filmar o modelo (opção a testar). Texto e logo no Higgsedit.',
-    inputs: ['Produto da aba Produtos: nome, especificações reais e no mínimo 3 fotos reais (frente, detalhe de perto, em uso/tamanho)', 'Tipo (Hero, Lifestyle, Features & Details, Reveal), duração e chamada', 'Logo sem fundo, cores, música, narração'],
+    inputs: ['Produto da aba Produtos: nome, especificações reais e no mínimo 3 fotos reais (frente, detalhe de perto, em uso/tamanho)', 'Tipo (Hero, Lifestyle, Features & Details, Reveal), duração e chamada', 'Logo sem fundo, cores, clima da música e sons pedidos'],
     pipeline: ['Produto + respostas → ficha de produção', 'Ficha de identidade do produto: silhueta, proporções, cores e materiais tirados das fotos (a referência de todas as cenas)', 'Storyboard automático pela receita do tipo', 'Cenas de produto: imagem→vídeo a partir da foto real, câmera lenta (órbita, aproximação, deslize), luz de estúdio', 'Texto, especificações e logo no Higgsedit', 'Checagem de consistência do produto', 'Entrega'],
     always: ['Cada cena de produto parte de uma FOTO REAL do produto', 'Mesma escala e proporção em todas as cenas', 'Cor, veio, textura e acabamento iguais às fotos', 'Movimento de câmera lento e estável; o produto não se mexe sozinho', 'Especificações na tela só as cadastradas'],
     never: ['Produto mudando de forma, cor, tamanho ou quantidade entre cenas (deformação, "morphing")', 'Peças, botões, logos ou detalhes inventados no produto', 'Texto escrito pela IA de vídeo', 'No Lifestyle: ambiente que muda o produto (o ambiente pode ser criado; o produto não)'],
     qc: ['Consistência: o produto de cada cena comparado com as fotos de referência (forma, cor, proporção)', 'Sem deformação ou objeto duplicado', 'Texto e especificações = cadastro, letra por letra', 'Logo, duração, formato, sem quadro preto'],
     failure: ['Cena com produto deformado → refaz só ela (máx. 2); persistiu → segura e avisa o dono', 'Foto do produto ruim (escura, pequena) → pede outra ao cliente antes de gastar'],
     cost: 'IA de vídeo por cena de produto (~35 créditos por 5 s, preço de 07/12) + Higgsedit. Modelo 3D do produto, se usado: custo próprio a medir.',
+    sound: ['Som do material: pedra encostando, metal, couro, tecido, vidro — sutil e realista', 'Mecânica do produto quando existe (catraca e corrente da bicicleta, clique, motor)', 'Impacto contido no momento da revelação; música que cresce até o produto inteiro', 'Nunca narração; o produto e o som contam a história'],
     library: [
       { name: 'Órbita lenta', desc: 'câmera gira em volta do produto parado, mesma escala' },
       { name: 'Macro de textura', desc: 'aproximação deslizando sobre veio, trama ou acabamento' },
@@ -67,6 +71,7 @@ export const FAMILIES: Family[] = [
     qc: ['Roteiro só gera sem bloqueio', 'Cada cena: ambiente reconhecível na foto de referência', 'Caminhada termina no ambiente certo', 'Montagem: duração, 9:16, sem quadro preto'],
     failure: ['Cena falhou → "Refazer cena" só aquela, dentro do teto (decisão de 11/11: não refaz sozinha)', 'Pedido não aceito pelo Higgsfield → reenviado sem custo (até 2 vezes)'],
     cost: '~US$ 0,084 por segundo gerado (medido em 11/10); estimativa mostrada antes; teto por tour.',
+    sound: ['Ambiente do espaço: vento na varanda, cidade ao longe, água da piscina, pássaros', 'Passos suaves e porta abrindo só nas passagens reais', 'Música calma por baixo, sem competir com o ambiente', 'Nunca narração'],
     library: [
       { name: 'Avançar (dolly)', desc: 'câmera entra devagar no ambiente' },
       { name: 'Panorâmica', desc: 'giro horizontal do mesmo ponto' },

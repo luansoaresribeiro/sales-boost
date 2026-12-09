@@ -125,6 +125,7 @@ export default function OwnerFlowPage() {
               <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '4px 18px 16px' }}>
                 <List title="Checagem automática (antes de entregar)" items={f.qc} />
                 <List title="Quando algo falha" items={f.failure} />
+                <List title="🔊 Som (sem narração)" items={f.sound} />
                 <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Custo</div>
                 <div style={{ fontSize: 13.5, lineHeight: 1.6 }}>{f.cost}</div>
               </div>
