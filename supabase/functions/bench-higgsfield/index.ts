@@ -4,7 +4,7 @@
 // actions:
 //   upload {company_id, name, content_type, data_b64}      → guarda em post-images/renders/<empresa>/bench/<name>
 //   product {company_id, product}                          → cadastra produto (sanitizeProduct, fotos da própria conta)
-//   cleanup_deleted {names}                                → apaga arquivos das empresas apagadas (deleted_companies_backup)
+//   cleanup_deleted {names, bucket?}                              → apaga arquivos das empresas apagadas (deleted_companies_backup)
 //   price {model, seconds, sound}                          → estimativa em US$ (tabela das páginas oficiais, 09/12)
 //   submit {model, input, seconds, purpose, company_id}    → reserva, envia, aceita (máx. 2 ao mesmo tempo)
 //   status {reservation_id}                                → consulta; pronto → copia o vídeo e fecha a reserva
@@ -98,9 +98,10 @@ Deno.serve(async (req) => {
       const names = (Array.isArray(body.names) ? body.names : []).map(String).slice(0, 1000)
       const gone = new Set(((await admin.from('deleted_companies_backup').select('company_id')).data ?? []).map((g: { company_id: string }) => g.company_id))
       const alive = ((await admin.from('companies').select('id')).data ?? []).map((c: { id: string }) => c.id)
+      const bucket = body.bucket === 'videos' ? 'videos' : 'post-images'
       const ok = names.filter((n: string) => n.split('/').some(seg => gone.has(seg)) && !alive.some((id: string) => n.includes(id)))
       for (let i = 0; i < ok.length; i += 100) {
-        const { error } = await admin.storage.from('post-images').remove(ok.slice(i, i + 100))
+        const { error } = await admin.storage.from(bucket).remove(ok.slice(i, i + 100))
         if (error) throw error
       }
       return json({ ok: true, removed: ok.length, refused: names.length - ok.length })
