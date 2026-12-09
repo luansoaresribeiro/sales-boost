@@ -23,7 +23,7 @@ const TX = {
     title: 'Produtos', sub: 'Cadastre seus produtos uma vez, com fotos reais. Na hora de gerar um Product Showcase, é só escolher.',
     add: '＋ Cadastrar produto', none: 'Nenhum produto cadastrado ainda.', loading: 'Carregando…', newT: 'Novo produto', editT: 'Editar produto',
     name: 'Nome do produto', namePh: 'Ex.: Mármore Calacatta, Bicicleta Urbana X', summary: 'O que é, numa frase (opcional)', specs: 'Material, acabamento, tonalidade e medidas (opcional)',
-    specsHint: 'Só o que for real — aparece no vídeo do jeito que você escrever.', photos: 'Fotos reais', photosHint: `Pelo menos ${MIN_PRODUCT_PHOTOS}: uma de frente, uma bem de perto (textura, veio, acabamento) e uma em uso ou mostrando o tamanho. Boa luz, sem filtro.`,
+    specsHint: 'Só o que for real — aparece no vídeo do jeito que você escrever.', turnHint: 'Quer o produto girando no vídeo? Envie também uma foto de lado e uma de trás.', cad: 'Modelo 3D ou CAD do fabricante (opcional)', cadHint: 'Se o fabricante tem o arquivo 3D, cole o link aqui: o vídeo fica com a geometria exata.', photos: 'Fotos reais', photosHint: `Pelo menos ${MIN_PRODUCT_PHOTOS}: uma de frente, uma bem de perto (textura, veio, acabamento) e uma em uso ou mostrando o tamanho. Boa luz, sem filtro.`,
     addPhotos: '＋ Fotos', sending: 'Enviando…', save: 'Salvar produto', saving: 'Salvando…', cancel: 'Cancelar', edit: 'Ver e editar', remove: 'Remover',
     confirm: (n: string) => `Remover "${n}" da lista? Vídeos já feitos não mudam.`, nPhotos: (n: number) => `${n} foto${n === 1 ? '' : 's'}`, gen: 'Gerar Product Showcase →',
     errUpload: 'Não consegui enviar as fotos. Tente de novo.', errSave: 'Não consegui salvar.',
@@ -32,7 +32,7 @@ const TX = {
     title: 'Products', sub: 'Add your products once, with real photos. When you create a Product Showcase, just pick one.',
     add: '＋ Add product', none: 'No products yet.', loading: 'Loading…', newT: 'New product', editT: 'Edit product',
     name: 'Product name', namePh: 'E.g. Calacatta marble, Urban Bike X', summary: 'What it is, in one sentence (optional)', specs: 'Material, finish, tone and size (optional)',
-    specsHint: 'Real facts only — shown in the video exactly as you write them.', photos: 'Real photos', photosHint: `At least ${MIN_PRODUCT_PHOTOS}: one from the front, one up close (texture, grain, finish) and one in use or showing size. Good light, no filters.`,
+    specsHint: 'Real facts only — shown in the video exactly as you write them.', turnHint: 'Want the product rotating in the video? Also send one photo from the side and one from the back.', cad: 'Manufacturer 3D or CAD model (optional)', cadHint: 'If the manufacturer has the 3D file, paste the link here: the video gets the exact geometry.', photos: 'Real photos', photosHint: `At least ${MIN_PRODUCT_PHOTOS}: one from the front, one up close (texture, grain, finish) and one in use or showing size. Good light, no filters.`,
     addPhotos: '＋ Photos', sending: 'Uploading…', save: 'Save product', saving: 'Saving…', cancel: 'Cancel', edit: 'View and edit', remove: 'Remove',
     confirm: (n: string) => `Remove "${n}" from the list? Videos already made do not change.`, nPhotos: (n: number) => `${n} photo${n === 1 ? '' : 's'}`, gen: 'Create Product Showcase →',
     errUpload: 'Could not upload the photos. Try again.', errSave: 'Could not save.',
@@ -144,6 +144,11 @@ export default function ProductsPage() {
           <input ref={fileRef} type="file" accept="image/*" multiple onChange={onFiles} style={{ display: 'none' }} />
           <button onClick={() => fileRef.current?.click()} disabled={!!busy || draft.photos.length >= MAX_PRODUCT_PHOTOS} style={{ padding: '9px 14px', background: 'rgba(255,109,41,0.14)', border: '1px solid rgba(255,109,41,0.5)', borderRadius: 9, color: ORANGE, fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: D }}>{busy === 'upload' ? tx.sending : tx.addPhotos}</button>
           {errs.photos && <div style={{ color: '#f87171', fontSize: 12.5, marginTop: 8 }}>{errs.photos}</div>}
+          <div style={{ color: MUTED, fontSize: 12.5, marginTop: 8 }}>{tx.turnHint}</div>
+          <label style={label}>{tx.cad}</label>
+          <div style={{ color: MUTED, fontSize: 12.5, marginBottom: 6 }}>{tx.cadHint}</div>
+          <input type="url" value={draft.cad_url ?? ''} maxLength={500} placeholder="https://" onChange={e => setDraft({ ...draft, cad_url: e.target.value })} style={input} />
+          {errs.cad_url && <div style={{ color: '#f87171', fontSize: 12.5, marginTop: 6 }}>{errs.cad_url}</div>}
           {msg && <div style={{ color: '#f87171', fontSize: 13, marginTop: 8 }}>{msg}</div>}
           <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
             <button onClick={save} disabled={!!busy} style={{ padding: '11px 18px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, cursor: 'pointer', fontFamily: D }}>{busy === 'save' ? tx.saving : tx.save}</button>
@@ -162,7 +167,7 @@ export default function ProductsPage() {
                 <div style={{ color: 'white', fontWeight: 800, fontSize: 15 }}>{r.name}</div>
                 <div style={{ color: MUTED, fontSize: 12.5 }}>{tx.nPhotos(r.photos.length)}{r.summary ? ` · ${r.summary}` : ''}</div>
                 <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
-                  <button onClick={() => { setErrs({}); setDraft({ id: r.id, name: r.name, summary: r.summary ?? '', specs: r.specs ?? '', photos: r.photos }) }} style={{ background: 'none', border: 'none', padding: 0, color: ORANGE, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>{tx.edit}</button>
+                  <button onClick={() => { setErrs({}); setDraft({ id: r.id, name: r.name, summary: r.summary ?? '', specs: r.specs ?? '', photos: r.photos, cad_url: r.cad_url ?? '' }) }} style={{ background: 'none', border: 'none', padding: 0, color: ORANGE, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>{tx.edit}</button>
                   <button onClick={() => remove(r)} style={{ background: 'none', border: 'none', padding: 0, color: MUTED, fontSize: 13, cursor: 'pointer' }}>{tx.remove}</button>
                 </div>
               </div>
