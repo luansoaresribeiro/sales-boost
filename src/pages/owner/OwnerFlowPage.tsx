@@ -159,6 +159,10 @@ export default function OwnerFlowPage() {
               <FlowDirections family={f.key} />
             </div>
             <div>
+              <H2>Direções visuais e referências</H2>
+              <FlowDirections family={f.key} />
+            </div>
+            <div>
               <H2>Aprendizados dos testes</H2>
               {error ? <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>
                 : !data ? <div style={{ color: MUTED, fontSize: 13 }}>Carregando…</div>
