@@ -195,6 +195,40 @@ O Higgsfield pela API passa a ser o motor visual de **todos** os vídeos, e o es
 texto, logo, som e cor). Livro de gasto obrigatório antes de cada pedido (`api_spend`, ver [MOTION §7b4](MOTION.md)).
 Benchmark por função antes de construir o motor ([PENDENCIAS](PENDENCIAS.md) F1.5).
 
+### F1 — o que a API do Higgsfield oferece (lido em 09/12, só leitura)
+Fontes: open.higgsfield.ai/quick-start · open.higgsfield.ai/pricing · página de cada modelo em open.higgsfield.ai/models/… ·
+catálogo platform.higgsfield.ai/models.
+- **Fluxo:**
+  - envio em `POST https://api.higgsfield.ai/<modelo>`, cabeçalho `Authorization: Key <chave>`, que devolve `request_id`;
+  - consulta em `GET /requests/<id>/status` até `completed`, `failed`, `nsfw` ou `canceled`;
+  - cancelamento em `POST /requests/<id>/cancel` (parar de consultar **não** cancela);
+  - referências: `POST /files/generate-upload-url` → PUT → `public_url`.
+- **Catálogo:** 115 modelos (91 de vídeo, 24 de imagem).
+  - **Foto→vídeo:** Kling 3.0/4.0, Seedance 2.0/2.5, Wan 3.0, MiniMax H3, LTX 2.5, PixVerse.
+  - **Quadro inicial e final:** Kling O3/Omni, MiniMax H3.
+  - **Várias referências:** Kling O3/Omni, Seedance, Wan 3.0, Kling 4.0.
+  - **Vários planos:** Kling 3.0, Kling O3.
+  - **Áudio:** não há modelo só de música ou de efeitos; vários geram som junto com o vídeo.
+- **Preço de lista (US$ por segundo de vídeo):**
+
+| Modelo | US$ por segundo |
+|---|---|
+| Kling O3 image-reference / first-last-frame | 0,0683 (720p) · 0,086 (1080p) sem som; 0,0911 · 0,1075 com som |
+| MiniMax H3 Highspeed | 0,04 (480p) · 0,06 (768p) |
+| MiniMax H3 Lite | 0,025–0,04 |
+| Kling 3.0 Standard com som | 0,107 |
+| Kling 3.0 Pro com som | 0,144 |
+| Seedance 2.0 | a partir de 0,080 |
+| Seedance 2.5 | a partir de 0,118 |
+| Wan 3.0 | a partir de 0,038 |
+| Wan 3.0 Prime | a partir de 0,051 |
+| Kling 4.0 | a partir de 0,126 |
+| Kling 4.0 Flash | 0,094 |
+
+- **Limites:** 2 gerações ao mesmo tempo (10 com US$ 25 ou mais depositados em 28 dias).
+- **Cobrança:** a API é cobrada em dólar, separada dos créditos do app. Há um endpoint de preço que dá o valor exato.
+- **Orçamento aprovado (dono, 09/12):** US$ 15 por dia e US$ 40 no total, gravados em `api_budget`.
+
 ## Estúdio de vídeo na VPS (2026-10-12)
 
 Peças:
