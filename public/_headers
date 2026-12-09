@@ -2,3 +2,8 @@
 /p/*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
+
+# Tour interativo publicado (/t/<link>, dono 09/12): só quem recebe o link abre; nunca indexado. Pode ir num <iframe>.
+/t/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

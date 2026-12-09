@@ -62,7 +62,7 @@ export default function TourWizardPage() {
         {step === 'fotos' && <StepPhotos draft={t.draft} setDraft={t.setDraft} newPhotos={t.newPhotos} clearNew={() => t.setNewPhotos([])} />}
         {step === 'sequencia' && <StepSequence draft={t.draft} setDraft={t.setDraft} goto={goto} />}
         {step === 'preferencias' && <StepPrefs draft={t.draft} setDraft={t.setDraft} />}
-        {step === 'revisao' && <StepReview draft={t.draft} readiness={t.readiness} goto={goto} locked={locked}
+        {step === 'revisao' && <StepReview draft={t.draft} readiness={t.readiness} goto={goto} locked={locked} shareToken={t.project?.share_token ?? null} publish={t.publish}
           lock={async () => { const r = await t.lock(); if (r.ok) t.setProject(p => p && { ...p, status: 'ready', config_version: p.version }); return r as never }} />}
       </fieldset>
 
