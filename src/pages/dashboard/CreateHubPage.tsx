@@ -24,6 +24,7 @@ const TX = {
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
+    showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Criar Product Showcase →',
     tourT: '🏠 Tour virtual', tourD: 'Um passeio em vídeo pelo seu espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.',
     tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
@@ -32,6 +33,7 @@ const TX = {
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
+    showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create Product Showcase →',
     tourT: '🏠 Virtual tour', tourD: 'A video walk through your space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.',
     tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
@@ -96,6 +98,14 @@ export default function CreateHubPage() {
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}
+        </>)}</div>
+        <div data-guide="showcase">{card(<>
+          <div style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.showT}</div>
+          <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.showD}</div>
+          <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.showL.map(x => <li key={x}>{x}</li>)}</ul>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
+          {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
+            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video?linha=showcase', tx.showGo)}
         </>)}</div>
         <div data-guide="tour">{card(<>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

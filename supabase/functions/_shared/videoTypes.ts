@@ -7,9 +7,13 @@
 
 export type VLang = 'pt' | 'en'
 export type VideoTypeKey = 'produto' | 'oferta' | 'convite' | 'empresa' | 'comercial' | 'pitch' | 'outro'
+  | 'showcase_hero' | 'showcase_lifestyle' | 'showcase_detalhes' | 'showcase_reveal'
+// Linha de produto (dono, 09/12): vídeo de apresentação ou Product Showcase (o produto como protagonista).
+export type VideoLine = 'apresentacao' | 'showcase'
+export const VIDEO_LINES: VideoLine[] = ['apresentacao', 'showcase']
 export type Duration = '30' | '60' | '90'
 export interface Beat { share: number; title: Record<VLang, string>; what: Record<VLang, string> }
-export interface VideoType { key: VideoTypeKey; durations: Duration[]; name: Record<VLang, string>; desc: Record<VLang, string>; styles: string[]; beats: Beat[] }
+export interface VideoType { key: VideoTypeKey; line?: VideoLine; durations: Duration[]; name: Record<VLang, string>; desc: Record<VLang, string>; styles: string[]; beats: Beat[] }
 
 const b = (share: number, pt: string, en: string, wpt: string, wen: string): Beat => ({ share, title: { pt, en }, what: { pt: wpt, en: wen } })
 
@@ -98,11 +102,65 @@ export const VIDEO_TYPES: VideoType[] = [
       b(0.18, 'Chamada + contato', 'Call to action + contact', 'o próximo passo', 'the next step'),
     ],
   },
+  // ── Product Showcase (dono, 09/12): o produto é o protagonista. O PRODUTO vem sempre das fotos reais do cliente (cor,
+  // veio, acabamento e medidas nunca inventados); no Lifestyle só o AMBIENTE em volta pode ser criado. Mesmos pacotes.
+  {
+    key: 'showcase_hero', line: 'showcase', durations: ['30', '60', '90'], styles: ['premium minimalista'],
+    name: { pt: 'Hero Product Film — o produto em destaque', en: 'Hero Product Film' },
+    desc: { pt: 'Filme cinematográfico do produto: close-ups de veios e textura, luz e movimentos de câmera.', en: 'A cinematic film of the product: close-ups of grain and texture, lighting and camera moves.' },
+    beats: [
+      b(0.15, 'Revelação', 'Reveal', 'o produto surge na luz, em silhueta ou detalhe', 'the product emerges in light, silhouette or detail'),
+      b(0.3, 'Close-ups', 'Close-ups', 'veios, textura e superfície bem de perto', 'grain, texture and surface up close'),
+      b(0.25, 'Movimento', 'Movement', 'câmera girando e deslizando em volta do produto', 'camera orbiting and gliding around the product'),
+      b(0.15, 'Produto inteiro', 'Full product', 'o produto completo, com o nome', 'the whole product, with its name'),
+      b(0.15, 'Marca + contato', 'Brand + contact', 'logo e onde encontrar', 'logo and where to find it'),
+    ],
+  },
+  {
+    key: 'showcase_lifestyle', line: 'showcase', durations: ['30', '60', '90'], styles: ['premium minimalista', '2D flat'],
+    name: { pt: 'Lifestyle Product Film — o produto em uso', en: 'Lifestyle Product Film' },
+    desc: { pt: 'O produto aplicado no dia a dia: o mármore na cozinha, a bicicleta encostada na casa.', en: 'The product in everyday life: the marble in a kitchen, the bike leaning on a house.' },
+    beats: [
+      b(0.15, 'O ambiente', 'The setting', 'o lugar onde o produto vive', 'the place where the product lives'),
+      b(0.3, 'Produto aplicado', 'Product in place', 'o produto no ambiente, em uso', 'the product in the setting, in use'),
+      b(0.25, 'Detalhe no contexto', 'Detail in context', 'de perto, mostrando como combina', 'up close, showing how it fits'),
+      b(0.15, 'A sensação', 'The feeling', 'o que muda no dia a dia', 'what changes in everyday life'),
+      b(0.15, 'Marca + contato', 'Brand + contact', 'logo e onde encontrar', 'logo and where to find it'),
+    ],
+  },
+  {
+    key: 'showcase_detalhes', line: 'showcase', durations: ['30', '60', '90'], styles: ['premium minimalista', 'tipografia cinética'],
+    name: { pt: 'Features & Details — acabamentos e detalhes', en: 'Features & Details' },
+    desc: { pt: 'Destaca acabamentos, espessura, textura e tonalidade, com o dado real de cada um.', en: 'Highlights finishes, thickness, texture and tone, with the real figure for each.' },
+    beats: [
+      b(0.12, 'O produto', 'The product', 'apresentação rápida com o nome', 'quick intro with the name'),
+      b(0.22, 'Acabamento', 'Finish', 'superfície e acabamento de perto', 'surface and finish up close'),
+      b(0.22, 'Espessura e medidas', 'Thickness and size', 'só as medidas reais', 'real measurements only'),
+      b(0.22, 'Textura e tonalidade', 'Texture and tone', 'cor e textura fiéis', 'true colour and texture'),
+      b(0.22, 'Resumo + contato', 'Summary + contact', 'os destaques e onde encontrar', 'the highlights and where to find it'),
+    ],
+  },
+  {
+    key: 'showcase_reveal', line: 'showcase', durations: ['30', '60', '90'], styles: ['premium minimalista', 'tipografia cinética'],
+    name: { pt: 'Product Reveal — revelação de lançamento', en: 'Product Reveal' },
+    desc: { pt: 'Revelação cinematográfica de um novo lançamento: suspense, detalhe e a grande apresentação.', en: 'A cinematic reveal of a new launch: suspense, detail and the big unveil.' },
+    beats: [
+      b(0.15, 'Suspense', 'Teaser', 'sombra, recortes e pistas do que vem', 'shadow, glimpses and hints of what is coming'),
+      b(0.2, 'Detalhes escondidos', 'Hidden details', 'partes do produto, sem mostrar tudo', 'parts of the product, not the whole'),
+      b(0.3, 'A revelação', 'The unveil', 'o produto inteiro aparece, com o nome', 'the full product appears, with its name'),
+      b(0.15, 'O que tem de novo', 'What is new', 'o destaque do lançamento (só o real)', 'the launch highlight (real facts only)'),
+      b(0.2, 'Data + contato', 'Date + contact', 'quando chega e onde encontrar', 'when it arrives and where to find it'),
+    ],
+  },
 ]
 
 export const VIDEO_TYPE_KEYS = VIDEO_TYPES.map(t => t.key)
 export const videoType = (k: unknown): VideoType | null => VIDEO_TYPES.find(t => t.key === k) ?? null
-export const typesFor = (d: Duration | string | null | undefined): VideoType[] => VIDEO_TYPES.filter(t => t.durations.includes(String(d) as Duration))
+export const lineOf = (t: VideoType): VideoLine => t.line ?? 'apresentacao'
+export const isLine = (v: unknown): v is VideoLine => VIDEO_LINES.includes(v as VideoLine)
+/** Tipos que servem para a duração, dentro da linha (sem linha = vídeo de apresentação). */
+export const typesFor = (d: Duration | string | null | undefined, line: VideoLine = 'apresentacao'): VideoType[] =>
+  VIDEO_TYPES.filter(t => t.durations.includes(String(d) as Duration) && lineOf(t) === line)
 /** O tipo serve para a duração escolhida? */
 export const typeFits = (k: unknown, d: unknown) => !!videoType(k)?.durations.includes(String(d) as Duration)
 

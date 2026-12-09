@@ -3,12 +3,12 @@
 // (src/lib/presentationForm.ts) tem de ser IDÊNTICA — scripts/test-presentation-request.mjs confere.
 // Tipos de vídeo (07/12 (2)): `video_type` no passo do objetivo; perguntas com `onlyFor` só valem para aquele tipo.
 // PURO (sem Deno/rede).
-import { typeFits, VIDEO_TYPES } from './videoTypes.ts'
+import { isLine, lineOf, typeFits, videoType, VIDEO_TYPES } from './videoTypes.ts'
 
 export type PLang = 'pt' | 'en'
 type L = Record<PLang, string>
 export type FieldType = 'text' | 'textarea' | 'url' | 'select' | 'multi' | 'list' | 'image' | 'images' | 'confirm'
-export interface FieldDef { key: string; type: FieldType; label: L; hint?: L; required?: boolean; max?: number; items?: number; options?: { value: string; label: L }[]; onlyFor?: string[] }
+export interface FieldDef { key: string; type: FieldType; label: L; hint?: L; required?: boolean; max?: number; items?: number; min?: number; options?: { value: string; label: L }[]; onlyFor?: string[] }
 export interface StepDef { key: string; title: L; intro: L; fields: FieldDef[] }
 
 const o = (value: string, pt: string, en: string) => ({ value, label: { pt, en } })
@@ -62,6 +62,13 @@ export const PRESENTATION_STEPS: StepDef[] = [
       { key: 'sales_context', type: 'textarea', max: 300, onlyFor: ['comercial'], label: { pt: 'Para quem você vai mandar o vídeo e o que quer que ele faça? (opcional)', en: 'Who will you send it to and what should they do? (optional)' } },
       { key: 'pitch_offer', type: 'textarea', required: true, max: 400, onlyFor: ['pitch'], label: { pt: 'O que o patrocinador ou parceiro ganha?', en: 'What does the sponsor or partner get?' } },
       { key: 'pitch_reach', type: 'textarea', max: 300, onlyFor: ['pitch'], label: { pt: 'Quem vocês alcançam? (opcional)', en: 'Who do you reach? (optional)' }, hint: { pt: 'Público e números só se forem reais.', en: 'Audience and numbers only if real.' } },
+      // Product Showcase (dono, 09/12): o produto vem SEMPRE das fotos reais; nada de cor, veio, acabamento ou medida inventados.
+      { key: 'product_name', type: 'text', required: true, max: 120, onlyFor: ['showcase_hero', 'showcase_lifestyle', 'showcase_detalhes', 'showcase_reveal'], label: { pt: 'Nome do produto', en: 'Product name' } },
+      { key: 'product_photos', type: 'images', required: true, min: 3, items: 10, onlyFor: ['showcase_hero', 'showcase_lifestyle', 'showcase_detalhes', 'showcase_reveal'], label: { pt: 'Fotos reais do produto (mínimo 3)', en: 'Real photos of the product (at least 3)' }, hint: { pt: 'Uma de frente, uma bem de perto (textura, veio, acabamento) e uma mostrando o tamanho ou o uso. Boa luz, sem filtro.', en: 'One from the front, one up close (texture, grain, finish) and one showing size or use. Good light, no filters.' } },
+      { key: 'product_specs', type: 'textarea', max: 400, onlyFor: ['showcase_hero', 'showcase_lifestyle', 'showcase_detalhes', 'showcase_reveal'], label: { pt: 'Material, acabamento, tonalidade e medidas (opcional)', en: 'Material, finish, tone and size (optional)' }, hint: { pt: 'Só o que for real — aparece no vídeo do jeito que você escrever.', en: 'Real facts only — shown in the video exactly as you write them.' } },
+      { key: 'lifestyle_setting', type: 'textarea', required: true, max: 300, onlyFor: ['showcase_lifestyle'], label: { pt: 'Onde o produto aparece aplicado?', en: 'Where should the product appear in use?' }, hint: { pt: 'Ex.: bancada de cozinha moderna; bicicleta encostada na fachada de uma casa.', en: 'E.g. a modern kitchen countertop; a bike leaning on a house front.' } },
+      { key: 'detail_focus', type: 'textarea', required: true, max: 300, onlyFor: ['showcase_detalhes'], label: { pt: 'Quais detalhes destacar?', en: 'Which details should we highlight?' }, hint: { pt: 'Ex.: acabamento polido, 2 cm de espessura, veio dourado.', en: 'E.g. polished finish, 2 cm thick, golden veining.' } },
+      { key: 'launch_info', type: 'textarea', required: true, max: 300, onlyFor: ['showcase_reveal'], label: { pt: 'O lançamento: nome e quando chega', en: 'The launch: name and when it arrives' } },
       { key: 'goal', type: 'select', required: true, label: { pt: 'Objetivo principal', en: 'Main goal' }, options: [o('vender', 'Vender mais', 'Sell more'), o('apresentar', 'Apresentar a empresa', 'Introduce the business'), o('proposta', 'Acompanhar propostas comerciais', 'Support sales proposals'), o('parcerias', 'Atrair parceiros', 'Attract partners'), o('recrutar', 'Atrair talentos', 'Attract talent'), o('investidores', 'Falar com investidores', 'Pitch to investors')] },
       { key: 'channels', type: 'multi', label: { pt: 'Onde vai usar', en: 'Where you will use it' }, options: [o('site', 'Site', 'Website'), o('instagram', 'Instagram', 'Instagram'), o('whatsapp', 'WhatsApp', 'WhatsApp'), o('linkedin', 'LinkedIn', 'LinkedIn'), o('proposta', 'Propostas', 'Proposals'), o('reuniao', 'Reuniões', 'Meetings')] },
       { key: 'tone', type: 'select', required: true, label: { pt: 'Tom', en: 'Tone' }, options: [o('profissional', 'Profissional', 'Professional'), o('proximo', 'Próximo', 'Friendly'), o('inspirador', 'Inspirador', 'Inspiring'), o('divertido', 'Descontraído', 'Playful')] },
@@ -123,11 +130,15 @@ export function validateAnswers(raw: unknown, assetPrefix: string): { answers: A
     else if (f.type === 'multi') { const l = Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!f.options?.some(o => o.value === x)))] : []; if (l.length) answers[f.key] = l }
     else if (f.type === 'list') { const l = (Array.isArray(v) ? v : typeof v === 'string' ? v.split('\n') : []).map(x => txt(x, max)).filter(Boolean).slice(0, f.items ?? 5); if (l.length) answers[f.key] = l }
     else if (f.type === 'image') { if (v !== undefined && v !== '' && v !== null) { if (asset(v)) answers[f.key] = v as string; else errors[f.key] = 'imagem inválida' } }
-    else if (f.type === 'images') { const l = Array.isArray(v) ? v : []; if (l.some(x => !asset(x))) errors[f.key] = 'imagem inválida'; const ok = l.filter(asset).slice(0, f.items ?? 8) as string[]; if (ok.length) answers[f.key] = ok }
+    else if (f.type === 'images') { const l = Array.isArray(v) ? v : []; if (l.some(x => !asset(x))) errors[f.key] = 'imagem inválida'; const ok = l.filter(asset).slice(0, f.items ?? 8) as string[]; if (ok.length) answers[f.key] = ok; if (f.min && ok.length && ok.length < f.min && !errors[f.key]) errors[f.key] = `envie pelo menos ${f.min} fotos` }
     else if (f.type === 'confirm') { if (v === true) answers[f.key] = true }
     if (f.required && answers[f.key] === undefined && !errors[f.key]) errors[f.key] = 'obrigatório'
   }
   if (answers.video_type && answers.duration && !typeFits(answers.video_type, answers.duration)) errors.video_type = 'esse tipo não combina com a duração escolhida'
+  // Linha do vídeo (dono, 09/12): apresentação (padrão) ou Product Showcase; o tipo tem de ser da mesma linha.
+  if (isLine(src.line) && src.line !== 'apresentacao') answers.line = src.line
+  const vt = videoType(answers.video_type)
+  if (vt && lineOf(vt) !== (answers.line ?? 'apresentacao')) errors.video_type = 'esse tipo não é desta linha de vídeo'
   if (answers.proof && answers.proof_confirmed !== true) errors.proof_confirmed = 'confirme que os números são reais'
   return { answers, errors }
 }

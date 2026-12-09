@@ -29,11 +29,12 @@ export interface ClientSheet {
   type_answers: Record<string, string>
   cta: string; contact: string
   brand: { logo: string | null; colors: string; photos: string[] }
+  product_photos: string[]  // Product Showcase (09/12): o produto vem SEMPRE destas fotos reais
   notes: string
   missing: string[]
 }
 
-const TYPE_KEYS = ['hero_item', 'offer_details', 'offer_deadline', 'event_info', 'company_story', 'sales_context', 'pitch_offer', 'pitch_reach']
+const TYPE_KEYS = ['hero_item', 'offer_details', 'offer_deadline', 'event_info', 'company_story', 'sales_context', 'pitch_offer', 'pitch_reach', 'product_name', 'product_specs', 'lifestyle_setting', 'detail_focus', 'launch_info']
 
 /** Briefing (respostas já validadas) + duração do pacote → ficha do cliente. */
 export function buildSheet(a: A, seconds: number): ClientSheet {
@@ -54,6 +55,7 @@ export function buildSheet(a: A, seconds: number): ClientSheet {
     type_answers: Object.fromEntries(TYPE_KEYS.filter(k => str(a[k])).map(k => [k, str(a[k])])),
     cta: str(a.cta), contact: str(a.contact),
     brand: { logo: str(a.logo) || null, colors: str(a.brand_colors), photos: list(a.photos) },
+    product_photos: list(a.product_photos),
     notes: str(a.notes),
     missing: [],
   }
@@ -64,6 +66,7 @@ export function buildSheet(a: A, seconds: number): ClientSheet {
   if (!sheet.offer.products.length) m.push('lista de produtos/serviços')
   if (!channels.length) m.push('onde vai usar (formato escolhido por padrão)')
   if (str(a.proof) && !proofOk) m.push('números sem confirmação: ficam FORA do vídeo')
+  if (a.line === 'showcase' && sheet.product_photos.length < 3) m.push('fotos reais do produto (mínimo 3)')
   return sheet
 }
 
@@ -83,6 +86,7 @@ export function sheetText(s: ClientSheet): string {
   add('Objetivo', optionOf('goal', s.goal)); add('Tom', optionOf('tone', s.tone)); add('Idioma', optionOf('video_language', s.language)); if (s.channels.length) add('Canais', s.channels.map(c => optionOf('channels', c)).join(', '))
   if (s.video.styles.length) add('Estilos sugeridos', s.video.styles.join(', '))
   for (const [k, v] of Object.entries(s.type_answers)) add(labelOf(k), v)
+  if (s.product_photos.length) { L.push('', '## Produto (Product Showcase)'); add('Fotos reais do produto', `${s.product_photos.length}`); L.push('- **Regra:** o produto é sempre o das fotos (cor, veio, acabamento e medidas nunca inventados); no Lifestyle só o ambiente em volta pode ser criado.') }
   if (s.video.plan.length) { L.push('', '## Roteiro-base (ponto de partida)'); for (const p of s.video.plan) L.push(`${p.from}–${p.to} s · **${p.title}** — ${p.what}`) }
   L.push('', '## Chamada e marca'); add('Chamada', s.cta); add('Contato no vídeo', s.contact); add('Logo', s.brand.logo ? 'enviado' : null); add('Cores', s.brand.colors); if (s.brand.photos.length) add('Fotos', `${s.brand.photos.length}`); add('Observações', s.notes)
   if (s.missing.length) { L.push('', '## Falta / atenção'); for (const x of s.missing) L.push(`- ${x}`) }

@@ -12,7 +12,7 @@ import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRESENTATION_PATH } from '../../lib/productMode'
 import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
-import { typeFits, typesFor } from '../../lib/videoTypes'
+import { isLine, lineOf, typeFits, typesFor, videoType, type VideoLine } from '../../lib/videoTypes'
 import StartForm from './StartForm'
 import logo from '../../assets/logo.png'
 
@@ -24,8 +24,8 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const MAX_MB = 8
 
 const TX = {
-  pt: { badge: 'Briefing', title: 'Seu vídeo está tomando forma', pct: (n: number) => `Briefing ${n}% concluído`, saved: 'Salvo automaticamente', review: 'Revisar e pagar', reviewTitle: 'Revise e confirme', reviewSub: `Pagamento único. Seu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento e você acompanha tudo pelo painel.`, payBtn: (v: string) => `Pagar ${v} →`, paying: 'Abrindo o pagamento…', editBrief: '← Voltar ao briefing', cancelled: 'O pagamento não foi concluído. Você pode tentar de novo quando quiser.', includes: 'O que está incluído', inc: ['Roteiro feito a partir do seu briefing', 'Vídeo com a sua marca, pronto para baixar', 'Uso no site, redes, WhatsApp e propostas'], step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Revisar e pagar →', sending: 'Salvando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Painel', saveBrief: 'Salvar e continuar →', titleCo: 'Conte sobre a sua empresa', badgeCo: (n: number) => `Ficha da empresa ${n}%`, pickPkg: 'Duração do vídeo' },
-  en: { badge: 'Briefing', title: 'Your video is taking shape', pct: (n: number) => `Briefing ${n}% complete`, saved: 'Saved automatically', review: 'Review and pay', reviewTitle: 'Review and confirm', reviewSub: `One-time payment. Your video is ready within ${DELIVERY_BUSINESS_DAYS} business days after payment and you follow everything in your dashboard.`, payBtn: (v: string) => `Pay ${v} →`, paying: 'Opening payment…', editBrief: '← Back to the briefing', cancelled: 'The payment was not completed. You can try again whenever you like.', includes: "What's included", inc: ['Script built from your briefing', 'Video with your brand, ready to download', 'Use it on your website, social media, WhatsApp and proposals'], step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Review and pay →', sending: 'Saving…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'Dashboard', saveBrief: 'Save and continue →', titleCo: 'Tell us about your business', badgeCo: (n: number) => `Business profile ${n}%`, pickPkg: 'Video length' },
+  pt: { badge: 'Briefing', title: 'Seu vídeo está tomando forma', pct: (n: number) => `Briefing ${n}% concluído`, saved: 'Salvo automaticamente', review: 'Revisar e pagar', reviewTitle: 'Revise e confirme', reviewSub: `Pagamento único. Seu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis depois do pagamento e você acompanha tudo pelo painel.`, payBtn: (v: string) => `Pagar ${v} →`, paying: 'Abrindo o pagamento…', editBrief: '← Voltar ao briefing', cancelled: 'O pagamento não foi concluído. Você pode tentar de novo quando quiser.', includes: 'O que está incluído', inc: ['Roteiro feito a partir do seu briefing', 'Vídeo com a sua marca, pronto para baixar', 'Uso no site, redes, WhatsApp e propostas'], step: (i: number, n: number) => `Etapa ${i} de ${n}`, back: 'Voltar', next: 'Continuar', send: 'Revisar e pagar →', sending: 'Salvando…', required: 'obrigatório', upload: 'Enviar imagem', uploading: 'Enviando…', remove: 'Remover', fix: 'Confira os campos marcados.', fail: 'Não consegui enviar agora. Tente de novo.', locked: 'Seu pedido já está em produção.', big: `Imagem acima de ${MAX_MB} MB.`, notImg: 'Envie só imagens.', exit: 'Sair', loading: 'Carregando…', listHint: 'Um por linha', panel: 'Painel', saveBrief: 'Salvar e continuar →', titleCo: 'Conte sobre a sua empresa', titleShow: 'Seu Product Showcase está tomando forma', lineShow: 'Product Showcase', lineVideo: 'Vídeo de apresentação', badgeCo: (n: number) => `Ficha da empresa ${n}%`, pickPkg: 'Duração do vídeo' },
+  en: { badge: 'Briefing', title: 'Your video is taking shape', pct: (n: number) => `Briefing ${n}% complete`, saved: 'Saved automatically', review: 'Review and pay', reviewTitle: 'Review and confirm', reviewSub: `One-time payment. Your video is ready within ${DELIVERY_BUSINESS_DAYS} business days after payment and you follow everything in your dashboard.`, payBtn: (v: string) => `Pay ${v} →`, paying: 'Opening payment…', editBrief: '← Back to the briefing', cancelled: 'The payment was not completed. You can try again whenever you like.', includes: "What's included", inc: ['Script built from your briefing', 'Video with your brand, ready to download', 'Use it on your website, social media, WhatsApp and proposals'], step: (i: number, n: number) => `Step ${i} of ${n}`, back: 'Back', next: 'Continue', send: 'Review and pay →', sending: 'Saving…', required: 'required', upload: 'Upload image', uploading: 'Uploading…', remove: 'Remove', fix: 'Check the highlighted fields.', fail: "Couldn't send now. Please try again.", locked: 'Your request is already in production.', big: `Image over ${MAX_MB} MB.`, notImg: 'Images only.', exit: 'Sign out', loading: 'Loading…', listHint: 'One per line', panel: 'Dashboard', saveBrief: 'Save and continue →', titleCo: 'Tell us about your business', titleShow: 'Your Product Showcase is taking shape', lineShow: 'Product Showcase', lineVideo: 'Presentation video', badgeCo: (n: number) => `Business profile ${n}%`, pickPkg: 'Video length' },
 } as const
 
 const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 10, color: 'white', fontSize: 15, padding: '12px 14px', fontFamily: 'inherit' }
@@ -89,6 +89,22 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     }, 1500)
     return () => clearTimeout(t)
   }, [answers, loaded, session, review, pkg])
+  // Linha do vídeo (dono, 09/12): /comecar/video?linha=showcase abre o Product Showcase; sem parâmetro, vale o que o pedido já tem.
+  const line: VideoLine = isLine(answers.line) ? answers.line : 'apresentacao'
+  useEffect(() => {
+    if (!loaded || mode !== 'video') return
+    const want = new URLSearchParams(window.location.search).get('linha')
+    if (!isLine(want)) return
+    setAnswers(a => {
+      const cur = isLine(a.line) ? a.line : 'apresentacao'
+      if (cur === want) return a
+      const n: Answers = { ...a }
+      if (want === 'apresentacao') delete n.line; else n.line = want
+      const vt = videoType(n.video_type)
+      if (vt && lineOf(vt) !== want) delete n.video_type
+      return n
+    })
+  }, [loaded, mode])
   // A duração do briefing segue o pacote (não se pergunta duas vezes); tipo que não combina com o pacote é limpo (07/12 (2)).
   useEffect(() => {
     if (!loaded) return
@@ -187,7 +203,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     if (f.key === 'video_type') return box(
       // Tipo de vídeo (07/12 (2)): só os que combinam com a duração do pacote, com a explicação de cada um.
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
-        {typesFor(pkg).map(t => { const on = v === t.key; return (
+        {typesFor(pkg, line).map(t => { const on = v === t.key; return (
           <button key={t.key} type="button" aria-pressed={on} onClick={() => set(f.key, t.key)} style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 11, cursor: 'pointer', border: `1px solid ${on ? ORANGE : err ? '#f87171' : BORDER}`, background: on ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white' }}>
             <div style={{ fontSize: 14, fontWeight: 800 }}>{on ? '✓ ' : ''}{t.name[lang]}</div>
             <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.4, marginTop: 3 }}>{t.desc[lang]}</div>
@@ -273,7 +289,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
         ) : (
           <>
             <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4ade80' }}>● {mode === 'video' ? tx.pct(pct) : tx.badgeCo(pct)}{savedAt && <span style={{ color: MUTED, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}> · {tx.saved}</span>}</div>
-            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{mode === 'video' ? tx.title : tx.titleCo}</h1>
+            <h1 style={{ fontFamily: D, fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '8px 0 18px' }}>{mode === 'video' ? (line === 'showcase' ? tx.titleShow : tx.title) : tx.titleCo}</h1>
             <div style={{ display: 'flex', gap: 5, marginBottom: 8 }} aria-hidden>
               {STEPS.map((x, i) => <button key={x.key} type="button" onClick={() => i < step && go(i)} title={x.title[lang]} style={{ flex: 1, height: 5, borderRadius: 4, border: 'none', padding: 0, cursor: i < step ? 'pointer' : 'default', background: i <= step ? ORANGE : 'rgba(255,255,255,0.1)' }} />)}
             </div>
