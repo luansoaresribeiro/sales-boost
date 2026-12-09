@@ -1,9 +1,16 @@
 // Fluxo (dono, 09/12 (5)): a receita interna de cada geração — família (apresentação, Product Showcase, tour) e cada tipo de
 // vídeo, com o centro do vídeo, o que precisa entrar, as etapas, sempre/nunca, a checagem e o que acontece quando falha.
 // Só o dono vê. A fonte é src/lib/videoRecipes.ts (a mesma que o storyboard automático segue).
-import { useState } from 'react'
+// 09/12 (6): cada família ganha a sua Biblioteca (apresentação = motions) e os Aprendizados dos testes — o agente propõe,
+// o dono confirma, e a regra confirmada passa a valer na receita (função flow-learnings).
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../../contexts/AuthContext'
+import { type FlowLearning, type FlowTest, flowFor, type LearningStatus, VERDICT_LABEL } from '../../lib/flowLearning'
 import { FAMILIES, TYPE_RECIPES, type FamilyKey } from '../../lib/videoRecipes'
 import { videoType } from '../../lib/videoTypes'
+import OwnerLibraryPage from './presentation/OwnerLibraryPage'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -19,8 +26,75 @@ const List = ({ title, items, color = 'white' }: { title: string; items: string[
   </div>
 )
 
+const H2 = ({ children }: { children: React.ReactNode }) => <h2 style={{ fontSize: 13, fontWeight: 800, color: 'white', margin: '10px 0 8px' }}>{children}</h2>
+const small = (c: string): React.CSSProperties => ({ padding: '5px 10px', borderRadius: 8, border: `1px solid ${c}`, background: 'transparent', color: c, fontWeight: 800, fontSize: 12, cursor: 'pointer' })
+
+function Learnings({ family, tests, learnings, decide, busy }: { family: FamilyKey; tests: FlowTest[]; learnings: FlowLearning[]; decide: (id: string, to: LearningStatus) => void; busy: boolean }) {
+  const f = flowFor(family, tests, learnings)
+  const rule = (l: FlowLearning, color: string) => (
+    <li key={l.id} style={{ color, marginBottom: 4 }}>{l.rule}{l.video_type && <span style={{ color: MUTED }}> · {videoType(l.video_type)?.name.pt ?? l.video_type}</span>} <button disabled={busy} onClick={() => decide(l.id, 'proposto')} style={{ ...small(MUTED), padding: '1px 7px', fontSize: 11, marginLeft: 4 }}>desfazer</button></li>
+  )
+  return (
+    <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '14px 18px' }}>
+      <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8 }}>{f.score.total} teste(s) · {f.score.ok} acerto(s) · {f.score.credits.toLocaleString('pt-BR')} crédito(s)</div>
+      {f.score.total === 0 && f.proposed.length === 0 && f.works.length === 0 && f.avoid.length === 0 && <div style={{ color: MUTED, fontSize: 13 }}>Nenhum teste ainda. Depois de cada teste, o agente registra aqui o que acertou e o que errou; você confirma o que vira regra.</div>}
+      {(f.works.length > 0 || f.avoid.length > 0) && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
+        {([['✓ Regra — funciona', f.works, '#4ade80'], ['✕ Regra — evitar', f.avoid, '#f87171']] as const).map(([t, ls, c]) => (
+          <div key={t}>
+            <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '4px 0 6px' }}>{t} · {ls.length}</div>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.5 }}>{ls.map(l => rule(l, c))}</ul>
+          </div>
+        ))}
+      </div>}
+      {f.proposed.length > 0 && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: ORANGE, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '14px 0 6px' }}>Esperando você · {f.proposed.length}</div>
+        <div style={{ display: 'grid', gap: 8 }}>{f.proposed.map(l => {
+          const t = l.test_id ? f.tests.find(x => x.id === l.test_id) : null
+          return (
+            <div key={l.id} style={{ border: `1px solid rgba(255,109,41,0.35)`, borderRadius: 10, padding: '10px 12px' }}>
+              <div style={{ fontWeight: 800, fontSize: 13.5, color: l.kind === 'funciona' ? '#4ade80' : '#f87171' }}>{l.kind === 'funciona' ? '✓ Funciona: ' : '✕ Evitar: '}<span style={{ color: 'white' }}>{l.rule}</span></div>
+              {l.why && <div style={{ color: MUTED, fontSize: 12.5, marginTop: 3 }}>{l.why}</div>}
+              {t && <div style={{ color: MUTED, fontSize: 12, marginTop: 3 }}>Prova: {t.title}{t.result_url && <> · <a href={t.result_url} target="_blank" rel="noreferrer" style={{ color: ORANGE }}>ver resultado</a></>}</div>}
+              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                <button disabled={busy} onClick={() => decide(l.id, 'confirmado')} style={{ ...small('#4ade80'), background: '#4ade80', color: '#000' }}>Confirmar como regra</button>
+                <button disabled={busy} onClick={() => decide(l.id, 'descartado')} style={small(MUTED)}>Descartar</button>
+              </div>
+            </div>
+          )
+        })}</div>
+      </>}
+      {f.tests.length > 0 && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '14px 0 6px' }}>Testes</div>
+        <div style={{ display: 'grid', gap: 6 }}>{f.tests.map(t => (
+          <details key={t.id} style={{ border: `1px solid ${BORDER}`, borderRadius: 10, padding: '8px 12px', fontSize: 13 }}>
+            <summary style={{ cursor: 'pointer' }}>{VERDICT_LABEL[t.verdict]} · {t.title}{t.scene ? ` · ${t.scene}` : ''} <span style={{ color: MUTED }}>· {Number(t.credits).toLocaleString('pt-BR')} créd. · {new Date(t.created_at).toLocaleDateString('pt-BR')}</span></summary>
+            {t.analysis && <div style={{ color: MUTED, marginTop: 6, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{t.analysis}</div>}
+            {typeof t.request?.prompt === 'string' && <div style={{ color: MUTED, marginTop: 6, fontSize: 12 }}><b style={{ color: 'white' }}>Pedido:</b> {t.request.prompt}</div>}
+            {t.result_url && <a href={t.result_url} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontSize: 12.5 }}>ver resultado</a>}
+          </details>
+        ))}</div>
+      </>}
+      {f.discarded.length > 0 && <div style={{ color: MUTED, fontSize: 12, marginTop: 10 }}>{f.discarded.length} descartado(s), guardado(s).</div>}
+    </div>
+  )
+}
+
 export default function OwnerFlowPage() {
+  const { session } = useAuth()
   const [open, setOpen] = useState<FamilyKey>('showcase')
+  const [data, setData] = useState<{ tests: FlowTest[]; learnings: FlowLearning[] } | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const call = useCallback(async (body: Record<string, unknown>) => {
+    if (!session) return null
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/flow-learnings`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+    const d = await r?.json().catch(() => ({})) as Record<string, unknown> | undefined
+    if (!r?.ok) { setError(String(d?.error ?? 'Não consegui carregar os aprendizados.')); return null }
+    setError(''); return d ?? {}
+  }, [session])
+  const reload = useCallback(async () => { const d = await call({ action: 'list' }); if (d) setData({ tests: (d.tests ?? []) as FlowTest[], learnings: (d.learnings ?? []) as FlowLearning[] }) }, [call])
+  useEffect(() => { void reload() }, [reload])
+  const decide = async (id: string, to: LearningStatus) => { setBusy(true); if (await call({ action: 'decide', id, to })) await reload(); setBusy(false) }
   return (
     <div style={{ color: 'white' }}>
       <div className="ow-page" style={{ maxWidth: 1100, margin: '0 auto' }}>
@@ -70,6 +144,25 @@ export default function OwnerFlowPage() {
                 </div>
               </div>
             )}
+            <div>
+              <H2>Aprendizados dos testes</H2>
+              {error ? <div role="alert" style={{ color: '#f87171', fontSize: 13 }}>{error}</div>
+                : !data ? <div style={{ color: MUTED, fontSize: 13 }}>Carregando…</div>
+                : <Learnings family={f.key} tests={data.tests} learnings={data.learnings} decide={(id, to) => void decide(id, to)} busy={busy} />}
+            </div>
+            <div>
+              <H2>Biblioteca</H2>
+              {f.key === 'apresentacao' ? <OwnerLibraryPage embedded /> : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 8 }}>
+                  {f.library.map(x => (
+                    <div key={x.name} style={{ background: CARD, border: `1px dashed ${BORDER}`, borderRadius: 10, padding: '10px 12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b style={{ fontSize: 13.5 }}>{x.name}</b><span style={{ fontSize: 11, color: '#FBBF24', fontWeight: 800 }}>a criar</span></div>
+                      <div style={{ color: MUTED, fontSize: 12.5, marginTop: 3 }}>{x.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         ))}
       </div>

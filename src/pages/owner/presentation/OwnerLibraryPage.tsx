@@ -1,6 +1,6 @@
 // Biblioteca do motion (dono, 07/12): ESTILOS e MOTIONS — animações prontas por estilo, montadas no Higgsedit (sem IA de
 // vídeo), pagas uma vez e reaproveitadas em todo vídeo (por cliente só troca texto, logo e cores). O storyboard é de cada
-// pedido e fica na Produção. Nada é apagado: "Arquivar" tira de uso. Dados: função motion-library.
+// pedido e fica na Produção. Desde 09/12 (6) aparece dentro do Fluxo (embedded), na família apresentação. Nada é apagado: "Arquivar" tira de uso. Dados: função motion-library.
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
 import { canMove, type LibKind, type LibStatus, MOTION_GROUPS, type MotionGroup, MOTION_TYPES, STATUS_LABEL, STYLES, type StyleKey } from '../../../lib/motionLibrary'
@@ -19,7 +19,7 @@ const btn = (c: string, solid = false): React.CSSProperties => ({ padding: '8px 
 
 interface Item { id: string; kind: LibKind; name: string; style_key: StyleKey | null; status: LibStatus; data: Record<string, unknown>; media_url: string | null; preview_url: string | null; tags: string[]; credits: number; updated_at: string }
 
-export default function OwnerLibraryPage() {
+export default function OwnerLibraryPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { session } = useAuth()
   const [items, setItems] = useState<Item[] | null>(null)
   const [tab, setTab] = useState<'motion' | 'style'>('motion')
@@ -48,9 +48,9 @@ export default function OwnerLibraryPage() {
   const total = MOTION_TYPES.length * STYLE_KEYS.length
 
   return (
-    <div className="ow-page" style={{ maxWidth: 1100, margin: '0 auto' }}>
-      <h1 className="ow-h1" style={{ fontFamily: D, fontSize: '1.7rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', marginBottom: 4 }}>Biblioteca</h1>
-      <p style={{ color: MUTED, fontSize: 13.5, marginBottom: 14 }}>Os motions que a Sales Boost tem prontos, em cada estilo: feitos uma vez no Higgsedit, reaproveitados em todo vídeo (por cliente só troca texto, logo e cores).</p>
+    <div className={embedded ? undefined : 'ow-page'} style={{ maxWidth: 1100, margin: '0 auto' }}>
+      {!embedded && <><h1 className="ow-h1" style={{ fontFamily: D, fontSize: '1.7rem', fontWeight: 900, color: 'white', letterSpacing: '-0.03em', marginBottom: 4 }}>Biblioteca</h1>
+      <p style={{ color: MUTED, fontSize: 13.5, marginBottom: 14 }}>Os motions que a Sales Boost tem prontos, em cada estilo: feitos uma vez no Higgsedit, reaproveitados em todo vídeo (por cliente só troca texto, logo e cores).</p></>}
       {error && <div role="alert" style={{ color: '#f87171', fontSize: 13, marginBottom: 10 }}>{error}</div>}
       <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
         {([['motion', `Motions · ${ready} de ${total} prontos`], ['style', `Estilos · ${styles.length}`]] as const).map(([k, l]) => (
