@@ -2,7 +2,7 @@
 // só o SHA-256 dela (bench_access, só service_role). Sem linha ativa, a função não abre; apagar a linha desliga. Nunca envia nada à A3 nem a clientes.
 // Tudo que gasta passa pelo livro: reserve_budget (teto do dia e total) → envio → budget_accepted → status → budget_settle.
 // actions:
-//   upload {company_id, name, content_type, data_b64}      → guarda em post-images/renders/<empresa>/bench/<name>
+//   upload {company_id, name, content_type, data_b64}      → imagem: post-images/renders/<empresa>/bench · mp4: videos/bench/<empresa>
 //   product {company_id, product}                          → cadastra produto (sanitizeProduct, fotos da própria conta)
 //   cleanup_deleted {names, bucket?}                              → apaga arquivos das empresas apagadas (deleted_companies_backup)
 //   price {model, seconds, sound}                          → estimativa em US$ (tabela das páginas oficiais, 09/12)
@@ -17,9 +17,9 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 const HF = 'https://api.higgsfield.ai'
 const PROVIDER = 'higgsfield_api'
 const MAX_RUNNING = 2
-const MAX_UPLOAD = 15 * 1024 * 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/quicktime': 'mov' }
+const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4' }
+// Imagens no post-images (limite 5 MB); vídeos no bucket videos (só mp4, 50 MB).
 
 // US$ por segundo, das páginas oficiais (open.higgsfield.ai/models/<slug>, 09/12). Sempre o maior valor da faixa
 // usada, para a reserva nunca ficar abaixo do cobrado.
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
   if (!digest || !(acc ?? []).some((a: { token_sha256: string }) => sameToken(a.token_sha256, digest))) return json({ ok: false, error: 'Unauthorized' }, 401)
   const cred = (Deno.env.get('HF_CREDENTIALS') ?? '').trim()
   const hf = { Authorization: `Key ${cred}`, 'Content-Type': 'application/json' }
-  const pub = (path: string) => `${url}/storage/v1/object/public/post-images/${path}`
+  const pub = (path: string, bucket = 'post-images') => `${url}/storage/v1/object/public/${bucket}/${path}`
   try {
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
     const action = String(body.action ?? '')
@@ -75,11 +75,13 @@ Deno.serve(async (req) => {
       const name = String(body.name ?? '').replace(/[^a-z0-9._-]/gi, '').slice(0, 80)
       if (!ext || !name) return json({ ok: false, error: 'tipo ou nome' }, 400)
       const bytes = Uint8Array.from(atob(String(body.data_b64 ?? '')), c => c.charCodeAt(0))
-      if (!bytes.length || bytes.length > MAX_UPLOAD) return json({ ok: false, error: 'tamanho' }, 400)
-      const path = `renders/${company}/bench/${name}.${ext}`
-      const { error } = await admin.storage.from('post-images').upload(path, bytes, { contentType: String(body.content_type), upsert: true })
+      const isVideo = ext === 'mp4'
+      if (!bytes.length || bytes.length > (isVideo ? 50 : 5) * 1024 * 1024) return json({ ok: false, error: 'tamanho' }, 400)
+      const bucket = isVideo ? 'videos' : 'post-images'
+      const path = isVideo ? `bench/${company}/${name}.mp4` : `renders/${company}/bench/${name}.${ext}`
+      const { error } = await admin.storage.from(bucket).upload(path, bytes, { contentType: String(body.content_type), upsert: true })
       if (error) throw error
-      return json({ ok: true, path, url: pub(path) })
+      return json({ ok: true, bucket, path, url: pub(path, bucket) })
     }
 
     if (action === 'product') {
@@ -166,9 +168,9 @@ Deno.serve(async (req) => {
         let stored: string | null = null
         if (v) {
           const bytes = new Uint8Array(await (await fetch(v)).arrayBuffer())
-          const path = `renders/${row.company_id}/bench/${rid}.mp4`
-          const { error } = await admin.storage.from('post-images').upload(path, bytes, { contentType: 'video/mp4', upsert: true })
-          if (!error) stored = pub(path)
+          const path = `bench/${row.company_id}/${rid}.mp4`
+          const { error } = await admin.storage.from('videos').upload(path, bytes, { contentType: 'video/mp4', upsert: true })
+          if (!error) stored = pub(path, 'videos')
         }
         // Cobrado = estimado (tabela) até a conciliação com o extrato do Higgsfield.
         await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'concluido', p_charged_usd: row.estimated_usd, p_note: stored ? `vídeo: ${stored}`.slice(0, 500) : 'sem vídeo' })
