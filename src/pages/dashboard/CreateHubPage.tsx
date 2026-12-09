@@ -17,25 +17,31 @@ const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.08)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+// Exemplos (dono, 09/12): vídeo de apresentação = o motion da Sales Boost (o mesmo do site); tour = o da Tespon, autorizado
+// pelo dono como exemplo público em 20/11. Product Showcase ainda sem exemplo.
+const DEMO = {
+  video: { src: '/videos/salesboost-motion.mp4', poster: '/videos/salesboost-motion.jpg' },
+  tour: { src: `${SUPABASE_URL}/storage/v1/object/public/videos/plan/f8f602ee-4089-4536-b2ff-2a11d759c80a/9d8805f4-9660-430f-abd3-20f504e3c1bf.mp4`, poster: `${SUPABASE_URL}/storage/v1/object/public/post-images/renders/f8f602ee-4089-4536-b2ff-2a11d759c80a/catalog-c4614a0b-9cfa-43b1-bd76-9630a9556b81.jpg` },
+}
 
 const TX = {
   pt: {
-    hi: 'Gerar meus vídeos', sub: 'A ficha da sua empresa já guia tudo. Escolha o vídeo, responda poucas perguntas e pronto.',
+    demo: 'Exemplo', demoSoon: 'Exemplo em breve', hi: 'Gerar meus vídeos', sub: 'A ficha da sua empresa já guia tudo. Escolha o vídeo, responda poucas perguntas e pronto.',
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo de apresentação', videoD: 'Um vídeo em motion graphics que apresenta a sua empresa, produto ou oferta. Pronto em até 5 dias úteis.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Criar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
     showT: '📦 Product Showcase', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Criar Product Showcase →', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Tour virtual', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Cadastre seus espaços agora →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', soon: 'Em breve', spacesGo: 'Montar meu tour →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
-    hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
+    demo: 'Example', demoSoon: 'Example coming soon', hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Presentation video', videoD: 'A motion graphics video that presents your business, product or offer. Ready within 5 business days.',
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
     showT: '📦 Product Showcase', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create Product Showcase →', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Virtual tour', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Add your spaces now →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', soon: 'Coming soon', spacesGo: 'Build my tour →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -82,10 +88,19 @@ export default function CreateHubPage() {
       .then(r => r.json()).then((d: { ok?: boolean; products?: unknown[] }) => setNProducts(d.ok ? d.products?.length ?? 0 : 0)).catch(() => setNProducts(0))
   }, [session])
 
-  const card = (children: React.ReactNode, on = true) => (
-    <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, padding: 20, display: 'grid', gap: 10, opacity: on ? 1 : 0.75 }}>{children}</div>
+  // Cartões do mesmo tamanho (dono, 09/12): exemplo em vídeo no topo, texto no meio, botão sempre embaixo.
+  const card = (children: React.ReactNode, on = true, demo?: { src: string; poster?: string } | null) => (
+    <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ aspectRatio: '4 / 3', background: '#0B0704', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
+        {demo
+          ? <video src={demo.src} poster={demo.poster} controls muted playsInline preload="none" aria-label={tx.demo} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          : <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: MUTED, fontSize: 13 }}>{tx.demoSoon}</div>}
+        {demo && <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 99, background: 'rgba(0,0,0,.6)', color: 'white' }}>{tx.demo}</span>}
+      </div>
+      <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10, flex: 1, opacity: on ? 1 : 0.85 }}>{children}</div>
+    </div>
   )
-  const btn = (to: string, label: string) => <Link to={to} style={{ justifySelf: 'start', padding: '11px 16px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{label}</Link>
+  const btn = (to: string, label: string) => <Link to={to} style={{ alignSelf: 'flex-start', marginTop: 'auto', padding: '11px 16px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{label}</Link>
   const st = state?.stage
   const videoOpen = st && isOpenStage(st) && !isPaidStage(st)
 
@@ -99,15 +114,15 @@ export default function CreateHubPage() {
           <span style={{ color: 'white', fontSize: 14, fontWeight: 700 }}>📋 {tx.brief} · <span style={{ color: state.briefDone ? '#4ade80' : ORANGE }}>{state.briefDone ? tx.briefOk : tx.briefTodo}</span></span>
           <Link to="/comecar" style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5, textDecoration: 'none' }}>{state.briefDone ? tx.edit : tx.complete}</Link>
         </div>)}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 14 }}>
-        <div data-guide="video">{card(<>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 14, alignItems: 'stretch' }}>
+        <div data-guide="video" style={{ height: '100%' }}>{card(<>
           <div style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.videoT}</div>
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.videoD}</div>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}
-        </>)}</div>
-        <div data-guide="showcase">{card(<>
+        </>, true, DEMO.video)}</div>
+        <div data-guide="showcase" style={{ height: '100%' }}>{card(<>
           <div style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.showT}</div>
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.showD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.showL.map(x => <li key={x}>{x}</li>)}</ul>
@@ -115,17 +130,16 @@ export default function CreateHubPage() {
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee)
               : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : btn('/comecar/video?linha=showcase', tx.showGo)}
-        </>)}</div>
-        <div data-guide="tour">{card(<>
+        </>, true, null)}</div>
+        <div data-guide="tour" style={{ height: '100%' }}>{card(<>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span style={{ fontFamily: D, fontSize: 20, fontWeight: 900, color: 'white' }}>{tx.tourT}</span>
-            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 99, border: `1px solid ${MUTED}`, color: MUTED }}>{tx.soon}</span>
           </div>
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.tourD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.tourOpts.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.tourP}</div>
-          <Link to={SPACES_PATH} style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5, textDecoration: 'none' }}>{tx.spacesGo}</Link>
-        </>, false)}</div>
+          {btn(SPACES_PATH, tx.spacesGo)}
+        </>, true, DEMO.tour)}</div>
       </div>
     </div>
   )

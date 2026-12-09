@@ -1018,6 +1018,11 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
   - página pública `/t/:token` (`src/pages/tour/`), com 360 em three.js;
   - regras em `interactiveTour`/`isPanorama` (`tourIntake.ts`).
 
+## Fluxo (09/12 (5))
+- **Receitas:** `src/lib/videoRecipes.ts` (famílias + estrutura de cenas por tipo; `missingRecipes()` garante que todo tipo tem receita). Teste: `scripts/test-video-recipes.mjs`.
+- **Tela:** `/owner/fluxo` (`src/pages/owner/OwnerFlowPage.tsx`), só o dono.
+- **"Gerar meus vídeos":** cartões com vídeo de exemplo (`DEMO` em `CreateHubPage.tsx`).
+
 ## Produtos (09/12 (4))
 - **Tabela e função:** `company_products` (só o servidor), função `products` (`list`, `save`, `archive`).
 - **Tela:** `/dashboard/produtos`. Fotos em `post-images/renders/{empresa}/prod-*`, sem recorte, até 2048 px.

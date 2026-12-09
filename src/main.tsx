@@ -56,6 +56,7 @@ const PlatformHealthPage = lazyPage(() => import('./pages/owner/PlatformHealthPa
 const OwnerCostsPage = lazyPage(() => import('./pages/owner/OwnerCostsPage.tsx'))
 const OwnerHomePage = lazyPage(() => import('./pages/owner/presentation/OwnerHomePage.tsx'))
 const OwnerLibraryPage = lazyPage(() => import('./pages/owner/presentation/OwnerLibraryPage.tsx'))
+const OwnerFlowPage = lazyPage(() => import('./pages/owner/OwnerFlowPage.tsx'))
 const OwnerCrmPage = lazyPage(() => import('./pages/owner/presentation/OwnerCrmPage.tsx'))
 const OwnerProductionPage = lazyPage(() => import('./pages/owner/presentation/OwnerProductionPage.tsx'))
 const FreePage = lazyPage(() => import('./pages/free/FreePage.tsx'))
@@ -177,6 +178,7 @@ function RouterRoot() {
       <Route path="/owner/crm" element={<OwnerRoute><OwnerCrmPage /></OwnerRoute>} />
       <Route path="/owner/producao" element={<OwnerRoute><OwnerProductionPage /></OwnerRoute>} />
       <Route path="/owner/biblioteca" element={<OwnerRoute><OwnerLibraryPage /></OwnerRoute>} />
+      <Route path="/owner/fluxo" element={<OwnerRoute><OwnerFlowPage /></OwnerRoute>} />
       <Route path="/owner/clients" element={<OwnerRoute>{ownerLegacy(<OwnerPage />)}</OwnerRoute>} />
       <Route path="/owner/company/:id" element={<OwnerRoute>{ownerLegacy(<CompanyDetailPage />)}</OwnerRoute>} />
       <Route path="/owner/prospects" element={<OwnerRoute>{ownerLegacy(<ProspectsPage />)}</OwnerRoute>} />

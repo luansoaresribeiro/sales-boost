@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -48,6 +48,27 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-09 (5) — Aba "Fluxo" no painel do dono; cartões do "Gerar" iguais e com exemplo
+
+**O dono disse:**
+- "no dashboard do owner, eu preciso que você crie uma tab que se chama fluxo… o nome de cada tipo de vídeo… com o tipo de estrutura que eles usam… não vai estar exposto para o cliente";
+- no vídeo de produto, "o produto sendo o centro", com "inteligência 3D do produto" que mantenha "o volume, a consistência";
+- "No tour virtual, o produto em si é a experiência";
+- no "Criar": "botar os quadradinhos de uma forma mais proporcional, igual… botar vídeos já demonstrativos antes da pessoa clicar em gerar vídeo".
+
+**Decidido:**
+- **Aba "Fluxo"** (só o dono vê): três famílias (apresentação, Product Showcase, tour). Cada uma mostra o centro do vídeo,
+  o que precisa antes de gerar, as etapas, o que sempre e nunca acontece, a checagem automática, o que fazer quando
+  falha e o custo. Cada tipo mostra a sua estrutura de cenas.
+- **Product Showcase:** o produto é o mesmo objeto em todas as cenas (volume, proporção, cor, veio, acabamento, escala).
+  Cada cena parte de uma foto real. Quando preciso, testar um modelo 3D feito das fotos.
+- **Tour:** o centro é a experiência do espaço, só com fotos reais e ligações reais.
+- **"Gerar meus vídeos":** os três cartões têm o mesmo tamanho, e cada um mostra um vídeo de exemplo. Apresentação usa o
+  vídeo da Sales Boost; tour usa o tour da Tespon (exemplo público autorizado em 20/11); Product Showcase mostra
+  "Exemplo em breve" até haver um.
+
+**Motivo:** o storyboard automático e a checagem seguem uma receita escrita por tipo; o cliente vê o resultado antes de pedir.
 
 ## 2026-12-09 (4) — Aba Produtos; cada geração escolhe só o que é dela
 
