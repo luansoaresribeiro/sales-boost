@@ -241,6 +241,17 @@ catálogo platform.higgsfield.ai/models.
 - **Modelos liberados:** Kling 3.0 Pro (foto→vídeo), Kling O3 (referência e primeiro/último quadro), MiniMax H3 Highspeed.
   Seedance entra quando o caminho exato da API for confirmado.
 
+### F1.5 — o que o benchmark mostrou (09/12)
+- **Produto (Showcase) em 2 passos:** foto (IA de imagem troca o fundo) → checagem de fidelidade → vídeo a partir da foto.
+  Prompt: `showcasePrompt.ts` (prompt-mestre do dono).
+- **Foto:** Seedream 5.0 Pro (`bytedance/seedream/v5.0/pro/edit`, 2k, US$ 0,108) manteve a bancada nos 2 cenários. Kling
+  Image 4.0 mudou o ângulo e tirou peça (reprovado). Qwen Image 3 recusa `prompt_extend: false` (reescreveria o prompt).
+  Imagem de 2k em PNG passa de 5 MB: converter para JPG antes de guardar no `post-images`.
+- **Vídeo:** MiniMax H3 Highspeed (768p, US$ 0,06/s) e Kling 3.0 Pro (1080p, US$ 0,144/s) mantiveram o produto nos 4
+  movimentos. MiniMax para o volume; Kling Pro nas tomadas de abertura e órbita.
+- **Kling O3 referência** (gera o ambiente direto no vídeo) trocou as cubas: não usar para produto.
+- **Macro:** recorte da foto aprovada (sem gerar outra imagem) funciona.
+
 ## Estúdio de vídeo na VPS (2026-10-12)
 
 Peças:
