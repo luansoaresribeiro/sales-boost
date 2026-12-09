@@ -101,12 +101,8 @@ Deno.serve(async (req) => {
           access_status_label: statusLabel,
           agent_enabled: co?.agent_enabled ?? false,
           studio: co ? companyStudio(co, rows, monthStart) : null,
-          // Exclusão em lote (painel do Owner): mesmas travas do owner-delete-company.
-          delete_lock: !co ? (staff.has((u.email ?? '').toLowerCase()) ? 'login de dono/admin' : null)
-            : co.delete_protected ? 'protegida'
-            : (co.stripe_subscription_id || ['active', 'trialing', 'past_due'].includes(co.subscription_status ?? '')) ? 'tem assinatura paga'
-            : co.manual_access ? 'tem acesso manual'
-            : null,
+          // Exclusão (dono, 09/12 (8)): sem cadeado de empresa; só o login de dono/admin sem empresa não é apagado.
+          delete_lock: !co && staff.has((u.email ?? '').toLowerCase()) ? 'login de dono/admin' : null,
         }
       })
       .sort((a, b) => new Date(b.user_created_at).getTime() - new Date(a.user_created_at).getTime())

@@ -7,10 +7,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 //  - em lote: {company_ids, user_ids, confirm_phrase} — user_ids são logins
 //    sem empresa ("sem perfil") — com a frase exata "EXCLUIR N CADASTROS"
 //    (N = total enviado), até 25.
-// Travas (conferidas AQUI, não só na tela): empresa com delete_protected
-// (cliente real, conta do Sales Boost), com assinatura paga ou com acesso
-// manual nunca é excluída; login de dono/admin (user_roles) e o de quem está
-// excluindo nunca são apagados. No lote, o que é travado volta em "skipped".
+// Sem cadeado (dono, 09/12 (8): "tirar o cadeado de todas"): o dono exclui qualquer empresa. Só o LOGIN de dono/admin
+// (user_roles) e o de quem está excluindo nunca são apagados. Empresa com assinatura no Stripe volta em "warnings" para o
+// dono cancelar a cobrança no Stripe (a exclusão não mexe no Stripe).
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -39,11 +38,9 @@ async function deleteLogin(admin: Any, userId: string | null, callerId: string):
   return null
 }
 
-function lockReason(c: Any): string | null {
-  if (c.delete_protected) return 'protegida'
-  if (c.stripe_subscription_id || ['active', 'trialing', 'past_due'].includes(c.subscription_status ?? '')) return 'tem assinatura paga'
-  if (c.manual_access) return 'tem acesso manual'
-  return null
+/** Aviso (não trava): a assinatura no Stripe continua até o dono cancelar lá. */
+function stripeWarning(c: Any): string | null {
+  return c.stripe_subscription_id || ['active', 'trialing', 'past_due'].includes(c.subscription_status ?? '') ? 'tinha assinatura no Stripe: cancele a cobrança lá' : null
 }
 
 Deno.serve(async (req) => {
@@ -83,14 +80,15 @@ Deno.serve(async (req) => {
       const found = new Map((rows ?? []).map((c: Any) => [c.id, c]))
       const deleted: string[] = []
       const skipped: { id: string; name: string | null; reason: string }[] = []
+      const warnings: { id: string; name: string | null; reason: string }[] = []
       for (const id of ids) {
         const c = found.get(id)
         if (!c) { skipped.push({ id, name: null, reason: 'não encontrada' }); continue }
-        const lock = lockReason(c)
-        if (lock) { skipped.push({ id, name: c.business_name, reason: lock }); continue }
-        const { error } = await admin.from('companies').delete().eq('id', id).eq('delete_protected', false)
+        const { error } = await admin.from('companies').delete().eq('id', id)
         if (error) { skipped.push({ id, name: c.business_name, reason: error.message }); continue }
         deleted.push(id)
+        const warn = stripeWarning(c)
+        if (warn) warnings.push({ id, name: c.business_name, reason: warn })
         const loginErr = await deleteLogin(admin, c.user_id, user.id)
         if (loginErr) skipped.push({ id, name: `${c.business_name} (login)`, reason: `empresa excluída, login mantido: ${loginErr}` })
       }
@@ -103,7 +101,7 @@ Deno.serve(async (req) => {
         else deleted.push(uid)
       }
       console.log('[owner-delete-company] lote por', user.email, 'excluídos', deleted.length, 'pulados', skipped.length)
-      return json({ ok: true, deleted, skipped })
+      return json({ ok: true, deleted, skipped, warnings })
     }
 
     // ── Uma por vez ──
@@ -112,7 +110,6 @@ Deno.serve(async (req) => {
 
     const { data: company } = await admin.from('companies').select(cols).eq('id', company_id).maybeSingle()
     if (!company) return json({ error: 'Empresa não encontrada' }, 404)
-    if (company.delete_protected) return json({ error: 'Esta empresa está protegida contra exclusão.' }, 403)
 
     const expected = (company.business_name ?? '').trim().toLowerCase()
     if (confirm_name.trim().toLowerCase() !== expected) {
@@ -123,7 +120,7 @@ Deno.serve(async (req) => {
     if (deleteErr) return json({ error: deleteErr.message }, 500)
     const loginErr = await deleteLogin(admin, company.user_id, user.id)
 
-    return json({ ok: true, login_kept: loginErr })
+    return json({ ok: true, login_kept: loginErr, warning: stripeWarning(company) })
   } catch (err) {
     return json({ error: String(err) }, 500)
   }

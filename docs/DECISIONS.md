@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **09/12 (8): Production Engine — Higgsfield (API) no visual, nosso estúdio na pós; benchmark antes do motor; testes na Tespon; orçamento em dólar no servidor; sem cadeado de exclusão.** **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro — substituído em 09/12 (8)) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -48,6 +48,50 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-09 (8) — Production Engine: Higgsfield (API) no visual, nosso estúdio na pós; testes na Tespon; sem cadeado
+
+**Contexto:** o dono recarregou a conta de **API** do Higgsfield (cobrança separada do app, saldo em dólares). Depois de três
+rodadas de revisão (dele com o ChatGPT), aprovou a arquitetura.
+
+**O dono disse:**
+- "tudo deve ser testado na conta principal que é a tespon";
+- "no dashboard do owner não existe mais esse negócio de cadeado. Eu consigo deletar qualquer conta que eu quiser" →
+  "Tirar o cadeado de todas" (confirmado depois de ver a regra 2);
+- "Higgsfield visual, estúdio finaliza";
+- "não autorizar o F3 antes de concluir o benchmark".
+
+**Decidido:**
+- **Arquitetura em 4 blocos:**
+  1. Creative Intelligence: briefing → preparação dos materiais → identidade do produto → direção criativa → blueprint;
+  2. AI Production Engine (Higgsfield API): escolha do modelo → geração → avaliação → seleção do take;
+  3. Post-production Studio (nosso ffmpeg + `render-format`): montagem, motion graphics, tipografia, som e cor;
+  4. Quality Assurance: fidelidade, continuidade, qualidade comercial e aprovação final.
+  - **Substitui o "Higgsedit no centro" de 07/12.** A IA continua sem escrever texto ou logo (regra 4).
+- **Regras:**
+  1. não existe modelo universal;
+  2. nada é gerado sem orçamento, inclusive as novas tentativas;
+  3. beleza não basta para aprovar;
+  4. nada é montado sem escolher o take;
+  5. não se troca qualidade por economia sem o dono;
+  6. 3 takes por cena é o padrão, não o teto: se nenhum passa, para e pede autorização, sem escolher "o menos ruim";
+  7. a IA não é a autoridade final sobre fidelidade: comparação com as fotos + continuidade + revisão humana.
+- **Ordem:** F0 (decisões e segurança) → F1 (investigação da API) → F2 (referências) → **F1.5 (benchmark por função: hero,
+  detalhe, sequência e transição; 3 candidatos, mesmos insumos)** → F3 (motor, só depois do benchmark) → F4 tour,
+  F5 Showcase, F6 apresentação.
+- **Testes:** na Tespon.
+- **Orçamento:** 250 créditos com teto de 100 por dia, convertidos para dólar da API depois do F1.
+  - O controle fica no servidor: reserva atômica com ID único, job do provedor único (não cobra duas vezes), estimado ×
+    cobrado separados, e "aceito" ≠ "concluído" (a reserva conta até a conciliação).
+  - Os tetos ficam em **0 até o dono aprovar os valores em dólar**.
+- **Cadeado:** o dono exclui qualquer empresa. Só o login de dono/admin não é apagado. Empresa com assinatura no Stripe
+  gera um aviso para cancelar a cobrança lá. O agente segue sem ler nem tocar a Liga dos Sonhos.
+- **Em aberto (depois dos testes):** a revisão humana final contraria a entrega automática de 09/12 (3).
+  - Durante os testes, o dono revê tudo.
+  - A decisão volta a ele com os resultados.
+
+**Motivo:** o objetivo é um vídeo que pareça feito por um estúdio de publicidade e seja fiel ao produto real. As decisões
+se baseiam em evidência (benchmark), não em suposição sobre a API.
 
 ## 2026-12-09 (7) — Produção v2: direção de arte, blueprint, som sem narração, checagem criativa
 
@@ -330,7 +374,7 @@ retrabalho de um vídeo de R$ 490; e tirar do dono o trabalho manual da entrega.
 empresa, sem relação com imóveis, usando o Higgsfield. Ainda não comece a construir: primeiro registre esta direção e me
 traga o plano do piloto, com o custo estimado."
 
-**Decidido:** Higgsedit no centro (texto, logo, ícones e gráficos sempre nele); IA de imagem/vídeo só em cenas ilustradas
+**Decidido:** Higgsedit no centro (**substituído em 09/12 (8)**: Higgsfield pela API no visual + nosso estúdio na pós) (texto, logo, ícones e gráficos sempre nele); IA de imagem/vídeo só em cenas ilustradas
 ou realistas; Katana só para "igual a este vídeo" ou filmagem do cliente · catálogo de estilos (referência + ficha +
 modelo Higgsedit nosso; inspiração, não cópia) · 4 responsabilidades (Briefing, Diretor Criativo, Produção, Controle de
 Qualidade com refação de no máximo 2 tentativas e teto de custo) · aprovação humana só no storyboard e no vídeo final ·

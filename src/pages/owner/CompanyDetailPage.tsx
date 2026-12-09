@@ -307,6 +307,7 @@ export default function CompanyDetailPage() {
       })
       const data = await res.json()
       if (!res.ok || data.error) throw new Error(data.error ?? 'Erro ao deletar')
+      if (data.warning) window.alert(`Empresa excluída. Atenção: ${data.warning}.`)
       navigate('/owner/clients')
     } catch (e) {
       setDeleteError(e instanceof Error ? e.message : String(e))
