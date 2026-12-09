@@ -36,6 +36,12 @@
 20–25 s · **Benefício principal** — o motivo nº 1 para escolher
 25–30 s · **Chamada + contato** — o que fazer agora, com o contato
 
+## Som, estilo e marca
+- **Música:** Calma
+- **Narração:** Voz feminina
+- **Legenda na tela:** sim
+- **Logo no canto:** sim — pequeno, discreto, canto inferior direito, o vídeo todo (some na abertura e no final, onde o logo aparece grande); sempre no Higgsedit
+
 ## Chamada e marca
 - **Chamada:** Passe para provar ou chame no WhatsApp
 - **Contato no vídeo:** (21) 90000-0000

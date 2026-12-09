@@ -6,7 +6,7 @@ import { activeFields, ALL_FIELDS, PRESENTATION_STEPS, canTransition, clientCanE
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/presentationForm.ts', 'utf8'), readFileSync('supabase/functions/_shared/presentationForm.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
-assert.equal(PRESENTATION_STEPS.length, 7); ok('7 etapas (a landing diz "7 etapas")')
+assert.equal(PRESENTATION_STEPS.length, 8); ok('8 etapas: 5 da empresa + 3 do vídeo (objetivo, chamada, som e marca — dono, 09/12)')
 assert.equal(new Set(ALL_FIELDS.map(f => f.key)).size, ALL_FIELDS.length); ok('nenhuma pergunta repetida')
 for (const f of ALL_FIELDS) assert.ok(f.label.pt && f.label.en, f.key)
 ok('toda pergunta em português e inglês')
@@ -14,7 +14,7 @@ ok('toda pergunta em português e inglês')
 const PREFIX = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
 const full = {
   business_name: '  Clínica Sorriso  ', company_goals: 'Atrair mais famílias do bairro', segment: 'Odontologia', video_language: 'pt', offer: 'Tratamentos odontológicos', audience: 'Famílias do bairro',
-  problem: 'Medo de dentista', differentials: 'Atendimento sem dor', video_type: 'empresa', goal: 'vender', tone: 'proximo', duration: '60', cta: 'Agendar avaliação', contact: '(21) 99999-0000',
+  problem: 'Medo de dentista', differentials: 'Atendimento sem dor', video_type: 'empresa', goal: 'vender', tone: 'proximo', duration: '60', cta: 'Agendar avaliação', music_mood: 'calma', voiceover: 'sem', contact: '(21) 99999-0000',
   website: 'clinicasorriso.com.br', products: ['Clareamento', '', 'Implante', 'a', 'b', 'c', 'd'], channels: ['site', 'tiktok', 'site'],
   logo: PREFIX + 'logo.png', photos: [PREFIX + '1.jpg'], hacker: 'x', proof: '', proof_confirmed: false,
 }
@@ -70,12 +70,12 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   assert.equal(outro.errors.video_type_other, 'obrigatório'); assert.deepEqual(validateAnswers({ ...full, video_type: 'outro', video_type_other: 'Cardápio de inverno' }, PREFIX).errors, {}); ok('"Outro" exige o texto livre (dono, 07/12)')
     // Formulário único da empresa (07/12 (3))
   return import('../supabase/functions/_shared/presentationForm.ts').then(({ COMPANY_STEPS, VIDEO_STEPS, COMPANY_FIELD_KEYS, companyPart, companyErrors }) => {
-    assert.deepEqual(COMPANY_STEPS.map(s => s.key), ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']); assert.deepEqual(VIDEO_STEPS.map(s => s.key), ['objetivo', 'chamada']); ok('cadastro = 5 etapas da empresa; o vídeo pergunta só objetivo e chamada')
+    assert.deepEqual(COMPANY_STEPS.map(s => s.key), ['empresa', 'oferta', 'cliente', 'diferenciais', 'materiais']); assert.deepEqual(VIDEO_STEPS.map(s => s.key), ['objetivo', 'chamada', 'som']); ok('cadastro = 5 etapas da empresa; o vídeo pergunta só objetivo e chamada')
     assert.equal(COMPANY_STEPS.length + VIDEO_STEPS.length, PRESENTATION_STEPS.length); ok('nenhuma pergunta ficou de fora')
     assert.ok(COMPANY_FIELD_KEYS.includes('company_goals') && !COMPANY_FIELD_KEYS.includes('video_type') && !COMPANY_FIELD_KEYS.includes('cta')); ok('objetivos da empresa na ficha; tipo e chamada do vídeo fora dela')
     const part = companyPart(v.answers); assert.ok(part.business_name && !('video_type' in part) && !('cta' in part)); ok('a ficha guarda só a parte da empresa')
-    const only = validateAnswers({ business_name: 'X Ltda', company_goals: 'Vender mais', segment: 'Café', video_language: 'pt', offer: 'Café', audience: 'Gente', problem: 'Sono', differentials: 'Torra' }, PREFIX)
-    assert.deepEqual(companyErrors(only.errors), {}); assert.ok(only.errors.video_type || only.errors.cta); ok('a ficha pode ficar completa sem as perguntas do vídeo')
+    const only = validateAnswers({ business_name: 'X Ltda', company_goals: 'Vender mais', segment: 'Café', video_language: 'pt', offer: 'Café', audience: 'Gente', problem: 'Sono', differentials: 'Torra', logo: PREFIX + 'logo.png' }, PREFIX)
+    assert.deepEqual(companyErrors(only.errors), {}); assert.ok(only.errors.video_type || only.errors.cta); ok('a ficha pode ficar completa sem as perguntas do vídeo'); assert.ok(companyErrors(validateAnswers({ business_name: 'X Ltda' }, PREFIX).errors).logo); ok('o logo é obrigatório na ficha da empresa (09/12)')
     console.log(`\n${n} ok`)
   })
 })
@@ -88,4 +88,13 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   const page = readFileSync('src/pages/request/PresentationRequestPage.tsx', 'utf8')
   if (!page.includes("if (mode === 'video' && st && isPaidStage(st)) { navigate(PRESENTATION_PATH")) throw new Error('a ficha da empresa não pode fechar para quem já pagou')
   console.log('ok - ficha da empresa abre e grava mesmo com vídeo já pago (regressão 08/12)')
+}
+{
+  // Som, estilo e marca + logo obrigatório (dono, 09/12)
+  const P = 'https://x.supabase.co/storage/v1/object/public/post-images/references/pedido/u1/'
+  const r = validateAnswers({ business_name: 'XY Ltda' }, P)
+  if (!r.errors.logo || !r.errors.music_mood || !r.errors.voiceover) throw new Error('logo, música e narração são obrigatórios')
+  if (r.errors.subtitles || r.errors.logo_corner || r.errors.reference_url || r.errors.avoid) throw new Error('legenda, logo no canto, referência e o que evitar são opcionais')
+  if (!validateAnswers({ reference_url: 'javascript:alert(1)' }, P).errors.reference_url) throw new Error('link de referência inválido tem de ser recusado')
+  console.log('ok - logo obrigatório; música e narração obrigatórias; legenda, logo no canto, referência e "o que evitar" opcionais')
 }
