@@ -49,6 +49,25 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-09 (9) — Orçamento da API aprovado; benchmark adaptativo; fidelidade eliminatória
+
+**O dono disse:**
+- "Orçamento aprovado: US$ 15/dia e US$ 40 acumulados";
+- "os US$ 40 são um teto, não uma meta de consumo";
+- "Um vídeo cinematográfico que modifica o produto não pode ser considerado vencedor".
+
+**Decidido:**
+- **Tetos da API do Higgsfield:** US$ 15 por dia e US$ 40 no total, gravados no banco. Nenhuma ultrapassagem automática.
+- **Benchmark (F1.5):**
+  - adaptativo: para quando a evidência basta, sem obrigação de gerar 12 clipes;
+  - preço exato consultado antes de cada geração, com reserva aceita no banco;
+  - no máximo 2 gerações ao mesmo tempo.
+- **Avaliação:** a **qualidade visual** e a **fidelidade comercial** têm notas separadas.
+  - A fidelidade avalia identidade, geometria, materiais, cores, detalhes e contexto (+ marca quando houver logo).
+  - **Só vence quem passa na fidelidade.**
+- **Áudio:** a API não tem modelo só de música ou de efeitos. O caminho do som fica para depois do benchmark.
+- **F3 (motor):** só depois do relatório do benchmark e da decisão do dono.
+
 ## 2026-12-09 (8) — Production Engine: Higgsfield (API) no visual, nosso estúdio na pós; testes na Tespon; sem cadeado
 
 **Contexto:** o dono recarregou a conta de **API** do Higgsfield (cobrança separada do app, saldo em dólares). Depois de três
