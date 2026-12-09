@@ -170,6 +170,12 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   - **Showcase/tour:** a cena também traz a foto real, a vista e o prompt com "no text".
   - **Showcase:** traz ainda a ficha de identidade do produto e o nível (1/2/3).
   - Gravado por `storyboard_save`, que recusa o blueprint incompleto (`blueprintIssues`). O storyboard antigo continua aceito.
+- **Checagem criativa** (`src/lib/qualityScore.ts`): 8 critérios de 1 a 5 (câmera e enquadramento, luz, consistência,
+  materiais, movimento, edição e ritmo, som, marca).
+  - `deliveryVerdict` decide entre **entregar** (média ≥ 4 e nada < 3), **refazer** as cenas fracas (há tentativa e teto)
+    ou **segurar** e avisar o dono.
+  - Cena de alto risco sempre fica para o dono.
+  - A checagem técnica vem antes: resolução e fps, cintilação, salto de câmera, objeto deformado, volume e sem narração.
 
 ## 7c. Product Showcase (dono, 09/12)
 - **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.

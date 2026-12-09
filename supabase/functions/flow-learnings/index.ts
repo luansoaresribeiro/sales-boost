@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
     if (action === 'list') {
       const [t, l] = await Promise.all([
-        admin.from('flow_tests').select('id, family, video_type, scene, title, request, result_url, credits, verdict, analysis, created_at').order('created_at', { ascending: false }).limit(500),
+        admin.from('flow_tests').select('id, family, video_type, scene, title, request, result_url, credits, verdict, analysis, scores, created_at').order('created_at', { ascending: false }).limit(500),
         admin.from('flow_learnings').select('id, family, video_type, kind, rule, why, test_id, status, decided_at, created_at').order('created_at', { ascending: false }).limit(1000),
       ])
       if (t.error) throw t.error

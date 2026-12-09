@@ -13,7 +13,7 @@ const L = (id, family, kind, status) => ({ id, family, video_type: null, kind, r
 const f = flowFor('showcase', [T('t1', 'showcase', 'acertou', 35), T('t2', 'showcase', 'errou', 35.5), T('t3', 'tour', 'acertou', 1)],
   [L('a', 'showcase', 'funciona', 'confirmado'), L('b', 'showcase', 'evitar', 'confirmado'), L('c', 'showcase', 'evitar', 'proposto'), L('d', 'showcase', 'funciona', 'descartado'), L('e', 'tour', 'funciona', 'confirmado')])
 assert.deepEqual([f.works.map(x => x.id), f.avoid.map(x => x.id), f.proposed.map(x => x.id), f.discarded.map(x => x.id)], [['a'], ['b'], ['c'], ['d']]); ok('só o confirmado vira regra; proposto espera o dono; separado por família')
-assert.deepEqual(f.score, { total: 2, ok: 1, credits: 70.5 }); ok('placar da família: testes, acertos e créditos')
+assert.deepEqual(f.score, { total: 2, ok: 1, credits: 70.5, avg: null }); ok('placar da família: testes, acertos e créditos')
 assert.ok(FAMILIES.find(x => x.key === 'showcase').library.length >= 5 && FAMILIES.find(x => x.key === 'tour').library.length >= 5); ok('Showcase e tour têm a sua biblioteca (lista a criar)')
 const sql = readFileSync('supabase/migrations/20261210140000_fluxo_aprendizados.sql', 'utf8')
 assert.match(sql, /revoke all on public\.flow_learnings from anon, authenticated/); assert.doesNotMatch(sql, /\bdrop\b|\bdelete from\b|\btruncate\b|\bupdate public\./i); ok('migration só acrescenta, sem acesso público')
