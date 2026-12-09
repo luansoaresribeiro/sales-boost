@@ -37,7 +37,8 @@ export type PhotoRole = typeof PHOTO_ROLES[number]
 
 export const STYLES = ['realista', 'cinematografico', 'luxo', 'minimalista'] as const
 export const PACINGS = ['calmo', 'normal', 'dinamico'] as const
-export const MOVES = ['auto', 'avancar', 'panoramica', 'parada'] as const
+// 09/12 (7): + lateral (tracking), detalhe (close-up arquitetônico) e ambiente (plano parado com movimento natural). Só acrescenta.
+export const MOVES = ['auto', 'avancar', 'panoramica', 'parada', 'lateral', 'detalhe', 'ambiente'] as const
 export type Style = typeof STYLES[number]
 export type Pacing = typeof PACINGS[number]
 export type Move = typeof MOVES[number]
@@ -256,12 +257,29 @@ export interface Scene {
   transition_after: TransitionKind | null
   part?: number
 }
-const STYLE_TEXT: Record<Style, string> = {
-  realista: 'natural realistic walkthrough, true-to-life colors', cinematografico: 'cinematic, smooth gimbal movement, gentle contrast',
-  luxo: 'elegant premium presentation, slow graceful movement', minimalista: 'clean minimal look, calm steady framing',
+// Prompt em 7 partes (dono, 09/12 (7)): preservação · plano · câmera · movimento · luz · tratamento · restrições (+ final
+// estável). A CÂMERA fica separada do ESTILO: trocar o movimento não muda a direção visual, e vice-versa. Nunca forçar uma
+// lente: a perspectiva tem de ser a da foto de referência (lente forçada distorce o ambiente).
+const TREATMENT: Record<Style, string> = {
+  realista: 'Natural, true-to-life colors and realistic exposure. No HDR look, no artificial glow.',
+  cinematografico: 'High-end architectural film: refined contrast, subtle cinematic depth, gentle highlight roll-off. No excessive HDR or artificial glow.',
+  luxo: 'Premium property commercial: rich natural materials, soft contrast, elegant unhurried pacing. No artificial glow.',
+  minimalista: 'Clean and calm: neutral grading, balanced composition, generous negative space.',
 }
-const MOVE_TEXT: Record<Exclude<Move, 'auto'>, string> = {
-  avancar: 'slow steady forward dolly into the room', panoramica: 'slow horizontal pan across the room from the same position', parada: 'almost static camera with a very subtle push-in',
+export const MOVE_SPEC: Record<Exclude<Move, 'auto'>, { shot: string; movement: string }> = {
+  avancar: { shot: 'Wide establishing shot of the room.', movement: 'Slow, controlled forward dolly with subtle natural parallax. No sudden acceleration, rotation or shake.' },
+  panoramica: { shot: 'Wide shot from a fixed position.', movement: 'Slow, steady horizontal pan from the same position, revealing the room. No camera translation.' },
+  parada: { shot: 'Medium shot, stable composition.', movement: 'Almost static camera with a very subtle push-in.' },
+  lateral: { shot: 'Medium-wide shot.', movement: 'Slow lateral tracking movement parallel to the main wall, with gentle parallax between foreground and background.' },
+  detalhe: { shot: 'Architectural detail close-up of a real element visible in the reference (finish, material, fixture).', movement: 'Very slow slide across the detail. Do not invent details that are not in the photo.' },
+  ambiente: { shot: 'Static wide composition.', movement: 'Locked-off camera; only natural environmental movement already plausible in the scene (light shifting, leaves, water, curtains). Nothing else moves.' },
+}
+const CAMERA = 'Eye-level camera at about 1.5 m. Keep the same perspective and field of view as the reference photo; do not change the lens.'
+const lighting = (luz?: string) => `Preserve the real light direction and color temperature of the reference${luz ? ` (${luz})` : ''}; daylight from the actual windows, soft natural highlights and realistic shadows. No added light sources.`
+const ENDING = 'End on a stable, well-composed frame that can cut or blend naturally into the next scene.'
+export const PROMPT_PARTS = ['PRESERVATION:', 'SHOT:', 'CAMERA:', 'MOVEMENT:', 'LIGHTING:', 'VISUAL TREATMENT:', 'ENDING:'] as const
+function scenePrompt(o: { preserve: string; shot: string; movement: string; luz?: string; style: Style; ending?: string }): string {
+  return [`PRESERVATION: ${o.preserve}`, `SHOT: ${o.shot}`, `CAMERA: ${CAMERA}`, `MOVEMENT: ${o.movement}`, `LIGHTING: ${lighting(o.luz)}`, `VISUAL TREATMENT: ${TREATMENT[o.style]}`, `ENDING: ${o.ending ?? ENDING}`].join('\n')
 }
 export const NEGATIVE = 'Do not add, remove or move doors, windows, walls, furniture or objects. Do not change flooring, wall colors, materials, room proportions or the view outside the windows. No people, no text, no logos, no new rooms. Keep the exact architecture of the reference photos.'
 const FACT_KEYS = ['paredes', 'piso', 'teto', 'janelas', 'portas', 'fixos', 'manter', 'luz'] as const
@@ -276,8 +294,9 @@ function roomFacts(r: TRoom): { facts: Record<string, string>; missing: string[]
 export function buildScenes(d: TourDraft): Scene[] {
   const flags = photoFlags(d.photos)
   const tour = tourRooms(d)
-  const style = STYLE_TEXT[d.prefs.style]
+  const style = d.prefs.style
   const scenes: Scene[] = []
+  let autoCount = 0
   tour.forEach((r, i) => {
     const main = mainPhoto(d, r.id, flags)
     if (!main) return
@@ -286,13 +305,24 @@ export function buildScenes(d: TourDraft): Scene[] {
     let move: Exclude<Move, 'auto'>
     const want = r.direction?.move && r.direction.move !== 'auto' ? r.direction.move : d.prefs.move
     if (want !== 'auto') move = want
-    else { move = ['banheiro', 'lavabo', 'corredor', 'escada', 'deposito'].includes(r.category) ? 'parada' : isOutdoor(r.category) ? 'panoramica' : 'avancar'; inferred.push(`movimento escolhido pela regra para ${CATEGORY_LABEL[r.category].toLowerCase()}`) }
+    else {
+      // Ritmo (09/12 (7)): nem toda cena avança — os ambientes sociais alternam avançar e lateral; vista e piscina ficam
+      // paradas com o movimento natural; externas giram; passagens e molhados ficam quase parados.
+      if (['banheiro', 'lavabo', 'corredor', 'escada', 'deposito'].includes(r.category)) move = 'parada'
+      else if (r.category === 'vista' || r.category === 'piscina') move = 'ambiente'
+      else if (isOutdoor(r.category)) move = 'panoramica'
+      else move = (autoCount++ % 2 === 0) ? 'avancar' : 'lateral'
+      inferred.push(`movimento escolhido pela regra para ${CATEGORY_LABEL[r.category].toLowerCase()}`)
+    }
     const preserve = [...Object.entries(facts).map(([k, v]) => `${k}: ${v}`), ...(r.direction?.highlight ? [`destaque: ${clean(r.direction.highlight, LIMITS.fact)}`] : [])]
     const next = tour[i + 1]
     const tr = next ? transitionFor(d, r, next) : null
     scenes.push({
       order: scenes.length + 1, kind: 'ambiente', room: r.id, start_photo: main.id, end_photo: null, seconds: SECONDS.room[d.prefs.pacing], move,
-      prompt: `${MOVE_TEXT[move]} in the ${CATEGORY_LABEL[r.category].toLowerCase()} ("${r.name}"). ${style}.${preserve.length ? ' Keep exactly: ' + preserve.join('; ') + '.' : ''}`,
+      prompt: scenePrompt({
+        preserve: `Use the reference photo of the ${CATEGORY_LABEL[r.category].toLowerCase()} ("${r.name}") as the exact architectural and visual source. Keep the exact architecture, furniture, materials, windows, doors, floor, wall proportions and exterior view.${preserve.length ? ' Keep exactly: ' + preserve.join('; ') + '.' : ''}`,
+        shot: MOVE_SPEC[move].shot, movement: MOVE_SPEC[move].movement, luz: facts.luz, style,
+      }),
       negative: NEGATIVE, preserve, facts, inferred, missing, transition_after: tr?.kind ?? null,
     })
     if (next && tr?.kind === 'caminhada') {
@@ -300,7 +330,11 @@ export function buildScenes(d: TourDraft): Scene[] {
       const nextMain = mainPhoto(d, next.id, flags)
       if (nextMain) scenes.push({
         order: scenes.length + 1, kind: 'caminhada', room: r.id, to_room: next.id, start_photo: exit.id, end_photo: nextMain.id, seconds: SECONDS.walk[d.prefs.pacing], move: 'avancar',
-        prompt: `Smooth continuous walk from "${r.name}" through the real ${CONNECTION_LABEL[connectionBetween(d, r.id, next.id)!.kind].toLowerCase()} into "${next.name}", ending exactly on the second reference frame. ${style}.`,
+        prompt: scenePrompt({
+          preserve: `The first reference frame is "${r.name}", the second is "${next.name}". Keep the exact architecture of both; the path goes only through the real ${CONNECTION_LABEL[connectionBetween(d, r.id, next.id)!.kind].toLowerCase()}.`,
+          shot: 'Continuous first-person walkthrough shot.', movement: `Smooth continuous walk from "${r.name}" through the real ${CONNECTION_LABEL[connectionBetween(d, r.id, next.id)!.kind].toLowerCase()} into "${next.name}" at walking pace, steady and level.`,
+          style, ending: 'End exactly on the second reference frame.',
+        }),
         negative: NEGATIVE, preserve: [], facts: {}, inferred: [], missing: [], transition_after: null,
       })
     }

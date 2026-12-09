@@ -55,7 +55,7 @@ export default function StepRooms({ draft, setDraft }: { draft: TourDraft; setDr
                 <input value={r.direction?.highlight ?? ''} placeholder="Ex.: a vista da janela" maxLength={200} onChange={e => set(r.id, { direction: { ...(r.direction ?? {}), highlight: e.target.value } })} style={input} />
                 <label style={label}>Movimento da câmera</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {([['auto', 'Deixar com a gente'], ['avancar', 'Entrar devagar'], ['panoramica', 'Girar e mostrar tudo'], ['parada', 'Quase parada']] as const).map(([k, l]) => (
+                  {([['auto', 'Deixar com a gente'], ['avancar', 'Entrar devagar'], ['panoramica', 'Girar e mostrar tudo'], ['parada', 'Quase parada'], ['lateral', 'Passar de lado'], ['detalhe', 'Mostrar um detalhe'], ['ambiente', 'Parada, com o ambiente vivo (água, folhas, luz)']] as const).map(([k, l]) => (
                     <Chip key={k} on={(r.direction?.move ?? 'auto') === k} onClick={() => set(r.id, { direction: { ...(r.direction ?? {}), move: k } })}>{l}</Chip>))}
                 </div>
               </Details>

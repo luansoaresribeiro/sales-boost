@@ -143,3 +143,20 @@ const rb = T.validateDraft(blur); assert.ok(rb.ok); assert.ok(rb.issues.some(i =
   const pano = T.sanitizeDraft({ rooms: [{ id: sa.id, name: 'Sala' }], photos: [{ id: uid(), url: U(45), path: 'x', role: 'panorama', room_id: sa.id }] })
   assert.equal(pano.photos[0].role, 'panorama'); ok('tipo 360 passa pela gravação')
 }
+
+// ── Prompt em 7 partes + ritmo (dono, 09/12 (7)) ──
+{
+  const all = T.buildScenes(d)
+  for (const s of all) for (const part of T.PROMPT_PARTS) assert.ok(s.prompt.includes(part), `${s.order}: falta ${part}`)
+  ok('todo prompt tem as 7 partes (preservação, plano, câmera, movimento, luz, tratamento, final)')
+  assert.ok(all.every(s => !/\b(14|16|18|20|24|28)\s?mm\b/i.test(s.prompt) && /same perspective/.test(s.prompt))); ok('nenhuma lente forçada: perspectiva igual à da foto')
+  assert.ok(all.every(s => s.prompt.length + s.negative.length < 2400)); ok('prompt + restrições cabem no limite do Higgsfield')
+  const many = T.seedFromSpace(['Sala', 'Jantar', 'Escritório', 'Quarto'].map((a, i) => ({ url: U(60 + i), path: 'r' + i, ambiente: a })), uid)
+  many.photos.forEach((p, i) => { p.quality = hash('f' + i) })
+  const moves = T.buildScenes(many).filter(s => s.kind === 'ambiente').map(s => s.move)
+  assert.ok(new Set(moves).size >= 2 && moves.some(m => m === 'lateral')); ok('no automático o ritmo alterna (avançar e lateral), não avança em toda cena')
+  const legacy = T.sanitizeDraft({ rooms: [{ id: uid(), name: 'Sala', direction: { move: 'panoramica' } }], prefs: { move: 'parada' } })
+  assert.equal(legacy.rooms[0].direction.move, 'panoramica'); assert.equal(legacy.prefs.move, 'parada'); ok('rascunho antigo continua válido')
+  const det = T.sanitizeDraft({ rooms: [{ id: uid(), name: 'Sala', direction: { move: 'detalhe' } }] })
+  assert.equal(det.rooms[0].direction.move, 'detalhe'); ok('planos novos (lateral, detalhe, ambiente) passam pela gravação')
+}

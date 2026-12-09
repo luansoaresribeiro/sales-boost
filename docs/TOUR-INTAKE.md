@@ -42,6 +42,11 @@ Espaços → **🎬 Montar tour virtual** → assistente em 7 passos, com grava�
   - **Sugestão:** ambiente com uma foto só, ambiente de passagem que deixaria o caminho contínuo.
   - A nota vai de 0 a 100 e **nunca passa de 49 com algo que impede**.
 - **Roteiro cena a cena:** para cada cena, ambiente, foto inicial e final, segundos, movimento, prompt, restrições negativas fixas e o que preservar. Também separa **fatos do cliente**, o que foi **inferido pela regra** e o que está **faltando**. A preferência criativa fica à parte. A IA nunca preenche um fato.
+- **Prompt em 7 partes (dono, 09/12 (7)):** PRESERVATION · SHOT · CAMERA · MOVEMENT · LIGHTING · VISUAL TREATMENT · ENDING,
+  mais as restrições negativas fixas. A câmera fica separada do estilo (`MOVE_SPEC` × `TREATMENT`). A perspectiva é sempre
+  a da foto, sem lente forçada, e a luz é a real das janelas.
+  - **Planos:** avançar, panorâmica, quase parada, **lateral**, **detalhe** e **ambiente**.
+  - **Automático com ritmo:** os ambientes sociais alternam avançar e lateral; vista e piscina = ambiente; externas = panorâmica.
 - **Fotos:** medidas no navegador, sem IA e sem custo: tamanho, luz média, nitidez e hash 8×8 para achar repetidas.
   - Foto pequena ou escura conta como inutilizável.
   - "Tremida" é só aviso: a medida ainda não foi calibrada com fotos reais.
