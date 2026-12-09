@@ -5,10 +5,13 @@
 //    Devolve também as fotos novas do Espaço que ainda não estão no tour.
 //  - save {item_id, version, step, draft}: autosave. Sanitiza, confere que cada foto é da própria empresa, valida e grava
 //    numa transação (tour_save_draft). Outra aba gravou antes → 409 com a versão atual.
+//  - publish / unpublish {item_id} (dono, 09/12): tour INTERATIVO por link secreto (fotos reais + setas só onde há ligação
+//    informada; foto 360 opcional). Publicar exige foto boa em cada ambiente do tour (a mesma trava do vídeo).
+//  - public_get {token} — SEM login: devolve só o tour publicado (nome do espaço, ambientes, fotos, ligações). Nada da empresa.
 //  - lock {item_id, version}: "Gerar tour". Revalida no servidor; com bloqueio → 422. Sem bloqueio → trava a versão e grava o
 //    roteiro cena a cena (tour_scenes). Repetir com a mesma versão devolve o mesmo roteiro (idempotente).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { estimateCostUsd, estimateSeconds, planParts, sanitizeDraft, seedFromSpace, validateDraft, type TourDraft } from '../_shared/tourIntake.ts'
+import { estimateCostUsd, estimateSeconds, interactiveTour, planParts, sanitizeDraft, seedFromSpace, validateDraft, type TourDraft } from '../_shared/tourIntake.ts'
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
@@ -40,6 +43,17 @@ Deno.serve(async (req) => {
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
     const action = String(body.action ?? '')
+    // Link público do tour interativo: sem login, só o que está publicado.
+    if (action === 'public_get') {
+      const token = String(body.token ?? '')
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return err('not_found', 'Tour não encontrado.', 404)
+      const { data: pub } = await admin.from('tour_projects').select('id, overview, prefs, companies(language)').eq('share_token', token).not('published_at', 'is', null).maybeSingle()
+      if (!pub) return err('not_found', 'Tour não encontrado.', 404)
+      const tour = interactiveTour(await loadDraft(admin, pub.id, pub))
+      if (!tour) return err('not_found', 'Tour não encontrado.', 404)
+      // Idioma da empresa dona do tour (como na página pública /p/): só 'pt' ou 'en', nada mais da empresa.
+      return json({ ok: true, tour, lang: (pub as { companies?: { language?: string } }).companies?.language === 'pt' ? 'pt' : 'en' })
+    }
     const { data: { user } } = await createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } }).auth.getUser()
     if (!user) return err('unauthorized', 'Unauthorized', 401)
     const { data: company } = await admin.from('companies').select('id').eq('user_id', user.id).maybeSingle()
@@ -54,13 +68,13 @@ Deno.serve(async (req) => {
     const prefix = `${url}/storage/v1/object/public/post-images/renders/${company.id}/`
     const ownPhoto = (p: { url: string; path: string }) => p.url.startsWith(prefix) && p.path === p.url.slice(`${url}/storage/v1/object/public/post-images/`.length)
 
-    let { data: project } = await admin.from('tour_projects').select('id, status, step, version, config_version, overview, prefs, readiness, updated_at').eq('item_id', itemId).maybeSingle()
+    let { data: project } = await admin.from('tour_projects').select('id, status, step, version, config_version, overview, prefs, readiness, updated_at, share_token, published_at').eq('item_id', itemId).maybeSingle()
 
     if (action === 'get') {
       if (!project) {
         const draft = seedFromSpace(spacePhotos.filter(ownPhoto), () => crypto.randomUUID(), { name: String(fields.name ?? item.title ?? ''), space_kind: String(fields.space_kind ?? '') })
         const { data: created, error } = await admin.from('tour_projects').insert({ company_id: company.id, item_id: itemId, overview: draft.overview, prefs: draft.prefs })
-          .select('id, status, step, version, config_version, overview, prefs, readiness, updated_at').single()
+          .select('id, status, step, version, config_version, overview, prefs, readiness, updated_at, share_token, published_at').single()
         if (error) throw error
         project = created
         const v = await admin.rpc('tour_save_draft', { p_project: project.id, p_version: project.version, p_step: 'visao', d: { ...draft, readiness: validateDraft(draft) } })
@@ -70,7 +84,7 @@ Deno.serve(async (req) => {
       const draft = await loadDraft(admin, project.id, project)
       const have = new Set(draft.photos.map(p => p.url))
       const newPhotos = spacePhotos.filter(p => ownPhoto(p) && !have.has(p.url)).map(p => ({ url: p.url, path: p.path, ambiente: p.ambiente ?? '' }))
-      return json({ ok: true, project: { id: project.id, status: project.status, step: project.step, version: project.version, config_version: project.config_version, updated_at: project.updated_at }, draft, readiness: validateDraft(draft), seconds: estimateSeconds(draft), new_photos: newPhotos, space: { title: item.title } })
+      return json({ ok: true, project: { id: project.id, status: project.status, step: project.step, version: project.version, config_version: project.config_version, updated_at: project.updated_at, share_token: project.published_at ? project.share_token : null }, draft, readiness: validateDraft(draft), seconds: estimateSeconds(draft), new_photos: newPhotos, space: { title: item.title } })
     }
 
     if (!project) return err('no_project', 'Abra o tour primeiro.', 404)
@@ -87,12 +101,27 @@ Deno.serve(async (req) => {
       // Foto nova enviada no tour entra também na aba Espaços (um lugar só para as fotos do espaço).
       const known = new Set(spacePhotos.map(p => p.url))
       const roomName = new Map(draft.rooms.map(r => [r.id, r.name]))
-      const extra = draft.photos.filter(p => !known.has(p.url)).map(p => ({ url: p.url, path: p.path, ...(p.room_id ? { ambiente: roomName.get(p.room_id) } : {}) }))
+      const extra = draft.photos.filter(p => !known.has(p.url) && p.role !== 'panorama').map(p => ({ url: p.url, path: p.path, ...(p.room_id ? { ambiente: roomName.get(p.room_id) } : {}) }))
       if (extra.length) {
         const meta = { ...(item.meta ?? {}), photos: [...spacePhotos, ...extra].slice(0, 120) }
         await admin.from('marketing_ai_knowledge').update({ meta, ...(spacePhotos.length ? {} : { image_url: extra[0].url }) }).eq('id', itemId).eq('company_id', company.id)
       }
       return json({ ok: true, version: v, readiness, seconds: estimateSeconds(draft) })
+    }
+
+    if (action === 'publish') {
+      const tour = interactiveTour(await loadDraft(admin, project.id, project))
+      if (!tour) return err('not_ready', 'Cada ambiente do tour precisa de uma foto boa antes de publicar.', 422)
+      // Mantém o mesmo link se já existia (quem recebeu continua abrindo).
+      const token = (project as { share_token?: string | null }).share_token ?? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      const { error } = await admin.from('tour_projects').update({ share_token: token, published_at: new Date().toISOString() }).eq('id', project.id)
+      if (error) throw error
+      return json({ ok: true, token, rooms: tour.rooms.length })
+    }
+    if (action === 'unpublish') {
+      const { error } = await admin.from('tour_projects').update({ published_at: null }).eq('id', project.id)
+      if (error) throw error
+      return json({ ok: true })
     }
 
     if (action === 'lock') {

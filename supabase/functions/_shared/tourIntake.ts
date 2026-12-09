@@ -31,7 +31,8 @@ const KEYWORDS: [RoomCategory, RegExp][] = [
 export const CONNECTION_KINDS = ['porta', 'aberta', 'corredor', 'escada', 'elevador', 'outro'] as const
 export type ConnectionKind = typeof CONNECTION_KINDS[number]
 export const CONNECTION_LABEL: Record<ConnectionKind, string> = { porta: 'Porta', aberta: 'Passagem aberta', corredor: 'Pelo corredor', escada: 'Escada', elevador: 'Elevador', outro: 'Outro' }
-export const PHOTO_ROLES = ['principal', 'extra', 'detalhe', 'entrada', 'ligacao'] as const
+// 'panorama' (dono, 09/12): foto 360 de verdade (2:1) do ambiente — só para o tour interativo, nunca vira cena de vídeo.
+export const PHOTO_ROLES = ['principal', 'extra', 'detalhe', 'entrada', 'ligacao', 'panorama'] as const
 export type PhotoRole = typeof PHOTO_ROLES[number]
 
 export const STYLES = ['realista', 'cinematografico', 'luxo', 'minimalista'] as const
@@ -64,7 +65,7 @@ export const LIMITS = { rooms: 40, photos: 120, name: 60, fact: 200, connections
 export const SECONDS = { room: { calmo: 6, normal: 5, dinamico: 5 }, walk: { calmo: 6, normal: 6, dinamico: 5 } } as const
 export const COST_PER_SECOND_USD = 0.084
 // Piso de qualidade da foto (medido no navegador, sem IA e sem custo).
-export const QUALITY = { minSide: 720, minSharp: 12, minLight: 45, maxLight: 235, dupBits: 5 } as const
+export const QUALITY = { minSide: 720, minSharp: 12, minLight: 45, maxLight: 235, dupBits: 5, minPanoHeight: 1000 } as const
 
 export function categoryFromName(name: string): RoomCategory {
   for (const [cat, re] of KEYWORDS) if (re.test(name)) return cat
@@ -110,7 +111,7 @@ export function photoFlags(photos: TPhoto[]): Record<string, PhotoFlag[]> {
   photos.forEach((p, i) => {
     const q = p.quality ?? {}
     const f: PhotoFlag[] = []
-    if (q.width && q.height && Math.min(q.width, q.height) < QUALITY.minSide) f.push('baixa_resolucao')
+    if (q.width && q.height && Math.min(q.width, q.height) < (p.role === 'panorama' ? QUALITY.minPanoHeight : QUALITY.minSide)) f.push('baixa_resolucao')
     if (typeof q.sharp === 'number' && q.sharp < QUALITY.minSharp) f.push('borrada')
     if (typeof q.light === 'number' && q.light < QUALITY.minLight) f.push('escura')
     if (typeof q.light === 'number' && q.light > QUALITY.maxLight) f.push('estourada')
@@ -126,7 +127,7 @@ export function usable(p: TPhoto, flags: PhotoFlag[]): boolean {
 }
 /** Foto principal do ambiente: a marcada "principal" e utilizável; senão a primeira utilizável. */
 export function mainPhoto(d: TourDraft, roomId: string, flags = photoFlags(d.photos)): TPhoto | null {
-  const mine = d.photos.filter(p => p.room_id === roomId).sort((x, y) => x.position - y.position)
+  const mine = d.photos.filter(p => p.room_id === roomId && p.role !== 'panorama').sort((x, y) => x.position - y.position)
   return mine.find(p => p.role === 'principal' && usable(p, flags[p.id] ?? [])) ?? mine.find(p => usable(p, flags[p.id] ?? [])) ?? null
 }
 
@@ -205,7 +206,7 @@ export function validateDraft(d: TourDraft): Readiness {
   if (d.prefs.end_room && tour.length && tour[tour.length - 1].id !== d.prefs.end_room) add('aviso', 'sequencia', 'fim_diferente', `O tour termina em "${tour[tour.length - 1].name}", mas você escolheu terminar em "${name(d.prefs.end_room)}".`)
 
   for (const r of tour) {
-    const mine = d.photos.filter(p => p.room_id === r.id)
+    const mine = d.photos.filter(p => p.room_id === r.id && p.role !== 'panorama')
     if (!mine.length) add('bloqueia', 'fotos', 'ambiente_sem_foto', `"${r.name}" está no tour, mas não tem foto.`, r.id)
     else if (!mainPhoto(d, r.id, flags)) add('bloqueia', 'fotos', 'sem_foto_boa', `As fotos de "${r.name}" estão escuras ou pequenas demais. Envie outra.`, r.id)
     else if (mine.length === 1) add('sugestao', 'fotos', 'uma_foto', `"${r.name}" tem só uma foto. Uma segunda, de outro ângulo, ajuda a manter o ambiente fiel.`, r.id)
@@ -417,4 +418,38 @@ export function sanitizeDraft(raw: unknown): TourDraft {
     include_outdoor: pr.include_outdoor !== false, transitions: pick(pr.transitions, ['ligadas', 'cortes'] as const, 'ligadas'), priority: pick(pr.priority, ['planta', 'estetica'] as const, 'planta'),
   }
   return { overview, rooms, connections, photos, prefs }
+}
+
+// ── Tour interativo (dono, 09/12: "Interativo + 360 opcional") ────────────────────────────────────────────────────────
+// Navega pelas fotos REAIS: cada ambiente em tela cheia; setas só para ambientes com ligação física informada (a mesma
+// regra da caminhada do vídeo). Quem enviou foto 360 (2:1) num ambiente ganha o giro completo nele. Nada é inventado.
+export const PANO_RATIO = { min: 1.9, max: 2.1 } as const
+export const PANO_MAX_WIDTH = 8192
+/** É foto 360 equiretangular? Proporção 2:1 (com folga) e largura mínima para não ficar borrada ao girar. */
+export function isPanorama(width: number, height: number): boolean {
+  if (!width || !height) return false
+  const r = width / height
+  return r >= PANO_RATIO.min && r <= PANO_RATIO.max && width >= 2000
+}
+export interface IRoom { id: string; name: string; floor: number; photo: string; panorama: string | null; links: { to: string; kind: ConnectionKind }[] }
+export interface ITour { name: string; start: string; rooms: IRoom[] }
+
+/** Monta o tour interativo publicável. null se algum ambiente do tour não tem foto boa (a mesma trava do vídeo). */
+export function interactiveTour(d: TourDraft): ITour | null {
+  const flags = photoFlags(d.photos)
+  const list = tourRooms(d)
+  if (!list.length) return null
+  const ids = new Set(list.map(r => r.id))
+  const rooms: IRoom[] = []
+  for (const r of list) {
+    const main = mainPhoto(d, r.id, flags)
+    if (!main) return null
+    const pano = d.photos.find(p => p.room_id === r.id && p.role === 'panorama' && p.approved && p.url.startsWith('https://') && !(flags[p.id] ?? []).includes('baixa_resolucao'))
+    const links = d.connections
+      .filter(c => c.shown && c.accessible && c.confirmed && (c.a === r.id || c.b === r.id))
+      .map(c => ({ to: c.a === r.id ? c.b : c.a, kind: c.kind }))
+      .filter(l => ids.has(l.to))
+    rooms.push({ id: r.id, name: clean(r.name, LIMITS.name), floor: r.floor, photo: main.url, panorama: pano?.url ?? null, links })
+  }
+  return { name: clean(d.overview.name, 80), start: rooms[0].id, rooms }
 }

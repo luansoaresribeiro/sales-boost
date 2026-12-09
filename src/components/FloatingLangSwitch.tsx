@@ -4,7 +4,8 @@ import { useLang } from '../contexts/LanguageContext'
 // Troca PT | EN nas páginas que não têm a própria (pedido do dono, 16/11: "em tudo tem a opção de tradução").
 // A página inicial (Navbar) e o painel (menu lateral) já têm a troca; o Owner é área interna.
 // A escolha vale para o site inteiro (LanguageContext grava em 'sb_lang').
-const HAS_OWN_SWITCH = [/^\/$/, /^\/dashboard(\/|$)/, /^\/owner(\/|$)/, /^\/auth\//]
+// /t/… (tour interativo, 09/12) tem a troca no próprio cabeçalho, ao lado do menu de ambientes.
+const HAS_OWN_SWITCH = [/^\/$/, /^\/dashboard(\/|$)/, /^\/owner(\/|$)/, /^\/auth\//, /^\/t\//]
 
 function showsFloatingLangSwitch(pathname: string): boolean {
   return !HAS_OWN_SWITCH.some(r => r.test(pathname))

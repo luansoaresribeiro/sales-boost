@@ -63,6 +63,7 @@ const DiagnosticoPage = lazyPage(() => import('./pages/diagnostico/DiagnosticoPa
 const PrivacyPolicyPage = lazyPage(() => import('./pages/legal/PrivacyPolicyPage.tsx'))
 const TermsOfUsePage = lazyPage(() => import('./pages/legal/TermsOfUsePage.tsx'))
 const PublicPropertyPage = lazyPage(() => import('./pages/public/PublicPropertyPage.tsx'))
+const TourViewerPage = lazyPage(() => import('./pages/tour/TourViewerPage.tsx'))
 
 // Carregamento de tela cheia com o logo (antes: bolinha girando sem marca).
 const Spinner = () => <BrandLoader fullScreen />
@@ -243,6 +244,7 @@ function RouterRoot() {
       <Route path="/termos" element={<TermsOfUsePage />} />
       {/* Etapa 5: página pública do imóvel — destino de link, sem login, noindex (fora do ClientRoute de propósito). */}
       <Route path="/p/:code" element={<PublicPropertyPage />} />
+      <Route path="/t/:token" element={<TourViewerPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

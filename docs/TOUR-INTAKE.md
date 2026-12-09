@@ -145,3 +145,42 @@ Espaços → **🎬 Montar tour virtual** → assistente em 7 passos, com grava�
 - As fotos do Espaço já chegam recortadas em 4:5 e 1080×1350. Por isso "pequena demais" só é medida em foto enviada pelo assistente, onde se mede a original.
 - O hash 8×8 pode confundir ambientes muito parecidos (é só aviso).
 - Assistente só em português (T5).
+
+## 11. Tour interativo com 360 opcional (dono, 09/12)
+- **Por quê:** o dono queria fazer o tour imersivo com fotos normais.
+  - Foto normal não vira 360 sem a IA inventar paredes, cantos e portas que não aparecem, o que fere a regra 4.
+  - O Higgsfield não tem modelo de 360; o 3D dele é para objetos (conferido em 09/12).
+  - Escolha do dono: **"Interativo + 360 opcional"**.
+- **Como é:**
+  - usa os mesmos ambientes, fotos e ligações do assistente;
+  - no link `/t/<código>`, cada ambiente aparece em tela cheia com a foto principal real;
+  - os botões "Ir para…" aparecem **só para ligação física confirmada** (a mesma regra da caminhada do vídeo); os outros ambientes ficam no menu "Ambientes";
+  - o ambiente com **foto 360** (equiretangular 2:1, de câmera 360 ou do modo panorama 360 do celular) gira por completo: arrastar para olhar em volta, roda ou pinça para aproximar.
+- **Visualizador:** feito com o three.js que o projeto já usa (`src/pages/tour/PanoramaView.tsx`), sem biblioteca nova, e carregado só quando o ambiente tem foto 360.
+- **Foto 360:**
+  - botão "＋ 360°" em cada ambiente;
+  - só aceita proporção 2:1 com 2000 px de largura ou mais (`isPanorama`); outra foto é recusada com uma explicação;
+  - sobe **sem o recorte 4:5**, com no máximo 8192 px de largura (`tour_photos.role = 'panorama'`), uma por ambiente;
+  - nunca vira cena do vídeo e não entra na aba Espaços;
+  - um ambiente só com foto 360 não publica: precisa de uma foto normal.
+- **Publicar:**
+  - no passo Revisão: "Publicar tour interativo", com "Abrir", "Copiar link", "Copiar código para o site" (`<iframe>`) e "Despublicar";
+  - exige foto boa em cada ambiente do tour;
+  - o link é secreto (`tour_projects.share_token`) e o mesmo continua valendo se publicar de novo;
+  - o que mudar no assistente aparece no publicado.
+- **Página pública:**
+  - não é indexada (`/t/*` com `noindex`) e não mostra o aviso de cookies, porque não usa cookie de análise;
+  - o idioma é o da empresa, com troca PT/EN no cabeçalho.
+- **`public_get`:** devolve só o nome do espaço, os ambientes, as fotos, as ligações e o idioma (pt/en); nada além disso da empresa.
+- **Limites:**
+  - não é 3D nem "andar livre": é navegação entre fotos reais, com giro onde houver foto 360;
+  - se o tour já está em produção de vídeo, o assistente fica só de leitura, e publicar o interativo também fica travado ali (ajuste futuro);
+  - preço do tour interativo: por último (PP).
+- **Testes:**
+  - `test-tour-intake` (+8): proporção 360, setas só em ligação confirmada, 360 fora do vídeo, precisa de foto normal;
+  - navegador, celular e computador:
+    - 360 gira ao arrastar;
+    - "Ir para Cozinha" troca de ambiente;
+    - link inválido mostra "não disponível";
+    - foto comum recusada no "＋ 360°";
+    - publicar mostra o link.

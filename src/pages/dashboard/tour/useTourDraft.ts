@@ -7,7 +7,7 @@ import { measurePhoto } from './photoCheck'
 import { SUPABASE_URL } from './ui'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'conflict'
-export interface Project { id: string; status: string; step: string; version: number; config_version: number }
+export interface Project { id: string; status: string; step: string; version: number; config_version: number; share_token?: string | null }
 export interface NewPhoto { url: string; path: string; ambiente: string }
 
 export function useTourDraft(itemId: string) {
@@ -102,5 +102,14 @@ export function useTourDraft(itemId: string) {
     return call({ action: 'lock', version: version.current })
   }, [call, flush])
 
-  return { draft, setDraft, project, setProject, spaceTitle, newPhotos, setNewPhotos, save, loadErr, readiness, setStep, lock }
+  // Tour interativo (09/12): publica pelo que está salvo (grava antes o que falta).
+  const publish = useCallback(async (on: boolean) => {
+    if (timer.current) window.clearTimeout(timer.current)
+    for (let i = 0; i < 40 && (pending.current || inFlight.current); i++) { await flush(); await new Promise(r => setTimeout(r, 150)) }
+    const r = await call({ action: on ? 'publish' : 'unpublish' })
+    if (r.ok) setProject(p => p && { ...p, share_token: on ? String(r.token) : null })
+    return r
+  }, [call, flush])
+
+  return { draft, setDraft, project, setProject, publish, spaceTitle, newPhotos, setNewPhotos, save, loadErr, readiness, setStep, lock }
 }

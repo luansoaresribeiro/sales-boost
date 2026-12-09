@@ -122,3 +122,24 @@ const rb = T.validateDraft(blur); assert.ok(rb.ok); assert.ok(rb.issues.some(i =
   const small = T.planParts(d)
   assert.equal(small.parts.length, 1); assert.equal(small.parts[0].label, 'Tour completo'); ok('até 1 minuto: um vídeo só')
 }
+
+// ── Tour interativo + 360 opcional (dono, 09/12) ──
+{
+  assert.equal(T.isPanorama(5760, 2880), true); assert.equal(T.isPanorama(4000, 3000), false); assert.equal(T.isPanorama(1600, 800), false); ok('foto 360 só com proporção 2:1 e largura boa')
+  const t = T.seedFromSpace([{ url: U(40), path: 'a', ambiente: 'Sala' }, { url: U(41), path: 'b', ambiente: 'Cozinha' }, { url: U(42), path: 'c', ambiente: 'Quarto' }], uid)
+  t.photos.forEach(p => { p.quality = good })
+  const [sa, co, qu] = t.rooms
+  t.photos.push({ id: uid(), room_id: sa.id, url: U(43), path: 'p', role: 'panorama', position: 999000, approved: true, quality: { width: 5760, height: 2880, light: 120, sharp: 30 } })
+  t.connections.push({ id: uid(), a: sa.id, b: co.id, kind: 'porta', shown: true, accessible: true, source: 'cliente', confirmed: true })
+  t.connections.push({ id: uid(), a: co.id, b: qu.id, kind: 'porta', shown: true, accessible: true, source: 'ia', confirmed: false })
+  const it = T.interactiveTour(t)
+  assert.equal(it.start, sa.id); assert.equal(it.rooms.length, 3); ok('tour interativo com todos os ambientes, começando pelo 1º')
+  assert.equal(it.rooms[0].panorama, U(43)); assert.equal(it.rooms[0].photo, U(40)); assert.equal(it.rooms[1].panorama, null); ok('ambiente com foto 360 gira; os outros usam a foto normal')
+  assert.deepEqual(it.rooms[0].links.map(l => l.to), [co.id]); assert.deepEqual(it.rooms[1].links.map(l => l.to), [sa.id]); assert.deepEqual(it.rooms[2].links, []); ok('setas só para ligação real confirmada (a sugerida pela IA não vira seta)')
+  assert.ok(T.buildScenes(t).every(s => ![U(43)].includes(t.photos.find(p => p.id === s.start_photo)?.url))); assert.equal(T.mainPhoto(t, sa.id).url, U(40)); ok('foto 360 nunca vira cena do vídeo')
+  const solo = T.seedFromSpace([{ url: U(44), path: 'd', ambiente: 'Varanda' }], uid); solo.photos[0].quality = good
+  solo.photos[0].role = 'panorama'
+  assert.equal(T.interactiveTour(solo), null); assert.ok(T.validateDraft(solo).issues.some(i => i.code === 'ambiente_sem_foto')); ok('só com foto 360 não publica: precisa também de uma foto normal')
+  const pano = T.sanitizeDraft({ rooms: [{ id: sa.id, name: 'Sala' }], photos: [{ id: uid(), url: U(45), path: 'x', role: 'panorama', room_id: sa.id }] })
+  assert.equal(pano.photos[0].role, 'panorama'); ok('tipo 360 passa pela gravação')
+}

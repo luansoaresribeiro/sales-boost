@@ -1013,3 +1013,7 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - **Produção (08/12 (3)):** função `tour-produce` (só o dono: `list`, `produce`, `redo`) + regras `src/lib/tourProduction.ts`
   = `_shared/tourProduction.ts`. Cada parte do roteiro vira uma linha em `video_tours`, que a rotina `item-videos` (5 em 5 min)
   gera e manda montar. Simulação do motor: `scripts/sim-tour-engine.ts` (Deno).
+- **Tour interativo (09/12):**
+  - `tour-intake` ganha `publish`, `unpublish` e `public_get` (sem login, por `share_token`);
+  - página pública `/t/:token` (`src/pages/tour/`), com 360 em three.js;
+  - regras em `interactiveTour`/`isPanorama` (`tourIntake.ts`).

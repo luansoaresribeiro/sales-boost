@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../contexts/LanguageContext'
 
 const ORANGE = '#FF6D29'
@@ -20,6 +20,9 @@ export default function CookieConsent() {
   const { lang } = useLang()
   const t = TX[lang]
   const [visible, setVisible] = useState(false)
+  // Tour interativo público (/t/…, 09/12): não usa cookie de análise e vive dentro do site do cliente (iframe); o banner
+  // cobria os botões de navegação. Ali não aparece — e sem escolha, nada além do essencial é ligado.
+  const { pathname } = useLocation()
 
   useEffect(() => {
     try {
@@ -32,7 +35,7 @@ export default function CookieConsent() {
     setVisible(false)
   }
 
-  if (!visible) return null
+  if (!visible || pathname.startsWith('/t/')) return null
 
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999, display: 'flex', justifyContent: 'center', padding: '16px', pointerEvents: 'none' }}>

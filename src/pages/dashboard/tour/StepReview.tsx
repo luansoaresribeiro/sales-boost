@@ -2,7 +2,7 @@
 // separados em "impede gerar", "atenção" e "sugestão", cada um com o atalho para corrigir. Gerar trava esta versão e monta
 // o roteiro cena a cena no servidor (que revalida tudo). Nada é gasto aqui.
 import { useState } from 'react'
-import { CATEGORY_LABEL, CONNECTION_LABEL, planParts, tourRooms, type Readiness, type Severity, type TourDraft } from '../../../lib/tourIntake'
+import { CATEGORY_LABEL, CONNECTION_LABEL, interactiveTour, planParts, tourRooms, type Readiness, type Severity, type TourDraft } from '../../../lib/tourIntake'
 import { BORDER, Btn, card, MUTED, ORANGE } from './ui'
 
 const SEV: Record<Severity, [string, string]> = { bloqueia: ['Impede gerar', '#f87171'], aviso: ['Atenção', '#FBBF24'], sugestao: ['Sugestão', MUTED] }
@@ -10,7 +10,7 @@ const STEP_NAME: Record<string, string> = { visao: 'Visão geral', ambientes: 'A
 
 interface LockResult { ok: boolean; error?: string; scenes?: { position: number; kind: string; room_id: string; to_room_id: string | null; seconds: number }[]; seconds?: number }
 
-export default function StepReview({ draft, readiness, goto, lock, locked }: { draft: TourDraft; readiness: Readiness; goto: (s: string) => void; lock: () => Promise<LockResult>; locked: boolean }) {
+export default function StepReview({ draft, readiness, goto, lock, locked, shareToken, publish }: { draft: TourDraft; readiness: Readiness; goto: (s: string) => void; lock: () => Promise<LockResult>; locked: boolean; shareToken: string | null; publish: (on: boolean) => Promise<{ ok: boolean; error?: string }> }) {
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<LockResult | null>(null)
   const name = (id: string | null) => draft.rooms.find(r => r.id === id)?.name ?? '?'
@@ -26,6 +26,12 @@ export default function StepReview({ draft, readiness, goto, lock, locked }: { d
       <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{body}</div>
     </div>
   )
+  const itour = interactiveTour(draft)
+  const [pubBusy, setPubBusy] = useState(false)
+  const [pubMsg, setPubMsg] = useState<string | null>(null)
+  const link = shareToken ? `${window.location.origin}/t/${shareToken}` : ''
+  const doPublish = async (on: boolean) => { setPubBusy(true); setPubMsg(null); const r = await publish(on); setPubBusy(false); if (!r.ok) setPubMsg(r.error ?? 'Não consegui agora.') }
+  const copy = (t: string) => { void navigator.clipboard?.writeText(t).then(() => setPubMsg('Copiado.')).catch(() => null) }
   const go = async () => { setBusy(true); const r = await lock(); setRes(r); setBusy(false) }
   const o = draft.overview
 
@@ -54,7 +60,29 @@ export default function StepReview({ draft, readiness, goto, lock, locked }: { d
       {section('Preferências', 'preferencias', <>Estilo {draft.prefs.style} · ritmo {draft.prefs.pacing} · {draft.prefs.transitions === 'ligadas' ? 'caminha onde há passagem real' : 'sempre corta'}{draft.prefs.target_seconds ? ` · ~${draft.prefs.target_seconds} s` : ''}</>)}
 
       <div style={{ ...card, borderColor: 'rgba(255,109,41,0.4)' }}>
-        <div style={{ color: 'white', fontWeight: 800, marginBottom: 6 }}>O que vai ser gerado</div>
+        <div style={{ color: 'white', fontWeight: 800, marginBottom: 6 }}>🧭 Tour interativo</div>
+        <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.6, marginBottom: 10 }}>
+          A pessoa navega pelo espaço no celular ou no computador: cada ambiente em tela cheia, com botões para ir aos ambientes ligados de verdade.
+          {itour ? ` ${itour.rooms.filter(r => r.panorama).length} de ${itour.rooms.length} ambientes com foto 360° (giram por completo).` : ''}
+        </div>
+        {!itour ? <div style={{ color: '#FBBF24', fontSize: 13 }}>Para publicar, cada ambiente do tour precisa de uma foto boa. <Btn kind="link" onClick={() => goto('fotos')}>Fotos →</Btn></div>
+          : link ? (
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ color: '#4ade80', fontSize: 13.5, fontWeight: 700 }}>✓ Publicado. Só quem tem o link abre.</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a href={link} target="_blank" rel="noreferrer" style={{ color: ORANGE, fontWeight: 800, fontSize: 13 }}>Abrir o tour ↗</a>
+                <Btn kind="link" onClick={() => copy(link)}>Copiar link</Btn>
+                <Btn kind="link" onClick={() => copy(`<iframe src="${link}" width="100%" height="560" style="border:0;border-radius:12px" allowfullscreen></iframe>`)}>Copiar código para o site</Btn>
+                <Btn kind="link" onClick={() => doPublish(false)} disabled={pubBusy}>Despublicar</Btn>
+              </div>
+              <div style={{ color: MUTED, fontSize: 12 }}>Mudanças que você fizer aqui aparecem no tour publicado.</div>
+            </div>
+          ) : <Btn onClick={() => doPublish(true)} disabled={pubBusy}>{pubBusy ? 'Publicando…' : 'Publicar tour interativo'}</Btn>}
+        {pubMsg && <div style={{ color: MUTED, fontSize: 12.5, marginTop: 6 }}>{pubMsg}</div>}
+      </div>
+
+      <div style={{ ...card, borderColor: 'rgba(255,109,41,0.4)' }}>
+        <div style={{ color: 'white', fontWeight: 800, marginBottom: 6 }}>🎬 Tour em vídeo — o que vai ser gerado</div>
         <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.6, marginBottom: 10 }}>
           {parts.length > 1 ? <>Como passa de 1 minuto, o tour sai em <b style={{ color: 'white' }}>{parts.length} vídeos</b> de até ~50 s ({parts.map(p => p.label.replace(/^Parte \d+ — /, '')).join(', ')}), juntos cobrindo o espaço inteiro. </> : null}
           {parts.length > 1 ? 'No total, cerca de' : 'Um vídeo vertical de cerca de'} {secs} s, feito com as <b style={{ color: 'white' }}>fotos reais</b> de cada ambiente: {scenes.filter(s => s.kind === 'ambiente').length} cenas de ambiente e {scenes.filter(s => s.kind === 'caminhada').length} caminhadas entre ambientes ligados. Não é um tour 3D nem 360°: é um vídeo que passeia pelos ambientes na ordem escolhida. Nada de porta, janela, móvel ou vista que não esteja nas fotos é acrescentado.
