@@ -251,6 +251,7 @@ catálogo platform.higgsfield.ai/models.
   movimentos. MiniMax para o volume; Kling Pro nas tomadas de abertura e órbita.
 - **Kling O3 referência** (gera o ambiente direto no vídeo) trocou as cubas: não usar para produto.
 - **Macro:** recorte da foto aprovada (sem gerar outra imagem) funciona.
+- **Rodada 3 (filme v2):** só Kling 3.0 Pro (nitidez igual em todo o filme). Para lateral, pedir "TRUCK RIGHT — a câmera desliza fisicamente num trilho": só "lateral tracking" quase não move. Envio pela `bench-higgsfield` estoura a memória acima de ~7 MB: comprimir o filme (crf 22) antes.
 
 ## Estúdio de vídeo na VPS (2026-10-12)
 
