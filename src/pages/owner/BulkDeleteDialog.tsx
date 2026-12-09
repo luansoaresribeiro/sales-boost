@@ -1,7 +1,7 @@
 // Exclusão em lote de empresas (pedido do dono 2026-10-11). Proteção em 3
 // camadas: (1) empresas travadas nem podem ser marcadas na lista; (2) aqui é
 // preciso digitar a frase exata "EXCLUIR N EMPRESAS"; (3) o servidor
-// (owner-delete-company) confere tudo de novo e pula as travadas.
+// (owner-delete-company) exclui; sem cadeado de empresa desde 09/12 (8). Assinatura no Stripe volta como aviso.
 import { useState } from 'react'
 
 const MUTED = '#BABABA'
@@ -14,7 +14,8 @@ export const bulkPhrase = (n: number) => `EXCLUIR ${n} ${n === 1 ? 'CADASTRO' : 
 
 // kind 'company' apaga empresa + login; 'login' é cadastro sem empresa ("sem perfil").
 export interface BulkItem { id: string; name: string; email: string; kind: 'company' | 'login' }
-type Result = { deleted: string[]; skipped: { id: string; name: string | null; reason: string }[] }
+type Item = { id: string; name: string | null; reason: string }
+type Result = { deleted: string[]; skipped: Item[]; warnings: Item[] }
 
 export default function BulkDeleteDialog({ items, token, onClose, onDone }: {
   items: BulkItem[]; token: string; onClose: () => void; onDone: () => void
@@ -37,7 +38,7 @@ export default function BulkDeleteDialog({ items, token, onClose, onDone }: {
       })
       const data = await res.json().catch(() => ({})) as Partial<Result> & { error?: string }
       if (!res.ok || data.error) throw new Error(data.error ?? 'Erro ao excluir')
-      setResult({ deleted: data.deleted ?? [], skipped: data.skipped ?? [] })
+      setResult({ deleted: data.deleted ?? [], skipped: data.skipped ?? [], warnings: data.warnings ?? [] })
       onDone()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -55,6 +56,14 @@ export default function BulkDeleteDialog({ items, token, onClose, onDone }: {
             <div style={{ fontSize: 18, fontWeight: 900, color: 'white', marginBottom: 10 }}>
               {result.deleted.length} {result.deleted.length === 1 ? 'cadastro excluído' : 'cadastros excluídos'}
             </div>
+            {result.warnings.length > 0 && (
+              <div style={{ fontSize: 13, color: '#FBBF24', lineHeight: 1.6, marginBottom: 12 }}>
+                Atenção:
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                  {result.warnings.map(s => <li key={s.id}>{s.name ?? s.id} — {s.reason}</li>)}
+                </ul>
+              </div>
+            )}
             {result.skipped.length > 0 && (
               <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.6, marginBottom: 12 }}>
                 Não excluídas:

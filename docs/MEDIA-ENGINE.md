@@ -190,6 +190,11 @@ sai como a foto tratada sem texto. No caminho do diagnóstico, o aviso diz
 visita ao painel (alguns segundos de "processando").
 
 
+## Production Engine (09/12 (8))
+O Higgsfield pela API passa a ser o motor visual de **todos** os vídeos, e o estúdio abaixo vira a pós-produção (montagem,
+texto, logo, som e cor). Livro de gasto obrigatório antes de cada pedido (`api_spend`, ver [MOTION §7b4](MOTION.md)).
+Benchmark por função antes de construir o motor ([PENDENCIAS](PENDENCIAS.md) F1.5).
+
 ## Estúdio de vídeo na VPS (2026-10-12)
 
 Peças:

@@ -150,6 +150,16 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   - **o que NÃO pode aparecer** (opcional).
 - **Ficha de produção:** traz tudo isso na seção "Som, estilo e marca". O storyboard segue a ficha.
 
+## 7b4. Production Engine (dono, 09/12 (8)) — vale por cima do "Higgsedit no centro"
+- **Visual:** o Higgsfield, **pela API**, gera cenas e sequências a partir das fotos reais. **Pós:** o nosso estúdio
+  (ffmpeg + `render-format`) faz a montagem, texto, logo, tipografia, som e cor. O Higgsedit deixa de ser o centro.
+- **Ordem de trabalho e regras:** [DECISIONS 09/12 (8)](DECISIONS.md). O motor só é construído depois do benchmark por
+  função (F1.5).
+- **Orçamento:**
+  - todo pedido à API reserva antes (`reserve_budget`), marca aceito (`budget_accepted`), fecha (`budget_settle`) e
+    concilia (`budget_reconcile`);
+  - os tetos estão em `api_budget` (em US$; 0 até o dono aprovar).
+
 ## 7b3. Som sem narração e produção v2 (dono, 09/12 (7))
 - **Nenhum vídeo tem narração.** O som é uma camada própria: música no clima escolhido + ambiente + efeitos do material ou
   mecânicos + transições. "O áudio reforça a imagem, não compete." A direção de som de cada família está na aba Fluxo.
