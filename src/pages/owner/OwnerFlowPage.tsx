@@ -3,6 +3,7 @@
 // Só o dono vê. A fonte é src/lib/videoRecipes.ts (a mesma que o storyboard automático segue).
 // 09/12 (6): cada família ganha a sua Biblioteca (apresentação = motions) e os Aprendizados dos testes — o agente propõe,
 // o dono confirma, e a regra confirmada passa a valer na receita (função flow-learnings).
+// 09/12 (12): no topo de cada família, o Cérebro que dirige aquele tipo de vídeo (src/lib/brains.ts).
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
 import { type FlowLearning, type FlowTest, flowFor, type LearningStatus, VERDICT_LABEL } from '../../lib/flowLearning'
@@ -11,6 +12,7 @@ import { videoType } from '../../lib/videoTypes'
 import { BLUEPRINT_FIELDS } from '../../lib/blueprint'
 import { average, CRITERIA, CRITERION_LABEL, MIN_AVERAGE, MIN_EACH, TECH_CHECKS, validScores } from '../../lib/qualityScore'
 import FlowDirections from './FlowDirections'
+import FlowBrain from './FlowBrain'
 import OwnerLibraryPage from './presentation/OwnerLibraryPage'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -116,6 +118,7 @@ export default function OwnerFlowPage() {
         </div>
         {FAMILIES.filter(f => f.key === open).map(f => (
           <div key={f.key} style={{ display: 'grid', gap: 12 }}>
+            <FlowBrain family={f.key} />
             <div style={{ background: CARD, border: `1px solid rgba(255,109,41,0.35)`, borderRadius: 14, padding: '16px 18px' }}>
               <div style={{ fontSize: 11, fontWeight: 800, color: ORANGE, textTransform: 'uppercase', letterSpacing: '0.06em' }}>O centro do vídeo</div>
               <div style={{ fontFamily: D, fontSize: 17, fontWeight: 800, margin: '4px 0 8px', lineHeight: 1.4 }}>{f.center}</div>
