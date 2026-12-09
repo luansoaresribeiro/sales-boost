@@ -1,0 +1,76 @@
+// Fluxo de cada geração (dono, 09/12 (5)): "dentro de fluxo vai ter o nome de cada tipo de vídeo… com o tipo de estrutura que
+// eles usam… não vai estar exposto para o cliente". Esta é a RECEITA interna de cada família e de cada tipo: o que é o centro
+// do vídeo, o que precisa entrar, como as cenas são montadas, o que é sempre/nunca e o que a checagem automática confere.
+// O storyboard automático e o agente de produção seguem esta receita; a aba Fluxo do dono só a mostra. PURO (sem rede).
+import { VIDEO_TYPES, type VideoTypeKey } from './videoTypes.ts'
+
+export type FamilyKey = 'apresentacao' | 'showcase' | 'tour'
+export interface Family {
+  key: FamilyKey; name: string; center: string; approach: string
+  inputs: string[]          // o que precisa existir antes de gerar
+  pipeline: string[]        // etapas, na ordem
+  always: string[]; never: string[]
+  qc: string[]              // checagem automática antes de entregar
+  failure: string[]         // o que acontece quando algo falha
+  cost: string              // de onde vem o custo (sem inventar número)
+}
+export interface TypeRecipe { type: VideoTypeKey; family: FamilyKey; focus: string; scenes: { beat: string; how: string }[]; extra?: string[] }
+
+export const FAMILIES: Family[] = [
+  {
+    key: 'apresentacao', name: 'Vídeo de apresentação (motion graphics)',
+    center: 'A MENSAGEM e a marca: o que a empresa faz, para quem e por que escolher — dita em poucas palavras fortes.',
+    approach: 'Motion graphics montado por código no Higgsedit: texto animado, formas, ícones, logo e transições. IA de imagem/vídeo só em cena marcada (ilustração ou ambiente), nunca para texto.',
+    inputs: ['Ficha da empresa (nome, o que vende, cliente ideal, diferenciais, logo sem fundo, cores, contato)', 'Tipo, duração, objetivo e chamada do vídeo', 'Música, narração, legenda e logo no canto', 'Números só os confirmados pelo cliente'],
+    pipeline: ['Ficha + respostas → ficha de produção', 'Roteiro-base do tipo (divisão em partes com tempo)', 'Storyboard automático: cada cena com texto (só do briefing), visual, motion da Biblioteca, transição e modo', 'Produção cena a cena no Higgsedit (+ IA só nas cenas marcadas)', 'Narração e música', 'Checagem automática', 'Entrega ao cliente'],
+    always: ['Texto, logo, ícones, números e gráficos no Higgsedit', 'Logo sem fundo; pequeno no canto (se o cliente não desligou), grande na abertura e no final', 'Frases curtas, legíveis em 1 segundo', 'Formato pelos canais (9:16 redes, 16:9 site/propostas)'],
+    never: ['IA de vídeo escrevendo texto ou logo', 'Número, preço ou resultado que não veio confirmado', 'Promessa que o cliente não fez', 'O que está em "O que NÃO pode aparecer"'],
+    qc: ['Texto da tela = texto do storyboard, letra por letra', 'Logo presente, sem fundo, no canto (quando ligado)', 'Duração e formato certos', 'Sem quadro preto ou congelado', 'Áudio: música e narração sem corte'],
+    failure: ['Cena falhou → refaz só ela (máx. 2 vezes)', 'Passou do teto do vídeo ou do dia → para e avisa o dono', 'Checagem reprovou → segura o vídeo e avisa o dono (não vai ao cliente)'],
+    cost: 'Higgsedit por render + IA só nas cenas marcadas (imagem ~0,75 crédito; vídeo ~35 créditos por 5 s, preço de 07/12).',
+  },
+  {
+    key: 'showcase', name: 'Product Showcase',
+    center: 'O PRODUTO é o centro: ele é o protagonista em todas as cenas e tem que ser SEMPRE o mesmo objeto — mesmo volume, proporção, cor, veio, acabamento e escala.',
+    approach: '"Inteligência 3D" do produto: as fotos reais (frente, detalhe, uso) viram a referência fixa do objeto; cada cena parte de uma foto real (quadro inicial) e a câmera se move em volta dele como num estúdio. Quando o produto precisa girar de verdade, o caminho é montar um modelo 3D a partir das 3–4 fotos e filmar o modelo (opção a testar). Texto e logo no Higgsedit.',
+    inputs: ['Produto da aba Produtos: nome, especificações reais e no mínimo 3 fotos reais (frente, detalhe de perto, em uso/tamanho)', 'Tipo (Hero, Lifestyle, Features & Details, Reveal), duração e chamada', 'Logo sem fundo, cores, música, narração'],
+    pipeline: ['Produto + respostas → ficha de produção', 'Ficha de identidade do produto: silhueta, proporções, cores e materiais tirados das fotos (a referência de todas as cenas)', 'Storyboard automático pela receita do tipo', 'Cenas de produto: imagem→vídeo a partir da foto real, câmera lenta (órbita, aproximação, deslize), luz de estúdio', 'Texto, especificações e logo no Higgsedit', 'Checagem de consistência do produto', 'Entrega'],
+    always: ['Cada cena de produto parte de uma FOTO REAL do produto', 'Mesma escala e proporção em todas as cenas', 'Cor, veio, textura e acabamento iguais às fotos', 'Movimento de câmera lento e estável; o produto não se mexe sozinho', 'Especificações na tela só as cadastradas'],
+    never: ['Produto mudando de forma, cor, tamanho ou quantidade entre cenas (deformação, "morphing")', 'Peças, botões, logos ou detalhes inventados no produto', 'Texto escrito pela IA de vídeo', 'No Lifestyle: ambiente que muda o produto (o ambiente pode ser criado; o produto não)'],
+    qc: ['Consistência: o produto de cada cena comparado com as fotos de referência (forma, cor, proporção)', 'Sem deformação ou objeto duplicado', 'Texto e especificações = cadastro, letra por letra', 'Logo, duração, formato, sem quadro preto'],
+    failure: ['Cena com produto deformado → refaz só ela (máx. 2); persistiu → segura e avisa o dono', 'Foto do produto ruim (escura, pequena) → pede outra ao cliente antes de gastar'],
+    cost: 'IA de vídeo por cena de produto (~35 créditos por 5 s, preço de 07/12) + Higgsedit. Modelo 3D do produto, se usado: custo próprio a medir.',
+  },
+  {
+    key: 'tour', name: 'Tour virtual (vídeo e interativo)',
+    center: 'A EXPERIÊNCIA do espaço: a pessoa sente que está andando por ele — o produto é o percurso, não um objeto.',
+    approach: 'Câmera em primeira pessoa, a partir das fotos reais de cada ambiente; caminhada só onde há passagem real informada pelo cliente; o resto é corte. Passou de 1 min, sai em partes de até ~50 s (social, íntima, lazer). No interativo: fotos reais com setas só nas ligações reais e giro 360° onde houver foto 360.',
+    inputs: ['Espaço da aba Espaços: ambientes, ligações reais, fotos boas por ambiente (e 360° opcional)', 'Estilo, ritmo, duração desejada', 'Validação sem bloqueio (nota de prontidão)'],
+    pipeline: ['Coleta guiada (7 passos) com gravação automática', 'Validação antes de gastar (bloqueios, avisos, sugestões)', 'Roteiro cena a cena travado (ambiente + caminhada), dividido em partes', 'Geração cena a cena (Kling 3.0, foto inicial e final na caminhada)', 'Montagem de cada parte no estúdio (9:16)', 'Entrega; interativo publicado por link'],
+    always: ['Arquitetura igual às fotos: portas, janelas, piso, paredes, móveis e vista', 'Caminhada só por ligação confirmada; troca de andar só por escada/elevador', 'Fatos do cliente separados do que é inferido e do que falta'],
+    never: ['Porta, janela, cômodo, móvel ou vista inventados', 'Passagem entre ambientes que não se ligam', 'Prometer 3D ou 360° onde não há foto 360'],
+    qc: ['Roteiro só gera sem bloqueio', 'Cada cena: ambiente reconhecível na foto de referência', 'Caminhada termina no ambiente certo', 'Montagem: duração, 9:16, sem quadro preto'],
+    failure: ['Cena falhou → "Refazer cena" só aquela, dentro do teto (decisão de 11/11: não refaz sozinha)', 'Pedido não aceito pelo Higgsfield → reenviado sem custo (até 2 vezes)'],
+    cost: '~US$ 0,084 por segundo gerado (medido em 11/10); estimativa mostrada antes; teto por tour.',
+  },
+]
+
+const sc = (beat: string, how: string) => ({ beat, how })
+export const TYPE_RECIPES: TypeRecipe[] = [
+  { type: 'empresa', family: 'apresentacao', focus: 'Quem é a empresa e por que confiar.', scenes: [sc('Abertura', 'Logo grande (revelação) + frase de impacto'), sc('Quem somos', 'Texto cinético curto'), sc('O que fazemos', 'Ícones + 3 itens no máximo'), sc('Diferenciais', 'Destaque de palavra'), sc('Prova', 'Só número confirmado; sem número, pula'), sc('Chamada', 'CTA + contato + logo assinatura')] },
+  { type: 'comercial', family: 'apresentacao', focus: 'Convencer um cliente a dar o próximo passo.', scenes: [sc('Problema', 'Frase do problema do cliente'), sc('Solução', 'Como resolve, em 1 frase'), sc('Como funciona', 'Passo a passo com ícones (3 passos)'), sc('Por que nós', 'Diferenciais + prova confirmada'), sc('Próximo passo', 'CTA + contato')] },
+  { type: 'pitch', family: 'apresentacao', focus: 'O que o parceiro ganha.', scenes: [sc('Oportunidade', 'Frase de impacto'), sc('Público', 'Só alcance real'), sc('Por que agora', 'Momento do projeto'), sc('Contrapartidas', 'Lista visual do que o parceiro ganha'), sc('Chamada', 'Como fechar')] },
+  { type: 'produto', family: 'apresentacao', focus: 'Um produto/serviço em destaque, direto ao ponto.', scenes: [sc('Gancho', 'Frase que para o dedo'), sc('Desejo/problema', 'Texto cinético'), sc('Produto em ação', 'Foto enviada animada no Higgsedit ou cena IA marcada'), sc('Benefício', 'Destaque'), sc('Chamada', 'CTA + contato')] },
+  { type: 'oferta', family: 'apresentacao', focus: 'A condição e o prazo, sem inventar preço.', scenes: [sc('Anúncio', '"Chegou" / "Só esta semana"'), sc('A oferta', 'Condição exatamente como o cliente escreveu'), sc('Por que vale', '1–2 benefícios'), sc('Prazo', 'Só se houver'), sc('Chamada', 'Como aproveitar')] },
+  { type: 'convite', family: 'apresentacao', focus: 'Data, hora e local claros.', scenes: [sc('Chamada', '"Você está convidado"'), sc('O que é', 'Evento em 1 frase'), sc('Quando e onde', 'Data, hora e local grandes e legíveis'), sc('Como participar', 'Inscrição/contato')] },
+  { type: 'outro', family: 'apresentacao', focus: 'O que o cliente descreveu, com a estrutura padrão.', scenes: [sc('Abertura', 'Ideia principal'), sc('Mensagem', 'O pedido do cliente em partes'), sc('Por que importa', 'Benefício'), sc('Chamada', 'CTA + contato')] },
+  { type: 'showcase_hero', family: 'showcase', focus: 'O produto como obra: luz, textura, volume.', scenes: [sc('Revelação', 'Produto surge da sombra/luz, a partir da foto de frente'), sc('Close-ups', 'Macro de veio/textura a partir da foto de detalhe; câmera deslizando'), sc('Movimento', 'Órbita lenta em volta do produto (mesmo objeto, mesma escala)'), sc('Produto inteiro', 'Foto de frente, enquadramento limpo + nome no Higgsedit'), sc('Marca', 'Logo + contato')], extra: ['Fundo neutro de estúdio; o produto nunca sai do centro'] },
+  { type: 'showcase_lifestyle', family: 'showcase', focus: 'O produto vivendo no ambiente certo.', scenes: [sc('Ambiente', 'Ambiente descrito pelo cliente (pode ser criado)'), sc('Produto aplicado', 'Produto inserido a partir da foto real, escala correta'), sc('Detalhe no contexto', 'Aproximação no produto'), sc('Sensação', 'Uso no dia a dia'), sc('Marca', 'Logo + contato')], extra: ['O ambiente é criado; o produto é o das fotos — nunca alterado pelo ambiente'] },
+  { type: 'showcase_detalhes', family: 'showcase', focus: 'Provar a qualidade com os dados reais.', scenes: [sc('O produto', 'Apresentação com o nome'), sc('Acabamento', 'Close-up + rótulo no Higgsedit'), sc('Espessura e medidas', 'Medida cadastrada em destaque (nunca inventada)'), sc('Textura e tonalidade', 'Close-up fiel'), sc('Resumo', 'Destaques + contato')] },
+  { type: 'showcase_reveal', family: 'showcase', focus: 'Suspense e a grande revelação do lançamento.', scenes: [sc('Suspense', 'Silhueta, recortes, luz rasante'), sc('Pistas', 'Detalhes sem mostrar o todo'), sc('Revelação', 'Produto inteiro + nome'), sc('O que é novo', 'Só o que o cliente informou'), sc('Data', 'Quando chega + contato')] },
+]
+
+export const familyOf = (k: FamilyKey) => FAMILIES.find(f => f.key === k)!
+export const recipeOf = (t: VideoTypeKey | string) => TYPE_RECIPES.find(r => r.type === t) ?? null
+/** Todo tipo de vídeo oferecido tem receita (o teste garante que nenhum fica sem). */
+export const missingRecipes = () => VIDEO_TYPES.filter(t => !recipeOf(t.key)).map(t => t.key)

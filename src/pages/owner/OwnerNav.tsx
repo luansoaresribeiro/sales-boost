@@ -14,7 +14,7 @@ const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const TABS: [string, string][] = OWNER_LEGACY ? [
   ['/owner', '📊 Visão geral'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
-] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/biblioteca', '📚 Biblioteca']]
+] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/fluxo', '🧭 Fluxo'], ['/owner/biblioteca', '📚 Biblioteca']]
 
 // Celular (dono, 07/12): logo + Sair numa linha; as abas embaixo, numa faixa só que rola de lado. Também guarda as regras
 // de tela do painel inteiro (classes ow-*), porque o menu aparece em todas as telas do dono.
