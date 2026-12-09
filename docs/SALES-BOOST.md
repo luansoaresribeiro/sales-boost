@@ -35,8 +35,9 @@ Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meu
 2. **Perguntas por vídeo:** tipo, objetivo, chamada, conteúdo opcional, som e estilo. O Showcase escolhe entre os
    produtos cadastrados; o tour, entre os espaços.
 3. **Pagamento** (Stripe).
-4. **Produção automática** pela **receita do tipo** (aba Fluxo): storyboard → cenas no Higgsfield (Higgsedit no centro;
-   texto, logo e números sempre nele) → **checagem automática** → entrega. Sem aprovação do dono (09/12 (3)); a
+4. **Produção automática** pela **receita do tipo** (aba Fluxo): direção visual escolhida pelo sistema → blueprint → cenas no Higgsfield (Higgsedit no centro;
+   texto, logo e números sempre nele) → **checagem técnica e criativa (nota ≥ 4)** → entrega. **Sem narração:** o som é
+   música, ambiente e efeitos que reforçam a imagem (09/12 (7)). Sem aprovação do dono (09/12 (3)); a
    checagem segura só o vídeo com problema e avisa. Teto de gasto por vídeo e por dia.
 5. **Entrega** no painel, em qualidade original. Uma rodada de revisão.
 

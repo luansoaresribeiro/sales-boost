@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -48,6 +48,44 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-09 (7) — Produção v2: direção de arte, blueprint, som sem narração, checagem criativa
+
+**Contexto:** o dono levou o fluxo dos 3 vídeos ao ChatGPT. Diagnóstico: o fluxo gera um vídeo *correto*, ainda não um
+vídeo *dirigido, cinematográfico e premium*. A proposta é sair do "prompt por cena" para "direção de arte → sistema visual
+→ cenas". Ela tem seis peças: direções visuais, biblioteca de referências, Production Blueprint, prompts de cinematografia
+por cena, checagem criativa com nota e som como camada.
+
+**O dono disse:**
+- "a direção, no final das contas, que esse prompt dá é muito bom";
+- "a única coisa que eu não sei se eu quero ter é a narração em si";
+- "a gente dar ênfase nos sounds em si, na música… but no one narrating".
+
+**Respostas do dono:**
+- "Tirar narração de vez";
+- direção visual: "Sistema escolhe";
+- referências: "Agente propõe, você aprova";
+- entrega sozinho com "Média 4 e nada abaixo de 3".
+
+**Decidido:**
+- **Sem narração em nenhum vídeo.**
+  - O som é música + ambiente + efeitos do material ou mecânicos + transições, e "o áudio reforça a imagem, não compete".
+  - A pergunta "Narração" sai do briefing e entra "Sons que combinam com o seu negócio" (opcional).
+  - A "Legenda na tela" sai junto, porque só existia para a narração. Substitui essas duas perguntas de 09/12 (2).
+- **Direção visual:** são 8 direções. O sistema escolhe e justifica, e o cliente não vê.
+- **Referências:** o agente propõe links públicos (inspiração, sem gasto) e o dono aprova no Fluxo.
+- **Production Blueprint:** substitui o storyboard simples e é validado automaticamente antes de gerar. Continua sem
+  aprovação humana (09/12 (3)).
+- **Checagem criativa:** 8 critérios de 1 a 5.
+  - Entrega sozinho com média ≥ 4 e nenhum critério abaixo de 3.
+  - Abaixo disso, refaz só as cenas fracas dentro do teto. Se ainda não passar, segura e avisa o dono.
+  - Cena de alto risco (produto girando, modelo 3D) sempre vai para o dono.
+- **Tour:** prompt em 7 partes (preservação, plano, câmera, movimento, luz, tratamento, restrições) e mais tipos de plano.
+- **Product Showcase:** 3 níveis (preso às fotos · reconstrução por várias vistas · CAD do fabricante), mapa de fotos por
+  cena e giro só dentro das vistas que existem.
+
+**Motivo:** o resultado tem que parecer dirigido, não gerado por IA; a vantagem da Sales Boost é o sistema criativo em
+volta do Higgsfield.
 
 ## 2026-12-09 (6) — Biblioteca dentro do Fluxo; aprendizado dos testes; documentos alinhados
 
