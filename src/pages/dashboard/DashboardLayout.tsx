@@ -22,7 +22,7 @@ import { CATALOG_PATH } from './plusOptions'
 import logo from '../../assets/logo.png'
 import BrandLoader from '../../components/BrandLoader'
 import { prefetchGroup } from '../../lib/lazyPage'
-import { CREATE_PATH, LEGACY_DASHBOARD, PRESENTATION_PATH, SPACES_PATH } from '../../lib/productMode'
+import { CREATE_PATH, LEGACY_DASHBOARD, PRESENTATION_PATH, PRODUCTS_PATH, SPACES_PATH } from '../../lib/productMode'
 
 const ORANGE = '#FF6D29'
 const SIDEBAR_BG = '#0D0A07'
@@ -45,6 +45,9 @@ function makeNavSections(T: typeof d[keyof typeof d], flags: { agentesMenu: bool
     }, {
       to: SPACES_PATH, label: T.layout.nav.spaces,
       icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>,
+    }, {
+      to: PRODUCTS_PATH, label: T.layout.nav.products,
+      icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>,
     }, {
       to: PRESENTATION_PATH, label: T.layout.nav.presentation,
       icon: <svg viewBox="0 0 24 24" style={{ width: 18, height: 18, ...iconStroke }}><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>,
