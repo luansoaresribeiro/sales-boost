@@ -129,6 +129,25 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
 - **Revisões:** 1 rodada incluída (texto, cor, troca de imagem), entregue em até 2 dias úteis; mudar o roteiro é pedido novo.
 - **Entrega:** o resultado do Higgsfield vai direto para o cofre ("Usar como vídeo final"); o dono só assiste e aprova.
 
+## 7c. Product Showcase (dono, 09/12)
+- **O que é:** uma segunda linha de vídeo no "O que você quer criar?", em que o produto é o protagonista.
+- **Pacotes:** os mesmos do vídeo de apresentação (30/60/90 s). O preço é definido por último.
+- **4 tipos, todos em PT e EN e em qualquer duração:**
+  - **Hero Product Film:** close-ups de veios e textura, iluminação, movimentos de câmera;
+  - **Lifestyle Product Film:** o produto aplicado no ambiente (mármore na cozinha, bicicleta encostada na casa);
+  - **Features & Details:** acabamento, espessura, textura, tonalidade;
+  - **Product Reveal:** revelação cinematográfica de um lançamento ("Reveal", não "Review", confirmado pelo dono).
+- **Briefing:**
+  - em todos os tipos: nome do produto, **fotos reais do produto (mínimo 3: frente, detalhe de perto, tamanho ou uso)** e material, acabamento, tonalidade e medidas, só o que for real;
+  - Lifestyle: onde aplicar;
+  - Features & Details: o que destacar;
+  - Reveal: nome e data do lançamento.
+- **Regra de produção:**
+  - o **produto** é sempre o das fotos reais; cor, veio, acabamento e medidas nunca são inventados;
+  - no Lifestyle, só o **ambiente em volta** pode ser criado por IA (não é o espaço do cliente);
+  - texto e números só no Higgsedit e só os do briefing.
+- **Ficha de produção:** traz o produto, as fotos e essa regra.
+
 ## 8. Em aberto (decisão do dono)
 - as referências de motion que viram os primeiros estilos (links ou vídeos);
 - o formato final do briefing (quais perguntas) — hoje o de 7 etapas;
