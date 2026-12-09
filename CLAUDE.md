@@ -9,6 +9,9 @@
 - **Produtos (09/12):** vídeo de apresentação · **Product Showcase** (aba Produtos, fotos reais) · tour virtual (vídeo +
   interativo, 360° opcional). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
   aprendizado vira regra só com a confirmação do dono (09/12 (6)).
+- **Produção v2 (09/12 (7)):** direção visual (8, o sistema escolhe) → referências aprovadas pelo dono → **Production
+  Blueprint** (blueprint incompleto não gera) → cenas → checagem técnica + **nota criativa** (entrega sozinho com média ≥ 4 e
+  nada < 3; alto risco vai ao dono). **Sem narração em nenhum vídeo:** o som é música, ambiente e efeitos.
 - **Plataforma (dono, 07/12 (3); 09/12 (3)):** cadastro = **ficha curta da empresa** + perguntas por vídeo →
   dentro, **"Gerar meus vídeos"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
   úteis) e **tour virtual de qualquer espaço** (motor guardado; tour completo R$ 97, mobiliar R$ 19/ambiente) · aba
