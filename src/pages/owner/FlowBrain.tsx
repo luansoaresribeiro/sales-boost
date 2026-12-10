@@ -6,6 +6,8 @@ import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
 import { APPROACHES, LOOK_OPTIONS, NOT_AI_PT, VARIETY_RULES_PT } from '../../lib/showcaseVariety'
 import { CAMERA, CAMERA_RULES_PT, REJECTED } from '../../lib/showcaseCamera'
 import { STUDIO_PT, VISUAL_QC, QC_RULES, AUTO_FAIL, MOTION_QC_PT } from '../../lib/studioBrains'
+import { STUDIO_FAMILIES } from '../../lib/studioFamilies'
+import { SFX_CATALOG, SOUND_PT } from '../../lib/soundDesign'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -43,7 +45,18 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
       </div>
       <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Teste final de cada tomada (todas "sim")</div>
       <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{FINAL_TEST_PT.map(q => <li key={q}>{q}</li>)}</ol>
+      {(() => { const st = STUDIO_FAMILIES[family]; return <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Os 3 cérebros de etapa neste tipo (dono, 10/12)</div>
+        <div style={{ fontSize: 13, lineHeight: 1.6 }}><b>Arco:</b> {st.beats.map(b => b.pt).join(' → ')} · <b>Hero:</b> {st.hero.pt} (mín. {st.hero.minSeconds} s)</div>
+        <div style={{ fontSize: 13, lineHeight: 1.6 }}><b style={{ color: ORANGE }}>Diretor Criativo:</b> {st.creative}.</div>
+        <div style={{ fontSize: 13, lineHeight: 1.6 }}><b style={{ color: ORANGE }}>Diretor de Fotografia:</b> {st.photography}.</div>
+        <div style={{ fontSize: 13, lineHeight: 1.6 }}><b style={{ color: ORANGE }}>Pós-Produção:</b> {st.post}.</div>
+        <div style={{ fontSize: 13, lineHeight: 1.6, marginTop: 4 }}><b>Efeitos sonoros (sempre; música é do cliente):</b> {st.sfx.map(x => `${x.what} → ${SFX_CATALOG[x.kind].pt}`).join(' · ')}</div>
+        <div style={{ fontSize: 12.5, color: MUTED, marginTop: 4 }}>Checagem extra deste tipo: {st.qcExtra.join(' · ')}</div>
+      </> })()}
       {family === 'showcase' && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Som do filme</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{SOUND_PT.map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Arquitetura 2.0 — os 3 cérebros de etapa (dono, 10/12)</div>
         <div style={{ display: 'grid', gap: 8 }}>
           {STUDIO_PT.map((b, i) => <div key={b.who} style={{ fontSize: 13, lineHeight: 1.55 }}><b style={{ color: ORANGE }}>{i + 1}. {b.who}</b> — entrega {b.gives}. <span style={{ color: MUTED }}>Segue {b.follows}.</span></div>)}
