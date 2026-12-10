@@ -23,9 +23,11 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 // Exemplo (dono, 10/12): toca sozinho, sem som e em loop, sem botões — é só demonstração. Pausar, som e tela cheia ficam
 // dentro do vídeo de verdade, depois de clicar em gerar.
 type Demo = { src: string; poster?: string; fit?: 'cover' | 'contain' }
-const DEMO: Record<'video' | 'tour', Demo> = {
+const DEMO: Record<'video' | 'tour' | 'showcase', Demo> = {
   video: { src: '/videos/salesboost-motion.mp4', poster: '/videos/salesboost-motion.jpg', fit: 'contain' },
   tour: { src: '/videos/tour-exemplo.mp4', poster: '/videos/tour-exemplo.jpg' },
+  // Bancada de pedra (rodada 4 do teste, filme v3) — exemplo autorizado pelo dono em 10/12 (5), só dentro da plataforma.
+  showcase: { src: '/videos/produto-exemplo.mp4', poster: '/videos/produto-exemplo.jpg', fit: 'contain' },
 }
 
 const TX = {
@@ -136,7 +138,7 @@ export default function CreateHubPage() {
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee)
               : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : btn('/comecar/video?linha=showcase', tx.showGo)}
-        </>, true, null)}</div>
+        </>, true, DEMO.showcase)}</div>
         <div data-guide="comercial" style={{ height: '100%' }}>{card(<>
           {title(tx.adT, tx.adTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.adD}</div>
