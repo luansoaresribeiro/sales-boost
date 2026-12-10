@@ -562,7 +562,7 @@ e nada é cobrado.
   `motion-check`) · `portao_c` (`visualVerdict`). Refaz 1 vez; depois segura.
 - `montageSpec`: filtros ffmpeg de vídeo (trim por plano, 1080x1920/24, concat, cor do filme, pausa para o logo) e de
   áudio (`ffmpegMix`), com `montageIssues` e `soundIssues`.
-- Preços `PRICES_USD` (página oficial, 09/12); `ENGINE_RULES.videoCapUsd = 8` (proposto; o dono confirma).
+- Preços `PRICES_USD` (página oficial, 09/12); `ENGINE_RULES.videoCapUsd = 8` (confirmado pelo dono, 10/12 (18)).
 - Simulação: `node --experimental-strip-types scripts/sim-showcase-engine.mjs` (Higgsfield falso). Testes:
   `scripts/test-showcase-engine.mjs` (12).
 - Ainda não ligado ao Higgsfield de verdade nem à máquina de montagem; os cenários de "uso" são de banheiro (vieram da

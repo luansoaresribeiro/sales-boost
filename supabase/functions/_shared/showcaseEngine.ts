@@ -13,7 +13,7 @@ export const STILL_MODEL = 'bytedance/seedream/v5.0/pro/edit'
 /** Preços da página oficial de cada modelo (09/12): foto 1,5k e tomada de 5 s. */
 export const PRICES_USD = { still: 0.108, take: 0.72 } as const
 export const TAKE_SECONDS = 5
-/** Teto por vídeo (proposto 10/12 (17), o dono confirma) e refação por pedido. O teto diário (US$ 15) fica no livro do servidor. */
+/** Teto por vídeo do produto (confirmado pelo dono 10/12 (18): "pela qualidade") e refação por pedido. O teto diário (US$ 15) fica no livro do servidor. */
 export const ENGINE_RULES = { videoCapUsd: 8, retries: 1, parallel: 2 } as const
 
 /** "Onde o seu produto aparece?" (pedido do Showcase) → cenários com receita. null = ainda sem receita: segura com o dono. */
