@@ -534,3 +534,12 @@ e nada é cobrado.
   câmera fora da biblioteca, cor diferente do look e falta de variedade.
 - **QC:** Motion QC = `scripts/motion-check.mjs`; Visual QC = `VISUAL_QC` (7 notas) + `visualVerdict` (média ≥ 4, nada < 3,
   fidelidade 5), notas gravadas em `flow_tests.scores`.
+
+## Portões e critérios objetivos (10/12 (13))
+
+- `studioBrains.ts`: `preTakeIssues(shot, BaseCheck)` (portão A: fidelidade, ângulo visto = ângulo pedido, luz),
+  `montageIssues(shots, TakeUse[])` (`MIN_SECONDS` por movimento, hero ≥ 1,8 s, tomada nunca 2×, trecho dentro da tomada;
+  entra em `filmIssues`), `VISUAL_GRID` (5/3/1 por critério), `AUTO_FAIL` (9 itens) e `visualVerdict(scores, autoFail)`,
+  `MOTION_QC_PT` com os números de `scripts/motion-check.mjs`.
+- Som pesquisado (10/12, sem fonte oficial acessível daqui): Envato Elements ≈ US$ 16,50/mês anual; Epidemic Sound Business
+  US$ 30/mês anual ou US$ 75 mensal; Artlist Pro ≈ US$ 25/mês anual; ElevenLabs SFX ≈ US$ 0,12/min. Conferir antes de assinar.

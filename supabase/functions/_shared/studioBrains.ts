@@ -200,7 +200,6 @@ export function filmIssues(plan: FilmPlan, history: PlannedFilm[] = []): string[
   for (const b of ['abertura', 'desenvolvimento', 'valorizacao', 'fechamento'] as Beat[]) if (!plan.brief.beats.find(x => x.beat === b)?.shots.length) out.push(`falta a batida "${b}"`)
   const heroes = plan.shots.filter(s => s.hero)
   if (heroes.length !== 1 || heroes[0].beat !== 'valorizacao') out.push('precisa de exatamente 1 hero shot, na valorização')
-  else if (heroes[0].seconds < 1.2) out.push(`o hero shot precisa de tempo na tela (tem ${heroes[0].seconds} s, mín. 1,2 s)`)
   plan.shots.forEach(s => {
     if (!s.function) out.push(`plano ${s.id} sem função narrativa`)
     if (!s.light?.key || !s.light.contrast) out.push(`plano ${s.id} sem design de luz`)
@@ -209,6 +208,7 @@ export function filmIssues(plan: FilmPlan, history: PlannedFilm[] = []): string[
   if (plan.post.grade !== plan.brief.look.grade) out.push('a cor da pós não é a do look do Diretor Criativo')
   shotListIssues(plan.shots).forEach(x => out.push(x))
   varietyIssues({ approach: plan.brief.approach, shots: plan.shots, look: plan.brief.look }, history).forEach(x => out.push(x))
+  montageIssues(plan.shots).forEach(x => out.push(x))
   return out
 }
 
@@ -226,11 +226,79 @@ export const VISUAL_QC = {
 export type VisualKey = keyof typeof VISUAL_QC
 export const QC_RULES = { minAvg: 4, minEach: 3, fidelityMin: 5 } as const
 
-export function visualVerdict(scores: Record<VisualKey, number>) {
+/** Grade objetiva do Visual QC (dono, 10/12 (13)): o que vale 5, 3 e 1 em cada critério. */
+export const VISUAL_GRID: Record<VisualKey, { 5: string; 3: string; 1: string }> = {
+  composicao: { 5: 'o olhar vai direto ao produto; enquadramento da ficha', 3: 'produto visível, mas o quadro dispersa', 1: 'produto cortado ou perdido no quadro' },
+  luz: { 5: 'key, fill e rim como desenhados; sombras e reflexos batem com a fonte', 3: 'luz correta, mas plana ou sem a intenção da ficha', 1: 'produto escuro, estourado ou luz sem lógica' },
+  realismo: { 5: 'parece filmado com câmera e lente reais', 3: 'bonito, mas com cara de render em algum momento', 1: 'evidentemente gerado por IA' },
+  fidelidade: { 5: 'idêntico à foto real em forma, peças, cor, material e marca', 3: '— (fidelidade não aceita meio-termo)', 1: 'qualquer mudança no produto' },
+  artefatos: { 5: 'nenhum defeito em nenhum quadro', 3: 'defeito mínimo fora do produto, invisível na velocidade normal', 1: 'deformação, piscar ou reflexo impossível' },
+  continuidade: { 5: 'mesma luz, cor e espaço entre os planos', 3: 'pequena diferença de cor ou luz entre planos', 1: 'planos parecem de filmes diferentes' },
+  valor: { 5: 'parece comercial de agência e faz querer o produto', 3: 'correto, mas comum', 1: 'não valoriza o produto' },
+}
+
+/** Reprovação automática: qualquer item reprova o filme, mesmo com média alta. */
+export const AUTO_FAIL = {
+  geometria: 'Fidelidade: forma ou proporção do produto mudou',
+  pecas: 'Fidelidade: peça a mais, a menos ou fora do lugar',
+  cor_material: 'Fidelidade: cor, textura ou material diferente da foto real',
+  marca: 'Fidelidade: marca ou logo do produto alterado, sumido ou inventado',
+  deformacao: 'Artefatos: produto ou cenário deformando, derretendo ou piscando',
+  reflexo: 'Artefatos: reflexo ou sombra impossível',
+  texto_ia: 'Artefatos: letra ou texto escrito pela IA no quadro',
+  plastico: 'Realismo: brilho de plástico ou nitidez artificial',
+  camera_impossivel: 'Realismo: movimento que nenhuma câmera real faria',
+} as const
+export type AutoFailKey = keyof typeof AUTO_FAIL
+
+export function visualVerdict(scores: Record<VisualKey, number>, autoFail: AutoFailKey[] = []) {
   const vals = Object.values(scores), avg = vals.reduce((s, x) => s + x, 0) / vals.length
   const low = (Object.keys(scores) as VisualKey[]).filter(k => scores[k] < QC_RULES.minEach)
-  const ok = avg >= QC_RULES.minAvg && !low.length && scores.fidelidade >= QC_RULES.fidelityMin
-  return { ok, avg: Math.round(avg * 10) / 10, low, reason: ok ? 'aprovado' : scores.fidelidade < QC_RULES.fidelityMin ? 'fidelidade abaixo de 5 — o produto mudou' : low.length ? `nota baixa em ${low.join(', ')}` : `média ${avg.toFixed(1)} abaixo de ${QC_RULES.minAvg}` }
+  const ok = !autoFail.length && avg >= QC_RULES.minAvg && !low.length && scores.fidelidade >= QC_RULES.fidelityMin
+  const reason = ok ? 'aprovado' : autoFail.length ? `reprovação automática: ${autoFail.map(k => AUTO_FAIL[k]).join('; ')}` : scores.fidelidade < QC_RULES.fidelityMin ? 'fidelidade abaixo de 5 — o produto mudou' : low.length ? `nota baixa em ${low.join(', ')}` : `média ${avg.toFixed(1)} abaixo de ${QC_RULES.minAvg}`
+  return { ok, avg: Math.round(avg * 10) / 10, low, autoFail, reason }
+}
+
+/** Motion QC (scripts/motion-check.mjs) em palavras — mesmos números do script. Métrica: 1 − SSIM (0 = imagem igual, 1 = totalmente diferente). */
+export const MOTION_QC_PT = [
+  'Movimento total (do começo ao fim da tomada) de pelo menos 0,12 — senão "quase parada".',
+  'Média por janela de 0,5 s de pelo menos 0,07 — senão "lenta demais, flutuando".',
+  'Nenhuma janela de 0,5 s maior que 1,45× a média — senão "aos trancos".',
+  'Tomada de câmera parada (luz varrendo, quadro fixo): total de no máximo 0,06.',
+]
+
+// ─────────────────────── Portões (dono, 10/12 (13)) ───────────────────────
+/** O que o agente viu na foto-base aprovada (checagem de fidelidade e ângulo, antes de gastar com vídeo). */
+export interface BaseCheck { fidelityOk: boolean; angleSeen: BaseAngle; lightOk: boolean }
+/** Portão A — nenhuma tomada (US$ 0,72) começa sem a foto-base aprovada no ângulo e na luz pedidos pelo Diretor de Fotografia. */
+export function preTakeIssues(shot: Pick<ShotSpec, 'id' | 'base'>, check?: BaseCheck): string[] {
+  if (!check) return [`plano ${shot.id}: foto-base ainda não conferida`]
+  const out: string[] = []
+  if (!check.fidelityOk) out.push(`plano ${shot.id}: foto-base reprovada na fidelidade`)
+  if (check.angleSeen !== shot.base) out.push(`plano ${shot.id}: foto-base saiu ${check.angleSeen}, o plano pede ${shot.base}`)
+  if (!check.lightOk) out.push(`plano ${shot.id}: luz da foto-base diferente do desenho de luz`)
+  return out
+}
+
+/** Duração mínima na montagem por movimento: quadro parado e luz varrendo precisam de tempo para acontecer. */
+export const MIN_SECONDS: Record<Shot['move'], number> = { parado: 1.8, luz_varrendo: 1.8, foco: 1.8, orbita: 1.2, aproximacao: 0.6, lateral: 0.6, descendo: 0.6, rente: 0.6, afastamento: 0.6 }
+export const HERO_MIN_SECONDS = 1.8
+export interface TakeUse { shot: string; take: string; start: number; takeSeconds: number }
+/** Portão da montagem (etapa 5): duração mínima, hero com tempo, tomada nunca 2×, trecho dentro da tomada. */
+export function montageIssues(shots: Pick<ShotSpec, 'id' | 'move' | 'seconds' | 'hero'>[], uses: TakeUse[] = []): string[] {
+  const out: string[] = []
+  shots.forEach(s => {
+    if (s.seconds < MIN_SECONDS[s.move]) out.push(`plano ${s.id}: ${s.seconds} s é curto demais para "${CAMERA[s.move].pt}" (mín. ${MIN_SECONDS[s.move]} s)`)
+    if (s.hero && s.seconds < HERO_MIN_SECONDS) out.push(`plano ${s.id}: hero shot com ${s.seconds} s (mín. ${HERO_MIN_SECONDS} s)`)
+  })
+  const seen = new Map<string, string>()
+  uses.forEach(u => {
+    if (seen.has(u.take)) out.push(`tomada ${u.take} usada 2 vezes (planos ${seen.get(u.take)} e ${u.shot})`)
+    seen.set(u.take, u.shot)
+    const sec = shots.find(s => s.id === u.shot)?.seconds ?? 0
+    if (u.start < 0 || u.start + sec > u.takeSeconds + 1e-6) out.push(`plano ${u.shot}: trecho ${u.start}–${(u.start + sec).toFixed(1)} s passa da tomada (${u.takeSeconds} s)`)
+  })
+  return out
 }
 
 /** Resumo em português (Fluxo). */
