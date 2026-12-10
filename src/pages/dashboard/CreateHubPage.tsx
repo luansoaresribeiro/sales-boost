@@ -20,6 +20,8 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 // Exemplos (dono, 09/12): vídeo de apresentação = o motion da Sales Boost (o mesmo do site), inteiro na caixa (bordas pretas);
 // tour = o da Tespon (exemplo público autorizado em 20/11), cortado antes da tela final azul com a marca (dono, 09/12 (6)).
 // Product Showcase ainda sem exemplo.
+// Exemplo (dono, 10/12): toca sozinho, sem som e em loop, sem botões — é só demonstração. Pausar, som e tela cheia ficam
+// dentro do vídeo de verdade, depois de clicar em gerar.
 type Demo = { src: string; poster?: string; fit?: 'cover' | 'contain' }
 const DEMO: Record<'video' | 'tour', Demo> = {
   video: { src: '/videos/salesboost-motion.mp4', poster: '/videos/salesboost-motion.jpg', fit: 'contain' },
@@ -95,7 +97,7 @@ export default function CreateHubPage() {
     <div style={{ background: CARD, border: `1px solid ${on ? 'rgba(255,109,41,0.35)' : BORDER}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ aspectRatio: '4 / 3', background: demo?.fit === 'contain' ? '#000' : '#0B0704', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
         {demo
-          ? <video src={demo.src} poster={demo.poster} controls muted playsInline preload="none" aria-label={tx.demo} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: demo.fit ?? 'cover', display: 'block' }} />
+          ? <video src={demo.src} poster={demo.poster} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture aria-label={tx.demo} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: demo.fit ?? 'cover', display: 'block' }} />
           : <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: MUTED, fontSize: 13 }}>{tx.demoSoon}</div>}
         {demo && <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 99, background: 'rgba(0,0,0,.6)', color: 'white' }}>{tx.demo}</span>}
       </div>
