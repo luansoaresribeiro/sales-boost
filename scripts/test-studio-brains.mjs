@@ -22,8 +22,8 @@ for (const s of f.shots) {
   const L = s.take.split('\n'); assert.ok(L[1].startsWith('CAMERA') && L.at(-1) === NEGATIVE && s.take.includes(CAMERA[s.move].text))
 }
 ok('Diretor de Fotografia: todo plano com função, design de luz, composição e os 2 pedidos na receita')
-assert.equal(f.post.grade, f.brief.look.grade); assert.ok(f.post.gradeRecipe.ffmpeg.startsWith('eq=')); assert.equal(f.post.sound.status, 'desenhado'); assert.equal(f.post.durations.length, f.shots.length)
-ok('Pós-Produção: uma receita de cor no filme todo, ritmo dos planos e som só desenhado')
+assert.equal(f.post.grade, f.brief.look.grade); assert.ok(f.post.gradeRecipe.ffmpeg.startsWith('eq=')); assert.equal(f.post.sound.music, 'cliente (Instagram)'); assert.equal(f.post.durations.length, f.shots.length)
+ok('Pós-Produção: uma receita de cor no filme todo, ritmo dos planos e efeitos sonoros (sem música)')
 const hist = []
 for (let s = 1; s <= 10; s++) { const x = planFilm({ seed: 100 + s, product: P, history: hist }); assert.deepEqual(filmIssues(x, hist), [], `${s}: ${filmIssues(x, hist)}`); hist.push({ approach: x.brief.approach, shots: x.shots, look: x.brief.look }) }
 ok('10 filmes seguidos do mesmo produto passam nos 3 cérebros e na variedade')

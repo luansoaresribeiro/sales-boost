@@ -33,7 +33,8 @@ Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meu
 ## 3. Como funciona
 - **Arquitetura 2.0 (10/12):** pedido → direção criativa → desenvolvimento visual → produção do vídeo → estúdio de
   pós → controle de qualidade, com 3 cérebros de etapa (Diretor Criativo, Diretor de Fotografia, Pós-Produção) e 2
-  checagens (movimento e visual). Começa no vídeo do produto.
+  checagens (movimento e visual), nos 4 tipos de vídeo. **Som (10/12 (14)):** o vídeo sai sem música (o cliente põe a dele no
+  Instagram) e sempre com efeitos sonoros ligados à câmera.
 1. **Ficha da empresa** (curta, 12 perguntas): nome, segmento, cidade, idioma, site, Instagram, o que vende, cliente
    ideal, diferenciais, logo, cores e contato.
 2. **Perguntas por vídeo:** tipo, objetivo, chamada, conteúdo opcional, som e estilo. O Showcase escolhe entre os

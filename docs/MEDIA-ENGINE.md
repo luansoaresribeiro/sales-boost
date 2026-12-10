@@ -543,3 +543,11 @@ e nada é cobrado.
   `MOTION_QC_PT` com os números de `scripts/motion-check.mjs`.
 - Som pesquisado (10/12, sem fonte oficial acessível daqui): Envato Elements ≈ US$ 16,50/mês anual; Epidemic Sound Business
   US$ 30/mês anual ou US$ 75 mensal; Artlist Pro ≈ US$ 25/mês anual; ElevenLabs SFX ≈ US$ 0,12/min. Conferir antes de assinar.
+
+## Som e 3 cérebros em todos os tipos (10/12 (14))
+
+- `src/lib/soundDesign.ts` (+ `_shared`): `SFX_CATALOG` (IDs Epidemic Sound escolhidos via `search_sound_effects`),
+  `MOVE_SFX`, `MIX`, `sfxTimeline(shots, {seed, heroId, setting, cutHits})`, `soundIssues`, `ffmpegMix`. Sem música.
+  Licença: "One download covers one track in one video" → cada vídeo chama `download_sound_effect` de novo.
+- `src/lib/studioFamilies.ts` (+ `_shared`): `STUDIO_FAMILIES` (arco, hero, Criativo/Fotografia/Pós, efeitos e checagem
+  extra por tipo) e `briefIssues`. O vídeo do produto continua com o planejador completo (`studioBrains.ts`).

@@ -10,6 +10,7 @@ import { type Shot, type ShotScale, shotListIssues, SHOT_RULES } from './showcas
 import { type Look, type PlannedFilm, type ApproachKey, type Grade, type Setting, APPROACHES, planShots, varietyIssues, describeShot, lookPt } from './showcaseVariety.ts'
 import { CAMERA, type BaseAngle, takeIssues, takePrompt } from './showcaseCamera.ts'
 import { stillPrompt, LENSES, type SceneKey } from './showcasePrompt.ts'
+import { type SoundDesign, sfxTimeline, soundIssues } from './soundDesign.ts'
 
 // ───────────────────────────── 1. Diretor Criativo ─────────────────────────────
 export type Beat = 'abertura' | 'desenvolvimento' | 'valorizacao' | 'fechamento'
@@ -122,7 +123,8 @@ export const GRADES: Record<Grade, GradeRecipe> = {
   neutra_suave: { pt: 'neutra e suave', temperature: 'neutra', contrast: 'baixo', saturation: 'suave', highlights: 'leitosos',
     ffmpeg: 'eq=contrast=0.96:saturation=0.92:gamma=1.03' },
 }
-export interface SoundPlan { status: 'desenhado'; music: string; ambience: string; accents: { shot: string; what: string }[]; mix: string }
+/** Som (dono, 10/12 (14)): sem música (o cliente põe no Instagram), efeitos sincronizados com a câmera em todo vídeo. */
+export interface SoundPlan extends SoundDesign { ambience: string }
 export interface PostSpec { bpm: number; cuts: 'seco'; durations: number[]; grade: Grade; gradeRecipe: GradeRecipe; brand: { corner: 'simbolo'; end: 'logo_completo' }; sound: SoundPlan }
 
 const AMBIENCE: Record<Setting, string> = {
@@ -185,11 +187,8 @@ export function planFilm(opts: { seed: number; product: string; history?: Planne
   const post: PostSpec = {
     bpm: SHOT_RULES.bpm, cuts: 'seco', durations: shots.map(s => s.seconds), grade: look.grade, gradeRecipe: GRADES[look.grade],
     brand: { corner: 'simbolo', end: 'logo_completo' },
-    sound: {
-      status: 'desenhado', music: 'a decidir pelo dono (biblioteca licenciada recomendada); cortes já na grade da batida',
-      ambience: AMBIENCE[look.setting], accents: [{ shot: heroId, what: 'efeito curto e sutil no hero shot (toque na pedra ou água)' }],
-      mix: 'música por baixo, ambiente leve, nenhum efeito por cima da marca no fim',
-    },
+    sound: { ...sfxTimeline(shots, { seed: opts.seed, heroId, setting: look.setting, cutHits: look.rhythm !== 'constante' }), ambience: AMBIENCE[look.setting] },
+
   }
   return { brief, shots, post }
 }
@@ -209,6 +208,7 @@ export function filmIssues(plan: FilmPlan, history: PlannedFilm[] = []): string[
   shotListIssues(plan.shots).forEach(x => out.push(x))
   varietyIssues({ approach: plan.brief.approach, shots: plan.shots, look: plan.brief.look }, history).forEach(x => out.push(x))
   montageIssues(plan.shots).forEach(x => out.push(x))
+  soundIssues(plan.post.sound, plan.shots).forEach(x => out.push(`som: ${x}`))
   return out
 }
 
@@ -305,5 +305,5 @@ export function montageIssues(shots: Pick<ShotSpec, 'id' | 'move' | 'seconds' | 
 export const STUDIO_PT = [
   { who: 'Diretor Criativo', gives: 'conceito, sensação, arco em 4 batidas (abertura, desenvolvimento, valorização com hero shot, fechamento), look e função de cada plano', follows: 'o cérebro do tipo de vídeo (aqui, o 01)' },
   { who: 'Diretor de Fotografia', gives: 'para cada plano: movimento aprovado, lente, design de luz (key, fill, rim, contraste, reflexos), composição, profundidade e os dois pedidos (foto-base e vídeo)', follows: 'a ficha do Diretor Criativo e a lista de movimentos aprovados' },
-  { who: 'Diretor de Pós-Produção', gives: 'ritmo na batida, cortes secos, receita de cor única no filme, símbolo no canto, logo no fim e o plano de som', follows: 'a ficha do Diretor de Fotografia' },
+  { who: 'Diretor de Pós-Produção', gives: 'ritmo na batida, cortes secos, receita de cor única no filme, símbolo no canto, logo no fim e os efeitos sonoros sincronizados com a câmera (sem música: o cliente põe a dele)', follows: 'a ficha do Diretor de Fotografia' },
 ]
