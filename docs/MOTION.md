@@ -174,6 +174,8 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
   texto completo.
 - **Adendo do Cérebro 01 (dono, 10/12):** corte seco, 7–9 planos variados e pelo menos 2 planos premium, numa grade de
   100 BPM. Fica em `showcaseEdit.ts`, e `shotListIssues` reprova o filme que não cumprir.
+- **Cérebro 04 — Comercial (10/12 (4)):** anúncio para vender, com as fotos reais do cliente. É um rascunho do agente e o
+  dono revisa. Usa o mesmo critério de edição do Cérebro 01.
 - **Limpeza junto (pedido do dono):** as receitas do Fluxo deixaram de citar o Higgsedit (substituído em 09/12 (8)) e o custo
   em créditos. O Showcase agora descreve os 2 passos validados no teste e o custo real em dólar.
 

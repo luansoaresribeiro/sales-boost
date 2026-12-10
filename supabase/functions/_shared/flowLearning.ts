@@ -3,7 +3,7 @@
 // fica guardado. Regras puras para a função flow-learnings e a tela; cópia idêntica em supabase/functions/_shared/.
 import { average, type Scores, validScores } from './qualityScore.ts'
 
-export type Family = 'apresentacao' | 'showcase' | 'tour'
+export type Family = 'apresentacao' | 'showcase' | 'tour' | 'comercial'
 export type Verdict = 'acertou' | 'parcial' | 'errou'
 export type LearningKind = 'funciona' | 'evitar'
 export type LearningStatus = 'proposto' | 'confirmado' | 'descartado'

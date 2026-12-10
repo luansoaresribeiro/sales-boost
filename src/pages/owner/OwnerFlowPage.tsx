@@ -22,7 +22,7 @@ const CARD = '#150E08'
 const MUTED = '#BABABA'
 const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
-const ICON: Record<FamilyKey, string> = { apresentacao: '🎬', showcase: '📦', tour: '🏠' }
+const ICON: Record<FamilyKey, string> = { apresentacao: '🎬', showcase: '📦', tour: '🏠', comercial: '📣' }
 
 const List = ({ title, items, color = 'white' }: { title: string; items: string[]; color?: string }) => (
   <div>

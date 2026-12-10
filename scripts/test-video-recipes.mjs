@@ -4,7 +4,7 @@ import { FAMILIES, TYPE_RECIPES, missingRecipes, recipeOf } from '../src/lib/vid
 import { VIDEO_TYPES } from '../src/lib/videoTypes.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 assert.deepEqual(missingRecipes(), []); ok('todo tipo de vídeo oferecido tem receita')
-assert.deepEqual(FAMILIES.map(f => f.key), ['apresentacao', 'showcase', 'tour']); ok('3 famílias: apresentação, Product Showcase, tour')
+assert.deepEqual(FAMILIES.map(f => f.key), ['apresentacao', 'showcase', 'comercial', 'tour']); ok('4 famílias: empresa, produto, comercial, espaço')
 for (const f of FAMILIES) for (const k of ['center', 'approach', 'cost']) assert.ok(f[k]?.length > 10, `${f.key}.${k}`)
 for (const f of FAMILIES) for (const k of ['inputs', 'pipeline', 'always', 'never', 'qc', 'failure']) assert.ok(f[k].length >= 2, `${f.key}.${k}`)
 ok('cada família tem centro, abordagem, entradas, etapas, sempre/nunca, checagem, falha e custo')

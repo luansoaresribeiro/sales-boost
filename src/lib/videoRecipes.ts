@@ -4,7 +4,7 @@
 // O storyboard automático e o agente de produção seguem esta receita; a aba Fluxo do dono só a mostra. PURO (sem rede).
 import { VIDEO_TYPES, type VideoTypeKey } from './videoTypes.ts'
 
-export type FamilyKey = 'apresentacao' | 'showcase' | 'tour'
+export type FamilyKey = 'apresentacao' | 'showcase' | 'tour' | 'comercial'
 export interface Family {
   key: FamilyKey; name: string; center: string; approach: string
   inputs: string[]          // o que precisa existir antes de gerar
@@ -23,7 +23,7 @@ export interface TypeRecipe { type: VideoTypeKey; family: FamilyKey; focus: stri
 
 export const FAMILIES: Family[] = [
   {
-    key: 'apresentacao', name: 'Vídeo de apresentação (motion graphics)',
+    key: 'apresentacao', name: 'Vídeo da sua empresa · Motion Graphics',
     center: 'A MENSAGEM e a marca: o que a empresa faz, para quem e por que escolher — dita em poucas palavras fortes.',
     approach: 'Motion graphics com o Cérebro 02 (diretor de filme de marca): texto animado, formas, ícones, logo e transições montados no nosso estúdio; o Higgsfield (API) só faz o visual das cenas marcadas (ilustração ou ambiente), nunca texto.',
     inputs: ['Ficha da empresa (nome, o que vende, cliente ideal, diferenciais, logo sem fundo, cores, contato)', 'Tipo, duração, objetivo e chamada do vídeo', 'Música, sons pedidos e logo no canto (sem narração)', 'Números só os confirmados pelo cliente'],
@@ -37,7 +37,7 @@ export const FAMILIES: Family[] = [
     library: [],
   },
   {
-    key: 'showcase', name: 'Product Showcase',
+    key: 'showcase', name: 'Vídeo do seu produto · Product Showcase',
     center: 'O PRODUTO é o centro: ele é o protagonista em todas as cenas e tem que ser SEMPRE o mesmo objeto — mesmo volume, proporção, cor, veio, acabamento e escala.',
     approach: 'Cérebro 01 (diretor de comerciais de produto de luxo) em 2 passos, validado no teste de 09/12: 1) a IA de imagem troca o fundo e mantém o produto — a foto passa pela checagem de fidelidade; 2) só a foto aprovada vira vídeo, com o prompt-mestre do dono. Girar de verdade só com fotos de lado e de trás ou modelo 3D. Texto e logo no nosso estúdio.',
     inputs: ['Opcional: fotos de lado e de trás (para girar) e link do 3D/CAD do fabricante', 'Produto da aba Produtos: nome, especificações reais e no mínimo 3 fotos reais (frente, detalhe de perto, em uso/tamanho)', 'Tipo (Hero, Lifestyle, Features & Details, Reveal), duração e chamada', 'Logo sem fundo, cores, clima da música e sons pedidos'],
@@ -61,7 +61,27 @@ export const FAMILIES: Family[] = [
     ],
   },
   {
-    key: 'tour', name: 'Tour virtual (vídeo e interativo)',
+    key: 'comercial', name: 'Comercial · Anúncio cinematográfico',
+    center: 'A VENDA: em segundos, a pessoa entende o que é, quer e sabe o que fazer — tudo com imagem real do cliente.',
+    approach: 'Cérebro 04 (diretor de anúncios): gancho nos 2 primeiros segundos, uma mensagem só, o produto ou serviço real em ação com direção de cinema (fotos reais → foto de cenário conferida → vídeo, como no Showcase), prova real e chamada clara. Corte seco no tempo da batida. Texto, oferta e logo no nosso estúdio; legível sem som.',
+    inputs: ['Ficha da empresa (nome, o que vende, cliente ideal, diferenciais, logo, contato)', 'O que o anúncio vende e, na oferta, a condição real', 'No mínimo 3 fotos reais (produto, serviço sendo feito, lugar ou equipe)', 'Duração, chamada e formato (9:16 e 1:1)'],
+    pipeline: ['Ficha + respostas → ficha de produção', 'Roteiro pelas batidas do tipo (gancho → desejo → em ação → prova → oferta → chamada)', 'Lista de planos pelo critério de edição (corte seco, variedade de planos, planos premium)', 'Fotos de cenário a partir das fotos reais, com checagem de fidelidade', 'Tomadas no Higgsfield (API) só a partir das fotos aprovadas', 'Texto, oferta, logo e chamada no nosso estúdio', 'Checagem técnica + nota criativa', 'Entrega'],
+    always: ['Gancho visual nos 2 primeiros segundos', 'Uma mensagem por anúncio', 'Produto, serviço, lugar e equipe sempre os reais das fotos', 'Oferta, preço e prazo exatamente como o cliente escreveu', 'Texto curto e grande, legível sem som', 'Chamada clara no fim, com contato e logo'],
+    never: ['Atores, rostos ou clientes criados pela IA', 'Número, preço, desconto ou resultado que o cliente não confirmou', 'Promessa que o cliente não fez', 'Texto escrito pela IA de vídeo', 'Fusão entre planos (corte seco)'],
+    qc: ['Gancho nos 2 primeiros segundos', 'Texto e oferta = briefing, letra por letra', 'Produto/serviço fiel às fotos em todos os planos', 'Lista de planos passa no critério de edição', 'Logo, duração, formato, sem quadro preto'],
+    failure: ['Tomada que muda o produto → refaz só ela (máx. 2); persistiu → segura e avisa o dono', 'Fotos fracas (escuras, pequenas) → pede outras ao cliente antes de gastar'],
+    cost: 'Como o Showcase: foto de cenário ~US$ 0,108 e tomadas de 4–5 s (US$ 0,24 no MiniMax · US$ 0,58–0,72 no Kling Pro); montagem no estúdio sem custo. Preço ao cliente igual ao vídeo da empresa.',
+    sound: ['Batida que marca os cortes (corte seco no tempo)', 'Impacto no gancho e na oferta', 'Efeitos reais do produto ou serviço quando existem', 'Nunca narração; o texto curto na tela conta a mensagem'],
+    library: [
+      { name: 'Gancho de 2 s', desc: 'o plano mais forte primeiro (macro, luz, movimento)' },
+      { name: 'Antes e depois', desc: 'só com fotos reais de antes e depois enviadas pelo cliente' },
+      { name: 'Oferta em destaque', desc: 'condição grande no nosso estúdio, sobre o produto real' },
+      { name: 'Prova real', desc: 'número ou fato confirmado pelo cliente, em destaque' },
+      { name: 'Chamada final', desc: 'logo + contato + verbo de ação' },
+    ],
+  },
+  {
+    key: 'tour', name: 'Passeio pelo seu espaço · Tour virtual',
     center: 'A EXPERIÊNCIA do espaço: a pessoa sente que está andando por ele — o produto é o percurso, não um objeto.',
     approach: 'Câmera em primeira pessoa, a partir das fotos reais de cada ambiente; caminhada só onde há passagem real informada pelo cliente; o resto é corte. Passou de 1 min, sai em partes de até ~50 s (social, íntima, lazer). No interativo: fotos reais com setas só nas ligações reais e giro 360° onde houver foto 360.',
     inputs: ['Espaço da aba Espaços: ambientes, ligações reais, fotos boas por ambiente (e 360° opcional)', 'Estilo, ritmo, duração desejada', 'Validação sem bloqueio (nota de prontidão)'],
@@ -101,6 +121,9 @@ export const TYPE_RECIPES: TypeRecipe[] = [
   { type: 'showcase_lifestyle', family: 'showcase', focus: 'O produto vivendo no ambiente certo.', scenes: [sc('Ambiente', 'Ambiente descrito pelo cliente (pode ser criado)'), sc('Produto aplicado', 'Produto inserido a partir da foto real, escala correta'), sc('Detalhe no contexto', 'Aproximação no produto'), sc('Sensação', 'Uso no dia a dia'), sc('Marca', 'Logo + contato')], extra: ['O ambiente é criado; o produto é o das fotos — nunca alterado pelo ambiente'] },
   { type: 'showcase_detalhes', family: 'showcase', focus: 'Provar a qualidade com os dados reais.', scenes: [sc('O produto', 'Apresentação com o nome'), sc('Acabamento', 'Close-up + rótulo no nosso estúdio'), sc('Espessura e medidas', 'Medida cadastrada em destaque (nunca inventada)'), sc('Textura e tonalidade', 'Close-up fiel'), sc('Resumo', 'Destaques + contato')] },
   { type: 'showcase_reveal', family: 'showcase', focus: 'Suspense e a grande revelação do lançamento.', scenes: [sc('Suspense', 'Silhueta, recortes, luz rasante'), sc('Pistas', 'Detalhes sem mostrar o todo'), sc('Revelação', 'Produto inteiro + nome'), sc('O que é novo', 'Só o que o cliente informou'), sc('Data', 'Quando chega + contato')] },
+  { type: 'comercial_produto', family: 'comercial', focus: 'Vender um produto ou serviço em segundos.', scenes: [sc('Gancho', 'Plano mais forte da lista (macro, luz ou movimento) nos 2 primeiros segundos'), sc('Desejo/problema', 'Texto curto + plano do problema ou do desejo'), sc('Em ação', '3–4 planos do produto/serviço real, ângulos variados'), sc('Prova', 'Fato confirmado pelo cliente'), sc('Chamada', 'Logo + contato + verbo de ação')], extra: ['Corte seco no tempo; nada inventado'] },
+  { type: 'comercial_oferta', family: 'comercial', focus: 'A condição real com prazo, vendendo agora.', scenes: [sc('Gancho', 'A oferta ou a imagem mais forte'), sc('O que é', 'Produto/serviço real em ação'), sc('A oferta', 'Condição exatamente como o cliente escreveu'), sc('Prazo', 'Só se houver'), sc('Chamada', 'Como aproveitar + contato')] },
+  { type: 'comercial_marca', family: 'comercial', focus: 'Uma ideia forte para a marca ser lembrada.', scenes: [sc('Gancho', 'Imagem ou frase que prende'), sc('A ideia', 'A ideia da marca em imagens reais'), sc('O que entregam', 'Produto/serviço real'), sc('Assinatura', 'Logo + frase da marca'), sc('Chamada', 'Onde encontrar')] },
 ]
 
 export const familyOf = (k: FamilyKey) => FAMILIES.find(f => f.key === k)!
