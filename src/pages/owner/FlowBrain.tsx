@@ -5,7 +5,7 @@ import type { FamilyKey } from '../../lib/videoRecipes'
 import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
 import { APPROACHES, LOOK_OPTIONS, NOT_AI_PT, VARIETY_RULES_PT } from '../../lib/showcaseVariety'
 import { CAMERA, CAMERA_RULES_PT, REJECTED } from '../../lib/showcaseCamera'
-import { STUDIO_PT, VISUAL_QC, QC_RULES } from '../../lib/studioBrains'
+import { STUDIO_PT, VISUAL_QC, QC_RULES, AUTO_FAIL, MOTION_QC_PT } from '../../lib/studioBrains'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -51,6 +51,11 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
         <div style={{ fontSize: 12.5, fontWeight: 800, margin: '10px 0 4px' }}>Controle de qualidade: Motion QC (checagem de movimento) + Visual QC (notas de 1 a 5)</div>
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{Object.values(VISUAL_QC).map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>Entrega sozinho só com média ≥ {QC_RULES.minAvg}, nenhuma nota abaixo de {QC_RULES.minEach} e fidelidade {QC_RULES.fidelityMin}.</div>
+        <div style={{ fontSize: 12.5, fontWeight: 800, margin: '10px 0 4px' }}>Reprova na hora, mesmo com nota alta</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{Object.values(AUTO_FAIL).map(r => <li key={r}>{r}</li>)}</ul>
+        <div style={{ fontSize: 12.5, fontWeight: 800, margin: '10px 0 4px' }}>Motion QC em números</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{MOTION_QC_PT.map(r => <li key={r}>{r}</li>)}</ul>
+        <div style={{ fontSize: 12.5, lineHeight: 1.55, marginTop: 8 }}><b>Portões:</b> nenhuma tomada começa sem a foto-base aprovada no ângulo e na luz pedidos · na montagem, quadro parado e luz varrendo têm no mínimo 1,8 s, o hero shot também, e nenhuma tomada entra duas vezes.</div>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Critério de direção e edição (adendo do dono, 10/12)</div>
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{EDIT_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Abordagens e variedade — nunca dois vídeos iguais (dono, 10/12)</div>

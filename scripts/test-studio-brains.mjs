@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-studio-brains.mjs — Arquitetura 2.0, os 3 cérebros de etapa (dono, 10/12 (12)).
-import { planFilm, filmIssues, visualVerdict, VISUAL_QC, GRADES, STUDIO_PT } from '../src/lib/studioBrains.ts'
+import { planFilm, filmIssues, visualVerdict, VISUAL_QC, VISUAL_GRID, AUTO_FAIL, MOTION_QC_PT, preTakeIssues, montageIssues, GRADES, STUDIO_PT } from '../src/lib/studioBrains.ts'
+import { MOTION_RULES } from './motion-check.mjs'
 import { CAMERA } from '../src/lib/showcaseCamera.ts'
 import { NEGATIVE, PRESERVE } from '../src/lib/showcasePrompt.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
@@ -34,4 +35,18 @@ const good = { composicao: 4, luz: 4, realismo: 4, fidelidade: 5, artefatos: 5, 
 assert.ok(visualVerdict(good).ok); assert.ok(!visualVerdict({ ...good, fidelidade: 4 }).ok); assert.ok(!visualVerdict({ ...good, luz: 2 }).ok); assert.ok(!visualVerdict({ ...good, composicao: 3, valor: 3, realismo: 3 }).ok)
 assert.equal(Object.keys(VISUAL_QC).length, 7); ok('Visual QC: média ≥ 4, nada < 3 e fidelidade 5 — separado do Motion QC')
 assert.equal(Object.keys(GRADES).length, 4); assert.equal(STUDIO_PT.length, 3); ok('4 receitas de cor e o resumo dos 3 cérebros para o Fluxo')
+// Melhorias do dono (10/12 (13))
+const perfect = { composicao: 5, luz: 5, realismo: 5, fidelidade: 5, artefatos: 5, continuidade: 5, valor: 5 }
+const v = visualVerdict(perfect, ['marca']); assert.ok(!v.ok && /marca ou logo/.test(v.reason))
+assert.ok(Object.keys(VISUAL_GRID).length === 7 && Object.keys(AUTO_FAIL).length >= 9); ok('reprovação automática derruba o filme mesmo com nota 5 em tudo (ex.: logo do produto alterado)')
+assert.ok(MOTION_QC_PT.join(' ').includes(String(MOTION_RULES.minTotal).replace('.', ',')) && MOTION_QC_PT.join(' ').includes(String(MOTION_RULES.maxJump).replace('.', ',')))
+ok('Motion QC em palavras usa os mesmos números do script')
+assert.ok(preTakeIssues({ id: '2', base: 'cima' }, { fidelityOk: true, angleSeen: 'tres_quartos', lightOk: true }).some(x => /saiu tres_quartos/.test(x)))
+assert.ok(preTakeIssues({ id: '2', base: 'cima' }).some(x => /não conferida/.test(x)))
+assert.deepEqual(preTakeIssues({ id: '2', base: 'cima' }, { fidelityOk: true, angleSeen: 'cima', lightOk: true }), [])
+ok('Portão A: a foto "de cima" que saiu em 3/4 no filme 3 não libera a tomada; sem conferência também não')
+const sh = [{ id: '1', move: 'luz_varrendo', seconds: 0.6, hero: false }, { id: '2', move: 'lateral', seconds: 0.6, hero: true }, { id: '3', move: 'aproximacao', seconds: 1.8, hero: false }]
+const mi = montageIssues(sh, [{ shot: '1', take: 'M3', start: 0, takeSeconds: 5 }, { shot: '3', take: 'M3', start: 4, takeSeconds: 4.46 }])
+for (const re of [/curto demais/, /hero shot com 0.6/, /usada 2 vezes/, /passa da tomada/]) assert.ok(mi.some(x => re.test(x)), re)
+ok('montagem: luz varrendo em 0,6 s, hero curto, tomada repetida e trecho fora da tomada são barrados (os erros do filme 3)')
 console.log(`\n${n} ok`)
