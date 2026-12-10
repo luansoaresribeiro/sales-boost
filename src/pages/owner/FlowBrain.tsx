@@ -3,7 +3,7 @@
 import { brainOf, brainSections, FINAL_TEST_PT, UNIVERSAL } from '../../lib/brains'
 import type { FamilyKey } from '../../lib/videoRecipes'
 import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
-import { APPROACHES, NOT_AI_PT, VARIETY_RULES_PT } from '../../lib/showcaseVariety'
+import { APPROACHES, LOOK_OPTIONS, NOT_AI_PT, VARIETY_RULES_PT } from '../../lib/showcaseVariety'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -46,6 +46,9 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{EDIT_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Abordagens e variedade — nunca dois vídeos iguais (dono, 10/12)</div>
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{VARIETY_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
+        <div style={{ display: 'grid', gap: 4, marginTop: 8 }}>
+          {([['Cenário', 'setting'], ['Luz', 'light'], ['Lente', 'lens'], ['Câmera', 'energy'], ['Ritmo', 'rhythm'], ['Cor', 'grade']] as const).map(([t, k]) => <div key={k} style={{ fontSize: 12.5, lineHeight: 1.5 }}><b style={{ color: ORANGE }}>{t}:</b> <span style={{ color: '#ddd' }}>{Object.values(LOOK_OPTIONS[k]).join(' · ')}</span></div>)}
+        </div>
         <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
           {APPROACHES.map(a => <div key={a.key} style={{ fontSize: 12.5, lineHeight: 1.5 }}><b style={{ color: ORANGE }}>{a.pt}:</b> <span style={{ color: '#ddd' }}>{a.idea}</span></div>)}
         </div>

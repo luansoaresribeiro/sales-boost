@@ -3,6 +3,7 @@
 // Escolhe a abordagem e a lista de planos de cada filme, diferente dos filmes anteriores do mesmo produto/conta, e sempre
 // dentro do critério de direção e edição (showcaseEdit.ts). PURO; cópia idêntica em supabase/functions/_shared/.
 import { type Shot, type ShotScale, type ShotAngle, type ShotMove, shotListIssues, beats, SHOT_RULES } from './showcaseEdit.ts'
+import type { LensKey, EnergyKey } from './showcasePrompt.ts'
 
 export interface CatalogShot { key: string; scale: ShotScale; angle: ShotAngle; move: ShotMove; pt: string; tested?: boolean }
 
@@ -70,14 +71,49 @@ export const APPROACHES: Approach[] = [
     likes: { scales: ['geral', 'medio', 'close'], moves: ['aproximacao', 'orbita', 'lateral'] }, order: 'fechando' },
 ]
 
+// O "mundo" do filme (dono, 10/12 (9): "achei que os vídeos ficaram muito parecidos ainda… as cenas… o movimento da
+// câmera"). Mudar só a lista de planos não basta: cada filme também muda cenário, luz, lente, energia, ritmo e cor.
+export type Setting = 'banheiro_dia' | 'banheiro_noite' | 'manha_natural' | 'spa_concreto' | 'marmore_escuro' | 'estudio_escuro'
+export type LightKey = 'quente' | 'fria' | 'dura' | 'suave'
+export type Rhythm = 'constante' | 'acelerando' | 'pulsado'
+export type Grade = 'quente_natural' | 'fria_limpa' | 'ambar_contraste' | 'neutra_suave'
+export interface Look { setting: Setting; light: LightKey; lens: LensKey; energy: EnergyKey; rhythm: Rhythm; grade: Grade }
+
+export const LOOK_OPTIONS = {
+  setting: { banheiro_dia: 'banheiro de dia', banheiro_noite: 'banheiro à noite', manha_natural: 'manhã com luz natural', spa_concreto: 'spa de concreto', marmore_escuro: 'mármore escuro e dourado', estudio_escuro: 'estúdio escuro' },
+  light: { quente: 'luz quente', fria: 'luz fria', dura: 'luz dura com contraste', suave: 'luz suave' },
+  lens: { wide: 'grande-angular perto', normal: 'lente normal', tele: 'teleobjetiva de longe' },
+  energy: { calm: 'câmera calma', decisive: 'câmera decidida' },
+  rhythm: { constante: 'ritmo constante', acelerando: 'ritmo acelerando', pulsado: 'ritmo pulsado' },
+  grade: { quente_natural: 'cor quente natural', fria_limpa: 'cor fria e limpa', ambar_contraste: 'âmbar com contraste', neutra_suave: 'cor neutra e suave' },
+} as const
+const DIMS = Object.keys(LOOK_OPTIONS) as (keyof Look)[]
+
+/** Look dos 2 primeiros filmes da bancada (10/12): mesmo banheiro de dia, luz quente, câmera calma, 1,8 s por plano. */
+export const LOOK_BANHEIRO_DIA: Look = { setting: 'banheiro_dia', light: 'quente', lens: 'normal', energy: 'calm', rhythm: 'constante', grade: 'quente_natural' }
+
+/** Quantas das 6 dimensões mudam de um look para outro. */
+export const lookChanges = (a: Look, b: Look) => DIMS.filter(d => a[d] !== b[d]).length
+export const lookPt = (l: Look) => DIMS.map(d => (LOOK_OPTIONS[d] as Record<string, string>)[l[d]]).join(' · ')
+
+/** Durações (s) de cada ritmo, sempre dentro do critério de edição (máx. 2,5 s; o último segura 3 s para o logo). */
+export function rhythmSeconds(r: Rhythm): number[] {
+  if (r === 'acelerando') return [beats(4), beats(4), beats(3), beats(3), beats(2), beats(2), beats(1), beats(1), beats(5)]
+  if (r === 'pulsado') return [beats(4), beats(1), beats(4), beats(1), beats(4), beats(1), beats(4), beats(1), beats(5)]
+  return [beats(4), beats(3), beats(3), beats(3), beats(3), beats(3), beats(3), beats(5)]
+}
+
 export const VARIETY_RULES = {
-  shots: 8,
-  maxSharedShare: 0.4,   // no máximo 40% dos planos iguais a qualquer filme anterior do mesmo produto/conta
+  minLookChanges: 4,     // o filme novo muda pelo menos 4 das 6 dimensões do look em relação a cada filme anterior
+  maxSharedShare: 0.25,  // contra os 3 últimos filmes: no máximo 25% dos planos com a mesma combinação (10/12 (9); era 40%)
+  maxSharedOld: 0.5,     // contra filmes mais antigos do mesmo produto: no máximo 50%
+  recent: 3,             // "recentes" = os 3 últimos filmes do mesmo produto/conta
   openingMemory: 3,      // a abertura não repete a dos 3 últimos filmes
   approachMemory: 1,     // a abordagem não repete a do último filme
 } as const
 
-export interface PlannedFilm { approach: ApproachKey; shots: Shot[] }
+/** `takes`: tomadas geradas usadas no filme — nunca reaproveitadas entre filmes do mesmo produto (10/12 (9)). */
+export interface PlannedFilm { approach: ApproachKey; shots: Shot[]; look?: Look; takes?: string[] }
 
 const key = (s: Pick<Shot, 'scale' | 'angle' | 'move'>) => `${s.scale}/${s.angle}/${s.move}`
 const SCALE_RANK: Record<ShotScale, number> = { geral: 0, medio: 1, close: 2, macro: 3 }
@@ -97,8 +133,12 @@ export function varietyIssues(film: PlannedFilm, history: PlannedFilm[]): string
   const open = film.shots[0] && key(film.shots[0])
   if (history.slice(-VARIETY_RULES.openingMemory).some(h => h.shots[0] && key(h.shots[0]) === open)) out.push(`mesma abertura de um filme recente (${open})`)
   history.forEach((h, i) => {
+    const recent = i >= history.length - VARIETY_RULES.recent
     const sim = similarity(film, h)
-    if (sim > VARIETY_RULES.maxSharedShare) out.push(`${Math.round(sim * 100)}% dos planos iguais ao filme ${i + 1}`)
+    if (sim > (recent ? VARIETY_RULES.maxSharedShare : VARIETY_RULES.maxSharedOld)) out.push(`${Math.round(sim * 100)}% dos planos iguais ao filme ${i + 1}`)
+    if (recent && film.look && h.look && lookChanges(film.look, h.look) < VARIETY_RULES.minLookChanges) out.push(`só ${lookChanges(film.look, h.look)} de 6 mudanças de look em relação ao filme ${i + 1} (mín. ${VARIETY_RULES.minLookChanges})`)
+    const reused = (film.takes ?? []).filter(t => (h.takes ?? []).includes(t))
+    if (reused.length) out.push(`tomada reaproveitada do filme ${i + 1}: ${reused.join(', ')}`)
   })
   return out
 }
@@ -119,7 +159,8 @@ function chooseApproach(history: PlannedFilm[], r: () => number, wanted?: Approa
   return pick(free.filter(a => uses(a.key) === min), r)
 }
 
-function draft(ap: Approach, history: PlannedFilm[], r: () => number): PlannedFilm {
+function draft(ap: Approach, look: Look, history: PlannedFilm[], r: () => number): PlannedFilm {
+  const secs = rhythmSeconds(look.rhythm)
   const recentOpen = new Set(history.slice(-VARIETY_RULES.openingMemory).map(h => h.shots[0] && key(h.shots[0])))
   const byKey = (k: string) => CATALOG.find(c => c.key === k)!
   const opens = ap.open.map(byKey).filter(c => !recentOpen.has(key(c)))
@@ -131,7 +172,7 @@ function draft(ap: Approach, history: PlannedFilm[], r: () => number): PlannedFi
   const pool = CATALOG.filter(c => c.key !== open.key && c.key !== close.key)
   const weight = (c: CatalogShot) => (ap.likes.scales.includes(c.scale) ? 3 : 1) * (ap.likes.moves.includes(c.move) ? 3 : 1) / (1 + 2 * (used.get(key(c)) ?? 0))
   const middle: CatalogShot[] = []
-  while (middle.length < VARIETY_RULES.shots - 2) {
+  while (middle.length < secs.length - 2) {
     const cand = pool.filter(c => !middle.includes(c))
     const total = cand.reduce((s, c) => s + weight(c), 0)
     let x = r() * total
@@ -144,18 +185,23 @@ function draft(ap: Approach, history: PlannedFilm[], r: () => number): PlannedFi
   const seq = [open, ...middle, close]
   const shots: Shot[] = seq.map((c, i) => ({
     id: String(i + 1), scale: c.scale, angle: c.angle, move: c.move,
-    seconds: i === 0 ? beats(4) : i === seq.length - 1 ? beats(5) : beats(3),
+    seconds: secs[i],
     transition: i === 0 ? 'escurecer' : 'corte',
   }))
-  return { approach: ap.key, shots }
+  return { approach: ap.key, shots, look }
 }
 
-/** Planeja um filme novo: dentro do critério de edição e diferente do histórico do mesmo produto/conta. */
-export function planShots(opts: { seed: number; history?: PlannedFilm[]; approach?: ApproachKey }): PlannedFilm & { tries: number } {
+function chooseLook(r: () => number, fixed: Partial<Look> = {}): Look {
+  const any = <K extends keyof Look>(d: K) => (fixed[d] ?? pick(Object.keys(LOOK_OPTIONS[d]), r)) as Look[K]
+  return { setting: any('setting'), light: any('light'), lens: any('lens'), energy: any('energy'), rhythm: any('rhythm'), grade: any('grade') }
+}
+
+/** Planeja um filme novo: dentro do critério de edição e diferente do histórico do mesmo produto/conta (planos e look). */
+export function planShots(opts: { seed: number; history?: PlannedFilm[]; approach?: ApproachKey; look?: Partial<Look> }): PlannedFilm & { tries: number } {
   const history = opts.history ?? []
   const r = rng(opts.seed)
-  for (let tries = 1; tries <= 400; tries++) {
-    const film = draft(chooseApproach(history, r, opts.approach), history, r)
+  for (let tries = 1; tries <= 600; tries++) {
+    const film = draft(chooseApproach(history, r, opts.approach), chooseLook(r, opts.look), history, r)
     if (!shotListIssues(film.shots).length && !varietyIssues(film, history).length) return { ...film, tries }
   }
   throw new Error('não achei um filme variado o suficiente: amplie o catálogo de planos')
@@ -176,8 +222,10 @@ export const NOT_AI_PT = [
 
 /** Resumo da variedade (card do Cérebro 01 no Fluxo). */
 export const VARIETY_RULES_PT = [
+  `O "mundo" do filme muda: cenário, luz, lente, energia da câmera, ritmo e cor — pelo menos ${VARIETY_RULES.minLookChanges} das 6 em relação aos ${VARIETY_RULES.recent} últimos filmes do mesmo produto (dono, 10/12).`,
+  'Nenhuma tomada gerada é reaproveitada entre filmes do mesmo produto.',
   `Cada filme escolhe uma abordagem: ${APPROACHES.map(a => a.pt).join(', ')}. Nunca a mesma do filme anterior do mesmo produto.`,
-  `Abertura diferente dos ${VARIETY_RULES.openingMemory} últimos filmes e no máximo ${VARIETY_RULES.maxSharedShare * 100}% dos planos iguais a qualquer filme anterior.`,
+  `Abertura diferente dos ${VARIETY_RULES.openingMemory} últimos filmes e no máximo ${VARIETY_RULES.maxSharedShare * 100}% dos planos com a mesma combinação dos ${VARIETY_RULES.recent} últimos filmes (${VARIETY_RULES.maxSharedOld * 100}% dos mais antigos).`,
   `Os planos saem de um catálogo de ${CATALOG.length} (escala × ângulo × movimento); planos já usados pesam menos no sorteio.`,
   `Pelo menos ${SHOT_RULES.minPremium} planos premium e todo o critério de edição acima continuam valendo.`,
 ]
