@@ -86,7 +86,7 @@ const C=PH.map((n,i)=>{const w=PORT[n]?300:400,h=PORT[n]?400:300
 const F=['p01','p03','p02'].map((n,i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<img src="f/${n}.jpg" style="width:330px;height:248px;object-fit:cover">`;$('fan').appendChild(d);return d})
 window.render=function(t){
   // fundo escuro: intro e fim
-  const bgIn=1-p(t,9.5,9.6), bgOut=p(t,29.25,29.7)
+  const bgIn=1-p(t,9.5,9.6), bgOut=p(t,41.65,42.1)
   set('bg',Math.max(bgIn,bgOut)); set('grain',Math.max(bgIn,bgOut))
   // INTRO 0–2.6
   ;['s1','s2','s3'].forEach((id,i)=>{const a=p(t,.05+i*.08,.6+i*.08),b=p(t,1.0+i*.05,1.45+i*.05)
@@ -111,20 +111,20 @@ window.render=function(t){
     const x=-2400+a*2400+b*2600; set(id,(t>8.55&&t<10.3)?1:0,`translateX(${x}px) rotate(-12deg)`)})
   const dOn=eo(p(t,9.0,9.3))*(1-p(t,9.5,9.65))
   set('tD',dOn,`scale(${.85+.15*eo(p(t,9.0,9.3))})`); set('tD2',eo(p(t,9.1,9.35))*(1-p(t,9.5,9.65)))
-  // DEPOIS 9.6–29.5
+  // DEPOIS 9.6–41.9
   set('tagB',eo(p(t,10.2,10.55))*(1-p(t,13.4,13.7)),`translateX(${(1-eo(p(t,10.2,10.55)))*-60}px)`)
   ;['c1','c2','c3'].forEach((id,i)=>{const a=eo(p(t,11.0+i*.35,11.4+i*.35)); set(id,a*(1-p(t,18.4,18.7)),`translateX(${(1-a)*-80}px)`)})
-  // FIM 29.5–34.2
-  const o1=eo(p(t,29.7,30.2)), o2=eo(p(t,29.9,30.4))
-  set('oS',p(t,29.6,29.7)?1:0,`translateX(${-1800+eo(p(t,29.65,30.2))*1600}px)`)
-  F.forEach((d,i)=>{const k=eo(p(t,29.8+i*.12,30.3+i*.12));d.style.transform=`translate(${20+i*18}px,${150+i*120}px) rotate(${(i-1)*9*k}deg)`;d.style.opacity=k})
+  // FIM 41.9–46.6
+  const o1=eo(p(t,42.1,42.6)), o2=eo(p(t,42.3,42.8))
+  set('oS',p(t,42.0,42.1)?1:0,`translateX(${-1800+eo(p(t,42.05,42.6))*1600}px)`)
+  F.forEach((d,i)=>{const k=eo(p(t,42.2+i*.12,42.7+i*.12));d.style.transform=`translate(${20+i*18}px,${150+i*120}px) rotate(${(i-1)*9*k}deg)`;d.style.opacity=k})
   set('thA',o1,`translateY(${(1-o1)*120}px) rotate(${(1-o1)*-4}deg)`)
   set('thB',o2,`translateY(${(1-o2)*120}px) rotate(${(1-o2)*4}deg)`)
-  set('arrow',eo(p(t,30.4,30.7)),`translateX(${(1-eo(p(t,30.4,30.7)))*-30}px)`)
-  set('h1',eo(p(t,30.7,31.1)),`translateY(${(1-eo(p(t,30.7,31.1)))*50}px)`)
-  set('h2',eo(p(t,30.9,31.3)),`translateY(${(1-eo(p(t,30.9,31.3)))*50}px)`)
-  set('brand',eo(p(t,31.4,31.8)),`translateY(${(1-eo(p(t,31.4,31.8)))*40}px)`)
-  set('fade',Math.max(1-p(t,0,0.25),p(t,33.75,34.2)))
+  set('arrow',eo(p(t,42.8,43.1)),`translateX(${(1-eo(p(t,42.8,43.1)))*-30}px)`)
+  set('h1',eo(p(t,43.1,43.5)),`translateY(${(1-eo(p(t,43.1,43.5)))*50}px)`)
+  set('h2',eo(p(t,43.3,43.7)),`translateY(${(1-eo(p(t,43.3,43.7)))*50}px)`)
+  set('brand',eo(p(t,43.8,44.2)),`translateY(${(1-eo(p(t,43.8,44.2)))*40}px)`)
+  set('fade',Math.max(1-p(t,0,0.25),p(t,46.15,46.6)))
 }
 window.render(0)
 </script></body></html>
