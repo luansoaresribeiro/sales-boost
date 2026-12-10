@@ -4,6 +4,7 @@ import { brainOf, brainSections, FINAL_TEST_PT, UNIVERSAL } from '../../lib/brai
 import type { FamilyKey } from '../../lib/videoRecipes'
 import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
 import { APPROACHES, LOOK_OPTIONS, NOT_AI_PT, VARIETY_RULES_PT } from '../../lib/showcaseVariety'
+import { CAMERA, CAMERA_RULES_PT, REJECTED } from '../../lib/showcaseCamera'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -52,6 +53,13 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
         <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
           {APPROACHES.map(a => <div key={a.key} style={{ fontSize: 12.5, lineHeight: 1.5 }}><b style={{ color: ORANGE }}>{a.pt}:</b> <span style={{ color: '#ddd' }}>{a.idea}</span></div>)}
         </div>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Câmera sob controle — só movimentos aprovados (dono, 10/12)</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{CAMERA_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
+        <div style={{ display: 'grid', gap: 4, marginTop: 8 }}>
+          {Object.values(CAMERA).map(c => <div key={c.move} style={{ fontSize: 12.5, lineHeight: 1.5 }}><b style={{ color: c.status === 'aprovado' ? '#34D399' : c.status === 'ruim' ? '#F87171' : '#FBBF24' }}>{c.status === 'aprovado' ? '✓' : c.status === 'ruim' ? '✗' : '?'} {c.pt}</b> <span style={{ color: MUTED }}>— {c.proof}</span></div>)}
+        </div>
+        <div style={{ fontSize: 12, color: MUTED, margin: '8px 0 2px', fontWeight: 800 }}>Nunca mais (visto no filme 3):</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{REJECTED.map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Não pode parecer IA (checagem)</div>
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{NOT_AI_PT.map(r => <li key={r}>{r}</li>)}</ul>
       </>}
