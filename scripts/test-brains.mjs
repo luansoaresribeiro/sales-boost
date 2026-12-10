@@ -6,7 +6,7 @@ import { FAMILIES } from '../src/lib/videoRecipes.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 assert.equal(readFileSync('src/lib/brains.ts', 'utf8'), readFileSync('supabase/functions/_shared/brains.ts', 'utf8')); ok('cópia do servidor idêntica')
 assert.deepEqual(BRAINS.map(b => b.family).sort(), FAMILIES.map(f => f.key).sort()); ok('um cérebro para cada família de vídeo')
-assert.deepEqual(BRAINS.map(b => b.number), ['01', '02', '03', '04']); assert.ok(BRAINS.slice(0, 3).every(b => !b.draft) && BRAINS[3].draft); ok('01–03 do dono; 04 Comercial é rascunho do agente')
+assert.deepEqual(BRAINS.map(b => b.number), ['01', '02', '03', '04']); assert.ok(BRAINS.slice(0, 3).every(b => !b.draft) && BRAINS[3].draft && BRAINS[3].accepted === '10/12'); ok('01–03 do dono; 04 Comercial é texto do agente aceito por enquanto')
 for (const b of BRAINS) {
   const t = brainSections(b.text).map(s => s.title)
   assert.equal(t[0], 'ROLE & IDENTITY'); assert.ok(t.some(x => /QUALITY STANDARD$/.test(x)))

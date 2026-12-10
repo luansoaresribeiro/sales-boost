@@ -8,7 +8,7 @@
 >
 > | Material | Responde | Onde está | Estado |
 > |---|---|---|---|
-> | **Website** | Como apresentamos e vendemos | getsaleboost.com (`src/i18n.ts`) | ⚠️ fala só do vídeo de apresentação; faltam Product Showcase, Comercial e tour, e os nomes novos de 10/12 (4) |
+> | **Website** | Como apresentamos e vendemos | getsaleboost.com (`src/i18n.ts`) | ✅ 10/12 (5): os 4 vídeos com os nomes novos e os pacotes; falta exemplo em vídeo de cada um no site |
 > | **Documentação do produto** | Como o produto funciona | [MOTION](MOTION.md), [TOUR-INTAKE](TOUR-INTAKE.md), [ARCHITECTURE](ARCHITECTURE.md), aba **Fluxo** do painel do dono | ✅ |
 > | **Estratégia comercial** | Como vendemos | a escrever | 🔭 (o [PITCH](../pitch/PITCH.md) é do produto antigo) |
 >

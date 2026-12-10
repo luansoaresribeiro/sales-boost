@@ -12,6 +12,8 @@ export interface Brain {
   family: FamilyKey; number: string; name: string; title: string
   /** Rascunho do agente (10/12 (4)): vale até o dono revisar; os cérebros 01–03 são texto do dono. */
   draft?: boolean
+  /** Dono aceitou o rascunho por enquanto ("1 por enquanto sim", 10/12 (5)). */
+  accepted?: string
   /** Resumo em português (tela do dono). */
   pt: { who: string; does: string; principle: string }
   principle: string
@@ -381,7 +383,7 @@ The goal is not to make the property look fictional or artificially perfect.
 The goal is to present the real property through exceptional cinematography.`,
   },
   {
-    family: 'comercial', number: '04', name: 'COMMERCIAL', title: 'Performance Ad & Commercial Director', draft: true,
+    family: 'comercial', number: '04', name: 'COMMERCIAL', title: 'Performance Ad & Commercial Director', draft: true, accepted: '10/12',
     pt: { who: 'Diretor de comerciais e anúncios que vendem', does: 'Transforma as fotos reais do cliente num anúncio curto: gancho nos 2 primeiros segundos, uma mensagem só, o produto ou serviço real em ação, prova real, oferta exatamente como o cliente escreveu e chamada clara — legível sem som, com corte seco no tempo.', principle: 'Vender com imagens reais: cada quadro convence e cada fato é verdadeiro.' },
     principle: 'Sell with real images: every frame persuades, every fact is true.',
     text: `ROLE & IDENTITY

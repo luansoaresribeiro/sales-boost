@@ -49,6 +49,18 @@
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
 
+## 2026-12-10 (5) — Cérebro 04 aceito por enquanto; bancada como exemplo; site com os 4 vídeos
+- **Dono:** "1 por enquanto sim 2 sim 3 sim".
+- **Vale:**
+  - **Cérebro 04:** o texto do agente fica valendo por enquanto e aparece no Fluxo como "aceito por enquanto".
+  - **Exemplo do produto:** o filme v3 da bancada é o exemplo do "Vídeo do seu produto" em "Gerar meus vídeos", **só dentro
+    da plataforma**.
+  - **Site público:**
+    - mostra os 4 vídeos com o nome simples e o técnico;
+    - o botão vira "Pedir meu vídeo";
+    - os pacotes mostram 30/60/90 s (empresa, produto e comercial) e o passeio pelo espaço a R$ 97.
+- **Não entra:** o exemplo da bancada no site público, porque é produto de cliente.
+
 ## 2026-12-10 (4) — Nomes simples + técnico, linha Comercial e HDR
 - **Dono:** "adicionar um novo tipo de geração de vídeo, que vai ser o comercial" · "o melhor nome para descrever de forma
   mais simples… o nome principal, e embaixo o nome mais técnico". Escolhas: "Os da minha tabela" · Comercial = "Anúncio para
