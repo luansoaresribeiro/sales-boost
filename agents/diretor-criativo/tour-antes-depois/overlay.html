@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Sales Boost — "Antes e Depois" (motion design do estúdio). Identidade: laranja #FF6D29, fundo #0E0B0A, card #1A1008,
+   cinza #BABABA, Bricolage Grotesque (títulos) + Plus Jakarta Sans (texto). Quadro 1080x1920, tudo posicionado por tempo. */
+:root{--o:#FF6D29;--o2:#FFB23F;--bg:#0E0B0A;--card:#1A1008;--mut:#BABABA}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:#fff;position:relative}
+.abs{position:absolute}
+.D{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em;line-height:.95}
+#bg{inset:0;background:var(--bg)}
+#grain{inset:0;background:radial-gradient(ellipse 70% 40% at 50% 38%,rgba(255,109,41,.16),transparent 70%)}
+.slash{height:140px;width:1700px;left:-300px;background:linear-gradient(90deg,var(--o),var(--o2));border-radius:18px;transform-origin:center}
+.tag{display:flex;align-items:center;gap:16px;padding:18px 30px;border-radius:999px;font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;letter-spacing:.06em}
+.tag i{width:18px;height:18px;border-radius:50%;background:var(--o);display:block}
+.cap{left:64px;right:64px;padding:34px 40px;border-radius:28px;background:rgba(14,11,10,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08)}
+.cap b{display:block;font-family:'Bricolage Grotesque';font-weight:800;font-size:64px;letter-spacing:-.02em;line-height:1}
+.cap span{display:block;margin-top:12px;font-size:34px;color:var(--mut);font-weight:600}
+.chip{left:64px;padding:16px 28px;border-radius:999px;background:rgba(14,11,10,.78);border:2px solid var(--o);font-weight:700;font-size:36px;white-space:nowrap}
+.chip em{font-style:normal;color:var(--o);margin-right:12px}
+.thumb{width:400px;height:712px;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .l{position:absolute;left:20px;top:20px;padding:10px 20px;border-radius:999px;font-family:'Bricolage Grotesque';font-weight:800;font-size:30px;letter-spacing:.06em}
+.card{position:absolute;left:0;top:0;padding:10px;background:#f4efe9;border-radius:14px;box-shadow:0 26px 60px rgba(0,0,0,.55);will-change:transform}
+.card img{display:block;border-radius:6px}
+</style></head><body>
+<div id="bg" class="abs"></div><div id="grain" class="abs"></div>
+
+<!-- INTRO -->
+<div id="s1" class="abs slash" style="top:560px"></div>
+<div id="s2" class="abs slash" style="top:760px"></div>
+<div id="s3" class="abs slash" style="top:960px"></div>
+<img id="logo" class="abs" src="logo.png" style="width:190px;left:445px;top:520px;border-radius:40px">
+<div id="l1" class="abs D" style="left:0;right:0;top:790px;text-align:center;font-size:150px">Das fotos</div>
+<div id="l2" class="abs D" style="left:0;right:0;top:945px;text-align:center;font-size:150px;color:var(--o)">ao passeio.</div>
+<div id="sub" class="abs" style="left:0;right:0;top:1150px;text-align:center;font-size:40px;color:var(--mut);font-weight:600">Passeio pelo seu espaço · Tour virtual</div>
+
+<!-- ANTES -->
+<div id="tagA" class="abs tag" style="left:64px;top:120px;background:rgba(14,11,10,.72);border:2px solid rgba(255,255,255,.25)"><i></i>ANTES</div>
+<div id="rec" class="abs" style="right:64px;top:96px;text-align:right"><div id="recT" class="D" style="font-size:150px;color:var(--o)">0</div><div style="font-size:34px;font-weight:700;color:var(--mut);margin-top:-6px">fotos</div></div>
+<div id="cards" class="abs" style="inset:0"></div>
+<div id="capA" class="abs cap" style="top:1500px"><b>O que o cliente mandou</b><span>Fotos de celular, soltas, uma por cômodo</span></div>
+
+<!-- TRANSIÇÃO -->
+<div id="w1" class="abs" style="width:2600px;height:900px;left:-760px;top:-400px;background:var(--o);transform-origin:center"></div>
+<div id="w2" class="abs" style="width:2600px;height:900px;left:-760px;top:500px;background:var(--o2);transform-origin:center"></div>
+<div id="w3" class="abs" style="width:2600px;height:900px;left:-760px;top:1400px;background:var(--o);transform-origin:center"></div>
+<div id="tD" class="abs D" style="left:0;right:0;top:760px;text-align:center;font-size:250px;color:var(--bg)">DEPOIS</div>
+<div id="tD2" class="abs" style="left:0;right:0;top:1030px;text-align:center;font-size:44px;font-weight:700;color:var(--bg)">As mesmas fotos. Um passeio pela casa.</div>
+
+<!-- DEPOIS -->
+<div id="tagB" class="abs tag" style="left:64px;top:120px;background:var(--o);color:var(--bg)"><i style="background:var(--bg)"></i>DEPOIS</div>
+<div id="c1" class="abs chip" style="top:1380px"><em>01</em>Percurso pela casa, cômodo a cômodo</div>
+<div id="c2" class="abs chip" style="top:1480px"><em>02</em>Câmera suave, como quem caminha</div>
+<div id="c3" class="abs chip" style="top:1580px"><em>03</em>Ambientes reais, nada inventado</div>
+
+<!-- OUTRO -->
+<div id="oS" class="abs slash" style="top:300px;height:24px;border-radius:12px"></div>
+<div id="thA" class="abs" style="left:80px;top:420px;width:400px;height:712px"><div id="fan" style="position:absolute;inset:0"></div><div class="l" style="position:absolute;left:20px;top:20px;padding:10px 20px;border-radius:999px;font-family:'Bricolage Grotesque';font-weight:800;font-size:30px;letter-spacing:.06em;background:rgba(14,11,10,.85);z-index:5">ANTES</div></div>
+<div id="thB" class="abs thumb" style="left:600px;top:420px"><img src="thumb_depois.jpg"><div class="l" style="background:var(--o);color:var(--bg)">DEPOIS</div></div>
+<div id="arrow" class="abs D" style="left:500px;top:720px;width:80px;text-align:center;font-size:90px;color:var(--o)">→</div>
+<div id="h1" class="abs D" style="left:80px;right:80px;top:1200px;font-size:96px">Suas fotos.</div>
+<div id="h2" class="abs D" style="left:80px;right:80px;top:1300px;font-size:86px;color:var(--o)">Um passeio de cinema.</div>
+<div id="brand" class="abs" style="left:80px;top:1530px;display:flex;align-items:center;gap:28px">
+  <img src="logo.png" style="width:120px;border-radius:26px">
+  <div><div class="D" style="font-size:64px">Sales Boost</div><div style="font-size:36px;color:var(--mut);font-weight:600;margin-top:8px">getsaleboost.com</div></div>
+</div>
+<div id="fade" class="abs" style="inset:0;background:#000"></div>
+
+<script>
+const $=id=>document.getElementById(id)
+const cl=(x)=>Math.max(0,Math.min(1,x))
+const p=(t,a,b)=>cl((t-a)/(b-a))
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2
+const set=(id,o,tr)=>{const e=$(id);e.style.opacity=o;e.style.transform=tr||'';e.style.visibility=o<=0.001?'hidden':'visible'}
+
+const PH=['p05','p04','p08','p07','p12','p06','p09','p14','p01','p13','p10','p03','p11','p15','p16','p02']
+const PORT={p04:1,p07:1,p13:1}
+let s=7; const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647}
+const C=PH.map((n,i)=>{const w=PORT[n]?300:400,h=PORT[n]?400:300
+  const x=90+rnd()*(1080-180-w)+w/2, y=420+rnd()*900, r=(rnd()-.5)*34
+  const d=document.createElement('div');d.className='card';d.innerHTML=`<img src="f/${n}.jpg" style="width:${w}px;height:${h}px;object-fit:cover">`
+  $('cards').appendChild(d);return {d,w,h,x,y,r,t0:3.0+i*0.32}})
+const F=['p01','p03','p02'].map((n,i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<img src="f/${n}.jpg" style="width:330px;height:248px;object-fit:cover">`;$('fan').appendChild(d);return d})
+window.render=function(t){
+  // fundo escuro: intro e fim
+  const bgIn=1-p(t,9.5,9.6), bgOut=p(t,29.25,29.7)
+  set('bg',Math.max(bgIn,bgOut)); set('grain',Math.max(bgIn,bgOut))
+  // INTRO 0–2.6
+  ;['s1','s2','s3'].forEach((id,i)=>{const a=p(t,.05+i*.08,.6+i*.08),b=p(t,1.0+i*.05,1.45+i*.05)
+    const x=-1800+eo(a)*1800+eio(b)*1900; set(id,(t<2.6)?1:0,`translateX(${x}px) rotate(-12deg) scaleY(${1-0.6*eio(b)})`)})
+  const ex=eio(p(t,2.15,2.55))
+  set('logo',eo(p(t,.45,.85))*(1-ex),`translateY(${-60*ex}px) scale(${.6+.4*eo(p(t,.45,.85))}) rotate(${(1-eo(p(t,.45,.85)))*-20}deg)`)
+  set('l1',eo(p(t,.85,1.25))*(1-ex),`translateY(${(1-eo(p(t,.85,1.25)))*70-80*ex}px)`)
+  set('l2',eo(p(t,1.05,1.45))*(1-ex),`translateY(${(1-eo(p(t,1.05,1.45)))*70-80*ex}px)`)
+  set('sub',eo(p(t,1.45,1.8))*(1-ex),`translateY(${-60*ex}px)`)
+  // ANTES 2.6–9.2
+  const aOn=eo(p(t,2.85,3.25))*(1-p(t,8.45,8.7))
+  set('tagA',aOn,`translateX(${(1-eo(p(t,2.85,3.25)))*-60}px)`); set('rec',aOn)
+  let n=0
+  C.forEach((c,i)=>{const a=p(t,c.t0,c.t0+.42), e=eo(a); if(t>=c.t0+.2) n=i+1
+    const sw=eio(p(t,8.62,9.2)); const drop=(1-e)*-260, sc=1.35-.35*e
+    c.d.style.opacity=(t<c.t0||t>9.4)?0:Math.min(1,a*3)
+    c.d.style.transform=`translate(${c.x-c.w/2-10+sw*1500}px,${c.y-c.h/2-10+drop}px) rotate(${c.r+(1-e)*18+sw*25}deg) scale(${sc})`})
+  $('recT').textContent=n
+  set('capA',eo(p(t,3.3,3.75))*(1-p(t,8.3,8.6)),`translateY(${(1-eo(p(t,3.3,3.75)))*80}px)`)
+  // TRANSIÇÃO 8.6–10.1 (faixas cobrem a tela, "DEPOIS", faixas saem)
+  ;['w1','w2','w3'].forEach((id,i)=>{const a=eio(p(t,8.6+i*.06,9.1+i*.06)),b=eio(p(t,9.55+i*.06,10.05+i*.06))
+    const x=-2400+a*2400+b*2600; set(id,(t>8.55&&t<10.3)?1:0,`translateX(${x}px) rotate(-12deg)`)})
+  const dOn=eo(p(t,9.0,9.3))*(1-p(t,9.5,9.65))
+  set('tD',dOn,`scale(${.85+.15*eo(p(t,9.0,9.3))})`); set('tD2',eo(p(t,9.1,9.35))*(1-p(t,9.5,9.65)))
+  // DEPOIS 9.6–29.5
+  set('tagB',eo(p(t,10.2,10.55))*(1-p(t,13.4,13.7)),`translateX(${(1-eo(p(t,10.2,10.55)))*-60}px)`)
+  ;['c1','c2','c3'].forEach((id,i)=>{const a=eo(p(t,11.0+i*.35,11.4+i*.35)); set(id,a*(1-p(t,18.4,18.7)),`translateX(${(1-a)*-80}px)`)})
+  // FIM 29.5–34.2
+  const o1=eo(p(t,29.7,30.2)), o2=eo(p(t,29.9,30.4))
+  set('oS',p(t,29.6,29.7)?1:0,`translateX(${-1800+eo(p(t,29.65,30.2))*1600}px)`)
+  F.forEach((d,i)=>{const k=eo(p(t,29.8+i*.12,30.3+i*.12));d.style.transform=`translate(${20+i*18}px,${150+i*120}px) rotate(${(i-1)*9*k}deg)`;d.style.opacity=k})
+  set('thA',o1,`translateY(${(1-o1)*120}px) rotate(${(1-o1)*-4}deg)`)
+  set('thB',o2,`translateY(${(1-o2)*120}px) rotate(${(1-o2)*4}deg)`)
+  set('arrow',eo(p(t,30.4,30.7)),`translateX(${(1-eo(p(t,30.4,30.7)))*-30}px)`)
+  set('h1',eo(p(t,30.7,31.1)),`translateY(${(1-eo(p(t,30.7,31.1)))*50}px)`)
+  set('h2',eo(p(t,30.9,31.3)),`translateY(${(1-eo(p(t,30.9,31.3)))*50}px)`)
+  set('brand',eo(p(t,31.4,31.8)),`translateY(${(1-eo(p(t,31.4,31.8)))*40}px)`)
+  set('fade',Math.max(1-p(t,0,0.25),p(t,33.75,34.2)))
+}
+window.render(0)
+</script></body></html>
