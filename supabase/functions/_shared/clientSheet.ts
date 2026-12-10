@@ -35,7 +35,7 @@ export interface ClientSheet {
   missing: string[]
 }
 
-const TYPE_KEYS = ['hero_item', 'offer_details', 'offer_deadline', 'event_info', 'company_story', 'sales_context', 'pitch_offer', 'pitch_reach', 'product_name', 'product_specs', 'lifestyle_setting', 'detail_focus', 'launch_info']
+const TYPE_KEYS = ['hero_item', 'offer_details', 'offer_deadline', 'event_info', 'company_story', 'sales_context', 'pitch_offer', 'pitch_reach', 'product_name', 'product_specs', 'scene', 'scene_note', 'lifestyle_setting', 'detail_focus', 'launch_info']
 
 /** Briefing (respostas já validadas) + duração do pacote → ficha do cliente. */
 export function buildSheet(a: A, seconds: number): ClientSheet {
@@ -89,7 +89,7 @@ export function sheetText(s: ClientSheet): string {
   add('Tipo', s.video.type_name); add('Duração', `${s.video.seconds} s`); add('Formato', `${s.video.format} (${s.video.format_why})`)
   add('Objetivo', optionOf('goal', s.goal)); add('Tom', optionOf('tone', s.tone)); add('Idioma', optionOf('video_language', s.language)); if (s.channels.length) add('Canais', s.channels.map(c => optionOf('channels', c)).join(', '))
   if (s.video.styles.length) add('Estilos sugeridos', s.video.styles.join(', '))
-  for (const [k, v] of Object.entries(s.type_answers)) add(labelOf(k), v)
+  for (const [k, v] of Object.entries(s.type_answers)) add(labelOf(k), k === 'scene' ? `${optionOf('scene', v)}${v === 'auto' ? ' — o Cérebro 01 escolhe o cenário pelo tipo de produto' : ''}` : v)
   if (s.product_photos.length) { L.push('', '## Produto (Product Showcase)'); add('Fotos reais do produto', `${s.product_photos.length}`); L.push('- **Regra:** o produto é sempre o das fotos (cor, veio, acabamento e medidas nunca inventados); no Lifestyle só o ambiente em volta pode ser criado.') }
   if (s.video.plan.length) { L.push('', '## Roteiro-base (ponto de partida)'); for (const p of s.video.plan) L.push(`${p.from}–${p.to} s · **${p.title}** — ${p.what}`) }
   L.push('', '## Som, estilo e marca'); add('Música', optionOf('music_mood', s.sound.music)); add('Sons pedidos pelo cliente', s.sound.sfx)

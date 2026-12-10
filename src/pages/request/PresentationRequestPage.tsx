@@ -240,7 +240,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
       </div>)
     if (f.type === 'select') return box(
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {f.options!.map(o => <button key={o.value} type="button" onClick={() => set(f.key, o.value)} style={{ padding: '10px 14px', borderRadius: 10, fontSize: 14, cursor: 'pointer', border: `1px solid ${v === o.value ? ORANGE : BORDER}`, background: v === o.value ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white', fontWeight: v === o.value ? 700 : 500 }}>{o.label[lang]}</button>)}
+        {f.options!.map(o => { const on = (v ?? f.default) === o.value; return <button key={o.value} type="button" aria-pressed={on} onClick={() => set(f.key, o.value)} style={{ padding: '10px 14px', borderRadius: 10, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? ORANGE : BORDER}`, background: on ? 'rgba(255,109,41,0.15)' : 'transparent', color: 'white', fontWeight: on ? 700 : 500 }}>{o.label[lang]}</button> })}
       </div>)
     if (f.type === 'multi') { const cur = Array.isArray(v) ? v as string[] : []; return box(
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
