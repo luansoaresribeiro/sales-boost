@@ -12,6 +12,11 @@ tenha nossa identidade visual, cores e tipografias e um motion design maneiro."
 | 9,6–25,8 s | Depois | o nosso filme inteiro; pílula "DEPOIS"; 3 rótulos: cenário, luz e câmera, produto idêntico |
 | 25,8–30,5 s | Fechamento | quadros lado a lado (antes → depois), "Seu produto real. / Vídeo de comercial.", logo e getsaleboost.com |
 
+## Versão em uso (dono, 10/12)
+Peça de divulgação **sem a marca do cliente**: o filme do "depois" entra sem o símbolo MM no canto e sem o logo no
+final (o filme segura no banheiro e escurece). A regra dos logos (10/12 (6)/(8)) vale para o vídeo entregue ao cliente,
+não para a nossa peça de exemplo.
+
 ## Como gerar de novo (outro cliente)
 1. Trocar `thumb_antes.jpg` e `thumb_depois.jpg` (um quadro de cada vídeo, 600 px de largura) e, se quiser, os textos em
    `overlay.html`.
