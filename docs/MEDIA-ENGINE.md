@@ -229,6 +229,34 @@ catálogo platform.higgsfield.ai/models.
 - **Cobrança:** a API é cobrada em dólar, separada dos créditos do app. Há um endpoint de preço que dá o valor exato.
 - **Orçamento aprovado (dono, 09/12):** US$ 15 por dia e US$ 40 no total, gravados em `api_budget`.
 
+### F1.4 — função do benchmark `bench-higgsfield` (09/12 (10))
+- **Acesso:** só com a senha interna do agente (cabeçalho `x-bench-token`). O banco guarda só o SHA-256 em `bench_access`
+  (só `service_role`); desligar = `active=false`. Não é usada pelo site nem por clientes.
+- **Ações:** `upload` (imagem → `post-images/renders/<empresa>/bench`, mp4 → `videos/bench/<empresa>`), `product`
+  (mesma validação da aba Produtos), `price`, `submit`, `status`, `cancel`, `ledger` e `cleanup_deleted` (só caminhos de
+  empresa apagada que está em `deleted_companies_backup`).
+- **Gasto:** `submit` estima pelo preço oficial por segundo (o maior da faixa) → `reserve_budget` (teto do dia e total) →
+  envio → `budget_accepted`; recusa se já há 2 rodando; só aceita imagens da própria conta. `status` copia o vídeo pronto
+  para `videos/bench/<empresa>/<reserva>.mp4` e fecha a reserva com o estimado (conciliação com o extrato depois).
+- **Modelos liberados:** Kling 3.0 Pro (foto→vídeo), Kling O3 (referência e primeiro/último quadro), MiniMax H3 Highspeed.
+  Seedance entra quando o caminho exato da API for confirmado.
+
+### F1.5 — o que o benchmark mostrou (09/12)
+- **Produto (Showcase) em 2 passos:** foto (IA de imagem troca o fundo) → checagem de fidelidade → vídeo a partir da foto.
+  Prompt: `showcasePrompt.ts` (prompt-mestre do dono).
+- **Foto:** Seedream 5.0 Pro (`bytedance/seedream/v5.0/pro/edit`, 2k, US$ 0,108) manteve a bancada nos 2 cenários. Kling
+  Image 4.0 mudou o ângulo e tirou peça (reprovado). Qwen Image 3 recusa `prompt_extend: false` (reescreveria o prompt).
+  Imagem de 2k em PNG passa de 5 MB: converter para JPG antes de guardar no `post-images`.
+- **Vídeo:** MiniMax H3 Highspeed (768p, US$ 0,06/s) e Kling 3.0 Pro (1080p, US$ 0,144/s) mantiveram o produto nos 4
+  movimentos. MiniMax para o volume; Kling Pro nas tomadas de abertura e órbita.
+- **Kling O3 referência** (gera o ambiente direto no vídeo) trocou as cubas: não usar para produto.
+- **Macro:** recorte da foto aprovada (sem gerar outra imagem) funciona.
+- **Rodada 3 (filme v2):** só Kling 3.0 Pro (nitidez igual em todo o filme). Para lateral, pedir "TRUCK RIGHT — a câmera desliza fisicamente num trilho": só "lateral tracking" quase não move. Envio pela `bench-higgsfield` estoura a memória acima de ~7 MB: comprimir o filme (crf 22) antes.
+- **Rodada 4 (filme v3, 10/12):**
+  - ângulos novos com o Seedream, usando como referência a foto aprovada e os quadros reais;
+  - no Kling, funcionam "CRANE DOWN" (a câmera desce) e "rente como num slider"; não funciona "rack focus";
+  - montagem com corte seco numa grade de 100 BPM (plano de 3 batidas = 1,8 s), conferida por `shotListIssues`.
+
 ## Estúdio de vídeo na VPS (2026-10-12)
 
 Peças:

@@ -142,7 +142,7 @@ export default function OwnerPage() {
         </div>
 
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '28px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px', marginBottom: '28px' }}>
           {[
             { label: 'Total', value: companies.length, color: ORANGE },
             { label: 'Assinantes', value: companies.filter(c => c.studio?.plan === 'subscriber').length, color: '#4ade80' },
@@ -205,9 +205,9 @@ export default function OwnerPage() {
             </div>
           </div>
         ) : (
-          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', overflow: 'hidden' }}>
-            {/* Table header */}
-            <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: '0', padding: '12px 24px', borderBottom: `1px solid ${BORDER}`, fontSize: '10px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', alignItems: 'center' }}>
+          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: '14px', overflowX: 'auto' }}>
+            {/* Table header (celular: a tabela rola de lado dentro do cartão, 09/12 (10)) */}
+            <div style={{ display: 'grid', gridTemplateColumns: COLS, minWidth: 760, gap: '0', padding: '12px 24px', borderBottom: `1px solid ${BORDER}`, fontSize: '10px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', alignItems: 'center' }}>
               <input type="checkbox" aria-label="Selecionar todas as empresas visíveis que podem ser excluídas" checked={allVisibleSelected} disabled={!visibleSelectable.length}
                 onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(visibleSelectable.map(rowKey)))} style={{ width: 16, height: 16, cursor: 'pointer' }} />
               <span>Empresa</span>
@@ -224,7 +224,7 @@ export default function OwnerPage() {
               <div
                 key={c.user_id}
                 onClick={() => c.id && navigate(`/owner/company/${c.id}`, { state: { email: c.user_email } })}
-                style={{ display: 'grid', gridTemplateColumns: COLS, gap: '0', padding: '16px 24px', borderBottom: i < filtered.length - 1 ? `1px solid ${BORDER}` : 'none', alignItems: 'center', transition: 'background 0.15s', cursor: c.id ? 'pointer' : 'default' }}
+                style={{ display: 'grid', gridTemplateColumns: COLS, minWidth: 760, gap: '0', padding: '16px 24px', borderBottom: i < filtered.length - 1 ? `1px solid ${BORDER}` : 'none', alignItems: 'center', transition: 'background 0.15s', cursor: c.id ? 'pointer' : 'default' }}
                 onMouseEnter={e => { if (c.id) e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
                 onMouseLeave={e => { if (c.id) e.currentTarget.style.background = 'transparent' }}
               >

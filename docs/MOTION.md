@@ -160,6 +160,23 @@ o cliente e nunca apaga nada. O "Aprovar e entregar" copia o vídeo final para o
     concilia (`budget_reconcile`);
   - os tetos estão em `api_budget` (em US$; 0 até o dono aprovar).
 
+## 7b5. Cérebros de produção (dono, 09/12 (12))
+- **Um cérebro por tipo de vídeo**, com o texto do dono ("SALES BOOST — PRODUCTION ENGINE · THREE CREATIVE INTELLIGENCE
+  SYSTEMS"), guardado em `src/lib/brains.ts` (cópia em `_shared`):
+  - **01 Product Showcase:** diretor de comerciais de produto de luxo;
+  - **02 Apresentação:** diretor de filme de marca e motion design;
+  - **03 Tour:** diretor de cinema de arquitetura.
+
+  Vale também a **diretiva universal**, que termina num teste final de 7 perguntas para cada tomada.
+- **Quem usa:** o agente que monta o storyboard, escolhe os movimentos e faz a checagem criativa lê `brainPrompt(família)`
+  antes de cada vídeo. O prompt-mestre do Showcase (`showcasePrompt.ts`) é a parte do cérebro 01 que vai direto para a IA.
+- **Na tela:** a aba Fluxo mostra o cérebro no topo de cada tipo, com o resumo em português, o princípio, o teste final e o
+  texto completo.
+- **Adendo do Cérebro 01 (dono, 10/12):** corte seco, 7–9 planos variados e pelo menos 2 planos premium, numa grade de
+  100 BPM. Fica em `showcaseEdit.ts`, e `shotListIssues` reprova o filme que não cumprir.
+- **Limpeza junto (pedido do dono):** as receitas do Fluxo deixaram de citar o Higgsedit (substituído em 09/12 (8)) e o custo
+  em créditos. O Showcase agora descreve os 2 passos validados no teste e o custo real em dólar.
+
 ## 7b3. Som sem narração e produção v2 (dono, 09/12 (7))
 - **Nenhum vídeo tem narração.** O som é uma camada própria: música no clima escolhido + ambiente + efeitos do material ou
   mecânicos + transições. "O áudio reforça a imagem, não compete." A direção de som de cada família está na aba Fluxo.

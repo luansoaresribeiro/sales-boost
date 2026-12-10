@@ -1,0 +1,56 @@
+// Cérebro de cada família no Fluxo (dono, 09/12 (12)): quem dirige aquele tipo de vídeo, o que ele faz, o princípio e o
+// texto completo do dono (em inglês, como o agente e a IA usam). Fonte: src/lib/brains.ts.
+import { brainOf, brainSections, FINAL_TEST_PT, UNIVERSAL } from '../../lib/brains'
+import type { FamilyKey } from '../../lib/videoRecipes'
+import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
+
+const ORANGE = '#FF6D29'
+const CARD = '#150E08'
+const MUTED = '#BABABA'
+const BORDER = 'rgba(255,255,255,0.06)'
+const D = "'Bricolage Grotesque', system-ui, sans-serif"
+
+function Sections({ text }: { text: string }) {
+  return (
+    <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+      {brainSections(text).map((s, i) => (
+        <div key={i}>
+          {s.title && <div style={{ fontSize: 11.5, fontWeight: 800, color: ORANGE, letterSpacing: '0.04em' }}>{s.title}</div>}
+          <div style={{ fontSize: 12.5, color: '#ddd', lineHeight: 1.55, marginTop: 3 }}>
+            {s.lines.map((l, j) => l.startsWith('* ') ? <div key={j} style={{ paddingLeft: 12 }}>• {l.slice(2)}</div> : <div key={j}>{l}</div>)}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default function FlowBrain({ family }: { family: FamilyKey }) {
+  const b = brainOf(family)
+  return (
+    <div style={{ background: CARD, border: `1px solid rgba(255,109,41,0.5)`, borderRadius: 14, padding: '16px 18px' }}>
+      <div style={{ fontSize: 11, fontWeight: 800, color: ORANGE, textTransform: 'uppercase', letterSpacing: '0.06em' }}>🧠 Cérebro {b.number} · quem dirige este vídeo</div>
+      <div style={{ fontFamily: D, fontSize: 19, fontWeight: 900, margin: '4px 0 2px' }}>{b.pt.who}</div>
+      <div style={{ color: MUTED, fontSize: 12.5 }}>{b.name} — {b.title}</div>
+      <div style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: 10 }}>{b.pt.does}</div>
+      <div style={{ marginTop: 10, padding: '10px 12px', borderLeft: `3px solid ${ORANGE}`, background: 'rgba(255,109,41,0.07)', borderRadius: 6 }}>
+        <div style={{ fontWeight: 800, fontSize: 14 }}>{b.pt.principle}</div>
+        <div style={{ color: MUTED, fontSize: 12, marginTop: 3, fontStyle: 'italic' }}>{b.principle}</div>
+      </div>
+      <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Teste final de cada tomada (todas "sim")</div>
+      <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{FINAL_TEST_PT.map(q => <li key={q}>{q}</li>)}</ol>
+      {family === 'showcase' && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Critério de direção e edição (adendo do dono, 10/12)</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{EDIT_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
+      </>}
+      <details style={{ marginTop: 12, borderTop: `1px solid ${BORDER}`, paddingTop: 10 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 13, color: ORANGE }}>Ver o cérebro completo (texto do dono)</summary>
+        <Sections text={b.text} />
+      </details>
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 13, color: ORANGE }}>Diretiva universal (vale para os 3 cérebros)</summary>
+        <Sections text={UNIVERSAL} />
+      </details>
+    </div>
+  )
+}

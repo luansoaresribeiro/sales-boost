@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **09/12 (8): Production Engine — Higgsfield (API) no visual, nosso estúdio na pós; benchmark antes do motor; testes na Tespon; orçamento em dólar no servidor; sem cadeado de exclusão.** **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro — substituído em 09/12 (8)) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **10/12: Showcase com corte seco, 7–9 planos variados e pelo menos 2 planos premium (adendo do Cérebro 01).** **09/12 (12): um cérebro por tipo de vídeo (01 Showcase, 02 Apresentação, 03 Tour) + diretiva universal, no Fluxo e seguido pelo agente.** **09/12 (11): Showcase com o prompt-mestre do dono, em 2 passos (foto com o cenário novo → checagem → vídeo), ~15 s com 4 movimentos.** **09/12 (10): só a A3 fica cadastrada; os testes são na A3 (peça pode aparecer); "fazer muito com pouco" com o material que o cliente manda.** **09/12 (8): Production Engine — Higgsfield (API) no visual, nosso estúdio na pós; benchmark antes do motor; testes na Tespon (substituído em 09/12 (10): na A3); orçamento em dólar no servidor; sem cadeado de exclusão.** **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro — substituído em 09/12 (8)) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -42,12 +42,80 @@
 | Custo do grátis | **30/11:** o grátis não gera posts; roda só a inteligência e o planejamento (~US$ 1 a 3 por mês por conta, medido). Agendamentos caros que não são inteligência (insights, menções, avaliações, redes dos concorrentes, diagnóstico do site) ficam só no pago. O custo é recuperado pela mensalidade. Substitui o teto de US$ 8 e "o post do dia nunca é cortado" do grátis (13/11 noite, 3). | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Jornada do cliente | O cliente é **guiado desde a 1ª entrada**. O upsell é **contextual**: aparece quando o cliente acabou de ver valor, só com dado real, e leva ao Pro com a função certa aberta. Conteúdo descobre o imóvel que interessa; o tour aprofunda esse imóvel até a visita. Código só depois de o dono aprovar o [JORNADA-DO-CLIENTE](JORNADA-DO-CLIENTE.md), 1 PR por item. | [13/11 noite, 3](#2026-11-13-noite-3--jornada-do-cliente-custo-do-grátis-onboarding-guiado-upsell-contextual-e-menu-pro) |
 | Responsável legal | **Operado por Luan Soares Ribeiro, pessoa física** (06/12): sem CNPJ no site, na Política de Privacidade nem nos Termos. | [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
-| Liga dos Sonhos | Nunca tocar, nem ler. | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
-| Testes na A3 | **A3 é conta de teste** (28/11), junto com a Teste Zero e a Tespon: backup antes de cada teste; nada é apagado (no máximo arquivado); peça de teste nasce arquivada (a A3 não vê nem publica); nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo avisado antes, dentro das verbas. Teste que estraga dado continua só na Teste Zero. | [28/11](#2026-11-28--a3-vira-conta-de-teste-e-hermes-daily-scan-desligado) |
+| Liga dos Sonhos | **Apagada pelo dono em 09/12 (10)** (cópia da linha em `deleted_companies_backup`). Antes: nunca tocar, nem ler (13/11 — substituído em 09/12 (10)). | [09/12 (10)](#2026-12-09-10--só-a-a3-fica-testes-na-a3-fazer-muito-com-pouco) · antes [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+| Testes na A3 | **09/12 (10): a A3 é a única conta e todos os testes são nela.** Produto e vídeos de teste **podem aparecer para a A3** ("Pode aparecer"). Continua: nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo dentro das verbas. Antes (28/11 — substituído em 09/12 (10)): **A3 é conta de teste**, junto com a Teste Zero e a Tespon: backup antes de cada teste; nada é apagado (no máximo arquivado); peça de teste nasce arquivada (a A3 não vê nem publica); nenhuma mensagem, e-mail ou post para a A3 ou clientes dela; custo avisado antes, dentro das verbas. Teste que estraga dado continua só na Teste Zero. | [09/12 (10)](#2026-12-09-10--só-a-a3-fica-testes-na-a3-fazer-muito-com-pouco) · antes [28/11](#2026-11-28--a3-vira-conta-de-teste-e-hermes-daily-scan-desligado) |
 | Evolução da plataforma | Auditoria das 7 áreas entregue em 22/11, **execução só com o OK do dono**; 2 posts/dia **não agora** (tem custo); verba de teste US$ 5. | [22/11 (2)](#2026-11-22-2--evolução-inteligente-da-plataforma-auditoria-primeiro-2-postsdia-não-agora) |
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-10 — Cortes secos, mais direções e critério mais alto no Cérebro 01
+- **Dono:** "os cortes… devem ser secos e não transicionais… Tipo corte… Plum." · "devem ter mais direções. Senão não tem
+  motivo de uma pessoa pagar um preço mais caro por um vídeo. A gente tem que fazer esse vídeo merecer." · "E também o
+  critério melhorar… do agente da Product Showcase."
+- **Adendo ao Cérebro 01** (o texto do dono não muda; o adendo fica em `showcaseEdit.ts` e no card do Fluxo):
+  - corte seco entre os planos; escurecer só no começo e no fim;
+  - 7 a 9 planos em ~15 s, cada um com até 2,5 s (o último até 3 s, para o logo);
+  - pelo menos 4 escalas, 3 ângulos e 4 movimentos, sem plano repetido;
+  - pelo menos 2 planos que o celular não faz;
+  - cortes numa grade de 100 BPM.
+
+  Filme que não cumpre é reprovado na checagem de direção.
+- **Feito:** o filme v3 da bancada (14,6 s, 7 planos) passou na lista. Ele usa 3 ângulos novos gerados com fidelidade
+  (de cima, rente à borda, 3/4).
+- **Motivo:** o vídeo pago precisa ter direção que o cliente não consegue fazer sozinho.
+
+## 2026-12-09 (12) — Um cérebro para cada tipo de vídeo
+- **Dono:** "eu preciso que você crie um cérebro para cada um dos tipos de vídeo… numa apresentação… um cérebro de um
+  profissional de motion design. E assim, a gente vai conseguir ter um critério muito mais elevado." Colou o texto "SALES BOOST
+  — PRODUCTION ENGINE · THREE CREATIVE INTELLIGENCE SYSTEMS" (cérebros 01 Showcase, 02 Apresentação, 03 Tour + diretiva
+  universal) e pediu que entre "no mesmo lugar onde já temos o fluxo" e que "as melhores informações que já tínhamos se
+  mantêm, as que não precisam a gente tira".
+- **Feito:**
+  - os 3 cérebros e a diretiva entram, palavra por palavra, em `brains.ts`;
+  - a aba Fluxo mostra o cérebro no topo de cada tipo;
+  - o agente segue o cérebro do tipo no storyboard e na checagem;
+  - as receitas perderam o Higgsedit e os créditos, que estavam desatualizados, e o Showcase ganhou os 2 passos do teste
+    e o custo em dólar.
+
+  Receitas, blueprint, notas, direções, aprendizados e biblioteca continuam.
+- **Depois (pedido do dono):** o Cérebro 01 avaliou os 2 filmes da bancada.
+  - Fidelidade 5/5, direção 3/5: ainda não entregaria.
+  - 6 lições ficaram no Fluxo esperando a confirmação do dono.
+- **Motivo:** critério de direção mais alto e igual em todos os vídeos do mesmo tipo.
+
+## 2026-12-09 (11) — Prompt-mestre do Showcase; produção em 2 passos; filme de ~15 s com 4 movimentos
+- **Dono:** colou o prompt-mestre "SALES BOOST — CINEMATIC PRODUCT SHOWCASE" (7 partes: preservação absoluta do produto,
+  troca do fundo, câmera A–F, luz, movimento, qualidade, proibições; "CINEMATIC BEAUTY WITH ABSOLUTE PRODUCT FIDELITY").
+  Escolheu **banheiro de luxo** e **estúdio escuro**; câmera: "todos e o video deve ser de uns 15 segundos".
+- **Adotado:** o texto do dono vive em `showcasePrompt.ts` (foto: partes 1, 2, 4 e 7; movimento: 1, 3, 5 e 7; versão curta para
+  modelos com limite).
+- **Produção em 2 passos** (achado da rodada 1: vídeo não troca o fundo; o modelo que troca muda o produto): 1) IA de imagem
+  troca o fundo → checagem de fidelidade na foto (barata); 2) só a foto aprovada vira vídeo. O macro sai de um recorte da
+  própria foto aprovada.
+- **Resultado (09/12):** Seedream 5.0 Pro passou nos 2 cenários; Kling Image 4.0 mudou o ângulo e tirou a lateral (reprovado);
+  Qwen exige reescrever o prompt sozinho (não usado). As 10 tomadas (MiniMax H3 e Kling 3.0 Pro) mantiveram a bancada.
+  2 filmes de 14,5 s montados no nosso estúdio, sem narração. Gasto total do benchmark: US$ 5,88 de 40.
+
+## 2026-12-09 (10) — Só a A3 fica; testes na A3; fazer muito com pouco
+- **Palavras do dono:** "por agora eu quero que voce exclua todas as outras e que tenhamos somente a a3 imoveis, e entao
+  facamos os testes dentro dela". Sobre a Liga dos Sonhos: "Eu apago a Liga também". Sobre as outras 6: "Sim, apagar as 6".
+  Sobre o produto e os testes aparecerem para a A3: "Pode aparecer".
+- **Feito (09/12):** apagadas Liga dos Sonhos, Sales Boost, Tespon, Ana Souza, Teste Zero Imóveis, Tim Reyes Realtor e
+  "TESTE (agente)", com os logins delas (login de dono/admin nunca é apagado). Antes, cópia da linha de cada empresa e dos
+  produtos em `deleted_companies_backup` (só o servidor lê). Fotos e vídeos guardados no storage **não** têm cópia.
+- **Substitui:** "Liga dos Sonhos: nunca tocar, nem ler" (13/11); "testes na Tespon" (09/12 (8)); as condições de teste na
+  A3 de 28/11 que escondiam a peça de teste dela. Fica: nada é enviado à A3 nem aos clientes dela.
+- **Lista de clientes:** a aba **Clientes** volta ao painel do dono (lista, ficha e exclusão), pedido do dono ("onde eu
+  encontro a lista dos meus clientes e cadastros?").
+- **Fazer muito com pouco:** "esse video foi mandado por um cliente, entao devemos conseguimos fazer muito com pouco as
+  vezes". O produto do benchmark é o material real de um cliente (vídeo comprimido 464x832 + 1 foto); o sistema precisa
+  render com esse tipo de entrada, e o benchmark mede isso em vez de pedir material melhor.
+- **Motivo:** contas paradas geram custo e confusão; um cliente real dá os testes mais úteis.
+- **Depois (dono: "sim para tudo"):** apagados também os arquivos das contas apagadas (649: 625 fotos e 24 vídeos;
+  conferido 0 restante). Criada a **senha interna** do benchmark: a função `bench-higgsfield` só abre para quem mostra a
+  senha; o banco guarda só a impressão digital dela (`bench_access`); desligar = desativar a linha. A bancada do cliente foi
+  cadastrada nos Produtos da A3 (1 foto + 4 quadros do vídeo; o vídeo original guardado como referência de fidelidade).
 
 ## 2026-12-09 (9) — Orçamento da API aprovado; benchmark adaptativo; fidelidade eliminatória
 

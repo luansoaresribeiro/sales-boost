@@ -9,12 +9,13 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 
 // Painel do dono no modelo da apresentação (06/12): Visão geral, CRM e Fluxo (09/12). A Biblioteca vive dentro do Fluxo desde 09/12 (6) (rota guardada). As abas antigas ficam guardadas.
+// 09/12 (10): a aba Clientes volta (lista de cadastros + exclusão), pedido do dono.
 // 09/12 (3): a aba Produção saiu do menu — o vídeo é gerado e entregue sozinho, com checagem automática; a tela continua
 // em /owner/producao (guardada, para quando a checagem segurar um vídeo).
 const TABS: [string, string][] = OWNER_LEGACY ? [
   ['/owner', '📊 Visão geral'], ['/owner/clients', '🏢 Clientes'], ['/owner/costs', '💲 Receita e custos'],
   ['/owner/health', '🛡️ Saúde'], ['/owner/prospects', '🎯 Prospecção'], ['/owner/settings', '⚙️ Configurações'],
-] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/fluxo', '🧭 Fluxo']]
+] : [['/owner', '📊 Visão geral'], ['/owner/crm', '🤝 CRM'], ['/owner/clients', '🏢 Clientes'], ['/owner/fluxo', '🧭 Fluxo']]
 
 // Celular (dono, 07/12): logo + Sair numa linha; as abas embaixo, numa faixa só que rola de lado. Também guarda as regras
 // de tela do painel inteiro (classes ow-*), porque o menu aparece em todas as telas do dono.
