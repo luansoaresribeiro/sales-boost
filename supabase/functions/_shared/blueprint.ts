@@ -80,5 +80,6 @@ export const BLUEPRINT_FIELDS: { global: string[]; scene: Record<FamilyKey, stri
     apresentacao: ['Propósito', 'Plano', 'Câmera', 'Luz', 'Composição', 'Hierarquia visual (o que se vê primeiro)', 'Tipografia', 'Fundo', 'Transição', 'Deixa de som', 'Modo (Higgsedit / IA)'],
     showcase: ['Propósito', 'Plano', 'Câmera', 'Luz', 'Composição', 'Foto real de referência + vista (frente, lado, costas, detalhe, uso)', 'Prompt (sempre "no text")', 'Transição', 'Deixa de som', 'Alto risco (giro, nível 2/3)'],
     tour: ['Propósito', 'Plano', 'Câmera', 'Luz', 'Composição', 'Foto real de referência', 'Prompt em 7 partes', 'Transição', 'Deixa de som'],
+    comercial: ['Propósito (gancho, desejo, prova, oferta ou chamada)', 'Plano', 'Câmera', 'Luz', 'Composição', 'Foto real de referência', 'Texto na tela (curto, legível sem som)', 'Corte seco no tempo', 'Deixa de som'],
   },
 }

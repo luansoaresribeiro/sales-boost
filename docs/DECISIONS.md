@@ -13,7 +13,7 @@
 
 | Tema | O que vale hoje | Origem |
 |---|---|---|
-| Identidade (operacional) | **10/12 (3): Showcase pergunta "Onde o seu produto aparece?" (padrão: "Deixe com a gente").** **10/12 (2): filme v3 da bancada = referência de direção (não modelo final); música fora de foco.** **10/12: Showcase com corte seco, 7–9 planos variados e pelo menos 2 planos premium (adendo do Cérebro 01).** **09/12 (12): um cérebro por tipo de vídeo (01 Showcase, 02 Apresentação, 03 Tour) + diretiva universal, no Fluxo e seguido pelo agente.** **09/12 (11): Showcase com o prompt-mestre do dono, em 2 passos (foto com o cenário novo → checagem → vídeo), ~15 s com 4 movimentos.** **09/12 (10): só a A3 fica cadastrada; os testes são na A3 (peça pode aparecer); "fazer muito com pouco" com o material que o cliente manda.** **09/12 (8): Production Engine — Higgsfield (API) no visual, nosso estúdio na pós; benchmark antes do motor; testes na Tespon (substituído em 09/12 (10): na A3); orçamento em dólar no servidor; sem cadeado de exclusão.** **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro — substituído em 09/12 (8)) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
+| Identidade (operacional) | **10/12 (4): nomes simples + técnico (empresa/produto/comercial/espaço), linha Comercial (mesmo preço, Cérebro 04 rascunho) e HDR no Showcase e no Tour.** **10/12 (3): Showcase pergunta "Onde o seu produto aparece?" (padrão: "Deixe com a gente").** **10/12 (2): filme v3 da bancada = referência de direção (não modelo final); música fora de foco.** **10/12: Showcase com corte seco, 7–9 planos variados e pelo menos 2 planos premium (adendo do Cérebro 01).** **09/12 (12): um cérebro por tipo de vídeo (01 Showcase, 02 Apresentação, 03 Tour) + diretiva universal, no Fluxo e seguido pelo agente.** **09/12 (11): Showcase com o prompt-mestre do dono, em 2 passos (foto com o cenário novo → checagem → vídeo), ~15 s com 4 movimentos.** **09/12 (10): só a A3 fica cadastrada; os testes são na A3 (peça pode aparecer); "fazer muito com pouco" com o material que o cliente manda.** **09/12 (8): Production Engine — Higgsfield (API) no visual, nosso estúdio na pós; benchmark antes do motor; testes na Tespon (substituído em 09/12 (10): na A3); orçamento em dólar no servidor; sem cadeado de exclusão.** **09/12 (7): produção v2 (direção de arte → blueprint → cenas → checagem criativa com nota ≥ 4); sem narração, som como camada.** **09/12 (6): Biblioteca e aprendizados dos testes dentro do Fluxo (regra só com a confirmação do dono); docs reescritos para a direção atual ([SALES-BOOST](SALES-BOOST.md)).** **09/12 (5): aba "Fluxo" (receita de cada tipo, só o dono) e cartões com exemplo.** **09/12: + Product Showcase (Hero, Lifestyle, Features & Details, Reveal; mesmos pacotes) e tour interativo com 360 opcional.** **Sistema de vídeo em motion graphics para qualquer empresa**, produzido no Higgsfield (07/12): briefing → Diretor Criativo (estilo + storyboard) → Produção (Higgsedit no centro — substituído em 09/12 (8)) → Controle de Qualidade. Detalhe: [MOTION.md](MOTION.md). Portal, pagamento e CRM de 06/12 continuam. **07/12 (3):** plataforma com formulário único da empresa e "o que criar": vídeo de apresentação e tour virtual de qualquer espaço (aba Espaços, guia na primeira entrada). Substitui a de 06/12. | [07/12](#2026-12-07--motion-graphics-para-qualquer-empresa) · antes [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) |
 | Posicionamento | **"Sales Boost — Real Estate Opportunity & Growth Platform"**: "Identificamos oportunidades comerciais para imobiliárias e ajudamos a transformá-las em ações." Documento institucional: [SALES-BOOST.md](SALES-BOOST.md). Substitui "Technology Partner for Real Estate" (13/11). | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Fonte de verdade | **[SALES-BOOST.md](SALES-BOOST.md) é a fonte oficial** da empresa; Website, Product Documentation e Sales Strategy derivam dele e não podem contradizê-lo. Princípio: *"We don't just help real estate agencies create content. We help them identify opportunities and turn them into action."* | [23/11 (2)](#2026-11-23-2--sales-boostmd-é-a-fonte-oficial-de-verdade-princípio-orientador) |
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
@@ -48,6 +48,34 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-10 (4) — Nomes simples + técnico, linha Comercial e HDR
+- **Dono:** "adicionar um novo tipo de geração de vídeo, que vai ser o comercial" · "o melhor nome para descrever de forma
+  mais simples… o nome principal, e embaixo o nome mais técnico". Escolhas: "Os da minha tabela" · Comercial = "Anúncio para
+  vender" com "Mesmo preço do vídeo da empresa" · HDR em "Tour e Showcase". Perguntou o nome da tecnologia "que faz a foto com
+  luz do sol… um vidro que tem um sol e tem reflexo": é **HDR** (High Dynamic Range).
+- **Vale:**
+  - **Nomes** (o simples em cima, o técnico embaixo):
+
+    | Nome simples | Nome técnico |
+    |---|---|
+    | Vídeo da sua empresa | Motion Graphics |
+    | Vídeo do seu produto | Product Showcase · HDR |
+    | Comercial | Anúncio cinematográfico |
+    | Passeio pelo seu espaço | Tour virtual · HDR |
+
+    O tipo antigo "Apresentação comercial" virou "Apresentação para propostas".
+  - **Comercial:** nova linha com 3 tipos (anúncio de produto ou serviço, de oferta, da marca), nos pacotes de 30/60/90 s pelo
+    mesmo preço.
+    - É feito das fotos reais do cliente, com direção de cinema e corte seco.
+    - Não usa atores nem rostos criados pela IA.
+    - Tem o Cérebro 04, escrito pelo agente como **rascunho para o dono revisar**.
+  - **HDR:** padrão nos pedidos de imagem do Showcase e na luz do Tour (janela, sol e reflexo no vidro visíveis, sem estourar
+    nem escurecer).
+  - **Exemplos em "Gerar meus vídeos":** tocam sozinhos, sem som e em loop; os controles ficam só dentro do vídeo de verdade.
+    O dono disse que já tinha pedido isso; não estava registrado.
+- **Não vale:** chamar o tour de "imagens com drone", porque prometeria vista aérea que não fazemos.
+- **Fica para depois:** o site público com os nomes novos; exemplo em vídeo para o Showcase e o Comercial.
 
 ## 2026-12-10 (3) — Pergunta "Onde o seu produto aparece?" no Product Showcase
 - **Dono:** "pode colocar a pergunta no formulário do Showcase".

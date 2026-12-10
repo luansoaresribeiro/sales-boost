@@ -8,9 +8,11 @@
 export type VLang = 'pt' | 'en'
 export type VideoTypeKey = 'produto' | 'oferta' | 'convite' | 'empresa' | 'comercial' | 'pitch' | 'outro'
   | 'showcase_hero' | 'showcase_lifestyle' | 'showcase_detalhes' | 'showcase_reveal'
+  | 'comercial_produto' | 'comercial_oferta' | 'comercial_marca'
 // Linha de produto (dono, 09/12): vídeo de apresentação ou Product Showcase (o produto como protagonista).
-export type VideoLine = 'apresentacao' | 'showcase'
-export const VIDEO_LINES: VideoLine[] = ['apresentacao', 'showcase']
+// 10/12 (4): + Comercial — anúncio para vender, com as fotos e vídeos reais do cliente e direção de cinema (mesmos pacotes).
+export type VideoLine = 'apresentacao' | 'showcase' | 'comercial'
+export const VIDEO_LINES: VideoLine[] = ['apresentacao', 'showcase', 'comercial']
 export type Duration = '30' | '60' | '90'
 export interface Beat { share: number; title: Record<VLang, string>; what: Record<VLang, string> }
 export interface VideoType { key: VideoTypeKey; line?: VideoLine; durations: Duration[]; name: Record<VLang, string>; desc: Record<VLang, string>; styles: string[]; beats: Beat[] }
@@ -68,7 +70,7 @@ export const VIDEO_TYPES: VideoType[] = [
   },
   {
     key: 'comercial', durations: ['60', '90'], styles: ['premium minimalista', '2D flat'],
-    name: { pt: 'Apresentação comercial', en: 'Sales presentation' },
+    name: { pt: 'Apresentação para propostas', en: 'Sales presentation' },
     desc: { pt: 'Para mandar a clientes: em propostas, no WhatsApp e antes de reuniões.', en: 'To send to prospects: in proposals, on WhatsApp and before meetings.' },
     beats: [
       b(0.1, 'O problema do cliente', 'The customer problem', 'a dor que ele reconhece', 'the pain they recognize'),
@@ -150,6 +152,44 @@ export const VIDEO_TYPES: VideoType[] = [
       b(0.3, 'A revelação', 'The unveil', 'o produto inteiro aparece, com o nome', 'the full product appears, with its name'),
       b(0.15, 'O que tem de novo', 'What is new', 'o destaque do lançamento (só o real)', 'the launch highlight (real facts only)'),
       b(0.2, 'Data + contato', 'Date + contact', 'quando chega e onde encontrar', 'when it arrives and where to find it'),
+    ],
+  },
+  // Comercial (dono, 10/12 (4)): anúncio para vender — gancho nos 2 primeiros segundos, uma mensagem só, produto e prova
+  // reais, chamada clara. Feito das fotos e vídeos reais do cliente (sem atores criados pela IA). Mesmos pacotes.
+  {
+    key: 'comercial_produto', line: 'comercial', durations: ['30', '60', '90'], styles: ['premium minimalista'],
+    name: { pt: 'Anúncio de produto ou serviço', en: 'Product or service ad' },
+    desc: { pt: 'Um produto ou serviço vendido em segundos: gancho, desejo, prova e chamada para comprar.', en: 'One product or service sold in seconds: hook, desire, proof and a call to buy.' },
+    beats: [
+      b(0.1, 'Gancho', 'Hook', 'a imagem mais forte nos 2 primeiros segundos', 'the strongest image in the first 2 seconds'),
+      b(0.18, 'Desejo ou problema', 'Desire or problem', 'o que a pessoa quer ou o que incomoda', 'what people want or what bothers them'),
+      b(0.32, 'Em ação', 'In action', 'o produto/serviço real resolvendo, com direção de cinema', 'the real product/service solving it, cinematic'),
+      b(0.2, 'Prova', 'Proof', 'o motivo nº 1 para acreditar (só o real)', 'the #1 reason to believe (real facts only)'),
+      b(0.2, 'Chamada', 'Call to action', 'o que fazer agora, com o contato', 'what to do now, with the contact'),
+    ],
+  },
+  {
+    key: 'comercial_oferta', line: 'comercial', durations: ['30', '60', '90'], styles: ['premium minimalista', 'tipografia cinética'],
+    name: { pt: 'Anúncio de oferta ou promoção', en: 'Offer or promotion ad' },
+    desc: { pt: 'Uma condição especial com prazo: para anúncio pago e redes.', en: 'A special deal with a deadline: for paid ads and social media.' },
+    beats: [
+      b(0.1, 'Gancho', 'Hook', 'a oferta ou a imagem que para o dedo', 'the offer or the image that stops the scroll'),
+      b(0.25, 'O que é', 'What it is', 'o produto/serviço real, em ação', 'the real product/service, in action'),
+      b(0.3, 'A oferta', 'The offer', 'a condição real e o que a pessoa ganha', 'the real terms and what people get'),
+      b(0.15, 'Prazo', 'Deadline', 'até quando vale, se houver', 'when it ends, if it does'),
+      b(0.2, 'Chamada', 'Call to action', 'como aproveitar agora', 'how to get it now'),
+    ],
+  },
+  {
+    key: 'comercial_marca', line: 'comercial', durations: ['30', '60', '90'], styles: ['premium minimalista'],
+    name: { pt: 'Anúncio da marca', en: 'Brand ad' },
+    desc: { pt: 'A marca em uma ideia forte, para ser lembrada: emoção, imagem e assinatura.', en: 'Your brand in one strong idea, to be remembered: emotion, image and signature.' },
+    beats: [
+      b(0.12, 'Gancho', 'Hook', 'uma imagem ou frase que prende', 'an image or line that grabs attention'),
+      b(0.3, 'A ideia', 'The idea', 'a ideia da marca contada em imagens reais', 'the brand idea told with real images'),
+      b(0.28, 'O que vocês entregam', 'What you deliver', 'o serviço/produto real, sem números inventados', 'the real service/product, no invented numbers'),
+      b(0.15, 'Assinatura', 'Signature', 'logo e frase da marca', 'logo and brand line'),
+      b(0.15, 'Chamada', 'Call to action', 'onde encontrar', 'where to find you'),
     ],
   },
 ]

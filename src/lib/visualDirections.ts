@@ -2,7 +2,7 @@
 // câmera, luz, cor, composição, ritmo, motion e som. O SISTEMA escolhe e justifica (o cliente não vê); o Diretor Criativo
 // pode trocar, sempre dizendo por quê. As referências de cada direção (clima, composição, câmera, cor e luz, motion) são
 // propostas pelo agente e aprovadas pelo dono (tabela direction_refs). Puro; cópia idêntica em supabase/functions/_shared/.
-export type FamilyKey = 'apresentacao' | 'showcase' | 'tour'
+export type FamilyKey = 'apresentacao' | 'showcase' | 'tour' | 'comercial'
 export type DirectionKey = 'luxury-editorial' | 'cinematic-commercial' | 'modern-minimal' | 'futuristic' | 'industrial-premium' | 'lifestyle' | 'bold-advertising' | 'architectural-film'
 export type MotionStyle = 'tipografia-cinetica' | '2d-flat' | 'premium-minimalista'
 export const REF_TYPES = ['clima', 'composicao', 'camera', 'cor_luz', 'motion'] as const
@@ -17,11 +17,11 @@ export interface Direction {
 const d = (key: DirectionKey, name: string, feel: string, families: FamilyKey[], motionStyle: MotionStyle, x: Omit<Direction, 'key' | 'name' | 'feel' | 'families' | 'motionStyle'>): Direction => ({ key, name, feel, families, motionStyle, ...x })
 
 export const DIRECTIONS: Direction[] = [
-  d('luxury-editorial', 'Luxury Editorial', 'Elegante, contido, alto contraste', ['apresentacao', 'showcase', 'tour'], 'premium-minimalista', {
+  d('luxury-editorial', 'Luxury Editorial', 'Elegante, contido, alto contraste', ['apresentacao', 'showcase', 'tour', 'comercial'], 'premium-minimalista', {
     camera: 'Movimentos muito lentos, push-in e deslize; nada brusco', light: 'Luz direcional suave, sombras profundas, brilhos controlados',
     color: 'Paleta reduzida, pretos ricos, tons quentes discretos', composition: 'Muito espaço vazio, sujeito descentralizado, simetria pontual',
     pacing: 'Lento; cortes longos', motion: 'Tipografia fina, entradas por máscara, pouca animação', sound: 'Piano ou cordas, impactos contidos, silêncio como recurso' }),
-  d('cinematic-commercial', 'Cinematic Commercial', 'Dramático, profundidade, movimento', ['apresentacao', 'showcase', 'tour'], 'tipografia-cinetica', {
+  d('cinematic-commercial', 'Cinematic Commercial', 'Dramático, profundidade, movimento', ['apresentacao', 'showcase', 'tour', 'comercial'], 'tipografia-cinetica', {
     camera: 'Órbita, push-in, travelling lateral com paralaxe', light: 'Contraluz e luz de recorte; volume e profundidade',
     color: 'Contraste médio-alto, gradação de cinema, pele e materiais naturais', composition: 'Planos heroicos, primeiro plano desfocado, regra dos terços',
     pacing: 'Cresce até a revelação', motion: 'Revelações com luz, tipografia cinética forte na chamada', sound: 'Trilha épica que cresce, whooshes e impacto na revelação' }),
@@ -33,15 +33,15 @@ export const DIRECTIONS: Direction[] = [
     camera: 'Movimentos precisos e mecânicos, macro em superfícies', light: 'Luz fria, reflexos, linhas de luz',
     color: 'Azuis e cianos, pretos profundos, brilho controlado', composition: 'Simetria, linhas guia, interfaces',
     pacing: 'Rápido e exato', motion: 'Linhas que se desenham, números e interfaces animadas', sound: 'Sintetizadores, pulsos, glitches sutis' }),
-  d('industrial-premium', 'Industrial Premium', 'Materiais, máquinas, textura', ['apresentacao', 'showcase'], 'tipografia-cinetica', {
+  d('industrial-premium', 'Industrial Premium', 'Materiais, máquinas, textura', ['apresentacao', 'showcase', 'comercial'], 'tipografia-cinetica', {
     camera: 'Macro de textura, deslizes pesados, órbitas curtas', light: 'Luz rasante que mostra textura; faíscas só se reais',
     color: 'Aço, concreto, couro; contraste alto', composition: 'Detalhes grandes na tela, diagonais fortes',
     pacing: 'Ritmo de máquina, cortes no compasso', motion: 'Tipografia pesada, etiquetas técnicas', sound: 'Som mecânico real (catraca, corrente, metal), percussão' }),
-  d('lifestyle', 'Lifestyle', 'Luz natural, experiências humanas', ['apresentacao', 'showcase', 'tour'], '2d-flat', {
+  d('lifestyle', 'Lifestyle', 'Luz natural, experiências humanas', ['apresentacao', 'showcase', 'tour', 'comercial'], '2d-flat', {
     camera: 'Câmera na mão suave, acompanhando o uso', light: 'Luz natural do dia, quente, janelas',
     color: 'Cores naturais e quentes, saturação moderada', composition: 'Produto ou espaço no contexto de uso, cenas abertas',
     pacing: 'Leve e fluido', motion: 'Textos curtos e amigáveis, ícones simples', sound: 'Violão ou indie leve, ambiente real (café, rua, natureza)' }),
-  d('bold-advertising', 'Bold Advertising', 'Cores fortes, ritmo rápido', ['apresentacao', 'showcase'], '2d-flat', {
+  d('bold-advertising', 'Bold Advertising', 'Cores fortes, ritmo rápido', ['apresentacao', 'showcase', 'comercial'], '2d-flat', {
     camera: 'Cortes rápidos, zooms, câmera dinâmica', light: 'Luz chapada e brilhante',
     color: 'Cores da marca saturadas, alto contraste', composition: 'Texto grande, elementos ocupando a tela',
     pacing: 'Rápido, cortes na batida', motion: 'Palavra a palavra, contadores, formas que pulsam', sound: 'Batida forte, cortes no beat, efeitos pop' }),
@@ -66,6 +66,14 @@ export function pickDirection(i: { family: FamilyKey; video_type?: string; tone?
     if (tech) return { key: 'futuristic', why: 'produto de tecnologia' }
     if (lux) return { key: 'luxury-editorial', why: 'produto de alto padrão ou clima elegante' }
     return { key: 'cinematic-commercial', why: 'padrão do Showcase: luz, volume e revelação' }
+  }
+  // Comercial (10/12 (4)): anúncio para vender — oferta pede ritmo e cor; o resto segue o segmento; padrão cinematográfico.
+  if (i.family === 'comercial') {
+    if (i.video_type === 'comercial_oferta') return { key: 'bold-advertising', why: 'anúncio de oferta: ritmo rápido e cor' }
+    if (ind) return { key: 'industrial-premium', why: 'segmento de material, máquina ou mecânica' }
+    if (lux) return { key: 'luxury-editorial', why: 'marca ou produto de alto padrão' }
+    if (i.tone === 'proximo') return { key: 'lifestyle', why: 'tom próximo: gente e uso real' }
+    return { key: 'cinematic-commercial', why: 'padrão do Comercial: gancho, volume e revelação' }
   }
   if (lux) return { key: 'luxury-editorial', why: 'clima elegante ou segmento de alto padrão' }
   if (tech) return { key: 'futuristic', why: 'empresa de tecnologia' }

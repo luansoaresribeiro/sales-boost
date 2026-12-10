@@ -37,6 +37,9 @@ const LIGHT: Record<SceneKey, string> = {
   lifestyle: 'Natural daylight that integrates the product into the scene.',
 }
 
+// HDR (dono, 10/12 (4)): Showcase e Tour — janela com sol e reflexo no vidro visíveis, sem estourar nem escurecer.
+export const HDR = 'HDR look: balanced exposure with detail in both highlights and shadows; windows, sunlight and reflections on glass stay visible and readable without blowing out; the product never goes dark.'
+
 /** Passo 1 (IA de imagem): tira o fundo original e põe o produto, idêntico, no cenário novo. */
 export function stillPrompt(scene: SceneKey, description: string): string {
   return [
@@ -44,7 +47,7 @@ export function stillPrompt(scene: SceneKey, description: string): string {
     PRESERVE,
     `BACKGROUND REPLACEMENT: completely remove the original background (workshop, equipment, walls, distracting objects). New scene style: ${SCENES[scene].style}. ${description.trim()}`,
     'Integrate the original product naturally: realistic contact shadows and ambient occlusion, physically coherent lighting and reflections, correct perspective, scale and position, consistent light direction and color temperature, no visible cutout edges. The background may be creatively generated; the product may not be redesigned.',
-    `LIGHTING: ${LIGHT[scene]} Realistic material response, cinematic depth, balanced exposure. Photorealistic, premium international commercial.`,
+    `LIGHTING: ${LIGHT[scene]} Realistic material response, cinematic depth. ${HDR} Photorealistic, premium international commercial.`,
     NEGATIVE,
   ].join('\n')
 }

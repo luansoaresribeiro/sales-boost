@@ -2,15 +2,19 @@
 // e clarear onde ela tem que tocar". Passos do primeiro acesso ao "Criar"; parte pura testada em scripts/test-guide.mjs.
 export interface GuideStep { target: string; title: { pt: string; en: string }; text: { pt: string; en: string } }
 
-export const GUIDE_VERSION = 1
+export const GUIDE_VERSION = 2 // 10/12 (4): nomes novos + Comercial → o guia aparece de novo uma vez
 export const GUIDE_KEY = `sb_guide_seen_v${GUIDE_VERSION}`
 
 export const CREATE_GUIDE: GuideStep[] = [
   { target: 'brief', title: { pt: '1. A ficha da sua empresa', en: '1. Your business profile' },
     text: { pt: 'Comece por aqui. Tudo o que criamos parte do que você conta sobre a sua empresa.', en: 'Start here. Everything we create starts from what you tell us about your business.' } },
-  { target: 'video', title: { pt: '2. Vídeo de apresentação', en: '2. Presentation video' },
-    text: { pt: 'Escolha a duração e o objetivo. A gente produz e você aprova antes de receber.', en: 'Pick the length and the goal. We produce it and you approve it before delivery.' } },
-  { target: 'tour', title: { pt: '3. Tour virtual', en: '3. Virtual tour' },
+  { target: 'video', title: { pt: '2. Vídeo da sua empresa', en: '2. Your business video' },
+    text: { pt: 'Motion graphics: escolha a duração e o objetivo, e a gente produz com a sua marca.', en: 'Motion graphics: pick the length and the goal, and we produce it with your brand.' } },
+  { target: 'showcase', title: { pt: '3. Vídeo do seu produto', en: '3. Your product video' },
+    text: { pt: 'Cadastre o produto com fotos reais na aba Produtos. Ele vira o protagonista, sempre igual às fotos.', en: 'Add the product with real photos in the Products tab. It becomes the star, always true to the photos.' } },
+  { target: 'comercial', title: { pt: '4. Comercial', en: '4. Commercial' },
+    text: { pt: 'Um anúncio para vender, feito com as suas fotos reais: gancho forte e chamada para comprar.', en: 'An ad that sells, made from your real photos: a strong hook and a call to buy.' } },
+  { target: 'tour', title: { pt: '5. Passeio pelo seu espaço', en: '5. Walk through your space' },
     text: { pt: 'Cadastre seus espaços com fotos de cada ambiente na aba Espaços. Eles viram o tour.', en: 'Add your spaces with photos of each room in the Spaces tab. They become the tour.' } },
 ]
 

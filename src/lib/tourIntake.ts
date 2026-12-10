@@ -275,7 +275,9 @@ export const MOVE_SPEC: Record<Exclude<Move, 'auto'>, { shot: string; movement: 
   ambiente: { shot: 'Static wide composition.', movement: 'Locked-off camera; only natural environmental movement already plausible in the scene (light shifting, leaves, water, curtains). Nothing else moves.' },
 }
 const CAMERA = 'Eye-level camera at about 1.5 m. Keep the same perspective and field of view as the reference photo; do not change the lens.'
-const lighting = (luz?: string) => `Preserve the real light direction and color temperature of the reference${luz ? ` (${luz})` : ''}; daylight from the actual windows, soft natural highlights and realistic shadows. No added light sources.`
+// HDR (dono, 10/12 (4)): janela com sol e reflexo no vidro visíveis, sem estourar o céu nem escurecer o interior.
+export const HDR = 'HDR look: balanced exposure with detail in both highlights and shadows; windows, sunlight and the view stay visible without blowing out; reflections on glass stay readable; the interior never goes dark.'
+const lighting = (luz?: string) => `Preserve the real light direction and color temperature of the reference${luz ? ` (${luz})` : ''}; daylight from the actual windows, soft natural highlights and realistic shadows. No added light sources. ${HDR}`
 const ENDING = 'End on a stable, well-composed frame that can cut or blend naturally into the next scene.'
 export const PROMPT_PARTS = ['PRESERVATION:', 'SHOT:', 'CAMERA:', 'MOVEMENT:', 'LIGHTING:', 'VISUAL TREATMENT:', 'ENDING:'] as const
 function scenePrompt(o: { preserve: string; shot: string; movement: string; luz?: string; style: Style; ending?: string }): string {

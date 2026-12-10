@@ -8,7 +8,7 @@
 >
 > | Material | Responde | Onde está | Estado |
 > |---|---|---|---|
-> | **Website** | Como apresentamos e vendemos | getsaleboost.com (`src/i18n.ts`) | ⚠️ fala só do vídeo de apresentação; faltam Product Showcase e tour |
+> | **Website** | Como apresentamos e vendemos | getsaleboost.com (`src/i18n.ts`) | ⚠️ fala só do vídeo de apresentação; faltam Product Showcase, Comercial e tour, e os nomes novos de 10/12 (4) |
 > | **Documentação do produto** | Como o produto funciona | [MOTION](MOTION.md), [TOUR-INTAKE](TOUR-INTAKE.md), [ARCHITECTURE](ARCHITECTURE.md), aba **Fluxo** do painel do dono | ✅ |
 > | **Estratégia comercial** | Como vendemos | a escrever | 🔭 (o [PITCH](../pitch/PITCH.md) é do produto antigo) |
 >
@@ -23,9 +23,10 @@ Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 ## 2. Produtos ("Gerar meus vídeos")
 | Produto | O que é | Centro do vídeo | Preço hoje | Estado |
 |---|---|---|---|---|
-| **Vídeo de apresentação** | motion graphics da empresa, produto ou oferta (7 tipos) | a mensagem e a marca | 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590 | ✅ pedido e pagamento · 🔨 geração automática |
-| **Product Showcase** | Hero, Lifestyle, Features & Details, Product Reveal | o produto, sempre o mesmo objeto (fotos reais) | mesmos pacotes (preço por último) | ✅ pedido · 🔨 geração |
-| **Tour virtual** | tour em vídeo + tour interativo (fotos reais, setas só em ligação real, 360° opcional) | a experiência do espaço | tour R$ 97 · mobiliar R$ 19 por ambiente | ✅ coleta e interativo · 🔨 geração em vídeo |
+| **Vídeo da sua empresa** (Motion Graphics; antes "Vídeo de apresentação") | motion graphics da empresa, produto ou oferta (7 tipos) | a mensagem e a marca | 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590 | ✅ pedido e pagamento · 🔨 geração automática |
+| **Vídeo do seu produto** (Product Showcase · HDR) | Hero, Lifestyle, Features & Details, Product Reveal | o produto, sempre o mesmo objeto (fotos reais) | mesmos pacotes (preço por último) | ✅ pedido · 🔨 geração |
+| **Comercial** (Anúncio cinematográfico, 10/12 (4)) | anúncio de produto/serviço, de oferta ou da marca, feito das fotos reais (sem atores de IA) | a venda: gancho, uma mensagem, prova real, chamada | mesmos pacotes do vídeo da empresa | ✅ pedido · 🔨 geração |
+| **Passeio pelo seu espaço** (Tour virtual · HDR) | tour em vídeo + tour interativo (fotos reais, setas só em ligação real, 360° opcional) | a experiência do espaço | tour R$ 97 · mobiliar R$ 19 por ambiente | ✅ coleta e interativo · 🔨 geração em vídeo |
 
 Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meus vídeos**. Guia na primeira entrada.
 

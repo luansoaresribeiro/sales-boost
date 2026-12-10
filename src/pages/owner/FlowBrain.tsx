@@ -32,6 +32,7 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
       <div style={{ fontSize: 11, fontWeight: 800, color: ORANGE, textTransform: 'uppercase', letterSpacing: '0.06em' }}>🧠 Cérebro {b.number} · quem dirige este vídeo</div>
       <div style={{ fontFamily: D, fontSize: 19, fontWeight: 900, margin: '4px 0 2px' }}>{b.pt.who}</div>
       <div style={{ color: MUTED, fontSize: 12.5 }}>{b.name} — {b.title}</div>
+      {b.draft && <div style={{ display: 'inline-block', marginTop: 6, fontSize: 11.5, fontWeight: 800, color: '#FBBF24', border: '1px solid #FBBF24', borderRadius: 99, padding: '2px 8px' }}>Rascunho do agente — você revisa</div>}
       <div style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: 10 }}>{b.pt.does}</div>
       <div style={{ marginTop: 10, padding: '10px 12px', borderLeft: `3px solid ${ORANGE}`, background: 'rgba(255,109,41,0.07)', borderRadius: 6 }}>
         <div style={{ fontWeight: 800, fontSize: 14 }}>{b.pt.principle}</div>
