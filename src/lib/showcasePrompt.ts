@@ -61,9 +61,11 @@ export const LENSES = {
   normal: '50mm lens, natural perspective.',
   tele: '85mm telephoto from a distance, compressed perspective, very shallow depth of field.',
 } as const
+// A energia muda a MONTAGEM (duração dos cortes), nunca a velocidade da câmera: a câmera "decidida" saiu aos trancos no
+// filme 3 (dono, 10/12 (11)). O pedido de vídeo é sempre de velocidade controlada.
 export const ENERGIES = {
-  calm: 'Slow, floating, constant speed. No abrupt movement.',
-  decisive: 'Decisive, confident move with a quick start that eases out at the end, like a skilled operator on a dolly — fast but physically real, never shaky.',
+  calm: 'Slow, controlled, constant speed. No abrupt movement.',
+  decisive: 'Slow, controlled, constant speed. No abrupt movement.',
 } as const
 export type LensKey = keyof typeof LENSES
 export type EnergyKey = keyof typeof ENERGIES

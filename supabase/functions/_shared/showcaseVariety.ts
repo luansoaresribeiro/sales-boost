@@ -4,6 +4,7 @@
 // dentro do critério de direção e edição (showcaseEdit.ts). PURO; cópia idêntica em supabase/functions/_shared/.
 import { type Shot, type ShotScale, type ShotAngle, type ShotMove, shotListIssues, beats, SHOT_RULES } from './showcaseEdit.ts'
 import type { LensKey, EnergyKey } from './showcasePrompt.ts'
+import { CAMERA, isApproved } from './showcaseCamera.ts'
 
 export interface CatalogShot { key: string; scale: ShotScale; angle: ShotAngle; move: ShotMove; pt: string; tested?: boolean }
 
@@ -37,6 +38,20 @@ export const CATALOG: CatalogShot[] = [
   { key: 'x-cima-parado', scale: 'macro', angle: 'cima', move: 'parado', pt: 'macro fixo de cima, a luz respira' },
   { key: 'x-perfil-lateral', scale: 'macro', angle: 'perfil', move: 'lateral', pt: 'macro deslizando pela aresta' },
   { key: 'x-frente-aprox', scale: 'macro', angle: 'frente', move: 'aproximacao', pt: 'macro entrando na textura' },
+  // + combinações só com movimentos aprovados (10/12 (11)), para a variedade não depender de movimento sem teste
+  { key: 'g-34-lateral', scale: 'geral', angle: 'tres_quartos', move: 'lateral', pt: 'desliza em 3/4 mostrando o espaço' },
+  { key: 'g-perfil-afast', scale: 'geral', angle: 'perfil', move: 'afastamento', pt: 'afasta de perfil, a silhueta no espaço' },
+  { key: 'm-perfil-lateral', scale: 'medio', angle: 'perfil', move: 'lateral', pt: 'desliza de perfil ao longo do produto' },
+  { key: 'm-baixo-aprox', scale: 'medio', angle: 'baixo', move: 'aproximacao', pt: 'aproxima de baixo, o produto cresce' },
+  { key: 'm-34-afast', scale: 'medio', angle: 'tres_quartos', move: 'afastamento', pt: 'afasta em 3/4 do detalhe para o conjunto' },
+  { key: 'm-cima-parado', scale: 'medio', angle: 'cima', move: 'parado', pt: 'quadro fixo de cima, desenho do produto' },
+  { key: 'c-34-luz', scale: 'close', angle: 'tres_quartos', move: 'luz_varrendo', pt: 'luz varre a quina em 3/4' },
+  { key: 'c-34-lateral', scale: 'close', angle: 'tres_quartos', move: 'lateral', pt: 'desliza perto em 3/4, a espessura passando' },
+  { key: 'c-cima-parado', scale: 'close', angle: 'cima', move: 'parado', pt: 'close fixo de cima, a luz respira' },
+  { key: 'c-perfil-rente', scale: 'close', angle: 'perfil', move: 'rente', pt: 'rente ao perfil, a aresta passando' },
+  { key: 'x-34-luz', scale: 'macro', angle: 'tres_quartos', move: 'luz_varrendo', pt: 'macro em 3/4, luz varrendo o acabamento' },
+  { key: 'x-34-aprox', scale: 'macro', angle: 'tres_quartos', move: 'aproximacao', pt: 'macro aproximando em 3/4' },
+  { key: 'x-cima-descendo', scale: 'macro', angle: 'cima', move: 'descendo', pt: 'macro descendo de cima sobre a superfície' },
 ]
 
 export type ApproachKey = 'revelacao' | 'material' | 'ritual' | 'arquitetura' | 'luz_do_dia' | 'ambiente'
@@ -55,7 +70,7 @@ export const APPROACHES: Approach[] = [
     open: ['x-frente-luz', 'x-34-foco', 'x-frente-aprox', 'x-perfil-lateral'], close: ['g-frente-afast', 'g-34-afast'],
     likes: { scales: ['macro', 'close'], moves: ['foco', 'luz_varrendo', 'lateral'] }, order: 'abrindo' },
   { key: 'material', pt: 'Material', idea: 'a matéria-prima é a estrela: textura, veio, acabamento e espessura',
-    open: ['x-baixo-rente', 'x-frente-luz', 'c-frente-luz'], close: ['g-34-orbita', 'g-34-afast', 'm-perfil-orbita'],
+    open: ['x-baixo-rente', 'x-frente-luz', 'c-frente-luz'], close: ['g-34-orbita', 'g-34-afast', 'm-perfil-orbita', 'm-34-afast'],
     likes: { scales: ['macro', 'close'], moves: ['rente', 'luz_varrendo', 'parado'] }, order: 'alternando' },
   { key: 'ritual', pt: 'Ritual de uso', idea: 'o produto no momento de uso, com objetos reais em cena (sem pessoa gerada)',
     open: ['m-frente-aprox', 'c-frente-aprox', 'm-cima-descendo'], close: ['g-frente-afast', 'g-34-afast', 'g-frente-parado'],
@@ -140,6 +155,13 @@ export function varietyIssues(film: PlannedFilm, history: PlannedFilm[]): string
     const reused = (film.takes ?? []).filter(t => (h.takes ?? []).includes(t))
     if (reused.length) out.push(`tomada reaproveitada do filme ${i + 1}: ${reused.join(', ')}`)
   })
+  // Câmera sob controle (10/12 (11)): só movimento aprovado; corte curto só com movimento que se vê rápido; tomada 1 vez.
+  film.shots.forEach(s => {
+    if (!isApproved(s.move)) out.push(`plano ${s.id}: movimento "${CAMERA[s.move].pt}" não está aprovado`)
+    if (s.seconds <= 1.2 && !CAMERA[s.move].shortCut) out.push(`plano ${s.id}: "${CAMERA[s.move].pt}" é lento demais para corte de ${s.seconds} s`)
+  })
+  const dup = (film.takes ?? []).filter((t, i, a) => a.indexOf(t) !== i)
+  if (dup.length) out.push(`a mesma tomada aparece 2 vezes no filme: ${[...new Set(dup)].join(', ')}`)
   return out
 }
 
@@ -163,13 +185,15 @@ function draft(ap: Approach, look: Look, history: PlannedFilm[], r: () => number
   const secs = rhythmSeconds(look.rhythm)
   const recentOpen = new Set(history.slice(-VARIETY_RULES.openingMemory).map(h => h.shots[0] && key(h.shots[0])))
   const byKey = (k: string) => CATALOG.find(c => c.key === k)!
-  const opens = ap.open.map(byKey).filter(c => !recentOpen.has(key(c)))
-  const open = pick(opens.length ? opens : ap.open.map(byKey), r)
-  const close = pick(ap.close.map(byKey).filter(c => c.key !== open.key), r)
+  const ok = (c: CatalogShot) => isApproved(c.move)
+  const allOpens = ap.open.map(byKey).filter(ok)
+  const opens = allOpens.filter(c => !recentOpen.has(key(c)))
+  const open = pick(opens.length ? opens : allOpens, r)
+  const close = pick(ap.close.map(byKey).filter(c => ok(c) && c.key !== open.key), r)
   // Peso: o que a abordagem gosta pesa mais; planos usados em filmes anteriores pesam menos.
   const used = new Map<string, number>()
   history.forEach(h => h.shots.forEach(s => used.set(key(s), (used.get(key(s)) ?? 0) + 1)))
-  const pool = CATALOG.filter(c => c.key !== open.key && c.key !== close.key)
+  const pool = CATALOG.filter(c => ok(c) && c.key !== open.key && c.key !== close.key)
   const weight = (c: CatalogShot) => (ap.likes.scales.includes(c.scale) ? 3 : 1) * (ap.likes.moves.includes(c.move) ? 3 : 1) / (1 + 2 * (used.get(key(c)) ?? 0))
   const middle: CatalogShot[] = []
   while (middle.length < secs.length - 2) {
@@ -182,6 +206,13 @@ function draft(ap: Approach, look: Look, history: PlannedFilm[], r: () => number
   if (ap.order === 'abrindo') middle.sort((a, b) => asc(b, a))       // do macro para o geral
   else if (ap.order === 'fechando') middle.sort(asc)                 // do geral para o macro
   else { middle.sort(asc); const m = [...middle]; middle.length = 0; while (m.length) { middle.push(m.shift()!); if (m.length) middle.push(m.pop()!) } }
+  // Corte curto só com movimento que se vê rápido: troca o lento de lugar com um que mexe e está num corte longo.
+  const midSecs = secs.slice(1, -1)
+  midSecs.forEach((sec, i) => {
+    if (sec > 1.2 || CAMERA[middle[i].move].shortCut) return
+    const j = midSecs.findIndex((s2, k) => s2 > 1.2 && CAMERA[middle[k].move].shortCut)
+    if (j >= 0) [middle[i], middle[j]] = [middle[j], middle[i]]
+  })
   const seq = [open, ...middle, close]
   const shots: Shot[] = seq.map((c, i) => ({
     id: String(i + 1), scale: c.scale, angle: c.angle, move: c.move,

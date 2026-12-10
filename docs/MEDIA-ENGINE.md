@@ -513,3 +513,13 @@ e nada é cobrado.
   - **Correção:** `tourRoomLabels` (`_shared/tourOrder.ts`) passa ao prompt os ambientes reais na ordem do vídeo, com a proibição de citar fachada, entrada ou cômodo fora da lista.
   - **A peça deste teste** (`7e0f544c…`, em Aprovações, nada publicado) ficou com a legenda antiga: o dono edita ou descarta.
 
+
+## Product Showcase — câmera sob controle (10/12 (11))
+
+- **Biblioteca de movimentos** (`src/lib/showcaseCamera.ts`): 7 aprovados (aproximação, truck lateral, grua descendo,
+  slider rente, luz varrendo com câmera parada, afastamento, quadro fixo), foco reprovado, órbita sem teste no Kling.
+  Só Kling 3.0 Pro; MiniMax H3 só para nada (no filme 3 o movimento saiu parado/flutuando/aos trancos).
+- **Receita do pedido** (`takePrompt`): preservação → 1 movimento aprovado + alvo → lente → luz igual à foto → não parece
+  IA → proibições. `takeIssues` barra modelo errado, foto-base no ângulo errado e movimento lento em corte curto.
+- **Checagem de movimento** (`scripts/motion-check.mjs`, ffmpeg): 1−SSIM entre o começo e o fim (mín. 0,12) e por meio
+  segundo (média mín. 0,07; pedaço ≤ 1,45× a média); "parado" ≤ 0,06. Calibrada nas 20 tomadas dos 3 filmes da bancada.

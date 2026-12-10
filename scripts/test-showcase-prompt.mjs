@@ -14,8 +14,8 @@ ok('foto: preservação vem antes da troca de fundo e as proibições estão sem
 for (const m of Object.keys(MOVES)) { const p = motionPrompt(m); assert.ok(p.includes(MOVES[m].text) && p.includes(NEGATIVE)) }
 assert.match(motionPrompt('C', 'the sink rim'), /Focus: the sink rim/)
 assert.ok(motionPrompt('A').includes(ENERGIES.calm) && !motionPrompt('A').includes('LENS:'))
-const dec = motionPrompt('A', '', { lens: 'tele', energy: 'decisive' }); assert.ok(dec.includes(LENSES.tele) && dec.includes(ENERGIES.decisive) && !dec.includes('No abrupt'))
-ok('lente e energia da câmera entram no pedido quando o filme pede (10/12)'); ok('movimento: texto do dono + proibições; macro aceita o detalhe')
+const dec = motionPrompt('A', '', { lens: 'tele', energy: 'decisive' }); assert.ok(dec.includes(LENSES.tele) && dec.includes('No abrupt') && !/quick start|fast/i.test(dec))
+ok('lente entra no pedido; energia "decidida" nunca acelera a câmera (filme 3, 10/12 (11))'); ok('movimento: texto do dono + proibições; macro aceita o detalhe')
 for (const max of [512, 900, 2500]) {
   for (const p of [stillPrompt('luxury', 'x '.repeat(400)), motionPrompt('D')]) {
     const c = compact(p, max)
