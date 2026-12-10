@@ -1033,3 +1033,10 @@ tabelas existentes; sem dado, "Hermes ainda está analisando".
 - **Tela:** `/dashboard/produtos`. Fotos em `post-images/renders/{empresa}/prod-*`, sem recorte, até 2048 px.
 - **Regras:** `src/lib/products.ts` = `_shared/products.ts`.
 - **No Product Showcase:** o briefing escolhe o produto (`answers.product_id`). O servidor (`presentation-request`) troca nome, fotos e especificações pelos do cadastro. `validateAnswers` aceita as fotos do pedido e as da empresa.
+
+## Margem por vídeo (10/12 (19))
+- `api_spend.order_id` (+ `budget_link_order(reserva, pedido)`): o gasto de IA de um pedido real fica ligado a ele;
+  `bench-higgsfield` aceita `order_id` (só pedido da mesma empresa). Gasto sem pedido = testes e benchmark.
+- `usd_brl_rates(day, rate, source ptax|dono)`: dólar do dia, só o servidor lê.
+- `owner-margins` (só o dono): `list {month}` e `set_rate {day, rate}`; regras puras em `src/lib/orderMargin.ts`
+  (+ `_shared`, idênticos; `scripts/test-order-margin.mjs`). Tela: `MarginPanel` na Visão geral.
