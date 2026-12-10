@@ -43,6 +43,9 @@ Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meu
 5. **Entrega** no painel, em qualidade original. Uma rodada de revisão.
 
 ## 4. Diferencial
+- **O principal (dono, 10/12): vídeos que não parecem IA e nunca dois iguais.** Cada vídeo do mesmo produto sai com
+  outra abordagem (Revelação, Material, Ritual de uso, Arquitetura, Luz do dia, Ambiente) e outros planos; a checagem
+  reprova o que parece IA (câmera impossível, deformação, brilho plástico) e o que repete um vídeo anterior.
 - **Receita escrita por tipo de vídeo** (centro, etapas, sempre/nunca, checagem, custo), visível ao dono na aba Fluxo.
 - **Verdade do cliente:** foto de produto e de espaço sempre real; nada inventado (arquitetura, produto, números).
 - **Aprendizado dos testes (09/12 (6)):** cada teste é analisado (o que acertou e o que errou); o aprendizado aparece no
@@ -62,5 +65,6 @@ Ser a plataforma de vídeo premium mais confiável para empresas: cada vídeo sa
 deixa a receita melhor. 🔭 Catálogo de estilos completo, modelo 3D do produto, vídeo em EN no tour.
 
 ## 8. O que mudou neste documento
+- **10/12:** diferenciação no §4 (não parece IA + variedade por abordagem).
 - **09/12 (6):** reescrito para a direção atual (06/12 a 09/12). O posicionamento imobiliário de 23/11 e o modelo de 30/11
   foram para o histórico.
