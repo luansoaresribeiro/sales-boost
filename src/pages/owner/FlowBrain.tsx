@@ -2,6 +2,7 @@
 // texto completo do dono (em inglês, como o agente e a IA usam). Fonte: src/lib/brains.ts.
 import { brainOf, brainSections, FINAL_TEST_PT, UNIVERSAL } from '../../lib/brains'
 import type { FamilyKey } from '../../lib/videoRecipes'
+import { EDIT_RULES_PT } from '../../lib/showcaseEdit'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -38,6 +39,10 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
       </div>
       <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Teste final de cada tomada (todas "sim")</div>
       <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{FINAL_TEST_PT.map(q => <li key={q}>{q}</li>)}</ol>
+      {family === 'showcase' && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Critério de direção e edição (adendo do dono, 10/12)</div>
+        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.6 }}>{EDIT_RULES_PT.map(r => <li key={r}>{r}</li>)}</ul>
+      </>}
       <details style={{ marginTop: 12, borderTop: `1px solid ${BORDER}`, paddingTop: 10 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 13, color: ORANGE }}>Ver o cérebro completo (texto do dono)</summary>
         <Sections text={b.text} />

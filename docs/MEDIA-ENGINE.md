@@ -252,6 +252,10 @@ catálogo platform.higgsfield.ai/models.
 - **Kling O3 referência** (gera o ambiente direto no vídeo) trocou as cubas: não usar para produto.
 - **Macro:** recorte da foto aprovada (sem gerar outra imagem) funciona.
 - **Rodada 3 (filme v2):** só Kling 3.0 Pro (nitidez igual em todo o filme). Para lateral, pedir "TRUCK RIGHT — a câmera desliza fisicamente num trilho": só "lateral tracking" quase não move. Envio pela `bench-higgsfield` estoura a memória acima de ~7 MB: comprimir o filme (crf 22) antes.
+- **Rodada 4 (filme v3, 10/12):**
+  - ângulos novos com o Seedream, usando como referência a foto aprovada e os quadros reais;
+  - no Kling, funcionam "CRANE DOWN" (a câmera desce) e "rente como num slider"; não funciona "rack focus";
+  - montagem com corte seco numa grade de 100 BPM (plano de 3 batidas = 1,8 s), conferida por `shotListIssues`.
 
 ## Estúdio de vídeo na VPS (2026-10-12)
 
