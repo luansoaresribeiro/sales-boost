@@ -8,6 +8,7 @@ import { CAMERA, CAMERA_RULES_PT, REJECTED } from '../../lib/showcaseCamera'
 import { STUDIO_PT, VISUAL_QC, QC_RULES, AUTO_FAIL, MOTION_QC_PT } from '../../lib/studioBrains'
 import { STUDIO_FAMILIES } from '../../lib/studioFamilies'
 import { SFX_CATALOG, SOUND_PT } from '../../lib/soundDesign'
+import { ENGINE_PT, ENGINE_RULES, PRICES_USD } from '../../lib/showcaseEngine'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -55,6 +56,11 @@ export default function FlowBrain({ family }: { family: FamilyKey }) {
         <div style={{ fontSize: 12.5, color: MUTED, marginTop: 4 }}>Checagem extra deste tipo: {st.qcExtra.join(' · ')}</div>
       </> })()}
       {family === 'showcase' && <>
+        <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Motor do vídeo do produto — do pedido à entrega (10/12)</div>
+        <div style={{ display: 'grid', gap: 6 }}>
+          {ENGINE_PT.map((e, i) => <div key={e.stage} style={{ fontSize: 13, lineHeight: 1.55 }}><b style={{ color: ORANGE }}>{i + 1}. {e.stage}</b> — {e.what}. <span style={{ color: MUTED }}>Barra: {e.gate}.</span></div>)}
+        </div>
+        <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>Custo: foto-base US$ {PRICES_USD.still.toFixed(3).replace('.', ',')} e tomada de 5 s US$ {PRICES_USD.take.toFixed(2).replace('.', ',')}; um filme de 8 a 9 planos fica entre US$ 6 e 7. Teto por vídeo US$ {ENGINE_RULES.videoCapUsd} (proposto); refaz no máximo {ENGINE_RULES.retries} vez cada pedido; {ENGINE_RULES.parallel} pedidos ao mesmo tempo. Hoje roda só em simulação: nada é enviado ao Higgsfield.</div>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Som do filme</div>
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, lineHeight: 1.55, color: '#ddd' }}>{SOUND_PT.map(r => <li key={r}>{r}</li>)}</ul>
         <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '12px 0 6px' }}>Arquitetura 2.0 — os 3 cérebros de etapa (dono, 10/12)</div>
