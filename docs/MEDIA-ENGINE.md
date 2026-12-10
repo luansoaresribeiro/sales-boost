@@ -523,3 +523,14 @@ e nada é cobrado.
   IA → proibições. `takeIssues` barra modelo errado, foto-base no ângulo errado e movimento lento em corte curto.
 - **Checagem de movimento** (`scripts/motion-check.mjs`, ffmpeg): 1−SSIM entre o começo e o fim (mín. 0,12) e por meio
   segundo (média mín. 0,07; pedaço ≤ 1,45× a média); "parado" ≤ 0,06. Calibrada nas 20 tomadas dos 3 filmes da bancada.
+
+## Arquitetura 2.0 — cérebros de etapa (10/12 (12))
+
+- `src/lib/studioBrains.ts` (+ `_shared`): `planFilm()` liga **Diretor Criativo** (`CreativeBrief`: conceito, sensação,
+  4 batidas, hero shot = plano mais longo do 3º ao penúltimo, look, função de cada plano) → **Diretor de Fotografia**
+  (`ShotSpec`: movimento aprovado, lente, `LightDesign` key/fill/rim/contraste/kelvin/reflexos, composição, profundidade,
+  foto-base, `stillPrompt` + `takePrompt`) → **Pós-Produção** (`PostSpec`: batida, cortes secos, `GRADES` com filtro ffmpeg,
+  símbolo/logo, `SoundPlan` desenhado). `filmIssues()` barra filme sem batida, sem hero (ou hero < 1,2 s), plano sem luz,
+  câmera fora da biblioteca, cor diferente do look e falta de variedade.
+- **QC:** Motion QC = `scripts/motion-check.mjs`; Visual QC = `VISUAL_QC` (7 notas) + `visualVerdict` (média ≥ 4, nada < 3,
+  fidelidade 5), notas gravadas em `flow_tests.scores`.

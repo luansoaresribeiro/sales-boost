@@ -31,6 +31,9 @@ Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meus vídeos**. Guia na primeira entrada.
 
 ## 3. Como funciona
+- **Arquitetura 2.0 (10/12):** pedido → direção criativa → desenvolvimento visual → produção do vídeo → estúdio de
+  pós → controle de qualidade, com 3 cérebros de etapa (Diretor Criativo, Diretor de Fotografia, Pós-Produção) e 2
+  checagens (movimento e visual). Começa no vídeo do produto.
 1. **Ficha da empresa** (curta, 12 perguntas): nome, segmento, cidade, idioma, site, Instagram, o que vende, cliente
    ideal, diferenciais, logo, cores e contato.
 2. **Perguntas por vídeo:** tipo, objetivo, chamada, conteúdo opcional, som e estilo. O Showcase escolhe entre os

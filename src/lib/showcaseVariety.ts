@@ -185,7 +185,8 @@ function draft(ap: Approach, look: Look, history: PlannedFilm[], r: () => number
   const secs = rhythmSeconds(look.rhythm)
   const recentOpen = new Set(history.slice(-VARIETY_RULES.openingMemory).map(h => h.shots[0] && key(h.shots[0])))
   const byKey = (k: string) => CATALOG.find(c => c.key === k)!
-  const ok = (c: CatalogShot) => isApproved(c.move)
+  // Só movimento aprovado e com foto-base possível naquele ângulo (ex.: "descer do alto" só de cima) — 10/12 (11)/(12)
+  const ok = (c: CatalogShot) => isApproved(c.move) && (CAMERA[c.move].bases.includes(c.angle) || ((c.scale === 'macro' || c.scale === 'close') && CAMERA[c.move].bases.includes('detalhe')))
   const allOpens = ap.open.map(byKey).filter(ok)
   const opens = allOpens.filter(c => !recentOpen.has(key(c)))
   const open = pick(opens.length ? opens : allOpens, r)
