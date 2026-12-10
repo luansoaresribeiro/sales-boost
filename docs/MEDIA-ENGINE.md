@@ -551,3 +551,19 @@ e nada é cobrado.
   Licença: "One download covers one track in one video" → cada vídeo chama `download_sound_effect` de novo.
 - `src/lib/studioFamilies.ts` (+ `_shared`): `STUDIO_FAMILIES` (arco, hero, Criativo/Fotografia/Pós, efeitos e checagem
   extra por tipo) e `briefIssues`. O vídeo do produto continua com o planejador completo (`studioBrains.ts`).
+
+## Motor do vídeo do produto (F3, 10/12 (17))
+
+- `src/lib/showcaseEngine.ts` (+ `_shared`, idênticos): `startOrder(pedido)` monta a ficha com `planFilm` (cenário de
+  `SCENE_SETTINGS` conforme "Onde o seu produto aparece?", memória = filmes anteriores do produto/conta) e os pedidos:
+  uma foto-base por ângulo (`STILL_MODEL`, referências = fotos reais, frente primeiro) e uma tomada Kling por plano.
+- `nextJobs(estado)`: até 2 ao mesmo tempo, dentro do teto, tomada só com a foto-base aprovada.
+- `advance(estado, evento)`: `enviado` · `pronto` · `falhou` · `portao_a` (`preTakeIssues`) · `portao_b` (resultado do
+  `motion-check`) · `portao_c` (`visualVerdict`). Refaz 1 vez; depois segura.
+- `montageSpec`: filtros ffmpeg de vídeo (trim por plano, 1080x1920/24, concat, cor do filme, pausa para o logo) e de
+  áudio (`ffmpegMix`), com `montageIssues` e `soundIssues`.
+- Preços `PRICES_USD` (página oficial, 09/12); `ENGINE_RULES.videoCapUsd = 8` (proposto; o dono confirma).
+- Simulação: `node --experimental-strip-types scripts/sim-showcase-engine.mjs` (Higgsfield falso). Testes:
+  `scripts/test-showcase-engine.mjs` (12).
+- Ainda não ligado ao Higgsfield de verdade nem à máquina de montagem; os cenários de "uso" são de banheiro (vieram da
+  bancada) — produto de outro tipo precisa de cenários próprios antes do 1º pedido real.
