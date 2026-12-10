@@ -10,6 +10,7 @@ export const SCENES = {
   minimalist: { label: 'Estúdio minimalista', style: 'MINIMALIST STUDIO' },
   industrial: { label: 'Showroom industrial', style: 'INDUSTRIAL SHOWCASE' },
   lifestyle: { label: 'Ambiente de uso', style: 'LIFESTYLE ENVIRONMENT' },
+  night_bathroom: { label: 'Banheiro à noite', style: 'LUXURY BATHROOM AT NIGHT' },
 } as const
 export type SceneKey = keyof typeof SCENES
 
@@ -35,6 +36,7 @@ const LIGHT: Record<SceneKey, string> = {
   minimalist: 'Soft, controlled illumination and a clean visual composition.',
   industrial: 'Directional daylight and practical lights on concrete and metal, controlled contrast.',
   lifestyle: 'Natural daylight that integrates the product into the scene.',
+  night_bathroom: 'Night: low warm amber practical lights — backlit mirror glow, wall sconces, a narrow downlight — deep shadows and rich contrast, dark window reflecting the room; the product stays clearly lit and readable.',
 }
 
 // HDR (dono, 10/12 (4)): Showcase e Tour — janela com sol e reflexo no vidro visíveis, sem estourar nem escurecer.
@@ -52,11 +54,27 @@ export function stillPrompt(scene: SceneKey, description: string): string {
   ].join('\n')
 }
 
+// Lente e energia da câmera (dono, 10/12 (9): "os vídeos ficaram muito parecidos… o movimento da câmera") — variam entre
+// filmes do mesmo produto (showcaseVariety.ts).
+export const LENSES = {
+  wide: '24mm wide-angle lens very close to the product, strong perspective and depth.',
+  normal: '50mm lens, natural perspective.',
+  tele: '85mm telephoto from a distance, compressed perspective, very shallow depth of field.',
+} as const
+export const ENERGIES = {
+  calm: 'Slow, floating, constant speed. No abrupt movement.',
+  decisive: 'Decisive, confident move with a quick start that eases out at the end, like a skilled operator on a dolly — fast but physically real, never shaky.',
+} as const
+export type LensKey = keyof typeof LENSES
+export type EnergyKey = keyof typeof ENERGIES
+
 /** Passo 2 (vídeo a partir da foto aprovada): só o movimento de câmera e o ambiente; o produto fica parado e igual. */
-export function motionPrompt(move: MoveKey, detail = ''): string {
+export function motionPrompt(move: MoveKey, detail = '', opts: { lens?: LensKey; energy?: EnergyKey } = {}): string {
+  const lens = opts.lens ? ` LENS: ${LENSES[opts.lens]}` : ''
+  const energy = ENERGIES[opts.energy ?? 'calm']
   return [
     'Premium cinematic product commercial shot. The product in the image must stay physically identical and structurally stable in every frame.',
-    `CAMERA: ${MOVES[move].text}${detail ? ` Focus: ${detail.trim()}` : ''} Intentional, physically realistic, professionally operated. No digital zoom, no camera shake, no abrupt movement.`,
+    `CAMERA: ${MOVES[move].text}${detail ? ` Focus: ${detail.trim()}` : ''}${lens} ${energy} Intentional, physically realistic, professionally operated. No digital zoom, no camera shake.`,
     'ENVIRONMENT: only subtle motion — light shifting gently, atmospheric depth, reflections changing naturally with the camera.',
     NEGATIVE,
   ].join('\n')
