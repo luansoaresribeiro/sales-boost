@@ -1,0 +1,241 @@
+// Arquitetura 2.0 — os 3 cérebros de ETAPA do estúdio (dono, 10/12 (12): "vocês estão construindo uma boa máquina de
+// produção, mas precisam transformá-la em um verdadeiro estúdio de comerciais… Cada cérebro deve receber informações
+// estruturadas do anterior e ter responsabilidades claras").
+//   1. Diretor Criativo   → CreativeBrief: o que mostrar, por quê, em que ordem (arco de 4 batidas) e com que sensação.
+//   2. Diretor de Fotografia → ShotSpec por plano: câmera aprovada, lente, design de luz, composição, foto-base, pedidos.
+//   3. Diretor de Pós-Produção → PostSpec: ritmo, cortes, color grading nomeado, logo e plano de som (desenhado).
+// Valem para todos os tipos de vídeo; o cérebro de cada tipo (brains.ts, 01–04) é o manual que o Diretor Criativo segue.
+// Começa pelo vídeo do produto. PURO; cópia idêntica em supabase/functions/_shared/studioBrains.ts.
+import { type Shot, type ShotScale, shotListIssues, SHOT_RULES } from './showcaseEdit.ts'
+import { type Look, type PlannedFilm, type ApproachKey, type Grade, type Setting, APPROACHES, planShots, varietyIssues, describeShot, lookPt } from './showcaseVariety.ts'
+import { CAMERA, type BaseAngle, takeIssues, takePrompt } from './showcaseCamera.ts'
+import { stillPrompt, LENSES, type SceneKey } from './showcasePrompt.ts'
+
+// ───────────────────────────── 1. Diretor Criativo ─────────────────────────────
+export type Beat = 'abertura' | 'desenvolvimento' | 'valorizacao' | 'fechamento'
+export const BEATS_PT: Record<Beat, string> = {
+  abertura: 'Abertura — prende o olhar e apresenta o mundo do produto',
+  desenvolvimento: 'Desenvolvimento — mostra forma, material e construção',
+  valorizacao: 'Valorização — o hero shot: o plano que faz o produto parecer caro',
+  fechamento: 'Fechamento — o desejo: o produto no espaço, pausa para a marca',
+}
+export interface CreativeBrief {
+  manual: { family: 'showcase'; brain: '01' }
+  product: string
+  concept: string
+  feeling: string
+  objective: string
+  approach: ApproachKey
+  look: Look
+  palette: string
+  lightIntent: string
+  beats: { beat: Beat; shots: string[] }[]
+  functions: Record<string, string>
+}
+
+const FEELING: Record<ApproachKey, string> = {
+  revelacao: 'curiosidade que vira desejo', material: 'toque, peso e qualidade da matéria', ritual: 'calma do uso diário',
+  arquitetura: 'precisão e proporção', luz_do_dia: 'serenidade, o tempo passando', ambiente: 'pertencer àquele espaço',
+}
+const PALETTE: Record<Grade, string> = {
+  quente_natural: 'bege, mel e latão, sombras quentes', fria_limpa: 'branco, cinza-pedra e azul suave',
+  ambar_contraste: 'âmbar profundo, preto e brilho de latão', neutra_suave: 'tons de areia e cinza claros, contraste baixo',
+}
+
+// ─────────────────────────── 2. Diretor de Fotografia ───────────────────────────
+export interface LightDesign {
+  key: { side: 'esquerda' | 'direita'; height: 'alta' | 'media' | 'baixa'; quality: 'dura' | 'suave'; kelvin: number }
+  fill: 'nenhum' | 'leve' | 'aberto'
+  rim: boolean
+  contrast: 'baixo' | 'medio' | 'alto'
+  reflections: string
+}
+export interface ShotSpec extends Shot {
+  beat: Beat
+  function: string
+  hero: boolean
+  lens: Look['lens']
+  light: LightDesign
+  composition: string
+  depth: 'rasa' | 'media' | 'profunda'
+  base: BaseAngle
+  model: string
+  still: string
+  take: string
+}
+
+const SETTING_SCENE: Record<Setting, { scene: SceneKey; text: string }> = {
+  banheiro_dia: { scene: 'luxury', text: 'a luxury bathroom by day, warm stone walls, soft daylight from a side window' },
+  banheiro_noite: { scene: 'night_bathroom', text: 'a luxury bathroom at night, dark smoked-stone walls, backlit mirror glowing amber, brass sconces, dark window with city lights' },
+  manha_natural: { scene: 'lifestyle', text: 'a bright bathroom in early morning, large window, cool natural light, a plant casting soft shadows' },
+  spa_concreto: { scene: 'minimalist', text: 'a calm spa bathroom with grey concrete walls, green plants, soft diffused light' },
+  marmore_escuro: { scene: 'luxury', text: 'a bathroom with dark veined marble walls and brushed gold fixtures, rich and elegant' },
+  estudio_escuro: { scene: 'dark_studio', text: 'a dark cinematic studio, seamless deep-grey background, controlled pools of light' },
+}
+const ANGLE_EN: Record<Shot['angle'], string> = {
+  frente: 'straight-on frontal view at counter height', tres_quartos: 'three-quarter view from the left front corner',
+  cima: 'high top-down view looking straight down', baixo: 'low angle near the floor looking up at the thick edge',
+  perfil: 'side profile along the front edge',
+}
+const SCALE_EN: Record<ShotScale, string> = { geral: 'wide shot of the whole product in its space', medio: 'medium shot of the product', close: 'close-up of a key detail', macro: 'extreme macro of the material texture' }
+const TARGET_EN: Record<ShotScale, string> = { geral: 'the whole product in its space', medio: 'the main body of the product', close: 'a key detail of the product', macro: 'the texture of the material' }
+
+function lightFor(look: Look, beat: Beat, i: number): LightDesign {
+  const hard = look.light === 'dura'
+  const kelvin = look.setting === 'banheiro_noite' ? 2700 : look.light === 'fria' || look.grade === 'fria_limpa' ? 5400 : look.light === 'quente' || look.grade === 'quente_natural' || look.grade === 'ambar_contraste' ? 3200 : 4300
+  return {
+    key: { side: i % 2 ? 'direita' : 'esquerda', height: beat === 'valorizacao' ? 'baixa' : beat === 'abertura' ? 'alta' : 'media', quality: hard ? 'dura' : 'suave', kelvin },
+    fill: hard ? 'nenhum' : look.light === 'suave' ? 'aberto' : 'leve',
+    rim: hard || beat === 'valorizacao' || look.setting === 'estudio_escuro',
+    contrast: hard ? 'alto' : look.light === 'suave' ? 'baixo' : 'medio',
+    reflections: beat === 'valorizacao' ? 'um brilho controlado correndo pela borda polida' : 'reflexos suaves e coerentes com a fonte de luz',
+  }
+}
+const CONTRAST_EN = { baixo: 'low', medio: 'medium', alto: 'high' } as const
+const lightEn = (l: LightDesign) => `LIGHT DESIGN: ${l.key.quality === 'dura' ? 'hard' : 'soft'} key light from the ${l.key.side === 'esquerda' ? 'left' : 'right'}, ${l.key.height === 'alta' ? 'placed high' : l.key.height === 'baixa' ? 'placed low and raking across the surface' : 'at mid height'}, about ${l.key.kelvin}K; fill ${l.fill === 'nenhum' ? 'none, deep shadows' : l.fill === 'leve' ? 'subtle' : 'open and gentle'}; ${l.rim ? 'a thin rim light separating the product from the background; ' : ''}${CONTRAST_EN[l.contrast]} contrast; reflections physically coherent with the key light.`
+
+function compositionFor(beat: Beat, scale: ShotScale, i: number) {
+  if (beat === 'fechamento') return 'produto no terço de baixo, espaço livre em cima para a marca'
+  if (beat === 'valorizacao') return 'produto dominante, linha forte em diagonal, fundo simples e sem distração'
+  if (scale === 'macro' || scale === 'close') return 'detalhe ocupando o quadro, foco raso, primeiro plano desfocado'
+  return i % 2 ? 'produto no terço direito, espaço negativo à esquerda' : 'produto no terço esquerdo, profundidade do ambiente à direita'
+}
+const compositionEn = (c: string) => `COMPOSITION: ${c.includes('terço de baixo') ? 'product in the lower third, clean space above for the brand' : c.includes('dominante') ? 'product dominant in frame, strong diagonal line, simple uncluttered background' : c.includes('detalhe') ? 'detail fills the frame, shallow focus, soft blurred foreground' : c.includes('direito') ? 'product on the right third, negative space on the left' : 'product on the left third, depth of the room on the right'}.`
+
+/** Foto-base do plano: o próprio ângulo, ou "detalhe" no close/macro. O planejador só escolhe combinações que cabem. */
+function baseFor(s: Shot): BaseAngle {
+  const bases = CAMERA[s.move].bases
+  if (bases.includes(s.angle)) return s.angle
+  return (s.scale === 'macro' || s.scale === 'close') && bases.includes('detalhe') ? 'detalhe' : s.angle
+}
+
+// ────────────────────────── 3. Diretor de Pós-Produção ──────────────────────────
+export interface GradeRecipe { pt: string; temperature: string; contrast: string; saturation: string; highlights: string; ffmpeg: string }
+/** Receitas de cor do estúdio (mesmo filme = mesma receita em todos os planos). */
+export const GRADES: Record<Grade, GradeRecipe> = {
+  quente_natural: { pt: 'quente natural', temperature: 'quente leve', contrast: 'médio', saturation: 'natural', highlights: 'suaves, sem estourar',
+    ffmpeg: 'eq=contrast=1.05:saturation=1.03,colorbalance=rs=0.03:bs=-0.03:rh=0.02:bh=-0.02' },
+  fria_limpa: { pt: 'fria e limpa', temperature: 'fria leve', contrast: 'médio', saturation: 'contida', highlights: 'limpos e brancos',
+    ffmpeg: 'eq=contrast=1.06:saturation=0.95,colorbalance=rs=-0.03:bs=0.03:rh=-0.02:bh=0.02' },
+  ambar_contraste: { pt: 'âmbar com contraste', temperature: 'âmbar', contrast: 'alto', saturation: 'rica', highlights: 'quentes, rolando suave',
+    ffmpeg: 'eq=contrast=1.12:saturation=1.06:gamma=0.97,colorbalance=rs=0.04:gs=0.01:bs=-0.04:rh=0.03:bh=-0.03' },
+  neutra_suave: { pt: 'neutra e suave', temperature: 'neutra', contrast: 'baixo', saturation: 'suave', highlights: 'leitosos',
+    ffmpeg: 'eq=contrast=0.96:saturation=0.92:gamma=1.03' },
+}
+export interface SoundPlan { status: 'desenhado'; music: string; ambience: string; accents: { shot: string; what: string }[]; mix: string }
+export interface PostSpec { bpm: number; cuts: 'seco'; durations: number[]; grade: Grade; gradeRecipe: GradeRecipe; brand: { corner: 'simbolo'; end: 'logo_completo' }; sound: SoundPlan }
+
+const AMBIENCE: Record<Setting, string> = {
+  banheiro_dia: 'ar calmo de um banheiro de dia, pássaros bem longe', banheiro_noite: 'silêncio noturno, cidade muito distante',
+  manha_natural: 'manhã tranquila, brisa leve', spa_concreto: 'água correndo bem ao fundo', marmore_escuro: 'sala silenciosa, eco curto de pedra',
+  estudio_escuro: 'silêncio de estúdio',
+}
+
+// ──────────────────────────────── Ligação das 3 etapas ────────────────────────────────
+export interface FilmPlan { brief: CreativeBrief; shots: ShotSpec[]; post: PostSpec }
+
+/** Hero shot: o plano mais longo entre o 3º e o penúltimo (empate: movimento premium, depois o mais tardio). */
+function heroIndex(shots: Shot[]): number {
+  let best = 2
+  for (let i = 2; i <= shots.length - 2; i++) {
+    const prem = (s: Shot) => ['descendo', 'rente', 'luz_varrendo'].includes(s.move) ? 1 : 0
+    const a = shots[i], b = shots[best]
+    if (a.seconds > b.seconds || (a.seconds === b.seconds && prem(a) >= prem(b))) best = i
+  }
+  return best
+}
+/** Arco: abertura (1º) → desenvolvimento → valorização (do hero até o penúltimo) → fechamento (último). */
+function beatOf(i: number, n: number, hero: number): Beat {
+  if (i === 0) return 'abertura'
+  if (i === n - 1) return 'fechamento'
+  return i >= hero ? 'valorizacao' : 'desenvolvimento'
+}
+
+/** O filme inteiro: Diretor Criativo → Diretor de Fotografia → Pós-Produção, cada um usando a ficha do anterior. */
+export function planFilm(opts: { seed: number; product: string; history?: PlannedFilm[]; approach?: ApproachKey; look?: Partial<Look> }): FilmPlan {
+  const film = planShots({ seed: opts.seed, history: opts.history, approach: opts.approach, look: opts.look })
+  const look = film.look!, ap = APPROACHES.find(a => a.key === film.approach)!, n = film.shots.length
+  // 1) Diretor Criativo
+  const heroIdx = heroIndex(film.shots)
+  const beatsOf = film.shots.map((_, i) => beatOf(i, n, heroIdx))
+  const functions: Record<string, string> = {}
+  film.shots.forEach((s, i) => { functions[s.id] = `${BEATS_PT[beatsOf[i]].split(' — ')[0]}: ${describeShot(s)}${i === heroIdx ? ' (hero shot)' : ''}` })
+  const brief: CreativeBrief = {
+    manual: { family: 'showcase', brain: '01' }, product: opts.product,
+    concept: `${ap.pt}: ${ap.idea}.`, feeling: FEELING[ap.key], objective: 'fazer o produto real parecer desejável e caro, sem mudar nada nele',
+    approach: ap.key, look, palette: PALETTE[look.grade],
+    lightIntent: `${lookPt(look)}; a luz conduz o olhar até o hero shot`,
+    beats: (['abertura', 'desenvolvimento', 'valorizacao', 'fechamento'] as Beat[]).map(b => ({ beat: b, shots: film.shots.filter((_, i) => beatsOf[i] === b).map(s => s.id) })),
+    functions,
+  }
+  // 2) Diretor de Fotografia
+  const set = SETTING_SCENE[look.setting]
+  const shots: ShotSpec[] = film.shots.map((s, i) => {
+    const beat = beatsOf[i], light = lightFor(look, beat, i), composition = compositionFor(beat, s.scale, i), base = baseFor(s)
+    const view = `${SCALE_EN[s.scale]}, ${ANGLE_EN[s.angle]}`
+    const still = stillPrompt(set.scene, `${opts.product} in ${set.text}. CAMERA VIEW: ${view}, ${LENSES[look.lens]} ${lightEn(light)} ${compositionEn(composition)}`)
+    return {
+      ...s, beat, function: functions[s.id], hero: i === heroIdx, lens: look.lens, light, composition,
+      depth: s.scale === 'macro' || s.scale === 'close' ? 'rasa' : s.scale === 'medio' ? 'media' : 'profunda',
+      base, model: CAMERA[s.move].model, still, take: takePrompt(s.move, { target: TARGET_EN[s.scale], lens: look.lens }),
+    }
+  })
+  // 3) Pós-Produção
+  const heroId = shots[heroIdx].id
+  const post: PostSpec = {
+    bpm: SHOT_RULES.bpm, cuts: 'seco', durations: shots.map(s => s.seconds), grade: look.grade, gradeRecipe: GRADES[look.grade],
+    brand: { corner: 'simbolo', end: 'logo_completo' },
+    sound: {
+      status: 'desenhado', music: 'a decidir pelo dono (biblioteca licenciada recomendada); cortes já na grade da batida',
+      ambience: AMBIENCE[look.setting], accents: [{ shot: heroId, what: 'efeito curto e sutil no hero shot (toque na pedra ou água)' }],
+      mix: 'música por baixo, ambiente leve, nenhum efeito por cima da marca no fim',
+    },
+  }
+  return { brief, shots, post }
+}
+
+/** O que impede o filme de ir para a geração (lista vazia = pode gerar). */
+export function filmIssues(plan: FilmPlan, history: PlannedFilm[] = []): string[] {
+  const out: string[] = []
+  for (const b of ['abertura', 'desenvolvimento', 'valorizacao', 'fechamento'] as Beat[]) if (!plan.brief.beats.find(x => x.beat === b)?.shots.length) out.push(`falta a batida "${b}"`)
+  const heroes = plan.shots.filter(s => s.hero)
+  if (heroes.length !== 1 || heroes[0].beat !== 'valorizacao') out.push('precisa de exatamente 1 hero shot, na valorização')
+  else if (heroes[0].seconds < 1.2) out.push(`o hero shot precisa de tempo na tela (tem ${heroes[0].seconds} s, mín. 1,2 s)`)
+  plan.shots.forEach(s => {
+    if (!s.function) out.push(`plano ${s.id} sem função narrativa`)
+    if (!s.light?.key || !s.light.contrast) out.push(`plano ${s.id} sem design de luz`)
+    takeIssues({ move: s.move, model: s.model, base: s.base, seconds: s.seconds }).forEach(x => out.push(`plano ${s.id}: ${x}`))
+  })
+  if (plan.post.grade !== plan.brief.look.grade) out.push('a cor da pós não é a do look do Diretor Criativo')
+  shotListIssues(plan.shots).forEach(x => out.push(x))
+  varietyIssues({ approach: plan.brief.approach, shots: plan.shots, look: plan.brief.look }, history).forEach(x => out.push(x))
+  return out
+}
+
+// ──────────────────────────────────── Controle de qualidade ────────────────────────────────────
+/** Visual QC (o Motion QC é scripts/motion-check.mjs): notas de 1 a 5 dadas olhando os quadros. */
+export const VISUAL_QC = {
+  composicao: 'Composição: o olhar vai para o produto; enquadramento com intenção',
+  luz: 'Luz: key, fill e rim como desenhado; sombras e reflexos coerentes',
+  realismo: 'Realismo: não parece IA (lente, luz e material de verdade)',
+  fidelidade: 'Fidelidade: produto idêntico à foto real (forma, peças, cor, material, marca)',
+  artefatos: 'Artefatos: nada deformado, piscando ou reflexo impossível',
+  continuidade: 'Continuidade: mesma luz, cor e espaço entre os planos',
+  valor: 'Valor comercial: parece comercial de agência e faz querer o produto',
+} as const
+export type VisualKey = keyof typeof VISUAL_QC
+export const QC_RULES = { minAvg: 4, minEach: 3, fidelityMin: 5 } as const
+
+export function visualVerdict(scores: Record<VisualKey, number>) {
+  const vals = Object.values(scores), avg = vals.reduce((s, x) => s + x, 0) / vals.length
+  const low = (Object.keys(scores) as VisualKey[]).filter(k => scores[k] < QC_RULES.minEach)
+  const ok = avg >= QC_RULES.minAvg && !low.length && scores.fidelidade >= QC_RULES.fidelityMin
+  return { ok, avg: Math.round(avg * 10) / 10, low, reason: ok ? 'aprovado' : scores.fidelidade < QC_RULES.fidelityMin ? 'fidelidade abaixo de 5 — o produto mudou' : low.length ? `nota baixa em ${low.join(', ')}` : `média ${avg.toFixed(1)} abaixo de ${QC_RULES.minAvg}` }
+}
+
+/** Resumo em português (Fluxo). */
+export const STUDIO_PT = [
+  { who: 'Diretor Criativo', gives: 'conceito, sensação, arco em 4 batidas (abertura, desenvolvimento, valorização com hero shot, fechamento), look e função de cada plano', follows: 'o cérebro do tipo de vídeo (aqui, o 01)' },
+  { who: 'Diretor de Fotografia', gives: 'para cada plano: movimento aprovado, lente, design de luz (key, fill, rim, contraste, reflexos), composição, profundidade e os dois pedidos (foto-base e vídeo)', follows: 'a ficha do Diretor Criativo e a lista de movimentos aprovados' },
+  { who: 'Diretor de Pós-Produção', gives: 'ritmo na batida, cortes secos, receita de cor única no filme, símbolo no canto, logo no fim e o plano de som', follows: 'a ficha do Diretor de Fotografia' },
+]
