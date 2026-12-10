@@ -6,7 +6,7 @@
 //   product {company_id, product}                          → cadastra produto (sanitizeProduct, fotos da própria conta)
 //   cleanup_deleted {names, bucket?}                              → apaga arquivos das empresas apagadas (deleted_companies_backup)
 //   price {model, seconds, sound}                          → estimativa em US$ (tabela das páginas oficiais, 09/12)
-//   submit {model, input, seconds, purpose, company_id}    → reserva, envia, aceita (máx. 2 ao mesmo tempo)
+//   submit {model, input, seconds, purpose, company_id, order_id?} → reserva (ligada ao pedido, se houver), envia, aceita (máx. 2 ao mesmo tempo)
 //   status {reservation_id}                                → consulta; pronto → copia o vídeo e fecha a reserva
 //   cancel {reservation_id}
 //   ledger {}                                              → gasto do dia e total
@@ -142,8 +142,19 @@ Deno.serve(async (req) => {
       const { count } = await admin.from('api_spend').select('reservation_id', { count: 'exact', head: true }).eq('provider', PROVIDER).in('state', ['reservado', 'aceito'])
       if ((count ?? 0) >= MAX_RUNNING) return json({ ok: false, error: 'já há 2 gerações rodando' }, 429)
       const purpose = String(body.purpose ?? 'benchmark F1.5').slice(0, 120)
+      // Margem por vídeo (10/12 (19)): gasto de um pedido real fica ligado a ele — só pedido desta mesma empresa.
+      const orderId = typeof body.order_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.order_id) ? body.order_id : null
+      if (body.order_id !== undefined && !orderId) return json({ ok: false, error: 'pedido inválido' }, 400)
+      if (orderId) {
+        const [{ data: v }, { data: t }] = await Promise.all([
+          admin.from('presentation_requests').select('id').eq('id', orderId).eq('company_id', company).maybeSingle(),
+          admin.from('tour_projects').select('id').eq('id', orderId).eq('company_id', company).maybeSingle(),
+        ])
+        if (!v && !t) return json({ ok: false, error: 'pedido de outra conta ou inexistente' }, 400)
+      }
       const { data: rid, error: rerr } = await admin.rpc('reserve_budget', { p_provider: PROVIDER, p_estimated_usd: usd, p_purpose: purpose, p_ref: model, p_company: company })
       if (rerr) return json({ ok: false, error: rerr.message }, 402)
+      if (orderId) await admin.rpc('budget_link_order', { p_reservation: rid, p_order: orderId })
       const res = await fetch(`${HF}/${model}`, { method: 'POST', headers: hf, body: JSON.stringify(input), signal: AbortSignal.timeout(30_000) })
       const out = await res.json().catch(() => ({})) as { request_id?: string }
       if (!res.ok || !out.request_id) {

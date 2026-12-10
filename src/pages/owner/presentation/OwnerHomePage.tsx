@@ -6,6 +6,7 @@ import { brl, deadlineState, isPaidStage, revisionState, viewStage } from '../..
 import { STEP_INFO } from '../../../lib/motionProduction'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
+import MarginPanel from './MarginPanel'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -52,6 +53,7 @@ export default function OwnerHomePage() {
             {stat('Pagaram', paid, `${pct(paid, briefed)} de quem completou o briefing`, '#4ade80')}
             {stat('Entregues', delivered, `${pct(delivered, paid)} dos pagos`, '#A78BFA')}
           </div>
+          <MarginPanel />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 14 }}>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18 }}>
