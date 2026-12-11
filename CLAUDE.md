@@ -13,8 +13,9 @@
   Blueprint** (blueprint incompleto não gera) → cenas → checagem técnica + **nota criativa** (entrega sozinho com média ≥ 4 e
   nada < 3; alto risco vai ao dono). **Sem narração em nenhum vídeo:** o som é música, ambiente e efeitos.
 - **Plataforma (dono, 07/12 (3); 09/12 (3)):** cadastro = **ficha curta da empresa** + perguntas por vídeo →
-  dentro, **"Gerar meus vídeos"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
-  úteis) e **tour virtual de qualquer espaço** (motor guardado; tour completo R$ 97, mobiliar R$ 19/ambiente) · aba
+  dentro, **"Gerar meus vídeos"**: **vídeos** com preço por tipo e duração, **em R$ no português e US$ no inglês** (11/12 (25):
+  produto/comercial a partir de R$ 490, empresa a partir de R$ 690; até 5 dias úteis) e **tour virtual de qualquer espaço**
+  (motor guardado; a partir de R$ 790, mobiliar R$ 49/ambiente) · aba
   **Espaços** · guia na primeira entrada · CRM do dono. Os 4 robozinhos aparecem durante a produção.
 - **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
   funções e dados intactos, escondidos pela chave `LEGACY_DASHBOARD` (`src/lib/productMode.ts`). Nada disso é apagado.
