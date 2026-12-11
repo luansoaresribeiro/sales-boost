@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
 import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
-import { PRESENTATION_PATH, PRODUCTS_PATH, SPACES_PATH } from '../../lib/productMode'
+import { PRESENTATION_PATH, PRODUCTS_PATH } from '../../lib/productMode'
 import GuideOverlay from '../../components/GuideOverlay'
 import { CREATE_GUIDE, GUIDE_KEY, shouldShowGuide, visibleSteps, type GuideStep } from '../../lib/guideSteps'
 
@@ -38,7 +38,7 @@ const TX = {
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Gerar meus vídeos', videoOpen: 'Gerar meus vídeos', videoSee: 'Ver meus vídeos →',
     showT: '📦 Vídeo do seu produto', showTech: 'Product Showcase · HDR', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Gerar meus vídeos', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Passeio pelo seu espaço', tourTech: 'Tour virtual · HDR', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar meus vídeos', soon: 'Em breve', spacesGo: 'Gerar vídeo →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar meus vídeos', soon: 'Em breve', spacesGo: 'Gerar meus vídeos', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     demo: 'Example', demoSoon: 'Example coming soon', hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
@@ -47,7 +47,7 @@ const TX = {
     videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create my videos', videoOpen: 'Create my videos', videoSee: 'See my videos →',
     showT: '📦 Your product video', showTech: 'Product Showcase · HDR', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create my videos', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Walk through your space', tourTech: 'Virtual tour · HDR', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Create my videos', soon: 'Coming soon', spacesGo: 'Generate video →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Create my videos', soon: 'Coming soon', spacesGo: 'Create my videos', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -153,7 +153,7 @@ export default function CreateHubPage() {
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.tourD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.tourOpts.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.tourP}</div>
-          {btn(SPACES_PATH, tx.spacesGo)}
+          {btn('/comecar/video?linha=tour', tx.spacesGo)}
         </>, true, DEMO.tour)}</div>
       </div>
     </div>

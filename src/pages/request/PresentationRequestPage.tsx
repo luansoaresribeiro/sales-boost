@@ -9,6 +9,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
 import { showcaseAnswers, type Product } from '../../lib/products'
 import { useMaterialsFicha } from '../../lib/materialsFicha'
+import TourSpacePicker from './TourSpacePicker'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
@@ -52,6 +53,8 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   const [pkg, setPkg] = useState<PackageKey>('60')
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const cancelledPay = new URLSearchParams(window.location.search).get('pagamento') === 'cancelado'
+  // Passeio pelo espaço (dono, 11/12 (24)): mesma tela de "Gerar meus vídeos", com a escolha do espaço; não abre pedido de vídeo.
+  const tourPick = mode === 'video' && new URLSearchParams(window.location.search).get('linha') === 'tour'
   const top = useRef<HTMLDivElement>(null)
   // Fotos aceitas: as do pedido e (09/12) as da aba Produtos da própria empresa (mesma regra do servidor).
   const assetPrefix = useMemo(() => [`${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`, ...(company?.id ? [`${SUPABASE_URL}/storage/v1/object/public/post-images/renders/${company.id}/`] : [])], [user?.id, company?.id])
@@ -85,13 +88,13 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   useEffect(() => { if (loaded) try { localStorage.setItem(draftKey, JSON.stringify(answers)) } catch { /* sem storage */ } }, [answers, loaded, draftKey])
   // Salva na conta sozinho (1,5 s depois da última mudança): o cliente continua em qualquer aparelho, pelo link do e-mail.
   useEffect(() => {
-    if (!loaded || !session || review) return
+    if (!loaded || !session || review || tourPick) return
     const t = setTimeout(() => {
       void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', answers, package: pkg }) })
         .then(r => { if (r.ok) setSavedAt(Date.now()) }).catch(() => null)
     }, 1500)
     return () => clearTimeout(t)
-  }, [answers, loaded, session, review, pkg])
+  }, [answers, loaded, session, review, pkg, tourPick])
   // Linha do vídeo (dono, 09/12; 10/12 (4) + comercial): /comecar/video?linha=showcase|comercial abre a linha; sem parâmetro, vale o que o pedido já tem.
   const line: VideoLine = isLine(answers.line) ? answers.line : 'apresentacao'
   useEffect(() => {
@@ -305,6 +308,12 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     <div ref={top} style={{ minHeight: '100vh', background: '#0E0B0A', color: 'white' }}>
       {header}
       <main style={{ maxWidth: 680, margin: '0 auto', padding: '32px 16px 80px' }}><StartForm onReady={() => { void refreshCompany() }} /></main>
+    </div>
+  )
+  if (tourPick) return (
+    <div ref={top} style={{ minHeight: '100vh', background: '#0E0B0A', color: 'white' }}>
+      {header}
+      <main style={{ maxWidth: 680, margin: '0 auto', padding: '32px 16px 80px' }}><TourSpacePicker lang={lang} /></main>
     </div>
   )
   return (
