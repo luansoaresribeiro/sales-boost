@@ -72,3 +72,5 @@ deixa a receita melhor. 🔭 Catálogo de estilos completo, modelo 3D do produto
 - **10/12:** diferenciação no §4 (não parece IA + variedade por abordagem).
 - **09/12 (6):** reescrito para a direção atual (06/12 a 09/12). O posicionamento imobiliário de 23/11 e o modelo de 30/11
   foram para o histórico.
+
+> **11/12 (21):** o Product Showcase vale para **peça pronta** e para **material** (pedra, porcelanato, madeira…): o material aparece aplicado nos ambientes que o cliente escolhe ("Em qual ambiente?", até 3).

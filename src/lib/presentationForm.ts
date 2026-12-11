@@ -197,6 +197,8 @@ export function validateAnswers(raw: unknown, assetPrefix: string | string[]): {
   if (answers.video_type && answers.duration && !typeFits(answers.video_type, answers.duration)) errors.video_type = 'esse tipo não combina com a duração escolhida'
   // Produto escolhido na aba Produtos (09/12): o servidor troca nome, fotos e especificações pelos do cadastro.
   if (typeof src.product_id === 'string' && /^[0-9a-f-]{36}$/i.test(src.product_id) && String(answers.video_type ?? '').startsWith('showcase_')) answers.product_id = src.product_id
+  // "Em qual ambiente?" (material, 11/12 (21)): até 3 chaves; o servidor confere contra os ambientes que o material permite.
+  if (answers.product_id && Array.isArray(src.applications)) answers.applications = src.applications.map(String).filter(k => /^[a-z_]{2,20}$/.test(k)).slice(0, 3)
   // Linha do vídeo (dono, 09/12): apresentação (padrão) ou Product Showcase; o tipo tem de ser da mesma linha.
   if (isLine(src.line) && src.line !== 'apresentacao') answers.line = src.line
   const vt = videoType(answers.video_type)

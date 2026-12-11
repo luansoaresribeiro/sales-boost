@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-products.mjs — aba Produtos (dono, 09/12).
-import { sanitizeProduct, showcaseAnswers, MIN_PRODUCT_PHOTOS, maxLevel } from '../src/lib/products.ts'
+import { sanitizeProduct, showcaseAnswers, MIN_PRODUCT_PHOTOS, maxLevel, chosenEnvs, APPLICATION_KEYS } from '../src/lib/products.ts'
+import { ENV_KEYS } from '../src/lib/showcaseVariety.ts'
 import { validateAnswers } from '../src/lib/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 assert.equal(readFileSync('src/lib/products.ts', 'utf8'), readFileSync('supabase/functions/_shared/products.ts', 'utf8')); ok('cópia do servidor idêntica')
@@ -27,5 +28,26 @@ assert.equal(validateAnswers({ video_type: 'empresa', product_id: a.product_id }
   assert.equal(maxLevel({ photos: ph(['frente']), cad_url: 'https://fab.com/x.step' }), 3); ok('com o CAD do fabricante: nível 3')
   const r = sanitizeProduct({ name: 'Bike', photos: ph(['frente', 'lado', 'costas']), cad_url: 'http://inseguro' }, OWN)
   assert.ok(r.errors.cad_url && r.product.cad_url === null); assert.deepEqual(r.product.photos.map(x => x.role), ['frente', 'lado', 'costas']); ok('papéis lado/costas gravam; CAD só com https')
+}
+{
+  // Material ≠ peça pronta (11/12 (21)).
+  const ph3 = ['chapa', 'detalhe', 'rasante'].map((role, i) => ({ url: `${OWN}m${i}.jpg`, path: `m${i}.jpg`, role }))
+  const m = sanitizeProduct({ name: 'Taj Mahal', kind: 'material', material: { family: 'Quartzito', finish: 'leather', thickness: '3 cm' }, applications: ['cozinha', 'lareira', 'nave-espacial', 'cozinha'], photos: ph3 }, OWN)
+  assert.deepEqual(m.errors, {}); assert.equal(m.product.kind, 'material'); assert.deepEqual(m.product.applications, ['cozinha', 'lareira'])
+  assert.deepEqual(m.product.material, { family: 'quartzito', finish: 'leather', thickness: '3 cm', lot: undefined }); assert.deepEqual(m.product.photos.map(x => x.role), ['chapa', 'detalhe', 'rasante'])
+  assert.ok(sanitizeProduct({ name: 'Taj', kind: 'material', photos: ph3 }, OWN).errors.applications)
+  const peca = sanitizeProduct({ name: 'Bancada', applications: ['cozinha'], photos: ph3 }, OWN).product
+  assert.equal(peca.kind, 'peca'); assert.deepEqual(peca.applications, [])
+  ok('material: família, acabamento e espessura informados; só ambientes conhecidos; sem ambiente não salva; peça pronta não leva ambiente')
+  assert.deepEqual(chosenEnvs(['piso', 'cozinha', 'lareira', 'banheiro', 'mesa'], ['cozinha', 'lareira', 'banheiro', 'mesa']), ['cozinha', 'lareira', 'banheiro']); assert.deepEqual(chosenEnvs('x', ['cozinha']), [])
+  assert.equal(showcaseAnswers({ ...m.product, id: '00000000-0000-0000-0000-000000000001' }).product_kind, 'material')
+  ok('"Em qual ambiente?": só os permitidos, no máximo 3; o pedido sabe que é material')
+  const sql = readFileSync('supabase/migrations/20261211120000_material_aplicacoes.sql', 'utf8')
+  const fichaApps = [...sql.slice(sql.indexOf("'applications', jsonb_build_array")).matchAll(/'key', '([a-z_]+)'/g)].map(x => x[1])
+  assert.deepEqual([...fichaApps].sort(), [...APPLICATION_KEYS].sort()); assert.deepEqual([...APPLICATION_KEYS].sort(), [...ENV_KEYS].sort())
+  ok('ficha "materiais": cada aplicação tem um ambiente pronto no motor (e vice-versa)')
+  const a = validateAnswers({ video_type: 'showcase_hero', product_id: '00000000-0000-0000-0000-000000000001', applications: ['cozinha', 'lareira', 'mesa', 'piso', '<x>'] }, OWN).answers
+  assert.deepEqual(a.applications, ['cozinha', 'lareira', 'mesa'])
+  ok('pedido guarda até 3 ambientes; o servidor confere contra o cadastro')
 }
 console.log(`\n${n} ok`)

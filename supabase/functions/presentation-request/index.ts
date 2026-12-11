@@ -43,7 +43,7 @@ import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
-import { showcaseAnswers, type Product } from '../_shared/products.ts'
+import { chosenEnvs, showcaseAnswers, type Product } from '../_shared/products.ts'
 import { type Storyboard, storyboardIssues } from '../_shared/motionLibrary.ts'
 import { blueprintIssues, isBlueprint, type ProductView } from '../_shared/blueprint.ts'
 import { FINAL_TOOLS, isProdStep, type JobTool, resultUrlOk, STEP_INFO, stepAllowed, validateJob } from '../_shared/motionProduction.ts'
@@ -438,8 +438,13 @@ Deno.serve(async (req) => {
     const { answers, errors } = validateAnswers(body.answers, assetPrefix)
     // Product Showcase com produto da aba Produtos: nome, fotos e especificações vêm do CADASTRO (nunca do que a tela mandou).
     if (typeof answers.product_id === 'string') {
-      const { data: prod } = await admin.from('company_products').select('id, name, summary, specs, photos').eq('id', answers.product_id).eq('company_id', companyId).eq('archived', false).maybeSingle()
-      if (prod) { Object.assign(answers, showcaseAnswers({ ...(prod as Product & { id: string }), summary: prod.summary ?? '', specs: prod.specs ?? '' })); for (const k of ['product_name', 'product_photos']) delete errors[k] }
+      const { data: prod } = await admin.from('company_products').select('id, name, summary, specs, photos, kind, applications').eq('id', answers.product_id).eq('company_id', companyId).eq('archived', false).maybeSingle()
+      if (prod) {
+        Object.assign(answers, showcaseAnswers({ ...(prod as Product & { id: string }), summary: prod.summary ?? '', specs: prod.specs ?? '' })); for (const k of ['product_name', 'product_photos']) delete errors[k]
+        // Material (11/12 (21)): só ambientes que o cadastro permite; vazio = "Deixe com a gente".
+        if (prod.kind === 'material') answers.applications = chosenEnvs(answers.applications, (prod.applications ?? []) as string[])
+        else delete answers.applications
+      }
       else delete answers.product_id
     }
     const pkg = PACKAGE_KEYS.includes(String(body.package) as PackageKey) ? String(body.package) as PackageKey : null

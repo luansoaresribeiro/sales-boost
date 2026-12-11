@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import { startOrder, nextJobs, advance, jobInput, estimateUsd, ENGINE_RULES, PRICES_USD, STILL_MODEL, SCENE_SETTINGS, ENGINE_PT, productLine } from '../src/lib/showcaseEngine.ts'
 import { varietyIssues } from '../src/lib/showcaseVariety.ts'
 import { drive, BANCADA } from './sim-showcase-engine.mjs'
+import { MATERIAL_PRESERVE } from '../src/lib/showcasePrompt.ts'
+import { ENVIRONMENTS } from '../src/lib/showcaseVariety.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 const O = (x = {}) => ({ id: 'o1', seed: 21, product: BANCADA, scene: 'auto', history: [], ...x })
 
@@ -79,4 +81,35 @@ assert.deepEqual(Object.keys(inS).sort(), ['aspect_ratio', 'image_urls', 'prompt
 const done = happy.s, tk2 = done.jobs.find(j => j.kind === 'take'), inT = jobInput(done, tk2)
 assert.equal(inT.image_url, done.jobs.find(j => j.kind === 'still' && j.base === tk2.base).url); assert.equal(inT.duration, 5); assert.equal(inT.sound, 'off')
 ok('pedido ao Higgsfield: foto-base com as fotos reais (2k, 9:16); tomada só sobre a foto-base aprovada (5 s, sem som)')
+
+// ── Material aplicado (11/12 (21): "uma pedra não é uma bancada") ──
+const PEDRA = { name: 'Taj Mahal', kind: 'material', material: { family: 'quartzito', finish: 'leather', thickness: '3 cm' }, applications: ['cozinha', 'banheiro', 'lareira', 'externa'],
+  photos: [{ url: 'https://x/post-images/renders/a3/det.jpg', role: 'detalhe' }, { url: 'https://x/post-images/renders/a3/chapa.jpg', role: 'chapa' }, { url: 'https://x/post-images/renders/a3/ras.jpg', role: 'rasante' }] }
+const MO = (x = {}) => O({ product: PEDRA, ...x })
+const m1 = startOrder(MO({ envs: ['cozinha'] }))
+assert.equal(m1.stage, 'fotos_base', m1.hold); assert.ok(ENVIRONMENTS.cozinha.settings.includes(m1.plan.brief.look.setting))
+const ms = m1.jobs.filter(j => j.kind === 'still')
+assert.ok(ms.every(j => j.env === 'cozinha' && j.prompt.includes(MATERIAL_PRESERVE) && j.prompt.includes('kitchen countertops') && /leathered/.test(j.prompt) && j.prompt.includes('3 cm') && j.refs[0].endsWith('chapa.jpg')))
+assert.ok(!ms.some(j => j.prompt.includes('PRODUCT PRESERVATION')))
+ok('material: foto-base reveste a superfície do ambiente escolhido com a pedra das fotos (acabamento, espessura), chapa inteira como 1ª referência')
+assert.equal(startOrder(MO({ envs: ['piso'] })).stage, 'segura'); assert.match(startOrder(MO({ envs: ['piso'] })).hold, /não permitido/)
+assert.match(startOrder(MO({ product: { ...PEDRA, applications: [] } })).hold, /sem ambiente/)
+ok('material: ambiente fora do permitido no cadastro, ou material sem ambiente, segura sem gastar')
+const v3 = startOrder(MO({ envs: ['cozinha', 'banheiro', 'lareira'] }))
+assert.equal(v3.stage, 'fotos_base', v3.hold); assert.match(v3.plan.brief.concept, /^Versatilidade/)
+assert.deepEqual([...new Set(v3.plan.shots.map(x => x.env))].sort(), ['banheiro', 'cozinha', 'lareira'])
+for (const t of v3.jobs.filter(j => j.kind === 'take')) assert.ok(v3.jobs.some(j => j.kind === 'still' && j.base === t.base && j.env === t.env))
+const vd = drive(MO({ envs: ['cozinha', 'banheiro', 'lareira'] }))
+assert.equal(vd.s.stage, 'entregue'); assert.ok(vd.s.spentUsd <= ENGINE_RULES.videoCapUsd)
+ok('Versatilidade: a mesma pedra em 3 ambientes; cada tomada usa a foto-base do seu ambiente; entregue dentro do teto')
+const mh = []
+for (let k = 0; k < 6; k++) {
+  const x = startOrder(MO({ id: `m${k}`, seed: 70 + k, history: [...mh] }))
+  assert.equal(x.stage, 'fotos_base', x.hold)
+  const film = { approach: x.plan.brief.approach, shots: x.plan.shots, look: x.plan.brief.look }
+  assert.deepEqual(varietyIssues(film, mh), []); mh.push(film)
+}
+const envSeq = mh.map(f => Object.entries(ENVIRONMENTS).find(([, e]) => e.settings.includes(f.look.setting))[0])
+for (let i = 1; i < envSeq.length; i++) assert.notEqual(envSeq[i], envSeq[i - 1])
+ok('"Deixe com a gente" no material: 6 filmes seguidos variam o ambiente (nunca o mesmo do anterior) e passam na variedade')
 console.log(`\n${n} ok`)

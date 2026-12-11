@@ -54,6 +54,28 @@ export function stillPrompt(scene: SceneKey, description: string): string {
   ].join('\n')
 }
 
+// Material aplicado (dono, 11/12 (21): "uma pedra não é uma bancada"): para pedra, porcelanato, madeira… as fotos mostram a
+// MATÉRIA (chapa, detalhe, luz rasante), não uma peça. A IA cria a peça no ambiente e reveste com o material, idêntico.
+export const MATERIAL_PRESERVE = 'MATERIAL FIDELITY: the surface must be made of EXACTLY the material in the reference photos — same base color and tone, same vein or pattern design, direction and scale, same finish and sheen, natural continuous slab layout. Do not invent veins, do not tile or repeat the pattern like wallpaper, do not change the finish.'
+export const MATERIAL_NEGATIVE = 'NEVER: change the material color or tone; invent, remove or repaint veins or pattern; repeat the pattern as a visible tile; change the finish (polished, honed, leathered or flamed); change the stated thickness; add text, letters or watermarks.'
+const FINISH_EN: Record<string, string> = {
+  polido: 'polished, mirror-like reflections', levigado: 'honed, soft matte with no mirror reflections', leather: 'leathered, softly textured satin surface',
+  flameado: 'flamed, rough textured matte surface', acetinado: 'satin, low sheen', natural: 'natural matte',
+}
+/** Passo 1 para MATERIAL: cria o ambiente e reveste a superfície com o material das fotos, idêntico. */
+export function materialStillPrompt(scene: SceneKey, o: { material: string; surface: string; finish?: string; thickness?: string; view: string }): string {
+  const finish = o.finish ? ` Finish: ${FINISH_EN[o.finish] ?? o.finish}.` : ''
+  const thick = o.thickness ? ` Edge thickness: ${o.thickness.replace(/[^\p{L}\p{N} ,.-]/gu, '').slice(0, 20)}, shown on the visible edge.` : ''
+  return [
+    'ROLE: elite architectural and interior photographer creating a premium advertising still for a surfaces company.',
+    MATERIAL_PRESERVE,
+    `SCENE: ${SCENES[scene].style}. ${o.surface.trim()} made of ${o.material.trim()}.${finish}${thick} ${o.view.trim()}`,
+    'Believable real interior: correct scale and perspective, realistic contact shadows, natural reflections coherent with the finish, no visible seams except real slab joints. The room may be creatively generated; the material may not be redesigned.',
+    `LIGHTING: ${LIGHT[scene]} ${HDR} Photorealistic, premium international commercial.`,
+    MATERIAL_NEGATIVE,
+  ].join('\n')
+}
+
 // Lente e energia da câmera (dono, 10/12 (9): "os vídeos ficaram muito parecidos… o movimento da câmera") — variam entre
 // filmes do mesmo produto (showcaseVariety.ts).
 export const LENSES = {
