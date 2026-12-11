@@ -20,7 +20,7 @@ ficha uma vez, escolhe o vídeo, responde poucas perguntas, paga, e o sistema ge
 
 **11/12 (27): a plataforma vai ser whitelabel.** O objetivo não é vender um vídeo, é **fazer parte dos processos da
 empresa** (palavras do dono). **Como funciona (11/12 (28)):** a empresa coloca o logo dela e os vídeos saem com a marca dela; **agências** podem comprar a
-tecnologia e revender com a marca delas. Domínio, aparição da marca Sales Boost e preço ainda vão ser definidos: [DECISIONS 11/12 (28)](DECISIONS.md).
+tecnologia e revender com a marca delas. A marca Sales Boost aparece só como marca d'água discreta (11/12 (29)). Domínio e preço ainda vão ser definidos: [DECISIONS 11/12 (28)](DECISIONS.md).
 
 Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 

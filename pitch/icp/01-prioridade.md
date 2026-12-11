@@ -3,6 +3,18 @@
 > 🔬 Ordem para testar, não dado de mercado. Pesa 3 coisas: o filtro do dono ([02](02-filtro.md)), **o que o produto já
 > entrega com fidelidade hoje** e o risco de prometer algo ainda não testado. Reordenar depois dos primeiros 3 a 5 pilotos.
 
+## Foco recomendado (resumo)
+Dois canais, ao mesmo tempo, sempre com o que o produto já entrega bem:
+
+| Canal | Foco agora | Depois |
+|---|---|---|
+| **Direto** (a empresa usa com o logo dela) | 1. Marmorarias premium · 2. Remodelação e design-build · 3. Cozinhas, marcenaria e closets · 4. Pisos e revestimentos | Outdoor living, piscinas, vidraçaria (depois de 1 teste de fidelidade cada) |
+| **Agências** (revendem com a marca delas) | 1. Marketing de home services e reforma · 2. Marketing imobiliário e de hospitalidade | E-commerce, performance, móveis e interiores ([04](04-agencias.md)) |
+
+👉 Se for para escolher **um** começo: **agências de marketing de reforma e home services na Flórida** junto com
+**marmorarias e remodeladoras diretas**. É o mesmo cliente final pelos dois canais, e é onde já temos prova real
+(bancada de pedra e "Antes e Depois").
+
 ## Como pesei
 | Peso | O que olhei |
 |---|---|
