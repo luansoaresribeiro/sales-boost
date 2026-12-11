@@ -6,15 +6,18 @@
   gráficos sempre nele) → Controle de Qualidade. **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
   checagem automática e teto por vídeo e por dia. Fonte: [docs/MOTION.md](docs/MOTION.md) e [SALES-BOOST](docs/SALES-BOOST.md)
   (reescrito em 09/12 (6)). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
-- **Produtos (09/12):** vídeo de apresentação · **Product Showcase** (aba Produtos, fotos reais) · tour virtual (vídeo +
-  interativo, 360° opcional). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
+- **Whitelabel (dono, 11/12 (27)):** "eu quero fazer parte dos processos da empresa"; detalhes a definir (PENDENCIAS W1).
+- **Produtos (11/12 (26)): à venda só o vídeo do produto** (aba Produtos, fotos reais) **e o tour virtual** (vídeo +
+  interativo, 360° opcional). Vídeo de apresentação e comercial guardados; o de apresentação vira bônus (mais de 3 vídeos
+  ou plano mensal). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
   aprendizado vira regra só com a confirmação do dono (09/12 (6)).
 - **Produção v2 (09/12 (7)):** direção visual (8, o sistema escolhe) → referências aprovadas pelo dono → **Production
   Blueprint** (blueprint incompleto não gera) → cenas → checagem técnica + **nota criativa** (entrega sozinho com média ≥ 4 e
   nada < 3; alto risco vai ao dono). **Sem narração em nenhum vídeo:** o som é música, ambiente e efeitos.
 - **Plataforma (dono, 07/12 (3); 09/12 (3)):** cadastro = **ficha curta da empresa** + perguntas por vídeo →
-  dentro, **"Gerar meus vídeos"**: **vídeo de apresentação** (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, até 5 dias
-  úteis) e **tour virtual de qualquer espaço** (motor guardado; tour completo R$ 97, mobiliar R$ 19/ambiente) · aba
+  dentro, **"Gerar meus vídeos"**: **vídeos** com preço por tipo e duração, **em R$ no português e US$ no inglês** (11/12 (25):
+  produto/comercial a partir de R$ 490, empresa a partir de R$ 690; até 5 dias úteis) e **tour virtual de qualquer espaço**
+  (motor guardado; a partir de R$ 790, mobiliar R$ 49/ambiente) · aba
   **Espaços** · guia na primeira entrada · CRM do dono. Os 4 robozinhos aparecem durante a produção.
 - **Painel anterior guardado (06/12):** Estúdio, imóveis, tour, inteligência, aprovações e progresso ficam no código, com
   funções e dados intactos, escondidos pela chave `LEGACY_DASHBOARD` (`src/lib/productMode.ts`). Nada disso é apagado.
