@@ -4,7 +4,7 @@
 // completa (passos + cada pedido ao Higgsfield).
 import { useState } from 'react'
 import { creditsOf, PILOT_CREDITS, STEP_INFO } from '../../../lib/motionProduction'
-import { revisionState, brl, businessDaysLeft, deadlineState, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { revisionState, money, businessDaysLeft, deadlineState, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
 import TourProduction from './TourProduction'
@@ -49,7 +49,7 @@ export default function OwnerProductionPage() {
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
           {rev ? chip('✏️ Revisão pedida', '#FBBF24', true) : step ? chip(`${STEP_INFO[step].owner ? '⏳ ' : ''}${STEP_INFO[step].label}`, STEP_INFO[step].owner ? ORANGE : '#A78BFA', STEP_INFO[step].owner) : chip(viewStage(r.status) === 'paid' ? 'Pago · não começou' : STAGE_LABEL[viewStage(r.status)].pt, MUTED)}
-          {r.package && <span style={{ fontSize: 12, color: MUTED }}>{PACKAGES[r.package].seconds} s · {r.price_cents ? brl(r.price_cents) : ''}</span>}
+          {r.package && <span style={{ fontSize: 12, color: MUTED }}>{PACKAGES[r.package].seconds} s · {r.price_cents ? money(r.price_cents, r.currency ?? 'brl') : ''}</span>}
           <span style={{ fontSize: 12, color: MUTED, marginLeft: 'auto' }}>{creditsOf(js)} créditos · {js.length} {js.length === 1 ? 'pedido' : 'pedidos'}</span>
         </div>
       </button>)

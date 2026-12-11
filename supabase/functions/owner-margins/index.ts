@@ -74,8 +74,8 @@ Deno.serve(async (req) => {
 
     // Vídeos: pagos no mês, ou com gasto no mês.
     const ids = [...byOrder.keys()]
-    const { data: paid } = await admin.from('presentation_requests').select('id, answers, contact_name, package, price_cents, paid_at, cancelled_at, companies(business_name)').gte('paid_at', from).lt('paid_at', to)
-    const { data: withCost } = ids.length ? await admin.from('presentation_requests').select('id, answers, contact_name, package, price_cents, paid_at, cancelled_at, companies(business_name)').in('id', ids) : { data: [] }
+    const { data: paid } = await admin.from('presentation_requests').select('id, answers, contact_name, package, price_cents, currency, paid_at, cancelled_at, companies(business_name)').gte('paid_at', from).lt('paid_at', to)
+    const { data: withCost } = ids.length ? await admin.from('presentation_requests').select('id, answers, contact_name, package, price_cents, currency, paid_at, cancelled_at, companies(business_name)').in('id', ids) : { data: [] }
     const reqs = new Map<string, Record<string, unknown>>()
     for (const r of [...(paid ?? []), ...(withCost ?? [])] as Record<string, unknown>[]) reqs.set(String(r.id), r)
     const inputs: MarginInput[] = []
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       const t = videoType(a.video_type)
       const name = String(a.business_name ?? (r.companies as { business_name?: string } | null)?.business_name ?? r.contact_name ?? '—')
       const sold = r.paid_at && !r.cancelled_at
-      inputs.push({ kind: 'video', id: String(r.id), label: `${name} · ${t ? t.name.pt : 'vídeo'}${r.package ? ` · ${r.package} s` : ''}`, paidAt: (r.paid_at as string) ?? null, priceCents: sold ? Number(r.price_cents) || null : null, costs: byOrder.get(String(r.id)) ?? [] })
+      inputs.push({ kind: 'video', id: String(r.id), label: `${name} · ${t ? t.name.pt : 'vídeo'}${r.package ? ` · ${r.package} s` : ''}`, paidAt: (r.paid_at as string) ?? null, priceCents: sold ? Number(r.price_cents) || null : null, currency: r.currency === 'usd' ? 'usd' : 'brl', costs: byOrder.get(String(r.id)) ?? [] })
       byOrder.delete(String(r.id))
     }
 
@@ -100,7 +100,9 @@ Deno.serve(async (req) => {
     }
     for (const items of byOrder.values()) unlinked.push(...items)
 
-    const days = [...new Set([...inputs.flatMap(i => i.costs), ...unlinked].filter(c => c.usd > 0).map(c => c.day))]
+    // Dias com câmbio necessário: os de gasto e o dia do pagamento das vendas em dólar (11/12 (25)).
+    const usdSaleDays = inputs.filter(i => i.currency === 'usd' && i.priceCents && i.paidAt).map(i => i.paidAt!.slice(0, 10))
+    const days = [...new Set([...[...inputs.flatMap(i => i.costs), ...unlinked].filter(c => c.usd > 0).map(c => c.day), ...usdSaleDays])]
     const rateMap = await rates(admin, days)
     const rows = inputs.map(i => marginOf(i, rateMap)).sort((a, b) => (b.paidAt ?? '').localeCompare(a.paidAt ?? ''))
     const { data: manual } = days.length ? await admin.from('usd_brl_rates').select('day, rate, source').in('day', days) : { data: [] }

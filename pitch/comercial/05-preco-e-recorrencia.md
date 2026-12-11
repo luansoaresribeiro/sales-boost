@@ -4,16 +4,25 @@
 > (regra comercial é 🔴 no CLAUDE.md). Nada daqui vai a cliente sem a aprovação dele.
 
 ## 1. Preço vigente (✅ fato)
-| Vídeo | Preço |
-|---|---|
-| 30 s | R$ 490 |
-| 60 s | R$ 550 |
-| 90 s | R$ 590 |
-| Passeio pelo espaço (tour) | R$ 97 |
-| Mobiliar um ambiente | R$ 19 |
+Dono, 11/12 (25). Em português a plataforma cobra em real; em inglês, em dólar.
 
-O preço por vídeo vale para o vídeo da empresa, do produto e para o comercial. Inclui entrega em até 5 dias úteis e uma
-rodada de revisão. É **preço de referência**, não necessariamente a tabela final para empresas.
+| Vídeo | 30 s | 60 s | 90 s |
+|---|---|---|---|
+| Vídeo do seu produto | R$ 490 · US$ 149 | R$ 690 · US$ 199 | R$ 990 · US$ 299 |
+| Comercial | R$ 490 · US$ 149 | R$ 690 · US$ 199 | R$ 990 · US$ 299 |
+| Vídeo da sua empresa | R$ 690 · US$ 199 | R$ 990 · US$ 299 | R$ 1.490 · US$ 449 |
+
+| Passeio pelo espaço | Preço |
+|---|---|
+| Até 8 ambientes | R$ 790 · US$ 249 |
+| 9 a 15 ambientes | R$ 990 · US$ 299 |
+| 16 ambientes ou mais | R$ 1.190 · US$ 399 |
+| Mobiliar um ambiente | R$ 49 · US$ 15 |
+
+Inclui entrega em até 5 dias úteis e uma rodada de revisão. O passeio ainda não é vendido pela tela.
+
+**Assinaturas aprovadas (✅ preço; a cobrança mensal ainda vai ser construída):** Starter R$ 497/mês (2 vídeos), Growth
+R$ 997/mês (5 vídeos), Business R$ 1.997/mês (12 vídeos).
 
 ## 2. O que sabemos do custo (✅, uso interno, nunca mostrar ao cliente)
 - **Custo de IA de um vídeo do produto:** US$ 6,10 a 7,00 na primeira passada (8 a 9 planos), com teto de US$ 8 por vídeo

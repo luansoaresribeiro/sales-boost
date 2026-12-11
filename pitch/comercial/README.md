@@ -46,8 +46,8 @@ todos os canais e conversas onde o cliente descobre, avalia e compra.
 - ✅ **Formatos:** vídeo da empresa (motion graphics), vídeo do produto (Product Showcase: Hero, Lifestyle, Features &
   Details e Reveal, para peça pronta e para material aplicado em ambiente), comercial (anúncio para vender) e passeio pelo
   espaço (tour virtual).
-- ✅ **Preço vigente:** vídeo de 30 s R$ 490, 60 s R$ 550, 90 s R$ 590 (empresa, produto e comercial); passeio pelo
-  espaço R$ 97; mobiliar R$ 19 por ambiente.
+- ✅ **Preço vigente (11/12 (25)):** produto e comercial R$ 490/690/990 (30/60/90 s); empresa R$ 690/990/1.490;
+  passeio a partir de R$ 790; mobiliar R$ 49. Em inglês, em dólar. Tabela completa no [05](05-preco-e-recorrencia.md).
 - ✅ **Entrega:** até 5 dias úteis, com uma rodada de revisão.
 - ✅ **Fidelidade:** o produto vem sempre das fotos reais e a IA não escreve texto. Sem narração; efeitos sonoros ligados à
   câmera; a música fica com o cliente.

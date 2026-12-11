@@ -4,7 +4,7 @@
 // PURO; cópia idêntica em supabase/functions/_shared/orderMargin.ts (conferida em scripts/test-order-margin.mjs).
 
 export interface CostItem { usd: number; day: string }
-export interface MarginInput { kind: 'video' | 'passeio'; id: string; label: string; paidAt: string | null; priceCents: number | null; costs: CostItem[] }
+export interface MarginInput { kind: 'video' | 'passeio'; id: string; label: string; paidAt: string | null; priceCents: number | null; costs: CostItem[]; currency?: 'brl' | 'usd' }
 export interface MarginRow extends MarginInput {
   costUsd: number
   costCents: number | null
@@ -12,28 +12,37 @@ export interface MarginRow extends MarginInput {
   marginPct: number | null
   missingDays: string[]
   note: string
+  /** Pedido pago em dólar: o valor original (US$, centavos); `priceCents` é o convertido para R$ (null sem câmbio). */
+  priceUsdCents?: number | null
 }
 
 const r2 = (x: number) => Math.round(x * 100) / 100
 export const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
 
 /** Uma venda: custo em US$, em R$ (com o dólar de cada dia) e a margem. */
-export function marginOf(o: MarginInput, rates: Record<string, number>): MarginRow {
+// Pedido pago em dólar (11/12 (25)): o preço vira real pelo dólar do dia do pagamento, para o mês fechar numa moeda só.
+// O row guarda `priceCents` já em R$ e `priceUsdCents` com o valor original.
+export function marginOf(input: MarginInput, rates: Record<string, number>): MarginRow {
+  const payDay = input.paidAt ? input.paidAt.slice(0, 10) : null
+  const usdSale = input.currency === 'usd' && input.priceCents !== null && input.priceCents > 0
+  const saleRate = usdSale && payDay ? rates[payDay] : undefined
+  const o: MarginInput = usdSale ? { ...input, priceCents: saleRate && saleRate > 0 ? Math.round(input.priceCents! * saleRate) : null } : input
+  const saleMissing = usdSale && !(saleRate && saleRate > 0) && payDay ? [payDay] : []
   const costUsd = r2(o.costs.reduce((a, c) => a + c.usd, 0))
-  const missingDays = [...new Set(o.costs.filter(c => c.usd > 0 && !(rates[c.day] > 0)).map(c => c.day))].sort()
+  const missingDays = [...new Set([...saleMissing, ...o.costs.filter(c => c.usd > 0 && !(rates[c.day] > 0)).map(c => c.day)])].sort()
   const costCents = missingDays.length ? null : Math.round(o.costs.reduce((a, c) => a + (c.usd > 0 ? c.usd * rates[c.day] * 100 : 0), 0))
-  const priced = o.priceCents !== null && o.priceCents > 0
-  const marginCents = priced && costCents !== null ? o.priceCents! - costCents : null
+  const priced = (o.priceCents !== null && o.priceCents > 0) || usdSale
+  const marginCents = priced && o.priceCents !== null && costCents !== null ? o.priceCents - costCents : null
   const marginPct = marginCents !== null ? Math.round((marginCents / o.priceCents!) * 1000) / 10 : null
   const note = !priced ? 'ainda sem venda (teste ou não pago)' : missingDays.length ? `sem câmbio de ${missingDays.join(', ')}` : !o.costs.length ? 'sem gasto de IA registrado' : ''
-  return { ...o, costUsd, costCents, marginCents, marginPct, missingDays, note }
+  return { ...o, costUsd, costCents, marginCents, marginPct, missingDays, note, priceUsdCents: usdSale ? input.priceCents : null }
 }
 
 /** Totais de um período (só as vendas pagas; custo de teste aparece à parte, como gasto sem receita). */
 export function totals(rows: MarginRow[]) {
-  const sold = rows.filter(r => r.priceCents !== null && r.priceCents > 0)
-  const revenueCents = sold.reduce((a, r) => a + r.priceCents!, 0)
-  const complete = sold.every(r => r.costCents !== null)
+  const sold = rows.filter(r => (r.priceCents !== null && r.priceCents > 0) || (r.priceUsdCents ?? 0) > 0)
+  const revenueCents = sold.reduce((a, r) => a + (r.priceCents ?? 0), 0)
+  const complete = sold.every(r => r.costCents !== null && r.priceCents !== null)
   const costCents = complete ? sold.reduce((a, r) => a + (r.costCents ?? 0), 0) : null
   const unsoldUsd = r2(rows.filter(r => !sold.includes(r)).reduce((a, r) => a + r.costUsd, 0))
   return {

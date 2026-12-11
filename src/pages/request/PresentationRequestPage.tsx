@@ -14,7 +14,7 @@ import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRODUCTS_PATH } from '../../lib/productMode'
-import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import { briefingPercent, currencyFor, money, priceOf, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { isLine, lineOf, typeFits, typesFor, videoType, type VideoLine } from '../../lib/videoTypes'
 import StartForm from './StartForm'
 import logo from '../../assets/logo.png'
@@ -90,7 +90,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   useEffect(() => {
     if (!loaded || !session || review || tourPick) return
     const t = setTimeout(() => {
-      void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', answers, package: pkg }) })
+      void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', answers, package: pkg, lang }) })
         .then(r => { if (r.ok) setSavedAt(Date.now()) }).catch(() => null)
     }, 1500)
     return () => clearTimeout(t)
@@ -159,7 +159,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     if (Object.keys(companyErrors(all)).length) { navigate('/comecar'); return } // falta algo da ficha da empresa
     if (Object.keys(all).length) { setErrors(all); setMsg(tx.fix); go(Math.max(0, stepWithError(all))); return }
     setBusy(true); setMsg('')
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'submit', answers }) }).catch(() => null)
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'submit', answers, lang }) }).catch(() => null)
     const d = await r?.json().catch(() => ({})) as { error?: string; code?: string; fields?: Record<string, string> } | undefined
     if (!r?.ok) {
       setBusy(false)
@@ -189,7 +189,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   const pay = async () => {
     if (!session) return
     setBusy(true); setMsg('')
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout', package: pkg }) }).catch(() => null)
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout', package: pkg, lang }) }).catch(() => null)
     const d = await r?.json().catch(() => ({})) as { url?: string; error?: string } | undefined
     if (!r?.ok || !d?.url) { setBusy(false); setMsg(d?.error ?? tx.fail); return }
     try { localStorage.removeItem(draftKey) } catch { /* sem storage */ }
@@ -292,7 +292,7 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
 
   const n = STEPS.length
   const last = step === n - 1
-  const p = PACKAGES[pkg]
+  const cur = currencyFor(lang)
   const header = (
     // Espaço à direita para o seletor de idioma flutuante (PT/EN) não cobrir os botões no celular.
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 112px 14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
@@ -330,17 +330,17 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
               {PACKAGE_KEYS.map(k => { const q = PACKAGES[k]; const on = pkg === k; return (
                 <button key={k} type="button" aria-pressed={on} onClick={() => setPkg(k)} style={{ textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${on ? ORANGE : BORDER}`, background: on ? 'rgba(255,109,41,0.12)' : 'transparent', color: 'white' }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{q.name[lang]}</div>
-                  <div style={{ fontFamily: D, fontSize: 24, fontWeight: 900, margin: '4px 0' }}>{brl(q.cents)}</div>
+                  <div style={{ fontFamily: D, fontSize: 24, fontWeight: 900, margin: '4px 0' }}>{money(priceOf(line, k, cur), cur)}</div>
                   <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{q.scope[lang]}</div>
                 </button>) })}
             </div>
             <div style={{ padding: 18, borderRadius: 14, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.03)', marginBottom: 18 }}>
               <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>{tx.includes}</div>
               {tx.inc.map(x => <div key={x} style={{ fontSize: 14, color: 'white', padding: '3px 0' }}>✓ {x}</div>)}
-              <div style={{ fontSize: 14, color: 'white', padding: '3px 0' }}>✓ {p.name[lang]} · {p.scope[lang]}</div>
+              <div style={{ fontSize: 14, color: 'white', padding: '3px 0' }}>✓ {PACKAGES[pkg].name[lang]} · {PACKAGES[pkg].scope[lang]}</div>
             </div>
             {msg && <div role="alert" style={{ color: '#f87171', fontSize: 14, marginBottom: 14 }}>{msg}</div>}
-            <button type="button" onClick={pay} disabled={busy} style={{ width: '100%', padding: '15px', borderRadius: 12, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 16, cursor: busy ? 'default' : 'pointer' }}>{busy ? tx.paying : tx.payBtn(brl(p.cents))}</button>
+            <button type="button" onClick={pay} disabled={busy} style={{ width: '100%', padding: '15px', borderRadius: 12, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 16, cursor: busy ? 'default' : 'pointer' }}>{busy ? tx.paying : tx.payBtn(money(priceOf(line, pkg, cur), cur))}</button>
             <button type="button" onClick={() => { setReview(false); setStep(0) }} disabled={busy} style={{ marginTop: 12, background: 'none', border: 'none', color: MUTED, fontSize: 14, cursor: 'pointer' }}>{tx.editBrief}</button>
           </>
         ) : (

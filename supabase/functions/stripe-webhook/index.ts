@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         // e-mail ao cliente e aviso ao dono. markPaid é idempotente (evento repetido não duplica nada).
         if (session.mode === 'payment' && session.metadata?.kind === 'presentation') {
           if (session.payment_status === 'paid' && session.metadata?.request_id) {
-            await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date() })
+            await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date(), currency: session.currency ?? undefined })
           }
           break
         }
@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       case 'checkout.session.async_payment_succeeded': {
         const session = event.data.object as Stripe.Checkout.Session
         if (session.metadata?.kind === 'presentation' && session.metadata?.request_id) {
-          await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date() })
+          await markPaid(admin, String(session.metadata.request_id), { sessionId: session.id, amountCents: session.amount_total ?? 0, paidAt: new Date(), currency: session.currency ?? undefined })
         }
         break
       }

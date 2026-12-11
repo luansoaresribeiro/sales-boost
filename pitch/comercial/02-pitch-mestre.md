@@ -79,7 +79,7 @@ clientes acharam ([06](06-piloto-e-medicao.md)). Se fizer sentido, montamos um p
 pelos produtos que mais importam."
 
 ## 8. Preço e próximo passo (2 min)
-- ✅ Vídeo de 30 s R$ 490, 60 s R$ 550, 90 s R$ 590.
+- ✅ Vídeo do produto ou comercial a partir de R$ 490 (30 s); vídeo da empresa a partir de R$ 690. Tabela no [05](05-preco-e-recorrencia.md).
 - Piloto: em geral 3 a 5 vídeos ([05](05-preco-e-recorrencia.md); pacotes e descontos só depois de aprovados pelo dono).
 
 Fechamento: "Quais três produtos vocês escolheriam para começar? Se me mandarem as fotos até amanhã, entregamos em até 5

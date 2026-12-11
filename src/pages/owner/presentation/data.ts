@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
 import { type Answers } from '../../../lib/presentationForm'
 import { type JobInput, type ProdStep, STEP_INFO, JOB_TOOLS, type JobTool } from '../../../lib/motionProduction'
-import { DELIVERY_BUSINESS_DAYS, type PackageKey, type Stage, waLink } from '../../../lib/presentationFlow'
+import { DELIVERY_BUSINESS_DAYS, type Currency, type PackageKey, type Stage, waLink } from '../../../lib/presentationFlow'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
 export interface Req {
-  id: string; company_id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null
+  id: string; company_id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; currency?: Currency
   contact_name: string | null; contact_email: string | null; contact_whatsapp: string | null
   video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at: string | null
   delivered_at: string | null; cancelled_at: string | null; production_step: ProdStep | null; created_at: string; updated_at: string

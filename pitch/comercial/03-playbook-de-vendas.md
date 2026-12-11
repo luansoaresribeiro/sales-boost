@@ -67,7 +67,7 @@ Do primeiro contato ao contrato recorrente, em cinco etapas. Cada etapa tem um o
 **Objetivo:** produzir poucos vídeos estratégicos e medir o uso real em 30 dias.
 - **Escolha dos produtos** (3 a 5): um que mais vende, um difícil de explicar, um lançamento ou o de maior valor.
   Critérios em [05 §4](05-preco-e-recorrencia.md).
-- **Preço:** o vigente por vídeo (✅ R$ 490 / 550 / 590). Condição especial de piloto é decisão do dono.
+- **Preço:** o vigente por vídeo (✅ tabela de 11/12 no [05](05-preco-e-recorrencia.md)). Condição especial de piloto é decisão do dono.
 - **O que o cliente entrega:** fotos reais (no mínimo 3 por produto), especificações reais, logo (símbolo e logo completo)
   e onde quer usar.
 - **Combinado de medição:** o que vamos olhar em 30 dias ([06](06-piloto-e-medicao.md)).

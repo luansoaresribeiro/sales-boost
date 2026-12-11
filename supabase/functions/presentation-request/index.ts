@@ -40,7 +40,7 @@
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, currencyFor, isCurrency, priceOf, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
 import { chosenEnvs, showcaseAnswers, type Product } from '../_shared/products.ts'
@@ -75,7 +75,7 @@ async function withVideo(admin: any, row: Row | null, owner = false): Promise<Ro
   return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
 }
 const DRAFT_STAGES = ['started', 'briefing_done', 'submitted']
-const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, agent_status, agent_note, agent_updated_at, created_at, updated_at'
+const COLS = 'id, company_id, user_id, answers, status, package, price_cents, currency, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, agent_status, agent_note, agent_updated_at, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
 type Admin = any
@@ -122,7 +122,7 @@ async function start(admin: Admin, req: Request, body: Record<string, unknown>) 
   await admin.from('companies').update({ language: lang }).eq('id', co.id)
   const origin = { ip_hash: ipHash, ...(body.origin && typeof body.origin === 'object' ? Object.fromEntries(Object.entries(body.origin as Record<string, unknown>).filter(([k, v]) => /^[a-z_]{1,30}$/.test(k) && typeof v === 'string').map(([k, v]) => [k, (v as string).slice(0, 200)])) : {}) }
   const { data: row, error: rErr } = await admin.from('presentation_requests').insert({
-    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, ...(data.package ? { duration: data.package } : {}), ...(data.video_type ? { video_type: data.video_type } : {}), ...(data.video_type_other ? { video_type_other: data.video_type_other } : {}) }, package: data.package ?? null, price_cents: data.package ? PACKAGES[data.package].cents : null,
+    company_id: co.id, user_id: userId, status: 'started', answers: { business_name: data.company, ...(data.package ? { duration: data.package } : {}), ...(data.video_type ? { video_type: data.video_type } : {}), ...(data.video_type_other ? { video_type_other: data.video_type_other } : {}) }, package: data.package ?? null, price_cents: data.package ? priceOf(null, data.package, currencyFor(lang)) : null, currency: currencyFor(lang),
     contact_name: data.name, contact_email: data.email, contact_whatsapp: data.whatsapp, origin,
   }).select(COLS).single()
   if (rErr || !row) throw rErr ?? new Error('pedido não criado')
@@ -427,19 +427,22 @@ Deno.serve(async (req) => {
       const vt = (cur.answers as Record<string, unknown> | null)?.video_type
       if (vt && !typeFits(vt, pkg)) return err('invalid', 'O tipo de vídeo não combina com este pacote. Troque o tipo ou o pacote.', 400, { fields: { video_type: 'tipo não combina com o pacote' } })
       const p = PACKAGES[pkg]
-      const lang = company?.language === 'en' ? 'en' : 'pt'
+      const lang = (body.lang ?? company?.language) === 'en' ? 'en' : 'pt'
+      // Moeda pelo idioma escolhido na tela (11/12 (25)); o preço é sempre o do servidor, nunca o que a tela mandou.
+      const currency = isCurrency(body.currency) ? body.currency : currencyFor(body.lang ?? company?.language)
+      const amount = priceOf((cur.answers as Record<string, unknown> | null)?.line, pkg, currency)
       const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient() })
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        line_items: [{ price_data: { currency: 'brl', unit_amount: p.cents, product_data: { name: `Sales Boost — ${p.name[lang]}`, description: p.scope[lang] } }, quantity: 1 }],
+        line_items: [{ price_data: { currency, unit_amount: amount, product_data: { name: `Sales Boost — ${p.name[lang]}`, description: p.scope[lang] } }, quantity: 1 }],
         client_reference_id: companyId,
         customer_email: cur.contact_email ?? user.email ?? undefined,
         success_url: `${siteUrl()}/dashboard/apresentacao?pago=1`,
         cancel_url: `${siteUrl()}/comecar?pagamento=cancelado`,
-        metadata: { kind: 'presentation', request_id: cur.id, package: pkg },
+        metadata: { kind: 'presentation', request_id: cur.id, package: pkg, currency },
       })
-      await admin.from('presentation_requests').update({ package: pkg, price_cents: p.cents, updated_at: new Date().toISOString() }).eq('id', cur.id)
-      await logEvent(admin, cur.id, companyId, 'system', { checkout_opened: pkg, amount_cents: p.cents })
+      await admin.from('presentation_requests').update({ package: pkg, price_cents: amount, currency, updated_at: new Date().toISOString() }).eq('id', cur.id)
+      await logEvent(admin, cur.id, companyId, 'system', { checkout_opened: pkg, amount_cents: amount, currency })
       return json({ ok: true, url: session.url })
     }
 
@@ -457,14 +460,16 @@ Deno.serve(async (req) => {
       else delete answers.product_id
     }
     const pkg = PACKAGE_KEYS.includes(String(body.package) as PackageKey) ? String(body.package) as PackageKey : null
+    const currency = isCurrency(body.currency) ? body.currency : currencyFor(body.lang ?? company?.language)
+    const priced = pkg ? { package: pkg, price_cents: priceOf(answers.line, pkg, currency), currency } : {}
     if (action === 'save') {
-      await admin.from('presentation_requests').update({ answers, ...(pkg ? { package: pkg, price_cents: PACKAGES[pkg].cents } : {}), updated_at: new Date().toISOString() }).eq('id', cur.id)
+      await admin.from('presentation_requests').update({ answers, ...priced, updated_at: new Date().toISOString() }).eq('id', cur.id)
       return json({ ok: true })
     }
     // submit
     if (Object.keys(errors).length) return err('invalid', 'Confira os campos marcados.', 400, { fields: errors })
     const next = cur.status === 'started' ? 'briefing_done' : cur.status
-    const { data: row } = await admin.from('presentation_requests').update({ answers, status: next, ...(pkg ? { package: pkg, price_cents: PACKAGES[pkg].cents } : {}), updated_at: new Date().toISOString() }).eq('id', cur.id).select(COLS).single()
+    const { data: row } = await admin.from('presentation_requests').update({ answers, status: next, ...priced, updated_at: new Date().toISOString() }).eq('id', cur.id).select(COLS).single()
     if (cur.status === 'started') await logEvent(admin, cur.id, companyId, 'stage', { from: 'started', to: 'briefing_done', by: 'cliente' })
     return json({ ok: true, request: row })
   } catch (e) {

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
-import { brl, isOpenStage, isPaidStage, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import { currencyFor, isOpenStage, isPaidStage, money, priceLineText, STAGING_PRICE, type Stage, TOUR_PRICES } from '../../lib/presentationFlow'
 import { PRESENTATION_PATH, PRODUCTS_PATH } from '../../lib/productMode'
 import GuideOverlay from '../../components/GuideOverlay'
 import { CREATE_GUIDE, GUIDE_KEY, shouldShowGuide, visibleSteps, type GuideStep } from '../../lib/guideSteps'
@@ -35,19 +35,19 @@ const TX = {
     demo: 'Exemplo', demoSoon: 'Exemplo em breve', hi: 'Gerar meus vídeos', sub: 'A ficha da sua empresa já guia tudo. Escolha o vídeo, responda poucas perguntas e pronto.',
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo da sua empresa', videoTech: 'Motion Graphics', videoD: 'Texto, ícones e a sua marca animados para apresentar a empresa, um produto ou uma oferta. Pronto em até 5 dias úteis.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Gerar meus vídeos', videoOpen: 'Gerar meus vídeos', videoSee: 'Ver meus vídeos →',
+    videoGo: 'Gerar meus vídeos', videoOpen: 'Gerar meus vídeos', videoSee: 'Ver meus vídeos →',
     showT: '📦 Vídeo do seu produto', showTech: 'Product Showcase · HDR', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Gerar meus vídeos', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Passeio pelo seu espaço', tourTech: 'Tour virtual · HDR', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar meus vídeos', soon: 'Em breve', spacesGo: 'Gerar meus vídeos', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: `A partir de ${money(TOUR_PRICES[0].price.brl, 'brl')} · mobiliar um ambiente ${money(STAGING_PRICE.brl, 'brl')}`, adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar meus vídeos', soon: 'Em breve', spacesGo: 'Gerar meus vídeos', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     demo: 'Example', demoSoon: 'Example coming soon', hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Your business video', videoTech: 'Motion Graphics', videoD: 'Text, icons and your brand in motion to present your business, a product or an offer. Ready within 5 business days.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create my videos', videoOpen: 'Create my videos', videoSee: 'See my videos →',
+    videoGo: 'Create my videos', videoOpen: 'Create my videos', videoSee: 'See my videos →',
     showT: '📦 Your product video', showTech: 'Product Showcase · HDR', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create my videos', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Walk through your space', tourTech: 'Virtual tour · HDR', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Create my videos', soon: 'Coming soon', spacesGo: 'Create my videos', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
+    tourP: `From ${money(TOUR_PRICES[0].price.usd, 'usd')} · furnish a room ${money(STAGING_PRICE.usd, 'usd')}`, adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Create my videos', soon: 'Coming soon', spacesGo: 'Create my videos', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -55,6 +55,7 @@ export default function CreateHubPage() {
   const { session, user } = useAuth()
   const { lang } = useLang()
   const tx = TX[lang]
+  const cur = currencyFor(lang)
   const [state, setState] = useState<{ briefDone: boolean; stage: Stage | null; hasPaid: boolean } | null>(null)
 
   useEffect(() => {
@@ -128,7 +129,7 @@ export default function CreateHubPage() {
         <div data-guide="video" style={{ height: '100%' }}>{card(<>
           {title(tx.videoT, tx.videoTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.videoD}</div>
-          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{priceLineText('apresentacao', cur)}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : <>{btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}{seeLink}</>}
         </>, true, DEMO.video)}</div>
@@ -136,7 +137,7 @@ export default function CreateHubPage() {
           {title(tx.showT, tx.showTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.showD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.showL.map(x => <li key={x}>{x}</li>)}</ul>
-          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{priceLineText('showcase', cur)}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : <>{btn('/comecar/video?linha=showcase', tx.showGo)}{seeLink}</>}
         </>, true, DEMO.showcase)}</div>
@@ -144,7 +145,7 @@ export default function CreateHubPage() {
           {title(tx.adT, tx.adTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.adD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.adL.map(x => <li key={x}>{x}</li>)}</ul>
-          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{priceLineText('comercial', cur)}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : <>{btn('/comecar/video?linha=comercial', tx.adGo)}{seeLink}</>}
         </>, true, null)}</div>

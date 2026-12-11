@@ -23,10 +23,12 @@ Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 ## 2. Produtos ("Gerar meus vídeos")
 | Produto | O que é | Centro do vídeo | Preço hoje | Estado |
 |---|---|---|---|---|
-| **Vídeo da sua empresa** (Motion Graphics; antes "Vídeo de apresentação") | motion graphics da empresa, produto ou oferta (7 tipos) | a mensagem e a marca | 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590 | ✅ pedido e pagamento · 🔨 geração automática |
-| **Vídeo do seu produto** (Product Showcase · HDR) | Hero, Lifestyle, Features & Details, Product Reveal | o produto, sempre o mesmo objeto (fotos reais) | mesmos pacotes (preço por último) | ✅ pedido · 🔨 geração |
-| **Comercial** (Anúncio cinematográfico, 10/12 (4)) | anúncio de produto/serviço, de oferta ou da marca, feito das fotos reais (sem atores de IA) | a venda: gancho, uma mensagem, prova real, chamada | mesmos pacotes do vídeo da empresa | ✅ pedido · 🔨 geração |
-| **Passeio pelo seu espaço** (Tour virtual · HDR) | tour em vídeo + tour interativo (fotos reais, setas só em ligação real, 360° opcional) | a experiência do espaço | tour R$ 97 · mobiliar R$ 19 por ambiente | ✅ coleta e interativo · 🔨 geração em vídeo |
+| **Vídeo da sua empresa** (Motion Graphics; antes "Vídeo de apresentação") | motion graphics da empresa, produto ou oferta (7 tipos) | a mensagem e a marca | 30 s R$ 690 · 60 s R$ 990 · 90 s R$ 1.490 (US$ 199/299/449) | ✅ pedido e pagamento · 🔨 geração automática |
+| **Vídeo do seu produto** (Product Showcase · HDR) | Hero, Lifestyle, Features & Details, Product Reveal | o produto, sempre o mesmo objeto (fotos reais) | 30 s R$ 490 · 60 s R$ 690 · 90 s R$ 990 (US$ 149/199/299) | ✅ pedido · 🔨 geração |
+| **Comercial** (Anúncio cinematográfico, 10/12 (4)) | anúncio de produto/serviço, de oferta ou da marca, feito das fotos reais (sem atores de IA) | a venda: gancho, uma mensagem, prova real, chamada | igual ao vídeo do produto | ✅ pedido · 🔨 geração |
+| **Passeio pelo seu espaço** (Tour virtual · HDR) | tour em vídeo + tour interativo (fotos reais, setas só em ligação real, 360° opcional) | a experiência do espaço | a partir de R$ 790 / US$ 249 (por nº de ambientes) · mobiliar R$ 49 / US$ 15 | ✅ coleta e interativo · 🔨 geração em vídeo |
+
+Preços de 11/12 (25): em português cobra em real, em inglês em dólar.
 
 Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meus vídeos**. Guia na primeira entrada.
 

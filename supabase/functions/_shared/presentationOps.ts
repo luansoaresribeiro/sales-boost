@@ -5,7 +5,7 @@
 // Remetente: RESEND_FROM (ex.: "Sales Boost <contato@getsaleboost.com>", exige o domínio verificado no Resend). Sem ele,
 // usa o remetente de teste do Resend, que só entrega ao e-mail da própria conta do Resend (PITFALLS 23/11): a falha fica
 // registrada no CRM e o fluxo segue.
-import { addBusinessDays, DELIVERY_BUSINESS_DAYS, emailFor, type EmailKind, type FLang, type PackageKey } from './presentationFlow.ts'
+import { addBusinessDays, DELIVERY_BUSINESS_DAYS, emailFor, type EmailKind, type FLang, type PackageKey, type Currency, money } from './presentationFlow.ts'
 import { sendOwnerEmail } from './ownerEmail.ts'
 
 // deno-lint-ignore no-explicit-any
@@ -48,20 +48,22 @@ export async function journeyEmail(admin: Admin, req: { id: string; company_id: 
  * Pagamento confirmado (webhook do Stripe). Idempotente: só muda pedido que ainda não estava pago (atualização condicional),
  * então o mesmo evento repetido não duplica e-mail nem histórico. Prazo = 5 dias úteis a partir do pagamento.
  */
-export async function markPaid(admin: Admin, requestId: string, s: { sessionId: string; amountCents: number; paidAt: Date }): Promise<boolean> {
+export async function markPaid(admin: Admin, requestId: string, s: { sessionId: string; amountCents: number; paidAt: Date; currency?: string }): Promise<boolean> {
+  // Moeda do pagamento (11/12 (25)): a do Stripe manda; sem ela, real.
+  const currency: Currency = s.currency === 'usd' ? 'usd' : 'brl'
   const due = addBusinessDays(s.paidAt, DELIVERY_BUSINESS_DAYS)
   const { data: row, error } = await admin.from('presentation_requests')
-    .update({ status: 'paid', paid_at: s.paidAt.toISOString(), due_at: due.toISOString(), price_cents: s.amountCents, stripe_session_id: s.sessionId, updated_at: new Date().toISOString() })
+    .update({ status: 'paid', paid_at: s.paidAt.toISOString(), due_at: due.toISOString(), price_cents: s.amountCents, currency, stripe_session_id: s.sessionId, updated_at: new Date().toISOString() })
     .eq('id', requestId).in('status', ['started', 'briefing_done', 'submitted'])
     .select('id, company_id, contact_email, contact_name, package, answers').maybeSingle()
   if (error) throw new Error(error.message)
   if (!row) return false
-  await logEvent(admin, row.id, row.company_id, 'payment', { amount_cents: s.amountCents, stripe_session_id: s.sessionId })
+  await logEvent(admin, row.id, row.company_id, 'payment', { amount_cents: s.amountCents, currency, stripe_session_id: s.sessionId })
   await logEvent(admin, row.id, row.company_id, 'stage', { to: 'paid', by: 'stripe', due_at: due.toISOString() })
   const { data: co } = await admin.from('companies').select('language, business_name').eq('id', row.company_id).maybeSingle()
   const lang: FLang = co?.language === 'en' ? 'en' : 'pt'
   await journeyEmail(admin, row, 'paid', lang, { link: `${siteUrl()}/dashboard/apresentacao`, pkg: row.package ?? undefined, due })
   await sendOwnerEmail(admin, `💰 Pagamento: ${co?.business_name ?? 'cliente'} — vídeo ${row.package ?? ''} s`,
-    `${co?.business_name ?? ''} pagou R$ ${(s.amountCents / 100).toFixed(2)}. Prazo de entrega: ${due.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.\nCRM: ${siteUrl()}/owner/crm`).catch(() => null)
+    `${co?.business_name ?? ''} pagou ${money(s.amountCents, currency)}. Prazo de entrega: ${due.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.\nCRM: ${siteUrl()}/owner/crm`).catch(() => null)
   return true
 }

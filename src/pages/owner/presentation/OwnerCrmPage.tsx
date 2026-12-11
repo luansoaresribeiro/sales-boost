@@ -3,7 +3,7 @@
 // Celular (07/12): em vez das colunas lado a lado, uma faixa de etapas (com a contagem) e a lista da etapa escolhida.
 import { useMemo, useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
-import { revisionState, brl, briefingPercent, deadlineState, PACKAGES, PIPELINE, type Stage, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { revisionState, sumByCurrency, money, briefingPercent, deadlineState, PACKAGES, PIPELINE, type Stage, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { STEP_INFO } from '../../../lib/motionProduction'
 import { videoType } from '../../../lib/videoTypes'
 import { DUE_COLOR, DUE_TEXT, nameOf, type Req, useNarrow, usePresentationData, whatsFor } from './data'
@@ -44,7 +44,7 @@ export default function OwnerCrmPage() {
         <div style={{ fontSize: 14, fontWeight: 800, color: 'white', overflowWrap: 'anywhere' }}>{nameOf(r)}</div>
         <div style={{ fontSize: 12, color: MUTED, marginTop: 2, overflowWrap: 'anywhere' }}>{r.contact_name ?? r.contact_email ?? '—'}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          {r.package && <span style={pill}>{PACKAGES[r.package].seconds} s · {brl(r.price_cents ?? PACKAGES[r.package].cents)}</span>}
+          {r.package && <span style={pill}>{PACKAGES[r.package].seconds} s · {r.price_cents ? money(r.price_cents, r.currency ?? 'brl') : '—'}</span>}
           {videoType(r.answers.video_type) && <span style={{ ...pill, color: MUTED }}>{videoType(r.answers.video_type)!.name.pt}</span>}
           {(col === 'started' || col === 'briefing_done') && <span style={{ ...pill, color: MUTED }}>briefing {briefingPercent(r.answers, ALL_FIELDS)}%</span>}
           {col === 'in_production' && r.production_step && <span style={{ ...pill, color: STEP_INFO[r.production_step].owner ? ORANGE : '#A78BFA' }}>{STEP_INFO[r.production_step].label}</span>}
@@ -86,12 +86,12 @@ export default function OwnerCrmPage() {
         <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(240px, 1fr)', gap: 12, overflowX: 'auto', paddingBottom: 12 }}>
           {cols.map(col => {
             const items = itemsOf(col)
-            const total = items.reduce((a, r) => a + (r.price_cents ?? 0), 0)
+            const total = sumByCurrency(items)
             return (
               <div key={col} style={{ background: 'rgba(255,255,255,0.02)', border: `1px solid ${BORDER}`, borderRadius: 14, padding: 10, minHeight: 200 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '4px 6px 10px' }}>
                   <span style={{ fontSize: 13, fontWeight: 800, color: COL_COLOR[col] }}>● {STAGE_LABEL[col].pt} <span style={{ color: MUTED, fontWeight: 600 }}>({items.length})</span></span>
-                  {total > 0 && col !== 'started' && <span style={{ fontSize: 11.5, color: MUTED }}>{brl(total)}</span>}
+                  {total && col !== 'started' && <span style={{ fontSize: 11.5, color: MUTED }}>{total}</span>}
                 </div>
                 {items.map(r => card(r, col))}
                 {items.length === 0 && <div style={{ fontSize: 12, color: MUTED, padding: '6px' }}>—</div>}
