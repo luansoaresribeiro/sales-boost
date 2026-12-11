@@ -79,7 +79,12 @@ clientes acharam ([06](06-piloto-e-medicao.md)). Se fizer sentido, montamos um p
 pelos produtos que mais importam."
 
 ## 8. Preço e próximo passo (2 min)
-- ✅ Vídeo do produto ou comercial a partir de R$ 490 (30 s); vídeo da empresa a partir de R$ 690. Tabela no [05](05-preco-e-recorrencia.md).
+- ✅ Vídeo do produto a partir de R$ 490 (30 s); passeio pelo espaço a partir de R$ 790. Tabela no [05](05-preco-e-recorrencia.md).
+- ✅ **Frase do dono (11/12):** "O vídeo custa apenas **3,33%** do valor da venda gerada." Use com a conta do próprio
+  cliente: preço do vídeo ÷ valor de um projeto dele (exemplo de cálculo: um vídeo de R$ 990 sobre um projeto de
+  R$ 29.700 = 3,33%). O 3,33% muda com o ticket de cada cliente: refaça a conta com o valor que ele disser e nunca
+  prometa que o vídeo, sozinho, gera a venda.
+- ✅ **Bônus (11/12 (26)):** quem compra mais de 3 vídeos ou fecha o plano mensal ganha um vídeo de apresentação da empresa.
 - Piloto: em geral 3 a 5 vídeos ([05](05-preco-e-recorrencia.md); pacotes e descontos só depois de aprovados pelo dono).
 
 Fechamento: "Quais três produtos vocês escolheriam para começar? Se me mandarem as fotos até amanhã, entregamos em até 5

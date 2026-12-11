@@ -30,6 +30,9 @@ Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 
 Preços de 11/12 (25): em português cobra em real, em inglês em dólar.
 
+**11/12 (26): à venda só o vídeo do produto e o passeio pelo espaço.** O vídeo da empresa e o comercial ficam guardados
+no código; o vídeo da empresa vira bônus (mais de 3 vídeos ou plano mensal). Quem compramos primeiro: [pitch/icp](../pitch/icp/README.md).
+
 Abas do cliente: **Gerar meus vídeos** · **Espaços** · **Produtos** · **Meus vídeos**. Guia na primeira entrada.
 
 ## 3. Como funciona

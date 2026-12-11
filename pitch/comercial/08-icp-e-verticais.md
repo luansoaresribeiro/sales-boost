@@ -1,5 +1,8 @@
 # 08 — ICP e oportunidades por setor
 
+> **11/12:** a prioridade de prospecção agora está na [pasta ICP](../icp/01-prioridade.md) (quem executa projetos
+> premium), por cima do ranking abaixo.
+
 ## 1. Perfil de cliente ideal (ICP)
 Pontue a empresa de 0 a 2 em cada critério. **10 pontos ou mais = prioridade**; 6 a 9 = vale conversar; abaixo de 6 = não
 priorizar agora. (🔬 Os cortes são hipótese, a ajustar com os primeiros pilotos.)

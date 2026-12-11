@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-presentation-flow.mjs
 // Jornada da apresentação — fase 1 (dono, 06/12): pacotes e preços, etapas, prazo de 5 dias úteis, cadastro curto, WhatsApp e e-mails.
-import { canRequestRevision, REVISION_BUSINESS_DAYS, REVISION_RULE, REVISIONS_INCLUDED, revisionState, validateRevision, deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, PRICES, priceOf, currencyFor, money, priceLineText, sumByCurrency, tourPrice, STAGING_PRICE, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
+import { canRequestRevision, REVISION_BUSINESS_DAYS, REVISION_RULE, REVISIONS_INCLUDED, revisionState, validateRevision, deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, PRICES, priceOf, currencyFor, money, priceLineText, sumByCurrency, tourPrice, STAGING_PRICE, onSale, LINES_FOR_SALE, BONUS_TEXT, BONUS_MIN_VIDEOS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
 import { ALL_FIELDS } from '../supabase/functions/_shared/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
@@ -19,8 +19,13 @@ assert.equal(money(149000, 'brl'), 'R$ 1.490'); assert.equal(money(44900, 'usd')
 assert.equal(priceLineText('showcase', 'usd'), '30 s US$ 149 · 60 s US$ 199 · 90 s US$ 299'); ok('texto dos cartões')
 assert.equal(tourPrice(5, 'brl'), 79000); assert.equal(tourPrice(12, 'usd'), 29900); assert.equal(tourPrice(20, 'brl'), 119000); assert.deepEqual(STAGING_PRICE, { brl: 4900, usd: 1500 }); ok('passeio: até 8 R$ 790 · 9–15 R$ 990 · 16+ R$ 1.190; mobiliar R$ 49 / US$ 15')
 assert.equal(sumByCurrency([{ price_cents: 49000 }, { price_cents: 69000, currency: 'brl' }, { price_cents: 19900, currency: 'usd' }, { price_cents: null }]), 'R$ 1.180 · US$ 199'); assert.equal(sumByCurrency([]), ''); ok('real e dólar nunca somados juntos')
+assert.deepEqual(LINES_FOR_SALE, ['showcase']); assert.equal(onSale('showcase'), true); assert.equal(onSale('comercial'), false); assert.equal(onSale(undefined), false); assert.equal(onSale('apresentacao'), false)
+assert.ok(PRICES.apresentacao && PRICES.comercial, 'preços guardados'); ok('à venda só o vídeo do produto; empresa e comercial guardados com preço intacto')
+assert.equal(BONUS_MIN_VIDEOS, 4); assert.match(BONUS_TEXT.pt, /mais de 3 vídeos/); assert.match(BONUS_TEXT.pt, /plano mensal/); assert.match(BONUS_TEXT.en, /more than 3 videos/); ok('bônus: mais de 3 vídeos ou plano mensal = vídeo da empresa grátis')
+const hub = readFileSync('src/pages/dashboard/CreateHubPage.tsx', 'utf8'); assert.ok(hub.includes("onSale('apresentacao') &&") && hub.includes("onSale('comercial') &&") && hub.includes('BONUS_TEXT[lang]')); ok('Gerar meus vídeos esconde os cartões guardados e mostra o bônus')
+const fn = readFileSync('supabase/functions/presentation-request/index.ts', 'utf8'); assert.ok(/if \(!onSale\(/.test(fn)); ok('o servidor não cobra tipo guardado')
 const site = readFileSync('src/i18n.ts', 'utf8')
-for (const t of ['R$ 490 a R$ 990', 'R$ 690 a R$ 1.490', 'a partir de R$ 790', 'US$ 149 to US$ 299', 'US$ 199 to US$ 449', 'from US$ 249']) assert.ok(site.includes(t), t)
+for (const t of ['R$ 490 a R$ 990', 'a partir de R$ 790', 'US$ 149 to US$ 299', 'from US$ 249', 'vídeo da empresa grátis']) assert.ok(site.includes(t), t)
 assert.ok(!site.includes('R$ 550') && !site.includes("'R$ 590'"), 'preço antigo no site')
 ok('o site mostra os mesmos preços da regra (PT em R$, EN em US$)')
 assert.equal(DELIVERY_BUSINESS_DAYS, 5); ok('prazo: 5 dias úteis')

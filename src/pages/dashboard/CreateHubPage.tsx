@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useLang } from '../../contexts/LanguageContext'
 import { type Answers, companyErrors, validateAnswers } from '../../lib/presentationForm'
-import { currencyFor, isOpenStage, isPaidStage, money, priceLineText, STAGING_PRICE, type Stage, TOUR_PRICES } from '../../lib/presentationFlow'
+import { BONUS_TEXT, currencyFor, isOpenStage, onSale, isPaidStage, money, priceLineText, STAGING_PRICE, type Stage, TOUR_PRICES } from '../../lib/presentationFlow'
 import { PRESENTATION_PATH, PRODUCTS_PATH } from '../../lib/productMode'
 import GuideOverlay from '../../components/GuideOverlay'
 import { CREATE_GUIDE, GUIDE_KEY, shouldShowGuide, visibleSteps, type GuideStep } from '../../lib/guideSteps'
@@ -125,14 +125,18 @@ export default function CreateHubPage() {
           <span style={{ color: 'white', fontSize: 14, fontWeight: 700 }}>📋 {tx.brief} · <span style={{ color: state.briefDone ? '#4ade80' : ORANGE }}>{state.briefDone ? tx.briefOk : tx.briefTodo}</span></span>
           <Link to="/comecar" style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5, textDecoration: 'none' }}>{state.briefDone ? tx.edit : tx.complete}</Link>
         </div>)}
+      {/* Bônus (dono, 11/12 (26)): mais de 3 vídeos ou plano mensal = vídeo de apresentação da empresa de graça. */}
+      <div role="note" data-guide="bonus" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 12, border: `1px solid ${ORANGE}`, background: 'rgba(255,109,41,0.10)', color: 'white', fontSize: 14, lineHeight: 1.5, marginBottom: 14 }}>
+        <span aria-hidden="true">🎁</span><span>{BONUS_TEXT[lang]}</span>
+      </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 14, alignItems: 'stretch' }}>
-        <div data-guide="video" style={{ height: '100%' }}>{card(<>
+        {onSale('apresentacao') &&         <div data-guide="video" style={{ height: '100%' }}>{card(<>
           {title(tx.videoT, tx.videoTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.videoD}</div>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{priceLineText('apresentacao', cur)}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : <>{btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}{seeLink}</>}
-        </>, true, DEMO.video)}</div>
+        </>, true, DEMO.video)}</div>}
         <div data-guide="showcase" style={{ height: '100%' }}>{card(<>
           {title(tx.showT, tx.showTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.showD}</div>
@@ -141,14 +145,14 @@ export default function CreateHubPage() {
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : <>{btn('/comecar/video?linha=showcase', tx.showGo)}{seeLink}</>}
         </>, true, DEMO.showcase)}</div>
-        <div data-guide="comercial" style={{ height: '100%' }}>{card(<>
+        {onSale('comercial') &&         <div data-guide="comercial" style={{ height: '100%' }}>{card(<>
           {title(tx.adT, tx.adTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.adD}</div>
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.adL.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{priceLineText('comercial', cur)}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
             : <>{btn('/comecar/video?linha=comercial', tx.adGo)}{seeLink}</>}
-        </>, true, null)}</div>
+        </>, true, null)}</div>}
         <div data-guide="tour" style={{ height: '100%' }}>{card(<>
           {title(tx.tourT, tx.tourTech)}
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.tourD}</div>

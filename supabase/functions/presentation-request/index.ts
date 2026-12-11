@@ -40,7 +40,7 @@
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, currencyFor, isCurrency, priceOf, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, currencyFor, isCurrency, onSale, priceOf, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
 import { chosenEnvs, showcaseAnswers, type Product } from '../_shared/products.ts'
@@ -426,6 +426,8 @@ Deno.serve(async (req) => {
       // Tipo de vídeo tem de combinar com o pacote pago (07/12 (2)): 30 s ≠ tipos de 60/90 s.
       const vt = (cur.answers as Record<string, unknown> | null)?.video_type
       if (vt && !typeFits(vt, pkg)) return err('invalid', 'O tipo de vídeo não combina com este pacote. Troque o tipo ou o pacote.', 400, { fields: { video_type: 'tipo não combina com o pacote' } })
+      // Só o que está à venda (11/12 (26)): vídeo da empresa e comercial ficam guardados.
+      if (!onSale((cur.answers as Record<string, unknown> | null)?.line)) return err('invalid', 'Este tipo de vídeo não está mais à venda. Escolha o vídeo do produto.', 400)
       const p = PACKAGES[pkg]
       const lang = (body.lang ?? company?.language) === 'en' ? 'en' : 'pt'
       // Moeda pelo idioma escolhido na tela (11/12 (25)); o preço é sempre o do servidor, nunca o que a tela mandou.
