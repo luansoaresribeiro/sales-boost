@@ -6,6 +6,7 @@
   gráficos sempre nele) → Controle de Qualidade. **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
   checagem automática e teto por vídeo e por dia. Fonte: [docs/MOTION.md](docs/MOTION.md) e [SALES-BOOST](docs/SALES-BOOST.md)
   (reescrito em 09/12 (6)). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
+- **Whitelabel (dono, 11/12 (27)):** "eu quero fazer parte dos processos da empresa"; detalhes a definir (PENDENCIAS W1).
 - **Produtos (11/12 (26)): à venda só o vídeo do produto** (aba Produtos, fotos reais) **e o tour virtual** (vídeo +
   interativo, 360° opcional). Vídeo de apresentação e comercial guardados; o de apresentação vira bônus (mais de 3 vídeos
   ou plano mensal). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
