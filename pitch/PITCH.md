@@ -1,5 +1,9 @@
 # Pitch do Sales Boost
 
+> **11/12/2026 — SUBSTITUÍDO.** O pitch atual, para qualquer empresa (posicionamento, pitch mestre, playbook, formatos e
+> usos, preço e recorrência, piloto, abordagem e ICP), está em **[comercial/](comercial/README.md)**. Este arquivo fica como
+> histórico (pitch de imobiliária, 02/11).
+
 > Pasta criada a pedido do dono (2026-11-02). Aqui fica o pitch em trabalho. O texto original do dono fica
 > guardado no fim, sem alteração. **Preços ainda NÃO decididos** — tudo de preço abaixo é rascunho.
 > Regra: o pitch só promete o que o produto faz de verdade; o que ainda está sendo construído aparece marcado.
