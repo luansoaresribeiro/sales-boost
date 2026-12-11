@@ -40,7 +40,7 @@
 // Erros: 400 invalid (com `fields`) · 401 · 403 · 404 · 409 locked|bad_stage · 429 rate · 500.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, isOpenStage, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
+import { addBusinessDays, canRequestRevision, REVISION_BUSINESS_DAYS, revisionState, validateRevision, DELIVERY_MAX_BYTES, deliveryFileName, deliveryFileProblem, deliveryPath, deliveryPathOk, DELIVERY_MIMES, clientCanEditBriefing, ownerCan, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage, validateStart } from '../_shared/presentationFlow.ts'
 import { companyErrors, companyPart, deliveryUrlOk, validateAnswers } from '../_shared/presentationForm.ts'
 import { typeFits } from '../_shared/videoTypes.ts'
 import { chosenEnvs, showcaseAnswers, type Product } from '../_shared/products.ts'
@@ -74,6 +74,7 @@ async function withVideo(admin: any, row: Row | null, owner = false): Promise<Ro
   const [play, file] = await Promise.all([b.createSignedUrl(row.video_path, 3600), b.createSignedUrl(row.video_path, 3600, { download: name })])
   return { ...row, video_play_url: play.data?.signedUrl ?? null, video_file_url: file.data?.signedUrl ?? null, video_file_name: name }
 }
+const DRAFT_STAGES = ['started', 'briefing_done', 'submitted']
 const COLS = 'id, company_id, user_id, answers, status, package, price_cents, contact_name, contact_email, contact_whatsapp, video_url, owner_note, paid_at, due_at, in_production_at, delivered_at, cancelled_at, production_step, video_path, video_bytes, video_meta, revision_requested_at, revision_text, revision_due_at, revision_delivered_at, pending_video_path, pending_video_bytes, pending_video_meta, storyboard, storyboard_status, storyboard_note, agent_status, agent_note, agent_updated_at, created_at, updated_at'
 const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 // deno-lint-ignore no-explicit-any
@@ -352,10 +353,18 @@ Deno.serve(async (req) => {
 
     // ── Cliente ────────────────────────────────────────────────────────────────────────────────────────────
     const { data: company } = await admin.from('companies').select('id, business_name, language, brief').eq('user_id', user.id).maybeSingle()
-    const latest = async (companyId: string) => (await admin.from('presentation_requests').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(1).maybeSingle()).data
-    if (action === 'get') return json({ ok: true, company: company ? { id: company.id, business_name: company.business_name, brief: company.brief ?? null } : null, request: company ? await withVideo(admin, await latest(company.id)) : null })
+    // Vários vídeos por empresa (dono, 11/12 (23)): só UM rascunho por vez; pagos, em produção e entregues convivem.
+    const draftOf = async (companyId: string) => (await admin.from('presentation_requests').select(COLS).eq('company_id', companyId).in('status', DRAFT_STAGES).order('created_at', { ascending: false }).limit(1).maybeSingle()).data
+    if (action === 'get') {
+      if (!company) return json({ ok: true, company: null, request: null, requests: [] })
+      const { data: all } = await admin.from('presentation_requests').select(COLS).eq('company_id', company.id).order('created_at', { ascending: false }).limit(30)
+      const requests = await Promise.all(((all ?? []) as Row[]).map(r => withVideo(admin, r)))
+      const draft = await draftOf(company.id)
+      return json({ ok: true, company: { id: company.id, business_name: company.business_name, brief: company.brief ?? null }, request: draft ? await withVideo(admin, draft) : requests[0] ?? null, draft_id: draft?.id ?? null, requests })
+    }
     if (action === 'revise') {
-      const cur = company ? await latest(company.id) : null
+      const pick = typeof body.id === 'string' && /^[0-9a-f-]{36}$/i.test(body.id) && company ? (await admin.from('presentation_requests').select(COLS).eq('id', body.id).eq('company_id', company.id).maybeSingle()).data : null
+      const cur = pick ?? (company ? (await admin.from('presentation_requests').select(COLS).eq('company_id', company.id).eq('status', 'delivered').order('delivered_at', { ascending: false }).limit(1).maybeSingle()).data : null)
       if (!cur || !canRequestRevision(cur)) return err('bad_stage', 'A revisão já foi pedida ou o vídeo ainda não foi entregue.', 409)
       const { text, error: bad } = validateRevision(body.text)
       if (!text) return err('invalid', bad ?? 'Descreva o ajuste.', 400)
@@ -393,20 +402,20 @@ Deno.serve(async (req) => {
       const part = companyPart(answers)
       const { error: bErr } = await admin.from('companies').update({ brief: part, brief_updated_at: now, ...(typeof answers.business_name === 'string' && answers.business_name.trim() ? { business_name: answers.business_name.trim() } : {}) }).eq('id', companyId)
       if (bErr) throw bErr
-      const open = await latest(companyId)
+      const open = await draftOf(companyId)
       if (open && clientCanEditBriefing(open.status as Stage)) {
         await admin.from('presentation_requests').update({ answers: { ...(open.answers as Record<string, unknown> ?? {}), ...part }, updated_at: now }).eq('id', open.id)
         if (!company?.brief) await logEvent(admin, open.id, companyId, 'system', { brief_done: true })
       }
       return json({ ok: true })
     }
-    let cur = await latest(companyId)
-    if (!cur || !isOpenStage(cur.status as Stage)) {
+    let cur = await draftOf(companyId)
+    if (!cur) {
       // Pedido novo já nasce com a ficha da empresa (formulário único, 07/12 (3)): o cliente só responde o que é do vídeo.
       const brief = (company?.brief && typeof company.brief === 'object' ? company.brief : {}) as Record<string, unknown>
       const { data: row, error } = await admin.from('presentation_requests').insert({ company_id: companyId, user_id: user.id, status: 'started', answers: brief, contact_email: user.email ?? null, contact_name: (user.user_metadata?.name as string | undefined) ?? (user.user_metadata?.full_name as string | undefined) ?? null, contact_whatsapp: (user.user_metadata?.whatsapp as string | undefined) ?? null }).select(COLS).single()
       if (error) { if (String(error.code) !== '23505') throw error } else { cur = row; await logEvent(admin, row.id, companyId, 'stage', { to: 'started', by: 'cliente' }) }
-      cur = cur && isOpenStage(cur.status as Stage) ? cur : await latest(companyId)
+      cur = cur ?? await draftOf(companyId)
     }
     if (!cur) throw new Error('pedido não encontrado')
 

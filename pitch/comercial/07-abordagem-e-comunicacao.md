@@ -45,6 +45,29 @@ Ver [02 — Pitch mestre](02-pitch-mestre.md).
 
 > O site atual já tem os 4 vídeos e os preços (10/12). Trocar o texto é decisão do dono (item D7b).
 
+## 6b. A pergunta de abertura (dono, 11/12)
+A melhor forma de chegar: uma pergunta sobre o desafio do cliente, não uma apresentação nossa.
+> **"Vocês trabalham com materiais de alto valor. Como vocês fazem seus clientes perceberem esse valor antes de comprar?"**
+
+Adapte o "o quê" ao setor e mantenha o resto:
+- **Produtos:** "Vocês trabalham com produtos de alto valor. Como fazem o cliente perceber esse valor antes de comprar?"
+- **Equipamentos:** "Os equipamentos de vocês têm diferenciais técnicos. Como o cliente enxerga isso antes de fechar?"
+- **Espaços:** "O espaço de vocês é o produto. Como o cliente sente isso antes de visitar?"
+- **Coleções:** "A cada coleção nova, como o cliente percebe o que ela tem de especial antes de ver ao vivo?"
+
+**Por que funciona:**
+- faz o cliente descrever o próprio processo de apresentação (foto, catálogo, vendedor) em vez de ouvir o nosso;
+- traz à tona a distância de apresentação ([01](01-posicionamento.md)) com as palavras dele;
+- não promete nada, só abre a conversa.
+
+**Depois da resposta:** ouça, repita o que ele disse ("então hoje o cliente vê uma foto e o vendedor explica") e só então
+mostre um "antes e depois".
+
+**Por WhatsApp (abertura com a pergunta):**
+> Oi, [nome], tudo bem? Aqui é o Luan, do Sales Boost. Uma pergunta rápida: vocês trabalham com [materiais/produtos] de
+> alto valor. Como fazem seus clientes perceberem esse valor antes de comprar? Pergunto porque é exatamente nisso que a
+> gente ajuda empresas como a de vocês.
+
 ## 7. Primeira mensagem de WhatsApp (quando há contato ou indicação)
 > Oi, [nome], tudo bem? Aqui é o Luan, do Sales Boost. A gente transforma produtos em vídeos de nível de comercial, a
 > partir das fotos reais, para o time usar no WhatsApp, nas propostas e no showroom. Vi o trabalho de vocês com
@@ -79,8 +102,9 @@ Ver [02 — Pitch mestre](02-pitch-mestre.md).
   onde o time usou."
 
 ## 11. Roteiro da reunião de descoberta (20 a 30 min)
-1. **Abertura (2 min):** "Quero entender como vocês apresentam os produtos hoje, para ver se faz sentido para vocês. Se
-   não fizer, eu falo."
+1. **Abertura (2 min):** "Vocês trabalham com [materiais/produtos] de alto valor. Como fazem seus clientes perceberem esse
+   valor antes de comprar?" ([§6b](#6b-a-pergunta-de-abertura-dono-1112)). Depois: "Quero entender como vocês apresentam os
+   produtos hoje, para ver se faz sentido para vocês. Se não fizer, eu falo."
 2. **Negócio (5 min):** o que vendem, para quem, ticket, quantidade de produtos, lançamentos.
 3. **Apresentação hoje (8 min):** o que o cliente recebe, o que o vendedor usa, catálogo, vídeo atual (perguntas 4 a 8 do
    [playbook](03-playbook-de-vendas.md)).

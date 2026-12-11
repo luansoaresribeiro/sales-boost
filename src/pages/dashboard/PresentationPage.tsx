@@ -8,6 +8,7 @@ import { useLang } from '../../contexts/LanguageContext'
 import { ALL_FIELDS, type Answers } from '../../lib/presentationForm'
 import RevisionBox from './RevisionBox'
 import MotionStudio from './motionStudio/MotionStudio'
+import { videoType } from '../../lib/videoTypes'
 import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, deliveryInfo, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
 
 const ORANGE = '#FF6D29'
@@ -23,7 +24,7 @@ interface Req { id: string; status: Stage; answers: Answers; package: PackageKey
 
 const TX = {
   pt: {
-    title: 'Minha apresentação', sub: 'Acompanhe aqui o seu vídeo de apresentação comercial.', loading: 'Carregando…', fail: 'Não consegui carregar. Tente de novo.',
+    title: 'Meus vídeos', sub: 'Acompanhe aqui cada vídeo que você pediu.', newReq: 'Gerar meus vídeos', video: 'Vídeo', loading: 'Carregando…', fail: 'Não consegui carregar. Tente de novo.',
     none: 'Você ainda não começou o seu pedido.', start: 'Começar meu pedido', cont: 'Continuar o briefing', pay: 'Revisar e pagar', again: 'Fazer um novo pedido',
     steps: ['Briefing', 'Pago', 'Em produção', 'Pronto'], answers: 'Seu briefing', ready: 'Seu vídeo está pronto', watch: 'Abrir / baixar o vídeo', note: 'Mensagem da equipe', original: 'Baixar em qualidade original', originalSub: 'O arquivo original, sem compressão.', iphone: 'No iPhone: o vídeo vai para o app Arquivos → abra, toque em Compartilhar → Salvar vídeo.',
     confirming: 'Pagamento recebido! Estamos confirmando com o banco — isso leva poucos segundos.',
@@ -39,7 +40,7 @@ const TX = {
     yes: 'Sim',
   },
   en: {
-    title: 'My presentation', sub: 'Follow your business presentation video here.', loading: 'Loading…', fail: "Couldn't load. Please try again.",
+    title: 'My videos', sub: 'Follow every video you ordered here.', newReq: 'Create my videos', video: 'Video', loading: 'Loading…', fail: "Couldn't load. Please try again.",
     none: "You haven't started your request yet.", start: 'Start my request', cont: 'Continue the briefing', pay: 'Review and pay', again: 'Make a new request',
     steps: ['Briefing', 'Paid', 'In production', 'Ready'], answers: 'Your briefing', ready: 'Your video is ready', watch: 'Open / download the video', note: 'Message from our team', original: 'Download in original quality', originalSub: 'The original file, no compression.', iphone: 'On iPhone: the video goes to the Files app → open it, tap Share → Save Video.',
     confirming: "Payment received! We're confirming it with the bank — this takes a few seconds.",
@@ -62,16 +63,21 @@ export default function PresentationPage() {
   const { lang } = useLang()
   const tx = TX[lang]
   const navigate = useNavigate()
-  const [req, setReq] = useState<Req | null | undefined>(undefined)
+  const [reqs, setReqs] = useState<Req[]>([])
+  const [sel, setSel] = useState<string | null>(null)
+  const [first, setFirst] = useState<Req | null | undefined>(undefined)
+  const req = first === undefined ? undefined : (reqs.find(r => r.id === sel) ?? first)
   const [err, setErr] = useState('')
   const justPaid = new URLSearchParams(window.location.search).get('pago') === '1'
 
   const load = useCallback(async () => {
     if (!session) return null
     const d = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
-      .then(r => r.json()).catch(() => ({ error: 'x' })) as { request?: Req | null; error?: string }
+      .then(r => r.json()).catch(() => ({ error: 'x' })) as { request?: Req | null; requests?: Req[]; error?: string }
     if (d.error) { setErr(tx.fail); return null }
-    setReq(d.request ?? null); return d.request ?? null
+    // Vários vídeos por empresa (dono, 11/12 (23)): a lista de todos; o selecionado começa no mais recente.
+    const list = d.requests ?? (d.request ? [d.request] : [])
+    setReqs(list); setFirst(list[0] ?? d.request ?? null); return list[0] ?? d.request ?? null
   }, [session, tx.fail])
 
   useEffect(() => {
@@ -99,6 +105,15 @@ export default function PresentationPage() {
       <p style={{ color: MUTED, fontSize: 14, margin: '6px 0 22px' }}>{tx.sub}</p>
       {err && <div role="alert" style={{ color: '#f87171', fontSize: 14 }}>{err}</div>}
       {justPaid && req && !isPaidStage(req.status) && <div role="status" style={{ padding: 14, borderRadius: 12, border: '1px solid rgba(74,222,128,0.4)', color: '#4ade80', fontSize: 14, marginBottom: 16 }}>✓ {tx.confirming}</div>}
+      {reqs.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
+          {reqs.length > 1 && reqs.map((r, i) => { const on = r.id === req?.id; const t = videoType(r.answers.video_type); return (
+            <button key={r.id} aria-pressed={on} onClick={() => setSel(r.id)} style={{ padding: '8px 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', border: `1px solid ${on ? ORANGE : BORDER}`, background: on ? 'rgba(255,109,41,0.12)' : 'transparent', color: 'white', fontSize: 12.5, maxWidth: 230 }}>
+              <div style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t ? t.name[lang].split(' — ')[0] : `${tx.video} ${reqs.length - i}`}</div>
+              <div style={{ color: MUTED, fontSize: 11.5 }}>{(r.package ? `${r.package} s · ` : '')}{new Date(r.created_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'pt-BR')}</div>
+            </button>) })}
+          <button onClick={() => navigate('/dashboard/criar')} style={{ padding: '9px 14px', borderRadius: 10, border: 'none', background: ORANGE, color: '#000', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>＋ {tx.newReq}</button>
+        </div>)}
       {req === undefined && !err ? <div style={{ color: MUTED }}>{tx.loading}</div> : req === null ? (
         <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24 }}>
           <div style={{ color: 'white', fontSize: 15, marginBottom: 16 }}>{tx.none}</div>

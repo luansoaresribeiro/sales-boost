@@ -35,19 +35,19 @@ const TX = {
     demo: 'Exemplo', demoSoon: 'Exemplo em breve', hi: 'Gerar meus vídeos', sub: 'A ficha da sua empresa já guia tudo. Escolha o vídeo, responda poucas perguntas e pronto.',
     brief: 'Ficha da empresa', briefOk: 'completa', briefTodo: 'falta completar', edit: 'Editar', complete: 'Completar a ficha →',
     videoT: '🎬 Vídeo da sua empresa', videoTech: 'Motion Graphics', videoD: 'Texto, ícones e a sua marca animados para apresentar a empresa, um produto ou uma oferta. Pronto em até 5 dias úteis.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Gerar vídeo →', videoOpen: 'Continuar meu vídeo →', videoSee: 'Ver meus vídeos →',
-    showT: '📦 Vídeo do seu produto', showTech: 'Product Showcase · HDR', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Gerar vídeo →', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Gerar meus vídeos', videoOpen: 'Gerar meus vídeos', videoSee: 'Ver meus vídeos →',
+    showT: '📦 Vídeo do seu produto', showTech: 'Product Showcase · HDR', showD: 'O seu produto como protagonista, feito a partir das fotos reais dele.', showL: ['Hero Product Film — close-ups, textura, luz e movimento', 'Lifestyle Product Film — o produto aplicado no ambiente', 'Features & Details — acabamento, espessura, textura e tonalidade', 'Product Reveal — revelação cinematográfica de lançamento'], showGo: 'Gerar meus vídeos', showAdd: 'Cadastrar meus produtos →', showNone: 'Primeiro cadastre o produto (fotos reais) na aba Produtos.',
     tourT: '🏠 Passeio pelo seu espaço', tourTech: 'Tour virtual · HDR', tourD: 'Para qualquer espaço — imóvel, Airbnb, hotel, restaurante, loja ou clínica — feito com as fotos reais dos ambientes.', tourOpts: ['🎬 Tour em vídeo — um passeio em vídeo pelo espaço', '🧭 Tour interativo — a pessoa navega pelos ambientes; com foto 360° o ambiente gira por completo'],
-    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar vídeo →', soon: 'Em breve', spacesGo: 'Gerar vídeo →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
+    tourP: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19', adT: '📣 Comercial', adTech: 'Anúncio cinematográfico', adD: 'Um anúncio para vender, feito com as suas fotos reais e direção de cinema: gancho forte, uma mensagem e chamada para comprar.', adL: ['Produto ou serviço', 'Oferta ou promoção', 'A sua marca'], adGo: 'Gerar meus vídeos', soon: 'Em breve', spacesGo: 'Gerar vídeo →', guide: 'Rever o guia', needBrief: 'Complete a ficha da empresa para criar.',
   },
   en: {
     demo: 'Example', demoSoon: 'Example coming soon', hi: 'Create my videos', sub: 'Your business profile guides everything. Pick a video, answer a few questions and that is it.',
     brief: 'Business profile', briefOk: 'complete', briefTodo: 'needs completing', edit: 'Edit', complete: 'Complete the profile →',
     videoT: '🎬 Your business video', videoTech: 'Motion Graphics', videoD: 'Text, icons and your brand in motion to present your business, a product or an offer. Ready within 5 business days.',
-    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Generate video →', videoOpen: 'Continue my video →', videoSee: 'See my videos →',
-    showT: '📦 Your product video', showTech: 'Product Showcase · HDR', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Generate video →', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
+    videoP: `30 s ${brl(PACKAGES['30'].cents)} · 60 s ${brl(PACKAGES['60'].cents)} · 90 s ${brl(PACKAGES['90'].cents)}`, videoGo: 'Create my videos', videoOpen: 'Create my videos', videoSee: 'See my videos →',
+    showT: '📦 Your product video', showTech: 'Product Showcase · HDR', showD: 'Your product as the star, made from its real photos.', showL: ['Hero Product Film — close-ups, texture, light and motion', 'Lifestyle Product Film — the product in a real-life setting', 'Features & Details — finish, thickness, texture and tone', 'Product Reveal — a cinematic launch reveal'], showGo: 'Create my videos', showAdd: 'Add my products →', showNone: 'First add the product (real photos) in the Products tab.',
     tourT: '🏠 Walk through your space', tourTech: 'Virtual tour · HDR', tourD: 'For any space — property, Airbnb, hotel, restaurant, store or clinic — made from real photos of each room.', tourOpts: ['🎬 Video tour — a video walk through the space', '🧭 Interactive tour — people navigate the rooms; with a 360° photo the room spins all the way around'],
-    tourP: 'Full tour R$ 97 · furnish a room R$ 19', adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Generate video →', soon: 'Coming soon', spacesGo: 'Generate video →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
+    tourP: 'Full tour R$ 97 · furnish a room R$ 19', adT: '📣 Commercial', adTech: 'Cinematic ad', adD: 'An ad that sells, made from your real photos with cinematic direction: a strong hook, one message and a call to buy.', adL: ['Product or service', 'Offer or promotion', 'Your brand'], adGo: 'Create my videos', soon: 'Coming soon', spacesGo: 'Generate video →', guide: 'Replay the guide', needBrief: 'Complete your business profile to create.',
   },
 } as const
 
@@ -55,16 +55,16 @@ export default function CreateHubPage() {
   const { session, user } = useAuth()
   const { lang } = useLang()
   const tx = TX[lang]
-  const [state, setState] = useState<{ briefDone: boolean; stage: Stage | null } | null>(null)
+  const [state, setState] = useState<{ briefDone: boolean; stage: Stage | null; hasPaid: boolean } | null>(null)
 
   useEffect(() => {
     if (!session) return
     void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
-      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: Stage } | null }) => {
+      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: Stage } | null; requests?: { status: Stage }[] }) => {
         const prefix = `${SUPABASE_URL}/storage/v1/object/public/post-images/references/pedido/${user?.id}/`
         const src = d.company?.brief ?? d.request?.answers ?? {}
-        setState({ briefDone: Object.keys(companyErrors(validateAnswers(src, prefix).errors)).length === 0, stage: d.request?.status ?? null })
-      }).catch(() => setState({ briefDone: false, stage: null }))
+        setState({ briefDone: Object.keys(companyErrors(validateAnswers(src, prefix).errors)).length === 0, stage: d.request?.status ?? null, hasPaid: (d.requests ?? (d.request ? [d.request] : [])).some(r => isPaidStage(r.status)) })
+      }).catch(() => setState({ briefDone: false, stage: null, hasPaid: false }))
   }, [session, user?.id])
 
   // Guia na tela (P5): na 1ª vez, depois que a página carrega; "Rever o guia" mostra de novo.
@@ -111,6 +111,8 @@ export default function CreateHubPage() {
   const btn = (to: string, label: string) => <Link to={to} style={{ alignSelf: 'flex-start', marginTop: 'auto', padding: '11px 16px', borderRadius: 10, background: ORANGE, color: '#000', fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{label}</Link>
   const st = state?.stage
   const videoOpen = st && isOpenStage(st) && !isPaidStage(st)
+  // Vários vídeos por empresa (dono, 11/12 (23)): "Gerar meus vídeos" sempre abre o pedido; quem já tem vídeo pago vê o atalho.
+  const seeLink = state?.hasPaid ? <Link to={PRESENTATION_PATH} style={{ color: ORANGE, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>{tx.videoSee}</Link> : null
 
   return (
     <div style={{ padding: '28px 20px 60px', maxWidth: 900, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
@@ -128,7 +130,7 @@ export default function CreateHubPage() {
           <div style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{tx.videoD}</div>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
-            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}
+            : <>{btn('/comecar/video', videoOpen ? tx.videoOpen : tx.videoGo)}{seeLink}</>}
         </>, true, DEMO.video)}</div>
         <div data-guide="showcase" style={{ height: '100%' }}>{card(<>
           {title(tx.showT, tx.showTech)}
@@ -136,8 +138,7 @@ export default function CreateHubPage() {
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.showL.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
-            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee)
-              : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : btn('/comecar/video?linha=showcase', tx.showGo)}
+            : nProducts === 0 ? <><div style={{ color: MUTED, fontSize: 13 }}>{tx.showNone}</div>{btn(PRODUCTS_PATH, tx.showAdd)}</> : <>{btn('/comecar/video?linha=showcase', tx.showGo)}{seeLink}</>}
         </>, true, DEMO.showcase)}</div>
         <div data-guide="comercial" style={{ height: '100%' }}>{card(<>
           {title(tx.adT, tx.adTech)}
@@ -145,7 +146,7 @@ export default function CreateHubPage() {
           <ul style={{ margin: 0, paddingLeft: 18, color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{tx.adL.map(x => <li key={x}>{x}</li>)}</ul>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{tx.videoP}</div>
           {!state ? null : !state.briefDone ? <div style={{ color: MUTED, fontSize: 13 }}>{tx.needBrief}</div>
-            : st && isPaidStage(st) && isOpenStage(st) ? btn(PRESENTATION_PATH, tx.videoSee) : btn('/comecar/video?linha=comercial', tx.adGo)}
+            : <>{btn('/comecar/video?linha=comercial', tx.adGo)}{seeLink}</>}
         </>, true, null)}</div>
         <div data-guide="tour" style={{ height: '100%' }}>{card(<>
           {title(tx.tourT, tx.tourTech)}

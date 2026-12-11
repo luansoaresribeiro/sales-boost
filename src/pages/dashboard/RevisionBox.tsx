@@ -13,7 +13,7 @@ const TX = {
   en: { q: 'Need an adjustment?', ask: 'Request revision', ph: 'What should we adjust? E.g. change the phone number at the end, make the logo bigger, use the brand blue.', sending: 'Sending…', open: (d: string) => `Revision requested — we deliver by ${d}.`, done: 'Revision delivered. The video above is the final version.', fail: 'Could not send. Please try again.' },
 }
 
-export interface RevReq { status: string; revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null }
+export interface RevReq { id?: string; status: string; revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null }
 
 export default function RevisionBox({ req, lang, token, onChange }: { req: RevReq; lang: 'pt' | 'en'; token: string; onChange: () => void }) {
   const tx = TX[lang]
@@ -26,7 +26,7 @@ export default function RevisionBox({ req, lang, token, onChange }: { req: RevRe
     const v = validateRevision(text)
     if (!v.text) { setMsg(lang === 'en' ? 'Describe the adjustment (at least 10 letters).' : v.error!); return }
     setBusy(true); setMsg('')
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'revise', text: v.text }) }).catch(() => null)
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'revise', id: req.id, text: v.text }) }).catch(() => null)
     setBusy(false)
     if (!r?.ok) { setMsg(tx.fail); return }
     onChange()
