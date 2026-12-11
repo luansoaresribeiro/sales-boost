@@ -19,7 +19,8 @@ O Sales Boost é um **sistema de vídeo premium para qualquer empresa**, produzi
 ficha uma vez, escolhe o vídeo, responde poucas perguntas, paga, e o sistema gera, confere e entrega sozinho.
 
 **11/12 (27): a plataforma vai ser whitelabel.** O objetivo não é vender um vídeo, é **fazer parte dos processos da
-empresa** (palavras do dono). Como funciona o whitelabel (marca, domínio, preço) ainda vai ser definido: [DECISIONS 11/12 (27)](DECISIONS.md).
+empresa** (palavras do dono). **Como funciona (11/12 (28)):** a empresa coloca o logo dela e os vídeos saem com a marca dela; **agências** podem comprar a
+tecnologia e revender com a marca delas. Domínio, aparição da marca Sales Boost e preço ainda vão ser definidos: [DECISIONS 11/12 (28)](DECISIONS.md).
 
 Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 
@@ -77,6 +78,7 @@ Ser a plataforma de vídeo premium, whitelabel, que vive dentro do processo come
 deixa a receita melhor. 🔭 Catálogo de estilos completo, modelo 3D do produto, vídeo em EN no tour.
 
 ## 8. O que mudou neste documento
+- **11/12 (28):** whitelabel para a empresa (logo dela) e para agências (revenda com a marca delas).
 - **11/12 (27):** whitelabel e "fazer parte dos processos da empresa" (§1 e §7).
 - **10/12:** diferenciação no §4 (não parece IA + variedade por abordagem).
 - **09/12 (6):** reescrito para a direção atual (06/12 a 09/12). O posicionamento imobiliário de 23/11 e o modelo de 30/11
