@@ -18,7 +18,7 @@ function fakeAdmin() {
   })
   return {
     rows, rpc, uploads,
-    from: (_t: string) => q(),
+    from: () => q(),
     storage: { from: (b: string) => ({ upload: (p: string) => { uploads.push(`${b}/${p}`); return Promise.resolve({ error: null }) } }) },
     rpc: (name: string, a: Row) => {
       rpc.push([name, a])
