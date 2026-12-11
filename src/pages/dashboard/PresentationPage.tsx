@@ -9,7 +9,7 @@ import { ALL_FIELDS, type Answers } from '../../lib/presentationForm'
 import RevisionBox from './RevisionBox'
 import MotionStudio from './motionStudio/MotionStudio'
 import { videoType } from '../../lib/videoTypes'
-import { brl, businessDaysLeft, DELIVERY_BUSINESS_DAYS, deliveryInfo, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
+import { businessDaysLeft, currencyFor, money, priceOf, type Currency, DELIVERY_BUSINESS_DAYS, deliveryInfo, isPaidStage, type PackageKey, PACKAGES, type Stage, viewStage } from '../../lib/presentationFlow'
 
 const ORANGE = '#FF6D29'
 const CARD = '#150E08'
@@ -18,7 +18,7 @@ const BORDER = 'rgba(255,255,255,0.06)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 
-interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string
+interface Req { id: string; status: Stage; answers: Answers; package: PackageKey | null; price_cents: number | null; currency?: Currency; video_url: string | null; owner_note: string | null; paid_at: string | null; due_at: string | null; in_production_at?: string | null; production_step?: string | null; created_at: string
   video_play_url?: string | null; video_file_url?: string | null; video_file_name?: string | null; video_bytes?: number | null; video_meta?: { width?: number; height?: number; duration?: number } | null
   revision_requested_at?: string | null; revision_text?: string | null; revision_due_at?: string | null; revision_delivered_at?: string | null }
 
@@ -131,7 +131,7 @@ export default function PresentationPage() {
                   </div>) })}
               </div>
             )}
-            {req.package && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>{PACKAGES[req.package].name[lang]} · {brl(req.price_cents ?? PACKAGES[req.package].cents)}</div>}
+            {req.package && <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>{PACKAGES[req.package].name[lang]} · {req.price_cents ? money(req.price_cents, req.currency ?? 'brl') : money(priceOf(req.answers.line, req.package, currencyFor(lang)), currencyFor(lang))}</div>}
             <p style={{ color: 'white', fontSize: 15, lineHeight: 1.55, margin: 0 }}>{tx.explain[stage]}</p>
             {req.due_at && (stage === 'paid' || stage === 'in_production') && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 700, color: ORANGE }}>⏱ {tx.due(dueTxt, businessDaysLeft(new Date(req.due_at), new Date()))}</div>}
             {/* Vídeo pronto (dono, 07/12): o arquivo ORIGINAL do cofre, com download sem recompressão; link externo = plano B. */}

@@ -8,16 +8,57 @@ import { typeFits } from './videoTypes.ts'
 
 export type FLang = 'pt' | 'en'
 
-// ── Pacotes (dono, 06/12: 30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590) ───────────────────────────────────────────────
+// ── Pacotes = durações (06/12). O preço depende da LINHA do vídeo e da MOEDA (dono, 11/12 (25)). ─────────────
 export type PackageKey = '30' | '60' | '90'
-export const PACKAGES: Record<PackageKey, { seconds: number; cents: number; name: Record<FLang, string>; scope: Record<FLang, string> }> = {
-  '30': { seconds: 30, cents: 49000, name: { pt: 'Apresentação 30 s', en: '30-second presentation' }, scope: { pt: 'Ideal para redes sociais e WhatsApp.', en: 'Great for social media and WhatsApp.' } },
-  '60': { seconds: 60, cents: 55000, name: { pt: 'Apresentação 60 s', en: '60-second presentation' }, scope: { pt: 'Empresa, produtos, diferenciais e chamada.', en: 'Business, products, strengths and call to action.' } },
-  '90': { seconds: 90, cents: 59000, name: { pt: 'Apresentação 90 s', en: '90-second presentation' }, scope: { pt: 'A versão completa, para site, propostas e reuniões.', en: 'The full version, for websites, proposals and meetings.' } },
+export const PACKAGES: Record<PackageKey, { seconds: number; name: Record<FLang, string>; scope: Record<FLang, string> }> = {
+  '30': { seconds: 30, name: { pt: 'Vídeo 30 s', en: '30-second video' }, scope: { pt: 'Ideal para redes sociais e WhatsApp.', en: 'Great for social media and WhatsApp.' } },
+  '60': { seconds: 60, name: { pt: 'Vídeo 60 s', en: '60-second video' }, scope: { pt: 'Mais tempo para mostrar detalhes, diferenciais e a chamada.', en: 'More time for details, strengths and the call to action.' } },
+  '90': { seconds: 90, name: { pt: 'Vídeo 90 s', en: '90-second video' }, scope: { pt: 'A versão completa, para site, propostas e reuniões.', en: 'The full version, for websites, proposals and meetings.' } },
 }
+
+// ── Preços (dono, 11/12 (25)): em real e em dólar; o idioma escolhido na plataforma decide a moeda. ─────────────
+// Referência do dono: Showcase 15–30 s R$ 490/US$ 149 · Showcase Premium 30–45 s R$ 690/US$ 199 · Company 45–60 s
+// R$ 990/US$ 299 · Cinematic 60–90 s R$ 1.490/US$ 399–499 · Virtual Tour R$ 790–1.190/US$ 249–399.
+// ⚠️ = estimativa nossa (não estava na tabela): produto 90 s, comercial (segue o produto), empresa 30 s, passeio do meio,
+// mobiliar, e o US$ 449 do Cinematic (meio da faixa).
+export type Currency = 'brl' | 'usd'
+export type PriceLine = 'apresentacao' | 'showcase' | 'comercial'
+export type Money = Record<Currency, number>
+export const PRICES: Record<PriceLine, Record<PackageKey, Money>> = {
+  showcase: { '30': { brl: 49000, usd: 14900 }, '60': { brl: 69000, usd: 19900 }, '90': { brl: 99000, usd: 29900 } },
+  comercial: { '30': { brl: 49000, usd: 14900 }, '60': { brl: 69000, usd: 19900 }, '90': { brl: 99000, usd: 29900 } },
+  apresentacao: { '30': { brl: 69000, usd: 19900 }, '60': { brl: 99000, usd: 29900 }, '90': { brl: 149000, usd: 44900 } },
+}
+/** Passeio pelo espaço por tamanho (ainda não vendido pela tela: aparece como "a partir de"). */
+export const TOUR_PRICES: { maxRooms: number | null; price: Money }[] = [
+  { maxRooms: 8, price: { brl: 79000, usd: 24900 } },
+  { maxRooms: 15, price: { brl: 99000, usd: 29900 } },
+  { maxRooms: null, price: { brl: 119000, usd: 39900 } },
+]
+export const STAGING_PRICE: Money = { brl: 4900, usd: 1500 }
+export const currencyFor = (lang: unknown): Currency => (lang === 'en' ? 'usd' : 'brl')
+export const isCurrency = (v: unknown): v is Currency => v === 'brl' || v === 'usd'
+const priceLine = (line: unknown): PriceLine => (line === 'showcase' || line === 'comercial' ? line : 'apresentacao')
+/** Preço em centavos da moeda. Linha desconhecida = vídeo da empresa. */
+export const priceOf = (line: unknown, pkg: PackageKey, cur: Currency): number => PRICES[priceLine(line)][pkg][cur]
+export const tourPrice = (rooms: number, cur: Currency): number => (TOUR_PRICES.find(t => t.maxRooms === null || rooms <= t.maxRooms) ?? TOUR_PRICES[TOUR_PRICES.length - 1]).price[cur]
+/** "R$ 1.490" · "US$ 449" (centavos só quando houver). */
+export function money(cents: number, cur: Currency): string {
+  const opts = { minimumFractionDigits: 0, maximumFractionDigits: 2 }
+  return cur === 'usd' ? `US$ ${(cents / 100).toLocaleString('en-US', opts)}` : `R$ ${(cents / 100).toLocaleString('pt-BR', opts)}`
+}
+/** Soma de pedidos por moeda: "R$ 1.180 · US$ 199" (vazio se nada). Real e dólar nunca se misturam numa conta só. */
+export function sumByCurrency(rows: { price_cents: number | null; currency?: Currency | null }[]): string {
+  const t: Money = { brl: 0, usd: 0 }
+  for (const r of rows) if (r.price_cents) t[r.currency === 'usd' ? 'usd' : 'brl'] += r.price_cents
+  return (['brl', 'usd'] as Currency[]).filter(c => t[c] > 0).map(c => money(t[c], c)).join(' · ')
+}
+/** "30 s R$ 490 · 60 s R$ 690 · 90 s R$ 990" para os cartões. */
+export const priceLineText = (line: unknown, cur: Currency): string =>
+  (['30', '60', '90'] as PackageKey[]).map(k => `${k} s ${money(priceOf(line, k, cur), cur)}`).join(' · ')
 export const PACKAGE_KEYS = Object.keys(PACKAGES) as PackageKey[]
 export const DELIVERY_BUSINESS_DAYS = 5
-export const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+export const brl = (cents: number) => money(cents, 'brl')
 
 // ── Etapas do pedido (CRM) ────────────────────────────────────────────────────────────────────────────────────
 // started (começou) → briefing_done (briefing completo) → paid (pagou; prazo corre) → in_production → delivered.
@@ -120,7 +161,7 @@ export function emailFor(kind: EmailKind, lang: FLang, v: { name: string; link: 
     return { subject: 'Your video is ready', text: `Hi ${first},\n\nYour business presentation video is ready. Watch and download it here:\n${v.link}\n\nSales Boost` }
   }
   if (kind === 'started') return { subject: 'Sua solicitação foi iniciada — continue de onde parou', text: `Olá, ${first}!\n\nSua solicitação de apresentação comercial em vídeo foi iniciada.\nResponda o briefing quando quiser — tudo fica salvo automaticamente:\n${v.link}\n\nSales Boost` }
-  if (kind === 'paid') return { subject: 'Pagamento confirmado — seu vídeo entrou na fila', text: `Olá, ${first}!\n\nRecebemos o pagamento da ${pkgName}.\nSeu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis (até ${dueTxt}). Acompanhe por aqui:\n${v.link}\n\nSales Boost` }
+  if (kind === 'paid') return { subject: 'Pagamento confirmado — seu vídeo entrou na fila', text: `Olá, ${first}!\n\nRecebemos o pagamento do ${pkgName}.\nSeu vídeo fica pronto em até ${DELIVERY_BUSINESS_DAYS} dias úteis (até ${dueTxt}). Acompanhe por aqui:\n${v.link}\n\nSales Boost` }
   return { subject: 'Seu vídeo está pronto', text: `Olá, ${first}!\n\nSua apresentação comercial em vídeo está pronta. Assista e baixe aqui:\n${v.link}\n\nSales Boost` }
 }
 

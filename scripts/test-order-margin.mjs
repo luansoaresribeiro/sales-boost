@@ -39,4 +39,12 @@ ok('dólar oficial: fim de semana usa o último dia útil; valor quebrado ignora
 
 assert.deepEqual(validRate('2026-12-10', '5.6234'), { day: '2026-12-10', rate: 5.6234 }); assert.equal(validRate('2026-12-10', 56), null); assert.equal(validRate('10/12', 5.5), null)
 ok('correção à mão do dono: só dia válido e dólar entre R$ 1 e R$ 20')
+// Venda em dólar (11/12 (25)): preço vira real pelo dólar do dia do pagamento.
+const R2 = { '2026-12-09': 5.5, '2026-12-10': 5.6 }
+const us = marginOf({ kind: 'video', id: 'u', label: 'U', paidAt: '2026-12-10T15:00:00Z', priceCents: 19900, currency: 'usd', costs: [{ usd: 4, day: '2026-12-09' }] }, R2)
+assert.equal(us.priceUsdCents, 19900); assert.equal(us.priceCents, Math.round(19900 * 5.6)); assert.equal(us.marginCents, Math.round(19900 * 5.6) - 2200)
+const usNo = marginOf({ kind: 'video', id: 'v', label: 'V', paidAt: '2026-12-11T15:00:00Z', priceCents: 19900, currency: 'usd', costs: [] }, R2)
+assert.equal(usNo.priceCents, null); assert.equal(usNo.marginCents, null); assert.deepEqual(usNo.missingDays, ['2026-12-11'])
+const tt = totals([us, usNo]); assert.equal(tt.sales, 2); assert.equal(tt.marginCents, null)
+ok('venda em US$ 199: vira R$ pelo dólar do dia do pagamento; sem câmbio do dia, a margem fica pendente e a venda ainda conta')
 console.log(`\n${n} ok`)

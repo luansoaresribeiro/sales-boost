@@ -2,7 +2,7 @@
 // gasto (PTAX do Banco Central) ou o corrigido pelo dono. Dados: função owner-margins. Nunca inventa número.
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../../contexts/AuthContext'
-import { brl } from '../../../lib/presentationFlow'
+import { brl, money } from '../../../lib/presentationFlow'
 import type { MarginRow } from '../../../lib/orderMargin'
 
 const ORANGE = '#FF6D29'
@@ -63,7 +63,7 @@ export default function MarginPanel() {
           <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2px 10px', padding: '9px 0', borderTop: `1px solid ${BORDER}`, fontSize: 12.5 }}>
             <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><b>{r.label}</b>{r.note && <span style={{ color: MUTED }}> · {r.note}</span>}</span>
             <span style={{ color: MUTED, whiteSpace: 'nowrap' }}>
-              {r.priceCents ? brl(r.priceCents) : '—'} · IA {r.costCents !== null ? brl(r.costCents) : usd(r.costUsd)}
+              {r.priceUsdCents ? `${money(r.priceUsdCents, 'usd')}${r.priceCents ? ` (${brl(r.priceCents)})` : ''}` : r.priceCents ? brl(r.priceCents) : '—'} · IA {r.costCents !== null ? brl(r.costCents) : usd(r.costUsd)}
               {r.marginCents !== null && <b style={{ color: r.marginCents >= 0 ? '#4ade80' : '#f87171' }}> · {brl(r.marginCents)} ({r.marginPct!.toLocaleString('pt-BR')}%)</b>}
             </span>
           </div>))}

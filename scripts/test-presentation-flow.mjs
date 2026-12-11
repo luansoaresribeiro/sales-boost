@@ -2,16 +2,27 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-presentation-flow.mjs
 // Jornada da apresentação — fase 1 (dono, 06/12): pacotes e preços, etapas, prazo de 5 dias úteis, cadastro curto, WhatsApp e e-mails.
-import { canRequestRevision, REVISION_BUSINESS_DAYS, REVISION_RULE, REVISIONS_INCLUDED, revisionState, validateRevision, deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
+import { canRequestRevision, REVISION_BUSINESS_DAYS, REVISION_RULE, REVISIONS_INCLUDED, revisionState, validateRevision, deliveryFileName, deliveryFileProblem, deliveryInfo, deliveryPath, deliveryPathOk, DELIVERY_MAX_BYTES, addBusinessDays, ALL_STAGES, brl, briefingPercent, businessDaysLeft, clientCanEditBriefing, deadlineState, DELIVERY_BUSINESS_DAYS, emailFor, isOpenStage, isPaidStage, ownerCan, PACKAGES, PACKAGE_KEYS, PRICES, priceOf, currencyFor, money, priceLineText, sumByCurrency, tourPrice, STAGING_PRICE, STAGE_LABEL, validateStart, viewStage, waLink } from '../supabase/functions/_shared/presentationFlow.ts'
 import { ALL_FIELDS } from '../supabase/functions/_shared/presentationForm.ts'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
 
 assert.equal(readFileSync('src/lib/presentationFlow.ts', 'utf8'), readFileSync('supabase/functions/_shared/presentationFlow.ts', 'utf8')); ok('cópia da tela idêntica à regra do servidor')
-assert.deepEqual(PACKAGE_KEYS.map(k => PACKAGES[k].cents), [49000, 55000, 59000]); ok('preços do dono: R$ 490 / 550 / 590')
-assert.equal(brl(49000), 'R$ 490'); ok('preço em reais')
+// Preços novos (dono, 11/12 (25)): por linha e duração, em real e dólar; idioma decide a moeda.
+assert.deepEqual(PACKAGE_KEYS.map(k => PRICES.showcase[k].brl), [49000, 69000, 99000]); assert.deepEqual(PACKAGE_KEYS.map(k => PRICES.showcase[k].usd), [14900, 19900, 29900]); ok('produto: R$ 490/690/990 · US$ 149/199/299')
+assert.deepEqual(PRICES.comercial, PRICES.showcase); ok('comercial segue o produto (estimativa)')
+assert.deepEqual(PACKAGE_KEYS.map(k => PRICES.apresentacao[k].brl), [69000, 99000, 149000]); assert.deepEqual(PACKAGE_KEYS.map(k => PRICES.apresentacao[k].usd), [19900, 29900, 44900]); ok('empresa: R$ 690/990/1.490 · US$ 199/299/449')
+for (const l of Object.keys(PRICES)) for (const k of PACKAGE_KEYS) { const p = PRICES[l][k]; assert.ok(p.brl > 0 && p.usd > 0 && p.brl > p.usd, `${l} ${k}`) }
+ok('toda linha e duração tem preço em R$ e US$')
+assert.equal(currencyFor('en'), 'usd'); assert.equal(currencyFor('pt'), 'brl'); assert.equal(currencyFor(undefined), 'brl'); ok('inglês cobra em dólar; português (e sem idioma) em real')
+assert.equal(priceOf('showcase', '60', 'brl'), 69000); assert.equal(priceOf('showcase', '60', 'usd'), 19900); assert.equal(priceOf(undefined, '90', 'brl'), 149000); assert.equal(priceOf('xyz', '30', 'usd'), 19900); ok('linha desconhecida = vídeo da empresa')
+assert.equal(money(149000, 'brl'), 'R$ 1.490'); assert.equal(money(44900, 'usd'), 'US$ 449'); assert.equal(brl(49000), 'R$ 490'); ok('formato: R$ 1.490 · US$ 449')
+assert.equal(priceLineText('showcase', 'usd'), '30 s US$ 149 · 60 s US$ 199 · 90 s US$ 299'); ok('texto dos cartões')
+assert.equal(tourPrice(5, 'brl'), 79000); assert.equal(tourPrice(12, 'usd'), 29900); assert.equal(tourPrice(20, 'brl'), 119000); assert.deepEqual(STAGING_PRICE, { brl: 4900, usd: 1500 }); ok('passeio: até 8 R$ 790 · 9–15 R$ 990 · 16+ R$ 1.190; mobiliar R$ 49 / US$ 15')
+assert.equal(sumByCurrency([{ price_cents: 49000 }, { price_cents: 69000, currency: 'brl' }, { price_cents: 19900, currency: 'usd' }, { price_cents: null }]), 'R$ 1.180 · US$ 199'); assert.equal(sumByCurrency([]), ''); ok('real e dólar nunca somados juntos')
 const site = readFileSync('src/i18n.ts', 'utf8')
-for (const k of PACKAGE_KEYS) assert.ok(site.includes(`${k} s · ${brl(PACKAGES[k].cents)}`), k)
-ok('o site mostra os mesmos preços da regra')
+for (const t of ['R$ 490 a R$ 990', 'R$ 690 a R$ 1.490', 'a partir de R$ 790', 'US$ 149 to US$ 299', 'US$ 199 to US$ 449', 'from US$ 249']) assert.ok(site.includes(t), t)
+assert.ok(!site.includes('R$ 550') && !site.includes("'R$ 590'"), 'preço antigo no site')
+ok('o site mostra os mesmos preços da regra (PT em R$, EN em US$)')
 assert.equal(DELIVERY_BUSINESS_DAYS, 5); ok('prazo: 5 dias úteis')
 
 // Prazo em dias úteis
@@ -54,7 +65,7 @@ assert.equal(waLink('+1 305 555 0100', 'Hi'), 'https://wa.me/13055550100?text=Hi
 const e1 = emailFor('started', 'pt', { name: 'Ana Souza', link: 'https://x/l' })
 assert.equal(e1.subject, 'Sua solicitação foi iniciada — continue de onde parou'); assert.ok(e1.text.includes('Olá, Ana!') && e1.text.includes('https://x/l')); ok('e-mail inicial com o texto do dono e o link')
 const e2 = emailFor('paid', 'pt', { name: 'Ana', link: 'https://x', pkg: '90', due: new Date('2026-12-11T15:00:00Z') })
-assert.ok(e2.text.includes('Apresentação 90 s') && e2.text.includes('11/12/2026') && e2.text.includes('5 dias úteis')); ok('e-mail de pagamento com pacote e prazo')
+assert.ok(e2.text.includes('pagamento do Vídeo 90 s') && e2.text.includes('11/12/2026') && e2.text.includes('5 dias úteis')); ok('e-mail de pagamento com pacote e prazo')
 assert.ok(emailFor('delivered', 'en', { name: 'Bob', link: 'https://x' }).subject === 'Your video is ready'); ok('e-mail de entrega em inglês')
 for (const t of [e1.text, e2.text]) assert.ok(!/aprovad/i.test(t))
 ok('nenhum e-mail diz "aprovado" antes de pagar')

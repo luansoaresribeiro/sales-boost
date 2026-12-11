@@ -14,8 +14,8 @@ const BORDER = 'rgba(255,255,255,0.1)'
 const D = "'Bricolage Grotesque', system-ui, sans-serif"
 interface Row { id: string; title: string; image_url: string | null; meta: Record<string, unknown> | null }
 const TX = {
-  pt: { title: 'Passeio pelo seu espaço', sub: 'Tour completo R$ 97 · mobiliar um ambiente R$ 19. Feito com as fotos reais dos ambientes.', which: 'Qual espaço?', loading: 'Carregando…', none: 'Você ainda não cadastrou nenhum espaço.', add: 'Cadastrar meu espaço →', addMore: '＋ Cadastrar outro espaço', photos: (n: number) => `${n} foto${n === 1 ? '' : 's'}`, go: 'Continuar →', pick: 'Escolha um espaço.' },
-  en: { title: 'Walk through your space', sub: 'Full tour R$ 97 · furnish a room R$ 19. Made from real photos of each room.', which: 'Which space?', loading: 'Loading…', none: "You haven't added a space yet.", add: 'Add my space →', addMore: '＋ Add another space', photos: (n: number) => `${n} photo${n === 1 ? '' : 's'}`, go: 'Continue →', pick: 'Pick a space.' },
+  pt: { title: 'Passeio pelo seu espaço', sub: 'A partir de R$ 790 (até 8 ambientes) · mobiliar um ambiente R$ 49. Feito com as fotos reais dos ambientes.', which: 'Qual espaço?', loading: 'Carregando…', none: 'Você ainda não cadastrou nenhum espaço.', add: 'Cadastrar meu espaço →', addMore: '＋ Cadastrar outro espaço', photos: (n: number) => `${n} foto${n === 1 ? '' : 's'}`, go: 'Continuar →', pick: 'Escolha um espaço.' },
+  en: { title: 'Walk through your space', sub: 'From US$ 249 (up to 8 rooms) · furnish a room US$ 15. Made from real photos of each room.', which: 'Which space?', loading: 'Loading…', none: "You haven't added a space yet.", add: 'Add my space →', addMore: '＋ Add another space', photos: (n: number) => `${n} photo${n === 1 ? '' : 's'}`, go: 'Continue →', pick: 'Pick a space.' },
 } as const
 
 export default function TourSpacePicker({ lang }: { lang: 'pt' | 'en' }) {

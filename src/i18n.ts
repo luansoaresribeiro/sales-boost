@@ -1,7 +1,7 @@
 export type Lang = 'pt' | 'en'
 
 // Site (dono, 06/12; fase 1 com pagamento): apresentação comercial em vídeo para qualquer empresa — escolha o pacote
-// (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590, os mesmos de src/lib/presentationFlow.ts), responda o briefing e pague no fim. Hero com
+// (preços de 11/12 (25): PT em R$, EN em US$, os mesmos de PRICES em src/lib/presentationFlow.ts), responda o briefing e pague no fim. Hero com
 // título curto e grande + explicação embaixo. Nunca prometer prazo nem número que não temos (regra 5). Os preços do modelo
 // anterior (pricing) ficam guardados aqui, mas a seção não aparece mais na página.
 export const t = {
@@ -113,8 +113,8 @@ export const t = {
       badge: 'Pacotes',
       title1: 'Escolha o seu',
       title2: 'vídeo',
-      sub: 'Vídeo da empresa, do produto ou comercial: 30, 60 ou 90 s. Passeio pelo seu espaço: preço único. Você só paga no fim, depois de revisar o briefing, e acompanha tudo pelo painel.',
-      items: ['30 s · R$ 490', '60 s · R$ 550', '90 s · R$ 590', 'Passeio pelo espaço · R$ 97'],
+      sub: 'Vídeo da empresa, do produto ou comercial: 30, 60 ou 90 s. Passeio pelo seu espaço: pelo número de ambientes. Você só paga no fim, depois de revisar o briefing, e acompanha tudo pelo painel.',
+      items: ['Produto ou comercial · R$ 490 a R$ 990', 'Vídeo da empresa · R$ 690 a R$ 1.490', 'Passeio pelo espaço · a partir de R$ 790', 'Mobiliar um ambiente · R$ 49'],
       cta: 'Começar meu pedido',
     },
     footer: {
@@ -136,7 +136,7 @@ export const t = {
       lead: 'Tell us what you sell in a guided briefing. We turn it into video: your business, your product, a commercial or a walk through your space — always from your real photos.',
       cta: 'Request my video',
       sub: 'No camera, no production company, no briefing meeting. You answer, we produce.',
-      meta: [['From', 'R$ 490'], ['Turnaround', 'Up to 5 business days'], ['You just', 'Answer the briefing']],
+      meta: [['From', 'US$ 149'], ['Turnaround', 'Up to 5 business days'], ['You just', 'Answer the briefing']],
       sideLabels: ['Who we are', 'What we do', 'Why us', 'Get in touch'],
       bgWord: 'STAND OUT',
       phoneTag: 'Made by Sales Boost', phoneSound: 'Sound on', phoneMute: 'Sound off',
@@ -229,8 +229,8 @@ export const t = {
       badge: 'Packages',
       title1: 'Choose your',
       title2: 'video',
-      sub: 'Business, product or commercial video: 30, 60 or 90 s. Walk through your space: one price. You only pay at the end, after reviewing the briefing, and follow everything in your dashboard.',
-      items: ['30 s · R$ 490', '60 s · R$ 550', '90 s · R$ 590', 'Walk through your space · R$ 97'],
+      sub: 'Business, product or commercial video: 30, 60 or 90 s. Walk through your space: priced by number of rooms. You only pay at the end, after reviewing the briefing, and follow everything in your dashboard.',
+      items: ['Product or commercial · US$ 149 to US$ 299', 'Business video · US$ 199 to US$ 449', 'Walk through your space · from US$ 249', 'Furnish a room · US$ 15'],
       cta: 'Start my request',
     },
     footer: {

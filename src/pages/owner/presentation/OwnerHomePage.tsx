@@ -2,7 +2,7 @@
 // conversão entre etapas, a receita do mês (pagamentos reais) e os prazos que pedem atenção. Dados do CRM.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { brl, deadlineState, isPaidStage, revisionState, viewStage } from '../../../lib/presentationFlow'
+import { sumByCurrency, deadlineState, isPaidStage, revisionState, viewStage } from '../../../lib/presentationFlow'
 import { STEP_INFO } from '../../../lib/motionProduction'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type Req, usePresentationData } from './data'
 import RequestDrawer from './RequestDrawer'
@@ -24,7 +24,7 @@ export default function OwnerHomePage() {
   const rs = requests ?? []
   const started = rs.length, briefed = rs.filter(r => ['briefing_done', 'paid', 'in_production', 'delivered'].includes(viewStage(r.status)) || !!r.paid_at).length, paid = rs.filter(r => isPaidStage(r.status) || !!r.paid_at).length, delivered = rs.filter(r => r.status === 'delivered').length
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()
-  const revenue = rs.filter(r => r.paid_at && new Date(r.paid_at).getTime() >= monthStart).reduce((a, r) => a + (r.price_cents ?? 0), 0)
+  const revenue = sumByCurrency(rs.filter(r => r.paid_at && new Date(r.paid_at).getTime() >= monthStart)) || 'R$ 0'
   const now = new Date()
   const alerts = rs.map(r => ({ r, d: deadlineState(r.due_at ? new Date(r.due_at) : null, now, r.status) })).filter(x => x.d === 'late' || x.d === 'today' || x.d === 'soon')
     .sort((a, b) => new Date(a.r.due_at!).getTime() - new Date(b.r.due_at!).getTime())
@@ -47,7 +47,7 @@ export default function OwnerHomePage() {
       {!requests ? <div style={{ color: MUTED, fontSize: 13 }}>Carregando…</div> : (
         <>
           <div className="ow-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 14 }}>
-            {stat('Receita do mês', brl(revenue), 'Pagamentos confirmados no Stripe', ORANGE)}
+            {stat('Receita do mês', revenue, 'Pagamentos confirmados no Stripe', ORANGE)}
             {stat('Começaram', started, 'Contatos com pedido iniciado')}
             {stat('Briefing completo', briefed, `${pct(briefed, started)} de quem começou`)}
             {stat('Pagaram', paid, `${pct(paid, briefed)} de quem completou o briefing`, '#4ade80')}

@@ -19,8 +19,8 @@
 | Slogan | **Substituído em 23/11** pela frase do posicionamento. A visita ao imóvel continua sendo a medida de sucesso; visita garantida nunca é prometida. | [23/11](#2026-11-23--posicionamento-real-estate-opportunity--growth-platform) |
 | Mercado | **Qualquer empresa que vende** (06/12), não só imobiliárias. Site e questionário em PT e EN. | [06/12](#2026-12-06--virada-apresentação-comercial-em-vídeo-grátis-por-questionário) · antes [17/11](#2026-11-17--mercado-dos-eua-aberto-agora-tim-reyes-liberado) |
 | Idioma | O setor define o idioma: `imoveis_rio` = português. Idioma ≠ país ≠ regras. **Toda tela tem a troca PT/EN** (16/11): diagnóstico, cadastro, entrada, páginas legais e painel. Texto novo nasce nos dois idiomas, inclusive na ficha. **O idioma dos posts é escolhido no cadastro** (`companies.language`, padrão = idioma da tela) e todos os agentes o seguem (16/11). | [16/11 noite, 2](#2026-11-16-noite-2--idioma-dos-posts-escolhido-no-cadastro) · [16/11](#2026-11-16--aprovações-do-dono-tradução-pten-em-todas-as-telas-a3-avisada) · [02/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-02--idioma-pelo-setor-a-ficha-diz-o-idioma-padrão) · [07/11](historico/DECISIONS-2026-11-01-a-09.md#2026-11-07--plataforma-internacional-idioma--país--regras-dono) |
-| Modelo de negócio | **06/12 (2):** pacotes **30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590**, pagos no fim, depois do briefing (Stripe); **vídeo em até 5 dias úteis depois do pagamento**; cadastro sem senha; e-mails automáticos (iniciada, pagamento, pronto) e CRM. Substitui "pedido grátis" (06/12). **07/12 (2):** o cliente escolhe o **tipo de vídeo** (3 de 30 s, 3 de 60 s; 90 s mantido com os tipos de 60 s); **1 rodada de revisão** (texto, cor, imagem) em até 2 dias úteis, roteiro novo = pedido novo. | [07/12 (2)](#2026-12-07-2--tipos-de-vídeo-revisões-90-s-mantido-entrega-direto-da-produção) · [06/12 (2)](#2026-12-06-2--jornada-paga-pacotes-prazo-de-5-dias-úteis-e-crm) |
-| Preço do tour | **07/12 (3): tour completo R$ 97 · mobiliar R$ 19 por ambiente** (liberado pelo dono). Um ambiente, passagem e abertura com vista: sem preço ainda — **definidos por último (08/12 (2))**. Substitui a hipótese de US$ 15 (13/11). | [07/12 (3)](#2026-12-07-3--plataforma-formulário-único-da-empresa--o-que-criar-vídeo-de-apresentação-e-tour-virtual--espaços--guia) · antes [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+| Modelo de negócio | **11/12 (25): preço por linha e duração, em R$ e US$; o idioma escolhido na plataforma decide a moeda** (PT cobra em real, EN em dólar). Produto e comercial 30/60/90 s: R$ 490/690/990 · US$ 149/199/299. Empresa: R$ 690/990/1.490 · US$ 199/299/449. Estimativas nossas marcadas no registro. Assinaturas (Starter R$ 497/2 vídeos, Growth R$ 997/5, Business R$ 1.997/12) aprovadas como próximo item. Pagos no fim, depois do briefing (Stripe); vídeo em até 5 dias úteis; 1 rodada de revisão. Substitui os preços de 06/12 (2). | [11/12 (25)](#2026-12-11-25--preços-novos-em-r-e-us-conforme-o-idioma) · [07/12 (2)](#2026-12-07-2--tipos-de-vídeo-revisões-90-s-mantido-entrega-direto-da-produção) · antes [06/12 (2)](#2026-12-06-2--jornada-paga-pacotes-prazo-de-5-dias-úteis-e-crm) |
+| Preço do tour | **11/12 (25): passeio pelo espaço até 8 ambientes R$ 790 · US$ 249; 9–15 R$ 990 · US$ 299 (estimativa); 16+ R$ 1.190 · US$ 399; mobiliar R$ 49 · US$ 15 por ambiente (estimativa).** Ainda não vendido pela tela (P3): aparece como "a partir de". Substitui R$ 97 / R$ 19 de 07/12 (3). | [11/12 (25)](#2026-12-11-25--preços-novos-em-r-e-us-conforme-o-idioma) · antes [07/12 (3)](#2026-12-07-3--plataforma-formulário-único-da-empresa--o-que-criar-vídeo-de-apresentação-e-tour-virtual--espaços--guia) |
 | Lead | **Lead qualificado = os critérios 1–6 do [CONVERSION.md](CONVERSION.md)** (aprovado em 24/11; 30 dias para duplicado, contestação em 7 dias). Sem preço até haver medição. | [10/11](#2026-11-10--novo-modelo-cenários-de-tour-lead-sem-preço-e-portões-da-fase-4-dono) |
 | Boosts | **Em aberto**, sem código de cobrança. Com os 3 níveis (30/11) a cobrança é a mensalidade + os Additional Services cobrados à parte; se os adicionais serão em Boosts ou por serviço, é decisão do dono depois. | [30/11](#2026-11-30--três-níveis-grátis-plano-pago-e-additional-services) |
 | Anúncios pagos (impulsionar) | **Voltam para a plataforma** (13/11 noite): a **Campanha** (campanha ideal, anúncios, Saúde da Meta) é item próprio do menu, no grupo **Pro**. O anúncio continua "em construção" (só leitura do Meta Ads hoje), e nada vai ao ar sem aprovação. **Em aberto:** se o anúncio entra no modelo comercial e no preço. Substitui "fora do modelo" (13/11 tarde). | [13/11 noite](#2026-11-13-noite-2--telegram-desligado-hoje-vps-depois-campanha-volta-com-anúncio-pago-grupo-pro-no-menu) |
@@ -48,6 +48,29 @@
 | Pontos fortes do imóvel | Marcas de pontos fortes no cadastro (e por cômodo) decidem imóvel, formato, foto, lugares perto e gancho; sem marca = como antes; IA por cômodo **não agora**; correção rápida da legenda primeiro. | [22/11](#2026-11-22--pontos-fortes-do-imóvel-c6-aprovados) |
 | Respostas ao dono | **Curtas, em linguagem de negócio** (~8 linhas): o que foi feito, o que mudou e o que melhorou **para o cliente e para a empresa** · em andamento · **Falta de você** (sempre no fim). Sem nome de arquivo, tabela, função ou código; o detalhe técnico fica no PR. Atualiza a de 23/11 (3). | [29/11](#2026-11-29--respostas-em-linguagem-de-negócio) |
 | Documentação | Todo pedido de direção atualiza os docs no mesmo trabalho (DECISIONS → PENDENCIAS → CLAUDE.md → doc da área → histórico). | [13/11](#2026-11-13--decisões-do-dono-identidade-mercado-modelo-d1-autonomia-e-documentação) |
+
+## 2026-12-11 (25) — Preços novos em R$ e US$, conforme o idioma
+- **Dono** (com 2 tabelas de referência): "realmente vamos utilizar esse preço, vamos adaptar… Os que não tem ali a gente
+  vai fazer uma estimativa e colocar. Esse deve ser o preço em real e em dólar, e dependendo da seleção do idioma na
+  plataforma, deve cobrar real ou dólar." Na pergunta: **"Só preço por vídeo agora"**.
+- **Tabela (⚠️ = estimativa nossa, não estava na referência):**
+
+  | Vídeo | 30 s | 60 s | 90 s |
+  |---|---|---|---|
+  | Vídeo do seu produto | R$ 490 · US$ 149 | R$ 690 · US$ 199 | ⚠️ R$ 990 · US$ 299 |
+  | Comercial | ⚠️ R$ 490 · US$ 149 | ⚠️ R$ 690 · US$ 199 | ⚠️ R$ 990 · US$ 299 |
+  | Vídeo da sua empresa | ⚠️ R$ 690 · US$ 199 | R$ 990 · US$ 299 | R$ 1.490 · ⚠️ US$ 449 (meio de 399–499) |
+
+  Passeio pelo espaço: até 8 ambientes R$ 790 · US$ 249; ⚠️ 9–15 R$ 990 · US$ 299; 16+ R$ 1.190 · US$ 399. ⚠️ Mobiliar
+  R$ 49 · US$ 15 por ambiente.
+- **Regra das estimativas:** o comercial segue o produto (mesma base de fotos); os 90 s de produto e comercial sobem um
+  degrau; a empresa em 30 s fica um degrau abaixo dos 60 s.
+- **Moeda:** português = real, inglês = dólar. O preço cobrado é sempre o do servidor. O pedido guarda a moeda; a margem
+  converte a venda em dólar para real pelo dólar oficial do dia do pagamento. Real e dólar nunca são somados juntos.
+- **Stripe:** a conta é americana e tem o dólar como moeda padrão, então cobra nas duas moedas.
+- **Assinaturas aprovadas como preço, implementação é o próximo item:** Starter R$ 497/mês (2 vídeos), Growth R$ 997/mês
+  (5), Business R$ 1.997/mês (12).
+- **Substitui:** 06/12 (2) (30 s R$ 490 · 60 s R$ 550 · 90 s R$ 590) e 07/12 (3) (tour R$ 97, mobiliar R$ 19).
 
 ## 2026-12-11 (24) — Passeio pelo espaço no mesmo "Gerar meus vídeos"
 - **Dono:** "quando a gente clica em gerar vídeo no tour virtual, está levando para a aba espaços. E não deveria… deve abrir a

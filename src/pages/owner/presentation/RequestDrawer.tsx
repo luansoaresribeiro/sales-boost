@@ -3,7 +3,7 @@
 // produção (07/12). No celular ocupa a tela toda.
 import { useState } from 'react'
 import { ALL_FIELDS } from '../../../lib/presentationForm'
-import { brl, briefingPercent, deadlineState, isPaidStage, revisionState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
+import { money, briefingPercent, deadlineState, isPaidStage, revisionState, ownerCan, PACKAGES, STAGE_LABEL, viewStage } from '../../../lib/presentationFlow'
 import { DUE_COLOR, DUE_TEXT, eventLine, nameOf, type PresentationData, type Req, whatsFor } from './data'
 import { buildSheet, sheetText } from '../../../lib/clientSheet'
 import { deliverySource } from '../../../lib/motionProduction'
@@ -44,7 +44,7 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
           {r.contact_email && <a href={`mailto:${r.contact_email}`} style={{ padding: '10px 14px', borderRadius: 9, border: `1px solid ${BORDER}`, color: 'white', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>E-mail</a>}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8, marginBottom: 16 }}>
-          {[['Pacote', r.package ? PACKAGES[r.package].name.pt : '—'], ['Valor', r.price_cents ? brl(r.price_cents) : '—'], ['Briefing', `${briefingPercent(r.answers, ALL_FIELDS)}%`],
+          {[['Pacote', r.package ? PACKAGES[r.package].name.pt : '—'], ['Valor', r.price_cents ? money(r.price_cents, r.currency ?? 'brl') : '—'], ['Briefing', `${briefingPercent(r.answers, ALL_FIELDS)}%`],
             ['Começou', fmt(r.created_at)], ['Pagou', fmt(r.paid_at)], ['Prazo', r.due_at ? new Date(r.due_at).toLocaleDateString('pt-BR') : '—']].map(([k, v]) => (
             <div key={k} style={{ padding: 10, borderRadius: 9, border: `1px solid ${BORDER}` }}>
               <div style={{ fontSize: 10.5, color: MUTED }}>{k}</div>
