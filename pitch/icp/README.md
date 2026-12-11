@@ -25,6 +25,7 @@ Isso casa com o foco de 11/12 (26): **só 2 vídeos à venda, o do produto e o d
 | 01 | [Prioridade dos segmentos](01-prioridade.md) | Em que ordem prospectar, e por quê (análise do agente) |
 | 02 | [Filtro de compradores](02-filtro.md) | As 5 perguntas para decidir se uma empresa vale a conversa |
 | 03 | [Segmentos pesquisados](03-segmentos-pesquisados.md) | A pesquisa do dono, organizada, como fonte |
+| 04 | [Agências](04-agencias.md) | Tipos de agência para revenda whitelabel, em ordem |
 
 ## Legenda
 - ✅ fato (existe no produto ou foi decidido pelo dono) · 🔬 hipótese a validar · 👉 recomendação.

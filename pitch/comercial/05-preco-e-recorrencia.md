@@ -27,6 +27,31 @@ Inclui entrega em até 5 dias úteis e uma rodada de revisão. O passeio ainda n
 **Assinaturas aprovadas (✅ preço; a cobrança mensal ainda vai ser construída):** Starter R$ 497/mês (2 vídeos), Growth
 R$ 997/mês (5 vídeos), Business R$ 1.997/mês (12 vídeos).
 
+## 2b. Whitelabel e assinaturas em dólar (👉 proposta do agente, 11/12 — o dono decide)
+**Assinaturas em dólar:** mesma proporção do preço por vídeo (R$ 490 ↔ US$ 149):
+
+| Plano | Real (✅ aprovado) | Dólar (👉 proposta) |
+|---|---|---|
+| Starter (2 vídeos/mês) | R$ 497 | US$ 149 |
+| Growth (5 vídeos/mês) | R$ 997 | US$ 299 |
+| Business (12 vídeos/mês) | R$ 1.997 | US$ 599 |
+
+**Empresa (whitelabel direto):** o logo dela nos vídeos e na plataforma **sem cobrar a mais**, em avulso e em assinatura.
+Motivo: o logo nos vídeos já é regra (10/12 (8)), e cobrar à parte só cria atrito. Avulso e assinaturas não mudam.
+
+**Agência (revenda):** plano próprio, com preço de atacado e a agência decide o preço para o cliente dela.
+
+| Plano agência | Vídeos/mês | Preço (👉 proposta) | Custo por vídeo para a agência |
+|---|---|---|---|
+| Agência 10 | 10 | R$ 2.990 · US$ 899 | R$ 299 · US$ 90 |
+| Agência 25 | 25 | R$ 5.990 · US$ 1.799 | R$ 240 · US$ 72 |
+
+- O vídeo mais barato no varejo é R$ 490 / US$ 149, então a agência tem margem para revender.
+- Inclui vários clientes na conta, cada um com o seu logo, e a marca d'água Sales Boost discreta.
+- 🔬 A capacidade de produção por mês ainda não foi medida: o plano de 25 só deve ser vendido depois disso.
+- Custo de IA por vídeo do produto: até US$ 8 (teto). A US$ 72 por vídeo, a margem sobre a IA continua positiva, mas
+  pequena no pior caso. Por isso 25 é o maior plano proposto.
+
 ## 2. O que sabemos do custo (✅, uso interno, nunca mostrar ao cliente)
 - **Custo de IA de um vídeo do produto:** US$ 6,10 a 7,00 na primeira passada (8 a 9 planos), com teto de US$ 8 por vídeo
   confirmado pelo dono (10/12). Em reais depende do dólar do dia; a margem por vídeo aparece no painel do dono.
