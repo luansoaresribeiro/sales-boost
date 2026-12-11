@@ -13,6 +13,9 @@ do 08.**
 **Whitelabel (11/12 (27)):** quem executa projetos repetidamente é quem mais ganha com a plataforma dentro do próprio
 processo, com a marca dela. Cada obra entregue vira vídeo sem pedir de novo.
 
+**Agências (11/12 (28)):** um segundo canal. A agência compra a tecnologia e revende aos clientes dela com a marca
+dela. Quem priorizar entre as agências (🔬): as que já atendem os segmentos do [01](01-prioridade.md).
+
 Isso casa com o foco de 11/12 (26): **só 2 vídeos à venda, o do produto e o do espaço**. Um projeto concluído é um espaço
 (o passeio, com as fotos reais da obra) ou um produto ou material aplicado (o vídeo do produto).
 

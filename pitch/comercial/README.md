@@ -11,6 +11,8 @@ Sales Boost é continua sendo [docs/SALES-BOOST.md](../../docs/SALES-BOOST.md). 
 > **Dono, 11/12 (27):** "Eu não quero te vender, eu quero fazer parte dos processos da empresa. A plataforma vai ser
 > whitelabel." A conversa é sobre entrar no processo comercial do cliente, não sobre vender um vídeo. Como o whitelabel
 > funciona (marca, domínio, preço) ainda vai ser definido; não prometa detalhes antes disso.
+> **Como funciona (11/12 (28)):** a empresa coloca o logo dela e os vídeos saem com a marca dela. Agências também podem
+> comprar a tecnologia e revender com a marca delas. Ainda sem definição: domínio, marca Sales Boost visível e preço.
 
 > Empresas investem muito para desenvolver, fabricar, importar e vender produtos. Muitas ainda os apresentam com fotos
 > comuns, catálogos básicos e explicação manual. O Sales Boost dá a essas empresas apresentação audiovisual premium sem
