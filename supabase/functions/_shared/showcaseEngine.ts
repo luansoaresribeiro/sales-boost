@@ -125,6 +125,15 @@ export function nextJobs(s: EngineState): Job[] {
   return out
 }
 
+/** O pedido exato ao Higgsfield (o que foi provado nos filmes): foto-base = Seedream com as fotos reais (até 3), 2k, 9:16;
+ *  tomada = Kling sobre a foto-base APROVADA daquele ângulo, 5 s, sem som. Lança erro se a foto-base não passou no portão A. */
+export function jobInput(s: EngineState, j: Job): Record<string, unknown> {
+  if (j.kind === 'still') return { prompt: j.prompt, image_urls: j.refs.slice(0, 3), resolution: '2k', aspect_ratio: '9:16' }
+  const st = stillOf(s, j.base)
+  if (st?.status !== 'aprovado' || !st.url) throw new Error(`${j.id}: foto-base ${j.base} sem aprovação`)
+  return { image_url: st.url, prompt: j.prompt, duration: TAKE_SECONDS, sound: 'off' }
+}
+
 export type EngineEvent =
   | { type: 'enviado'; job: string }
   | { type: 'pronto'; job: string; url: string }

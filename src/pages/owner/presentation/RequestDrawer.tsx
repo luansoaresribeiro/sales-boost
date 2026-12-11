@@ -9,6 +9,7 @@ import { buildSheet, sheetText } from '../../../lib/clientSheet'
 import { deliverySource } from '../../../lib/motionProduction'
 import FinalFile from './FinalFile'
 import ProductionLine from './ProductionLine'
+import EnginePanel from './EnginePanel'
 
 const ORANGE = '#FF6D29'
 const MUTED = '#BABABA'
@@ -61,6 +62,7 @@ export default function RequestDrawer({ r, data, onClose }: { r: Req; data: Pres
           </div>)}
 
         {isPaidStage(r.status) && <ProductionLine r={r} data={data} />}
+        {String(r.answers.video_type ?? '').startsWith('showcase') && <EnginePanel requestId={r.id} />}
 
         {/* Mensagem para o cliente (dono, 07/12): fica; aparece no balão dos robozinhos, no painel do cliente. */}
         <div style={{ padding: 14, borderRadius: 12, border: `1px solid ${BORDER}`, marginBottom: 16, display: 'grid', gap: 8 }}>

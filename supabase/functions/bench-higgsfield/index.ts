@@ -12,57 +12,18 @@
 //   ledger {}                                              → gasto do dia e total
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { sanitizeProduct } from '../_shared/products.ts'
+import { agentAllowed, estimate, MODELS, PROVIDER, pollReservation, submitJob, TYPES } from '../_shared/higgsfieldApi.ts'
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
-const HF = 'https://api.higgsfield.ai'
-const PROVIDER = 'higgsfield_api'
-const MAX_RUNNING = 2
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4' }
-// Imagens no post-images (limite 5 MB); vídeos no bucket videos (só mp4, 50 MB).
-
-// US$ por segundo, das páginas oficiais (open.higgsfield.ai/models/<slug>, 09/12). Sempre o maior valor da faixa
-// usada, para a reserva nunca ficar abaixo do cobrado.
-export const MODELS: Record<string, { usd_s: number; usd_s_sound?: number; images: string[]; per_image?: number }> = {
-  'kling-video/v3.0/pro/image-to-video': { usd_s: 0.144, usd_s_sound: 0.144, images: ['image_url', 'last_image_url'] },
-  'kling-video/o3/image-reference': { usd_s: 0.086, usd_s_sound: 0.1075, images: ['image_urls', 'first_frame_url', 'last_frame_url'] },
-  'kling-video/o3/first-last-frame': { usd_s: 0.086, usd_s_sound: 0.1075, images: ['first_frame_url', 'last_frame_url'] },
-  'minimax/h3-highspeed/image-to-video': { usd_s: 0.06, images: ['image_url', 'end_image_url'] },
-  // Imagem (09/12 (11), passo 1 do Showcase: trocar o fundo mantendo o produto). Preço por imagem, o maior da faixa usada.
-  'bytedance/seedream/v5.0/pro/edit': { usd_s: 0, per_image: 0.108, images: ['image_urls'] },
-  'alibaba/qwen-image-3/edit': { usd_s: 0, per_image: 0.075, images: ['image_urls'] },
-  'kling-image/v4.0/edit': { usd_s: 0, per_image: 0.063, images: ['image_urls'] },
-}
-
-export function estimate(model: string, seconds: number, sound: boolean): number | null {
-  const m = MODELS[model]
-  if (m?.per_image) return m.per_image
-  if (!m || !Number.isInteger(seconds) || seconds < 3 || seconds > 10) return null
-  return Math.round((sound && m.usd_s_sound ? m.usd_s_sound : m.usd_s) * seconds * 10000) / 10000
-}
-
-async function sha256(t: string): Promise<string> {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))
-  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('')
-}
-
-function sameToken(a: string, b: string): boolean {
-  if (!a || !b || a.length !== b.length) return false
-  let d = 0
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return d === 0
-}
+// Imagens no post-images (limite 5 MB); vídeos no bucket videos (só mp4, 50 MB). Preços, senha e envio: _shared/higgsfieldApi.ts.
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405)
   const url = Deno.env.get('SUPABASE_URL')!
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  const given = (req.headers.get('x-bench-token') ?? '').trim()
-  const { data: acc } = await admin.from('bench_access').select('token_sha256').eq('active', true)
-  const digest = given.length >= 32 ? await sha256(given) : ''
-  if (!digest || !(acc ?? []).some((a: { token_sha256: string }) => sameToken(a.token_sha256, digest))) return json({ ok: false, error: 'Unauthorized' }, 401)
+  if (!await agentAllowed(admin, req)) return json({ ok: false, error: 'Unauthorized' }, 401)
   const cred = (Deno.env.get('HF_CREDENTIALS') ?? '').trim()
-  const hf = { Authorization: `Key ${cred}`, 'Content-Type': 'application/json' }
   const pub = (path: string, bucket = 'post-images') => `${url}/storage/v1/object/public/${bucket}/${path}`
   try {
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
@@ -139,8 +100,6 @@ Deno.serve(async (req) => {
         const v = input[k]
         for (const u of Array.isArray(v) ? v : v === undefined ? [] : [v]) if (typeof u !== 'string' || !u.startsWith(pub(`renders/${company}/`))) return json({ ok: false, error: `imagem fora da conta: ${k}` }, 400)
       }
-      const { count } = await admin.from('api_spend').select('reservation_id', { count: 'exact', head: true }).eq('provider', PROVIDER).in('state', ['reservado', 'aceito'])
-      if ((count ?? 0) >= MAX_RUNNING) return json({ ok: false, error: 'já há 2 gerações rodando' }, 429)
       const purpose = String(body.purpose ?? 'benchmark F1.5').slice(0, 120)
       // Margem por vídeo (10/12 (19)): gasto de um pedido real fica ligado a ele — só pedido desta mesma empresa.
       const orderId = typeof body.order_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.order_id) ? body.order_id : null
@@ -152,57 +111,24 @@ Deno.serve(async (req) => {
         ])
         if (!v && !t) return json({ ok: false, error: 'pedido de outra conta ou inexistente' }, 400)
       }
-      const { data: rid, error: rerr } = await admin.rpc('reserve_budget', { p_provider: PROVIDER, p_estimated_usd: usd, p_purpose: purpose, p_ref: model, p_company: company })
-      if (rerr) return json({ ok: false, error: rerr.message }, 402)
-      if (orderId) await admin.rpc('budget_link_order', { p_reservation: rid, p_order: orderId })
-      const res = await fetch(`${HF}/${model}`, { method: 'POST', headers: hf, body: JSON.stringify(input), signal: AbortSignal.timeout(30_000) })
-      const out = await res.json().catch(() => ({})) as { request_id?: string }
-      if (!res.ok || !out.request_id) {
-        await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'falhou', p_charged_usd: 0, p_note: `recusado no envio ${res.status}: ${JSON.stringify(out).slice(0, 300)}` })
-        return json({ ok: false, error: 'higgsfield recusou', status: res.status, detail: out }, 502)
-      }
-      await admin.rpc('budget_accepted', { p_reservation: rid, p_job: out.request_id })
-      return json({ ok: true, reservation_id: rid, request_id: out.request_id, estimated_usd: usd })
+      const sent = await submitJob(admin, { model, input, usd, purpose, company, orderId })
+      if (!sent.ok) return json({ ok: false, error: sent.error }, sent.status ?? 502)
+      return json({ ok: true, reservation_id: sent.rid, request_id: sent.request_id, estimated_usd: usd })
     }
 
     if (action === 'status' || action === 'cancel') {
       const rid = String(body.reservation_id ?? '')
       if (!UUID.test(rid)) return json({ ok: false, error: 'reserva' }, 400)
-      const { data: row } = await admin.from('api_spend').select('*').eq('reservation_id', rid).maybeSingle()
-      if (!row?.provider_job_id) return json({ ok: false, error: 'reserva sem pedido', row }, 404)
-      const job = encodeURIComponent(row.provider_job_id)
       if (action === 'cancel') {
-        const r = await fetch(`${HF}/requests/${job}/cancel`, { method: 'POST', headers: hf })
+        const { data: row } = await admin.from('api_spend').select('provider_job_id').eq('reservation_id', rid).maybeSingle()
+        if (!row?.provider_job_id) return json({ ok: false, error: 'reserva sem pedido' }, 404)
+        const r = await fetch(`https://api.higgsfield.ai/requests/${encodeURIComponent(row.provider_job_id)}/cancel`, { method: 'POST', headers: { Authorization: `Key ${cred}` } })
         return json({ ok: r.ok, status: r.status })
       }
-      const r = await fetch(`${HF}/requests/${job}/status`, { headers: hf, signal: AbortSignal.timeout(20_000) })
-      const d = await r.json().catch(() => ({})) as Record<string, unknown>
-      const st = String(d.status ?? '')
-      if (row.state !== 'aceito') return json({ ok: true, state: row.state, provider: d })
-      if (st === 'completed') {
-        const img = (d.images as { url?: string }[] | undefined)?.[0]?.url ?? (d.image as { url?: string } | undefined)?.url
-        const v = (d.video as { url?: string } | undefined)?.url ?? img
-        let stored: string | null = null
-        if (v) {
-          const res = await fetch(v)
-          const type = img ? (res.headers.get('content-type') ?? 'image/png').split(';')[0] : 'video/mp4'
-          const bytes = new Uint8Array(await res.arrayBuffer())
-          const okType = TYPES[type] ? type : 'image/png'
-          const bucket = img ? 'post-images' : 'videos'
-          const path = img ? `renders/${row.company_id}/bench/${rid}.${TYPES[okType]}` : `bench/${row.company_id}/${rid}.mp4`
-          const { error } = await admin.storage.from(bucket).upload(path, bytes, { contentType: okType, upsert: true })
-          if (!error) stored = pub(path, bucket)
-          else console.log('[bench] guardar', error.message)
-        }
-        // Cobrado = estimado (tabela) até a conciliação com o extrato do Higgsfield.
-        await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'concluido', p_charged_usd: row.estimated_usd, p_note: stored ? `${img ? 'imagem' : 'vídeo'}: ${stored}`.slice(0, 500) : 'sem arquivo' })
-        return json({ ok: true, state: 'concluido', video: img ? null : stored, image: img ? stored : null, provider_url: v ?? null })
-      }
-      if (['failed', 'nsfw', 'canceled'].includes(st)) {
-        await admin.rpc('budget_settle', { p_reservation: rid, p_state: 'falhou', p_charged_usd: 0, p_note: `${st}: ${JSON.stringify(d.error ?? d.detail ?? '').slice(0, 300)}` })
-        return json({ ok: true, state: 'falhou', provider: d })
-      }
-      return json({ ok: true, state: 'aceito', provider_status: st })
+      const p = await pollReservation(admin, rid, 'bench')
+      if (p.state === 'sem_pedido') return json({ ok: false, error: 'reserva sem pedido' }, 404)
+      if (p.state === 'concluido') return json({ ok: true, state: 'concluido', video: p.kind === 'video' ? p.url : null, image: p.kind === 'image' ? p.url : null, provider_url: (p.provider as { url?: string } | null)?.url ?? null })
+      return json({ ok: true, state: p.state, provider: p.provider })
     }
 
     return json({ ok: false, error: 'ação desconhecida' }, 400)

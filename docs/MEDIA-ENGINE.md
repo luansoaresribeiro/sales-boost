@@ -567,3 +567,13 @@ e nada é cobrado.
   `scripts/test-showcase-engine.mjs` (12).
 - Ainda não ligado ao Higgsfield de verdade nem à máquina de montagem; os cenários de "uso" são de banheiro (vieram da
   bancada) — produto de outro tipo precisa de cenários próprios antes do 1º pedido real.
+
+### Ligado ao Higgsfield (11/12 (20))
+- `supabase/functions/showcase-produce`: dono (login) → `get` · `authorize` · `revoke`; agente (senha interna) →
+  `start` (produto do cadastro, cenário do pedido, memória dos filmes anteriores do produto) · `tick` (consulta o enviado,
+  guarda em `renders/<empresa>/engine/<pedido>/` ou `videos/engine/<pedido>/<empresa>/`, envia o próximo só com
+  `engine_spend_ok`) · `gate` (portões A/B/C).
+- `_shared/higgsfieldApi.ts`: preços, senha interna, `submitJob` (reserva → liga ao pedido → envia → aceito) e
+  `pollReservation`; usado também pelo `bench-higgsfield`. Simulação: `deno run --allow-env scripts/sim-higgsfield-api.ts`.
+- `jobInput` (motor): foto-base = Seedream com até 3 fotos reais, 2k, 9:16; tomada = Kling sobre a foto-base aprovada, 5 s, sem som.
+- Tela: `EnginePanel` no pedido do Showcase (etapa, gasto × estimado × teto, pedidos, autorizar/pausar).
