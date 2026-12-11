@@ -19,6 +19,8 @@ Do primeiro contato ao contrato recorrente, em cinco etapas. Cada etapa tem um o
 3. Quantos produtos ou linhas vocês têm hoje? Com que frequência entram novidades?
 
 **Como apresentam hoje**
+0. **(Abertura)** Vocês trabalham com [materiais/produtos] de alto valor. Como fazem seus clientes perceberem esse valor
+   antes de comprar?
 4. Quando um cliente quer conhecer um produto, o que ele recebe?
 5. Que material os vendedores usam? Foto, PDF, catálogo, vídeo, amostra física?
 6. Vocês têm catálogo digital ou página por produto no site?

@@ -7,8 +7,12 @@ setor do cliente; não leia, conduza. As versões curtas (uma frase, 30 s e 60 s
 ---
 
 ## 1. Abertura: o que vocês vendem merece mais do que vocês mostram (2 min)
-"Antes de falar de nós, uma pergunta: quando um cliente de vocês quer entender um produto, o que ele recebe hoje? Uma
-foto no WhatsApp? Um PDF de catálogo? O vendedor explicando?"
+**A pergunta de abertura** (dono, 11/12):
+> "Vocês trabalham com [materiais/produtos] de alto valor. Como vocês fazem seus clientes perceberem esse valor antes de
+> comprar?"
+
+Se precisar de um empurrão: "Quando um cliente de vocês quer entender um produto, o que ele recebe hoje? Uma foto no
+WhatsApp? Um PDF de catálogo? O vendedor explicando?"
 
 *(Deixe responder. Anote: canais, materiais, quem apresenta.)*
 

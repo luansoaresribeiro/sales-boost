@@ -83,11 +83,17 @@ import('../supabase/functions/_shared/videoTypes.ts').then(({ VIDEO_TYPES, types
   // Regressão (dono, 08/12): "Completar a ficha" fechava para quem já tinha vídeo pago. A ficha é da empresa: o servidor
   // grava ANTES da trava do pedido pago e não abre pedido novo; a tela só manda para "Meus vídeos" no modo vídeo.
   const fn = readFileSync('supabase/functions/presentation-request/index.ts', 'utf8')
-  const iBrief = fn.indexOf("if (action === 'brief')"), iLock = fn.indexOf('if (!clientCanEditBriefing(cur.status'), iOpen = fn.indexOf('let cur = await latest(companyId)')
+  const iBrief = fn.indexOf("if (action === 'brief')"), iLock = fn.indexOf('if (!clientCanEditBriefing(cur.status'), iOpen = fn.indexOf('let cur = await draftOf(companyId)')
   if (!(iBrief > 0 && iBrief < iOpen && iBrief < iLock)) throw new Error('ficha da empresa tem de ser gravada antes da trava do pedido pago')
   const page = readFileSync('src/pages/request/PresentationRequestPage.tsx', 'utf8')
-  if (!page.includes("if (mode === 'video' && st && isPaidStage(st)) { navigate(PRESENTATION_PATH")) throw new Error('a ficha da empresa não pode fechar para quem já pagou')
+  if (page.includes('navigate(PRESENTATION_PATH')) throw new Error('a ficha da empresa não pode fechar para quem já pagou')
   console.log('ok - ficha da empresa abre e grava mesmo com vídeo já pago (regressão 08/12)')
+  // Vários vídeos por empresa (dono, 11/12 (23)): com vídeo pago e sem rascunho, o formulário de vídeo abre um pedido NOVO.
+  if (!page.includes("if (d.draft_id === null && d.request && isPaidStage(d.request.status as Stage))")) throw new Error('vídeo pago não pode bloquear um pedido novo')
+  if (!fn.includes(".in('status', DRAFT_STAGES)") || !fn.includes("const DRAFT_STAGES = ['started', 'briefing_done', 'submitted']")) throw new Error('o servidor edita só o rascunho')
+  const mig = readFileSync('supabase/migrations/20261211140000_varios_videos.sql', 'utf8')
+  if (!mig.includes("where status in ('started', 'briefing_done', 'submitted')")) throw new Error('índice: 1 rascunho por empresa, não 1 pedido aberto')
+  console.log('ok - vários vídeos por empresa: 1 rascunho por vez, pagos e em produção convivem (11/12)')
 }
 {
   // Som, estilo e marca + logo obrigatório (dono, 09/12)

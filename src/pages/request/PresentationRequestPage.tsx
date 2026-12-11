@@ -12,7 +12,7 @@ import { useMaterialsFicha } from '../../lib/materialsFicha'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
-import { PRESENTATION_PATH, PRODUCTS_PATH } from '../../lib/productMode'
+import { PRODUCTS_PATH } from '../../lib/productMode'
 import { brl, briefingPercent, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { isLine, lineOf, typeFits, typesFor, videoType, type VideoLine } from '../../lib/videoTypes'
 import StartForm from './StartForm'
@@ -61,12 +61,12 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     if (!session) return
     let alive = true
     void fetch(`${SUPABASE_URL}/functions/v1/presentation-request`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get' }) })
-      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: string; package?: string } | null }) => {
+      .then(r => r.json()).then((d: { company?: { brief?: Answers | null } | null; request?: { answers: Answers; status: string; package?: string } | null; draft_id?: string | null }) => {
         if (!alive) return
+        // Vários vídeos por empresa (dono, 11/12 (23)): o formulário é sempre o do RASCUNHO. Com vídeo já pago ou em
+        // produção e nenhum rascunho, "Gerar meus vídeos" abre um pedido novo (antes mandava para "Meus vídeos").
+        if (d.draft_id === null && d.request && isPaidStage(d.request.status as Stage)) { d.request = null; try { localStorage.removeItem(draftKey) } catch { /* sem storage */ } }
         const st = d.request?.status as Stage | undefined
-        // Vídeo já pago (ou entregue): o lugar do VÍDEO é o painel. A ficha da empresa continua editável sempre —
-        // antes esta tela fechava sozinha para quem já tinha vídeo pago ("Completar a ficha" não abria).
-        if (mode === 'video' && st && isPaidStage(st)) { navigate(PRESENTATION_PATH, { replace: true }); return }
         const open = st && !['cancelled', 'declined'].includes(st) && !isPaidStage(st)
         let draft: Answers | null = null
         try { draft = JSON.parse(localStorage.getItem(draftKey) ?? 'null') } catch { /* sem storage */ }
