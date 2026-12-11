@@ -6,8 +6,9 @@
   gráficos sempre nele) → Controle de Qualidade. **Desde 09/12 (3): gerado e entregue sem aprovação do dono**, com
   checagem automática e teto por vídeo e por dia. Fonte: [docs/MOTION.md](docs/MOTION.md) e [SALES-BOOST](docs/SALES-BOOST.md)
   (reescrito em 09/12 (6)). As regras de imóvel (abaixo) valem só para o produto antigo, guardado.
-- **Produtos (09/12):** vídeo de apresentação · **Product Showcase** (aba Produtos, fotos reais) · tour virtual (vídeo +
-  interativo, 360° opcional). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
+- **Produtos (11/12 (26)): à venda só o vídeo do produto** (aba Produtos, fotos reais) **e o tour virtual** (vídeo +
+  interativo, 360° opcional). Vídeo de apresentação e comercial guardados; o de apresentação vira bônus (mais de 3 vídeos
+  ou plano mensal). Receita de cada tipo, biblioteca e **aprendizados dos testes** na aba **Fluxo** do dono;
   aprendizado vira regra só com a confirmação do dono (09/12 (6)).
 - **Produção v2 (09/12 (7)):** direção visual (8, o sistema escolhe) → referências aprovadas pelo dono → **Production
   Blueprint** (blueprint incompleto não gera) → cenas → checagem técnica + **nota criativa** (entrega sozinho com média ≥ 4 e
