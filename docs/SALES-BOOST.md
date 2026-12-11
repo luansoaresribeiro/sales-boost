@@ -18,6 +18,9 @@
 O Sales Boost é um **sistema de vídeo premium para qualquer empresa**, produzido no **Higgsfield**. A empresa preenche a
 ficha uma vez, escolhe o vídeo, responde poucas perguntas, paga, e o sistema gera, confere e entrega sozinho.
 
+**11/12 (27): a plataforma vai ser whitelabel.** O objetivo não é vender um vídeo, é **fazer parte dos processos da
+empresa** (palavras do dono). Como funciona o whitelabel (marca, domínio, preço) ainda vai ser definido: [DECISIONS 11/12 (27)](DECISIONS.md).
+
 Em PT e EN. Responsável legal: Luan Soares Ribeiro, sem CNPJ.
 
 ## 2. Produtos ("Gerar meus vídeos")
@@ -70,10 +73,11 @@ Nada vai ao público sem aprovação do dono (post, DM, anúncio) · foto real �
 inventar números · respeitar o teto de custo. Lista completa: [CLAUDE.md §3](../CLAUDE.md).
 
 ## 7. Visão
-Ser a plataforma de vídeo premium mais confiável para empresas: cada vídeo sai de uma receita testada, e cada teste
+Ser a plataforma de vídeo premium, whitelabel, que vive dentro do processo comercial das empresas (11/12 (27)): cada vídeo sai de uma receita testada, e cada teste
 deixa a receita melhor. 🔭 Catálogo de estilos completo, modelo 3D do produto, vídeo em EN no tour.
 
 ## 8. O que mudou neste documento
+- **11/12 (27):** whitelabel e "fazer parte dos processos da empresa" (§1 e §7).
 - **10/12:** diferenciação no §4 (não parece IA + variedade por abordagem).
 - **09/12 (6):** reescrito para a direção atual (06/12 a 09/12). O posicionamento imobiliário de 23/11 e o modelo de 30/11
   foram para o histórico.

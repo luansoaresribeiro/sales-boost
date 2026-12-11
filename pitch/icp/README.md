@@ -10,6 +10,9 @@ do 08.**
 > "O maior mercado não está necessariamente em quem vende produtos premium, mas em quem executa projetos premium
 > repetidamente."
 
+**Whitelabel (11/12 (27)):** quem executa projetos repetidamente é quem mais ganha com a plataforma dentro do próprio
+processo, com a marca dela. Cada obra entregue vira vídeo sem pedir de novo.
+
 Isso casa com o foco de 11/12 (26): **só 2 vídeos à venda, o do produto e o do espaço**. Um projeto concluído é um espaço
 (o passeio, com as fotos reais da obra) ou um produto ou material aplicado (o vídeo do produto).
 

@@ -1,5 +1,9 @@
 # 03 — Playbook de vendas
 
+> **Dono, 11/12 (27):** "Eu não quero te vender, eu quero fazer parte dos processos da empresa. A plataforma vai ser
+> whitelabel." A conversa é sobre entrar no processo comercial do cliente, não sobre vender um vídeo. Como o whitelabel
+> funciona (marca, domínio, preço) ainda vai ser definido; não prometa detalhes antes disso.
+
 Do primeiro contato ao contrato recorrente, em cinco etapas. Cada etapa tem um objetivo, o que fazer e quando avançar.
 
 ```
