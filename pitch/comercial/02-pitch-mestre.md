@@ -93,6 +93,8 @@ dias úteis."
 ---
 
 ## Princípios de condução
+- **Fazer parte do processo, não vender um vídeo (11/12 (27)):** a plataforma é whitelabel e entra na rotina comercial da
+  empresa. Pergunte onde o vídeo entra no processo deles antes de falar de preço.
 - Fale mais do cliente do que de nós. A maior parte da reunião é a descoberta (etapa 1) e a demonstração.
 - Nunca prometa resultado de venda. Prometa o que controlamos: qualidade, fidelidade, prazo e um processo para medir o uso.
 - Se o cliente já tem agência ou fotógrafo, posicione-se como **complemento especializado** ([03 — objeções](03-playbook-de-vendas.md#objeções-e-respostas)).

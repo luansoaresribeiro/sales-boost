@@ -8,6 +8,10 @@ Substitui o pitch antigo de imobiliária ([../PITCH.md](../PITCH.md), guardado c
 Sales Boost é continua sendo [docs/SALES-BOOST.md](../../docs/SALES-BOOST.md). Se os dois divergirem, vale o SALES-BOOST.
 
 ## Princípio central
+> **Dono, 11/12 (27):** "Eu não quero te vender, eu quero fazer parte dos processos da empresa. A plataforma vai ser
+> whitelabel." A conversa é sobre entrar no processo comercial do cliente, não sobre vender um vídeo. Como o whitelabel
+> funciona (marca, domínio, preço) ainda vai ser definido; não prometa detalhes antes disso.
+
 > Empresas investem muito para desenvolver, fabricar, importar e vender produtos. Muitas ainda os apresentam com fotos
 > comuns, catálogos básicos e explicação manual. O Sales Boost dá a essas empresas apresentação audiovisual premium sem
 > que elas precisem montar uma estrutura própria de produção.
