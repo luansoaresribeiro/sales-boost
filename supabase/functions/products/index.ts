@@ -6,7 +6,7 @@ import { sanitizeProduct } from '../_shared/products.ts'
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 const err = (code: string, error: string, status = 400, extra: Record<string, unknown> = {}) => json({ ok: false, code, error, ...extra }, status)
-const COLS = 'id, name, summary, specs, photos, cad_url, updated_at'
+const COLS = 'id, name, summary, specs, photos, cad_url, kind, material, applications, updated_at'
 const MAX_PRODUCTS = 200
 
 Deno.serve(async (req) => {
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     if (action === 'save') {
       const { product, errors } = sanitizeProduct(body.product, `${url}/storage/v1/object/public/post-images/renders/${company.id}/`)
       if (Object.keys(errors).length) return err('invalid', 'Confira o produto.', 400, { fields: errors })
-      const row = { name: product.name, summary: product.summary || null, specs: product.specs || null, photos: product.photos, cad_url: product.cad_url ?? null, updated_at: new Date().toISOString() }
+      const row = { name: product.name, summary: product.summary || null, specs: product.specs || null, photos: product.photos, cad_url: product.cad_url ?? null, kind: product.kind ?? 'peca', material: product.material ?? null, applications: product.applications ?? [], updated_at: new Date().toISOString() }
       if (product.id) {
         const { data, error } = await admin.from('company_products').update(row).eq('id', product.id).eq('company_id', company.id).select(COLS).maybeSingle()
         if (error) throw error

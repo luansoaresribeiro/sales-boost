@@ -89,13 +89,45 @@ export const APPROACHES: Approach[] = [
 // O "mundo" do filme (dono, 10/12 (9): "achei que os vídeos ficaram muito parecidos ainda… as cenas… o movimento da
 // câmera"). Mudar só a lista de planos não basta: cada filme também muda cenário, luz, lente, energia, ritmo e cor.
 export type Setting = 'banheiro_dia' | 'banheiro_noite' | 'manha_natural' | 'spa_concreto' | 'marmore_escuro' | 'estudio_escuro'
+  | 'cozinha_dia' | 'cozinha_noite' | 'backsplash_dia' | 'backsplash_noite' | 'mesa_dia' | 'mesa_noite'
+  | 'lareira_dia' | 'lareira_noite' | 'externa_dia' | 'externa_tarde' | 'piso_dia' | 'piso_noite' | 'escada_dia' | 'escada_noite'
+
+/**
+ * Ambientes de aplicação (dono, 11/12 (21): "uma pedra não é uma bancada… a mesma pedra serve cozinha, banheiro,
+ * backsplash, mesa, lareira, cozinha externa"). Um MATERIAL (pedra, porcelanato, madeira…) aparece aplicado na superfície
+ * do ambiente; a lista de aplicações que o cliente vê vem da ficha (vertical_playbooks 'materiais'), com estas mesmas chaves.
+ * `settings[0]` = de dia, `settings[1]` = à noite/fim de tarde.
+ */
+export type EnvKey = 'banheiro' | 'cozinha' | 'backsplash' | 'mesa' | 'lareira' | 'externa' | 'piso' | 'escada'
+export const ENVIRONMENTS: Record<EnvKey, { pt: string; surface: string; settings: Setting[] }> = {
+  banheiro: { pt: 'bancada de banheiro', surface: 'the bathroom vanity countertop', settings: ['banheiro_dia', 'banheiro_noite', 'manha_natural', 'spa_concreto', 'marmore_escuro'] },
+  cozinha: { pt: 'bancada de cozinha', surface: 'the kitchen countertops and the island top', settings: ['cozinha_dia', 'cozinha_noite'] },
+  backsplash: { pt: 'parede / backsplash', surface: 'the full-height kitchen backsplash wall behind the countertop', settings: ['backsplash_dia', 'backsplash_noite'] },
+  mesa: { pt: 'mesa e móveis', surface: 'the dining table top', settings: ['mesa_dia', 'mesa_noite'] },
+  lareira: { pt: 'lareira', surface: 'the fireplace surround and hearth', settings: ['lareira_dia', 'lareira_noite'] },
+  externa: { pt: 'cozinha externa / área gourmet', surface: 'the outdoor kitchen countertop', settings: ['externa_dia', 'externa_tarde'] },
+  piso: { pt: 'piso', surface: 'the floor', settings: ['piso_dia', 'piso_noite'] },
+  escada: { pt: 'escada', surface: 'the staircase treads and risers', settings: ['escada_dia', 'escada_noite'] },
+}
+export const ENV_KEYS = Object.keys(ENVIRONMENTS) as EnvKey[]
+export const isEnv = (k: unknown): k is EnvKey => typeof k === 'string' && (ENV_KEYS as string[]).includes(k)
+/** O ambiente de um cenário (estúdio escuro não é ambiente de aplicação). */
+export const envOf = (s: Setting): EnvKey | null => ENV_KEYS.find(k => ENVIRONMENTS[k].settings.includes(s)) ?? null
+/** Cenário do mesmo período do dia em outro ambiente (para o filme "Versatilidade" manter a luz). */
+export const sameDaypart = (env: EnvKey, like: Setting): Setting => {
+  const night = /noite|tarde|escuro/.test(like)
+  const ss = ENVIRONMENTS[env].settings
+  return night ? ss.find(x => /noite|tarde/.test(x)) ?? ss[0] : ss[0]
+}
 export type LightKey = 'quente' | 'fria' | 'dura' | 'suave'
 export type Rhythm = 'constante' | 'acelerando' | 'pulsado'
 export type Grade = 'quente_natural' | 'fria_limpa' | 'ambar_contraste' | 'neutra_suave'
 export interface Look { setting: Setting; light: LightKey; lens: LensKey; energy: EnergyKey; rhythm: Rhythm; grade: Grade }
 
 export const LOOK_OPTIONS = {
-  setting: { banheiro_dia: 'banheiro de dia', banheiro_noite: 'banheiro à noite', manha_natural: 'manhã com luz natural', spa_concreto: 'spa de concreto', marmore_escuro: 'mármore escuro e dourado', estudio_escuro: 'estúdio escuro' },
+  setting: { banheiro_dia: 'banheiro de dia', banheiro_noite: 'banheiro à noite', manha_natural: 'manhã com luz natural', spa_concreto: 'spa de concreto', marmore_escuro: 'mármore escuro e dourado', estudio_escuro: 'estúdio escuro',
+    cozinha_dia: 'cozinha de dia', cozinha_noite: 'cozinha à noite', backsplash_dia: 'backsplash de dia', backsplash_noite: 'backsplash à noite', mesa_dia: 'sala de jantar de dia', mesa_noite: 'jantar à noite',
+    lareira_dia: 'sala com lareira de dia', lareira_noite: 'lareira acesa à noite', externa_dia: 'área gourmet de dia', externa_tarde: 'área gourmet no fim de tarde', piso_dia: 'piso de dia', piso_noite: 'piso à noite', escada_dia: 'escada de dia', escada_noite: 'escada à noite' },
   light: { quente: 'luz quente', fria: 'luz fria', dura: 'luz dura com contraste', suave: 'luz suave' },
   lens: { wide: 'grande-angular perto', normal: 'lente normal', tele: 'teleobjetiva de longe' },
   energy: { calm: 'câmera calma', decisive: 'câmera decidida' },
@@ -223,8 +255,11 @@ function draft(ap: Approach, look: Look, history: PlannedFilm[], r: () => number
   return { approach: ap.key, shots, look }
 }
 
+/** Cenários que o planejador sorteia quando ninguém fixa o cenário (peça pronta, como a bancada). Os ambientes de aplicação
+ *  de material só entram quando o motor fixa o cenário pelo ambiente escolhido. */
+export const PIECE_SETTINGS: Setting[] = ['banheiro_dia', 'banheiro_noite', 'manha_natural', 'spa_concreto', 'marmore_escuro', 'estudio_escuro']
 function chooseLook(r: () => number, fixed: Partial<Look> = {}): Look {
-  const any = <K extends keyof Look>(d: K) => (fixed[d] ?? pick(Object.keys(LOOK_OPTIONS[d]), r)) as Look[K]
+  const any = <K extends keyof Look>(d: K) => (fixed[d] ?? pick(d === 'setting' ? PIECE_SETTINGS : Object.keys(LOOK_OPTIONS[d]), r)) as Look[K]
   return { setting: any('setting'), light: any('light'), lens: any('lens'), energy: any('energy'), rhythm: any('rhythm'), grade: any('grade') }
 }
 

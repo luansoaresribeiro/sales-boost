@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCompany } from '../../contexts/CompanyContext'
 import { showcaseAnswers, type Product } from '../../lib/products'
+import { useMaterialsFicha } from '../../lib/materialsFicha'
 import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
@@ -199,7 +200,23 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     void fetch(`${SUPABASE_URL}/functions/v1/products`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list' }) })
       .then(r => r.json()).then((d: { ok?: boolean; products?: (Product & { id: string })[] }) => setProducts(d.ok ? d.products ?? [] : [])).catch(() => setProducts([]))
   }, [mode, line, session, products])
-  const pickProduct = (p: Product & { id: string }) => setAnswers(a => ({ ...a, ...showcaseAnswers(p) }))
+  const pickProduct = (p: Product & { id: string }) => setAnswers(a => { const n: typeof a = { ...a, ...showcaseAnswers(p) }; if (p.kind !== 'material') { delete n.product_kind; delete n.applications } else if (a.product_id !== p.id) n.applications = []; return n })
+  // Material (11/12 (21)): "Em qual ambiente?" — só os ambientes que o material permite (até 3); nenhum = "Deixe com a gente".
+  const ficha = useMaterialsFicha()
+  const picked = products?.find(p => p.id === answers.product_id)
+  const pickedMat = picked?.kind === 'material' ? picked : null
+  const envs = Array.isArray(answers.applications) ? answers.applications as string[] : []
+  const toggleEnv = (k: string) => setAnswers(a => { const cur = Array.isArray(a.applications) ? a.applications as string[] : []; return { ...a, applications: cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k].slice(0, 3) } })
+  const envPicker = () => pickedMat && (
+    <div key="env-picker" style={{ marginTop: 16 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 4 }}>{lang === 'pt' ? 'Em qual ambiente?' : 'In which room?'}</div>
+      <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8 }}>{lang === 'pt' ? 'Escolha até 3 (com mais de um, a mesma pedra aparece nos ambientes escolhidos). Sem escolher, a gente decide e varia de um vídeo para outro.' : 'Pick up to 3 (with more than one, the same material appears in each room). If you skip, we choose and vary between videos.'}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
+        <button type="button" aria-pressed={envs.length === 0} onClick={() => setAnswers(a => ({ ...a, applications: [] }))} style={envBtn(envs.length === 0)}>{envs.length === 0 ? '✓ ' : ''}{lang === 'pt' ? 'Deixe com a gente' : 'Leave it to us'}</button>
+        {(pickedMat.applications ?? []).map(k => { const on = envs.includes(k); const lab = ficha?.applications.find(a => a.key === k)?.[lang] ?? k; return (
+          <button key={k} type="button" aria-pressed={on} disabled={!on && envs.length >= 3} onClick={() => toggleEnv(k)} style={envBtn(on)}>{on ? '✓ ' : ''}{lab}</button>) })}
+      </div>
+    </div>)
   const productPicker = () => (
     <div key="product-picker" style={{ marginBottom: 22 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 8 }}>{lang === 'pt' ? 'Qual produto?' : 'Which product?'}<span style={{ color: ORANGE }}> *</span></div>
@@ -214,12 +231,14 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
             </button>) })}
         </div>)}
       {errors.product_name && <div role="alert" style={{ fontSize: 12, color: '#f87171', marginTop: 6 }}>{lang === 'pt' ? 'Escolha um produto.' : 'Pick a product.'}</div>}
+      {envPicker()}
     </div>
   )
 
   const field = (f: FieldDef) => {
     if (line === 'showcase' && f.key === 'product_name') return productPicker()
     if (line === 'showcase' && (f.key === 'product_photos' || f.key === 'product_specs')) return null
+    if (line === 'showcase' && pickedMat && (f.key === 'scene' || f.key === 'scene_note')) return null
     const v = answers[f.key]
     const err = errors[f.key]
     const label = <label htmlFor={`f-${f.key}`} style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'white', marginBottom: 6 }}>{f.label[lang]}{f.required && <span style={{ color: ORANGE }}> *</span>}</label>
@@ -348,3 +367,4 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
     </div>
   )
 }
+const envBtn = (on: boolean): React.CSSProperties => ({ textAlign: 'left', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 700, border: `2px solid ${on ? '#FF6D29' : 'rgba(255,255,255,0.1)'}`, background: on ? 'rgba(255,109,41,0.12)' : 'transparent', color: 'white' })

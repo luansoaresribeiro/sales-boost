@@ -7,9 +7,9 @@
 // Valem para todos os tipos de vídeo; o cérebro de cada tipo (brains.ts, 01–04) é o manual que o Diretor Criativo segue.
 // Começa pelo vídeo do produto. PURO; cópia idêntica em supabase/functions/_shared/studioBrains.ts.
 import { type Shot, type ShotScale, shotListIssues, SHOT_RULES } from './showcaseEdit.ts'
-import { type Look, type PlannedFilm, type ApproachKey, type Grade, type Setting, APPROACHES, planShots, varietyIssues, describeShot, lookPt } from './showcaseVariety.ts'
+import { type Look, type PlannedFilm, type ApproachKey, type Grade, type Setting, type EnvKey, APPROACHES, ENVIRONMENTS, planShots, sameDaypart, varietyIssues, describeShot, lookPt } from './showcaseVariety.ts'
 import { CAMERA, type BaseAngle, takeIssues, takePrompt } from './showcaseCamera.ts'
-import { stillPrompt, LENSES, type SceneKey } from './showcasePrompt.ts'
+import { stillPrompt, materialStillPrompt, LENSES, type SceneKey } from './showcasePrompt.ts'
 import { type SoundDesign, sfxTimeline, soundIssues } from './soundDesign.ts'
 
 // ───────────────────────────── 1. Diretor Criativo ─────────────────────────────
@@ -63,6 +63,8 @@ export interface ShotSpec extends Shot {
   model: string
   still: string
   take: string
+  /** Material: ambiente deste plano (no filme "Versatilidade" a mesma pedra passa por 2 ou 3 ambientes). */
+  env?: EnvKey
 }
 
 const SETTING_SCENE: Record<Setting, { scene: SceneKey; text: string }> = {
@@ -72,6 +74,21 @@ const SETTING_SCENE: Record<Setting, { scene: SceneKey; text: string }> = {
   spa_concreto: { scene: 'minimalist', text: 'a calm spa bathroom with grey concrete walls, green plants, soft diffused light' },
   marmore_escuro: { scene: 'luxury', text: 'a bathroom with dark veined marble walls and brushed gold fixtures, rich and elegant' },
   estudio_escuro: { scene: 'dark_studio', text: 'a dark cinematic studio, seamless deep-grey background, controlled pools of light' },
+  // Ambientes de aplicação de material (11/12 (21)).
+  cozinha_dia: { scene: 'lifestyle', text: 'a refined contemporary kitchen by day, large island, warm wood cabinetry, soft daylight from tall windows' },
+  cozinha_noite: { scene: 'luxury', text: 'a luxury kitchen in the evening, pendant lights over the island, warm under-cabinet lighting, dark windows' },
+  backsplash_dia: { scene: 'lifestyle', text: 'a bright kitchen wall by day, open shelves, a few real objects, daylight raking across the wall' },
+  backsplash_noite: { scene: 'luxury', text: 'a kitchen wall in the evening, warm LED strip light grazing the wall from above the counter' },
+  mesa_dia: { scene: 'lifestyle', text: 'an elegant dining room by day, natural light, simple chairs, a vase with branches' },
+  mesa_noite: { scene: 'luxury', text: 'a dining room at night, a warm pendant above the table, candles, deep shadows' },
+  lareira_dia: { scene: 'lifestyle', text: 'a calm living room by day with a fireplace, soft daylight, linen sofa' },
+  lareira_noite: { scene: 'luxury', text: 'a living room at night, the fireplace lit with a warm flickering glow, low lamps' },
+  externa_dia: { scene: 'lifestyle', text: 'an outdoor gourmet kitchen by day, pergola shade, plants, bright natural light' },
+  externa_tarde: { scene: 'luxury', text: 'an outdoor gourmet kitchen at golden hour, warm low sun, string lights starting to glow' },
+  piso_dia: { scene: 'lifestyle', text: 'a spacious living area by day, minimal furniture, daylight across the floor' },
+  piso_noite: { scene: 'luxury', text: 'a spacious living area at night, warm lamps reflecting on the floor' },
+  escada_dia: { scene: 'lifestyle', text: 'a modern staircase by day, light from a tall window, clean walls' },
+  escada_noite: { scene: 'luxury', text: 'a modern staircase at night, warm step lights along the wall' },
 }
 const ANGLE_EN: Record<Shot['angle'], string> = {
   frente: 'straight-on frontal view at counter height', tres_quartos: 'three-quarter view from the left front corner',
@@ -131,6 +148,12 @@ const AMBIENCE: Record<Setting, string> = {
   banheiro_dia: 'ar calmo de um banheiro de dia, pássaros bem longe', banheiro_noite: 'silêncio noturno, cidade muito distante',
   manha_natural: 'manhã tranquila, brisa leve', spa_concreto: 'água correndo bem ao fundo', marmore_escuro: 'sala silenciosa, eco curto de pedra',
   estudio_escuro: 'silêncio de estúdio',
+  cozinha_dia: 'cozinha calma de dia, rua bem longe', cozinha_noite: 'cozinha silenciosa à noite, geladeira bem baixa',
+  backsplash_dia: 'cozinha calma de dia', backsplash_noite: 'cozinha silenciosa à noite',
+  mesa_dia: 'sala de jantar tranquila de dia', mesa_noite: 'jantar silencioso, vela crepitando bem baixo',
+  lareira_dia: 'sala calma de dia', lareira_noite: 'fogo da lareira crepitando baixo',
+  externa_dia: 'área externa com pássaros e brisa', externa_tarde: 'fim de tarde ao ar livre, brisa e grilos ao longe',
+  piso_dia: 'casa calma de dia', piso_noite: 'casa silenciosa à noite', escada_dia: 'casa calma de dia', escada_noite: 'casa silenciosa à noite',
 }
 
 // ──────────────────────────────── Ligação das 3 etapas ────────────────────────────────
@@ -154,7 +177,10 @@ function beatOf(i: number, n: number, hero: number): Beat {
 }
 
 /** O filme inteiro: Diretor Criativo → Diretor de Fotografia → Pós-Produção, cada um usando a ficha do anterior. */
-export function planFilm(opts: { seed: number; product: string; history?: PlannedFilm[]; approach?: ApproachKey; look?: Partial<Look> }): FilmPlan {
+/** Material aplicado (11/12 (21)): o que é, acabamento e espessura informados, e os ambientes (1 a 3) onde aparece. */
+export interface MaterialSpec { material: string; finish?: string; thickness?: string; envs: EnvKey[] }
+
+export function planFilm(opts: { seed: number; product: string; history?: PlannedFilm[]; approach?: ApproachKey; look?: Partial<Look>; material?: MaterialSpec }): FilmPlan {
   const film = planShots({ seed: opts.seed, history: opts.history, approach: opts.approach, look: opts.look })
   const look = film.look!, ap = APPROACHES.find(a => a.key === film.approach)!, n = film.shots.length
   // 1) Diretor Criativo
@@ -172,16 +198,30 @@ export function planFilm(opts: { seed: number; product: string; history?: Planne
   }
   // 2) Diretor de Fotografia
   const set = SETTING_SCENE[look.setting]
+  const mat = opts.material && opts.material.envs.length ? opts.material : null
+  // Versatilidade: com 2 ou 3 ambientes, abertura e desenvolvimento no 1º, valorização no 2º, fechamento no último.
+  const envFor = (beat: Beat): EnvKey | undefined => {
+    if (!mat) return undefined
+    const e = mat.envs
+    return beat === 'abertura' || beat === 'desenvolvimento' ? e[0] : beat === 'valorizacao' ? e[Math.min(1, e.length - 1)] : e[e.length - 1]
+  }
   const shots: ShotSpec[] = film.shots.map((s, i) => {
     const beat = beatsOf[i], light = lightFor(look, beat, i), composition = compositionFor(beat, s.scale, i), base = baseFor(s)
     const view = `${SCALE_EN[s.scale]}, ${ANGLE_EN[s.angle]}`
-    const still = stillPrompt(set.scene, `${opts.product} in ${set.text}. CAMERA VIEW: ${view}, ${LENSES[look.lens]} ${lightEn(light)} ${compositionEn(composition)}`)
+    const env = envFor(beat)
+    const sset = env ? SETTING_SCENE[env === mat!.envs[0] ? look.setting : sameDaypart(env, look.setting)] : set
+    const camera = `CAMERA VIEW: ${view}, ${LENSES[look.lens]} ${lightEn(light)} ${compositionEn(composition)}`
+    const still = env
+      ? materialStillPrompt(sset.scene, { material: mat!.material, surface: `${ENVIRONMENTS[env].surface} in ${sset.text},`, finish: mat!.finish, thickness: mat!.thickness, view: camera })
+      : stillPrompt(set.scene, `${opts.product} in ${set.text}. ${camera}`)
     return {
       ...s, beat, function: functions[s.id], hero: i === heroIdx, lens: look.lens, light, composition,
       depth: s.scale === 'macro' || s.scale === 'close' ? 'rasa' : s.scale === 'medio' ? 'media' : 'profunda',
-      base, model: CAMERA[s.move].model, still, take: takePrompt(s.move, { target: TARGET_EN[s.scale], lens: look.lens }),
+      base, model: CAMERA[s.move].model, still, take: takePrompt(s.move, { target: env ? `the ${ENVIRONMENTS[env].surface.replace(/^the /, '')}` : TARGET_EN[s.scale], lens: look.lens }),
+      ...(env ? { env } : {}),
     }
   })
+  if (mat && mat.envs.length > 1) brief.concept = `Versatilidade: o mesmo material em ${mat.envs.map(e => ENVIRONMENTS[e].pt).join(', ')}. ${brief.concept}`
   // 3) Pós-Produção
   const heroId = shots[heroIdx].id
   const post: PostSpec = {
@@ -248,6 +288,10 @@ export const AUTO_FAIL = {
   texto_ia: 'Artefatos: letra ou texto escrito pela IA no quadro',
   plastico: 'Realismo: brilho de plástico ou nitidez artificial',
   camera_impossivel: 'Realismo: movimento que nenhuma câmera real faria',
+  // Material aplicado (11/12 (21)): a pedra/porcelanato precisa ser a mesma das fotos da chapa.
+  veio: 'Material: veio ou desenho inventado, sumido, fora de escala ou repetido como papel de parede',
+  acabamento: 'Material: acabamento diferente (polido × levigado × leather × flameado)',
+  espessura: 'Material: espessura visivelmente diferente da informada',
 } as const
 export type AutoFailKey = keyof typeof AUTO_FAIL
 

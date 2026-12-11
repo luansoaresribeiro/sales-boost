@@ -577,3 +577,13 @@ e nada é cobrado.
   `pollReservation`; usado também pelo `bench-higgsfield`. Simulação: `deno run --allow-env scripts/sim-higgsfield-api.ts`.
 - `jobInput` (motor): foto-base = Seedream com até 3 fotos reais, 2k, 9:16; tomada = Kling sobre a foto-base aprovada, 5 s, sem som.
 - Tela: `EnginePanel` no pedido do Showcase (etapa, gasto × estimado × teto, pedidos, autorizar/pausar).
+
+## Material aplicado (11/12 (21))
+- `showcaseVariety.ts`: `ENVIRONMENTS` (banheiro, cozinha, backsplash, mesa, lareira, externa, piso, escada — superfície e
+  cenários de dia/noite), `PIECE_SETTINGS` (o sorteio de peça pronta continua nos cenários de antes).
+- `showcasePrompt.ts`: `materialStillPrompt` (`MATERIAL_PRESERVE`/`MATERIAL_NEGATIVE`, acabamento e espessura).
+- `studioBrains.ts`: `planFilm({ material })`, `env` por plano (Versatilidade: abertura/desenvolvimento no 1º ambiente,
+  valorização no 2º, fechamento no último), `AUTO_FAIL` + veio/acabamento/espessura.
+- `showcaseEngine.ts`: `materialPlan` (só ambientes permitidos; "Deixe com a gente" não repete o último), foto-base por
+  ângulo **e** ambiente, chapa como 1ª referência.
+- Cadastro: `company_products.kind/material/applications`; ficha `vertical_playbooks` 'materiais'.

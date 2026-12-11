@@ -58,14 +58,14 @@ Deno.serve(async (req) => {
       const a = (r.answers ?? {}) as Record<string, unknown>
       const pid = String(a.product_id ?? '')
       if (!UUID.test(pid)) return json({ ok: false, error: 'pedido sem produto do cadastro' }, 400)
-      const { data: p } = await admin.from('company_products').select('id, name, specs, summary, photos').eq('id', pid).eq('company_id', r.company_id).maybeSingle()
+      const { data: p } = await admin.from('company_products').select('id, name, specs, summary, photos, kind, material, applications').eq('id', pid).eq('company_id', r.company_id).maybeSingle()
       if (!p) return json({ ok: false, error: 'produto de outra conta ou apagado' }, 400)
       const scene = (Object.keys(SCENE_SETTINGS).includes(String(a.scene)) ? a.scene : 'auto') as SceneChoice
       // Memória da variedade: filmes anteriores do mesmo produto nesta conta.
       const { data: prev } = await admin.from('presentation_requests').select('engine').eq('company_id', r.company_id).neq('id', id).not('engine', 'is', null)
       const history: PlannedFilm[] = ((prev ?? []) as { engine: Stored }[]).filter(x => x.engine?.product_id === pid && x.engine.state.plan)
         .map(x => ({ approach: x.engine.state.plan!.brief.approach, shots: x.engine.state.plan!.shots, look: x.engine.state.plan!.brief.look }))
-      const state = startOrder({ id, seed: seedOf(id), product: { name: p.name, specs: [p.summary, p.specs].filter(Boolean).join(' — ') || undefined, photos: (p.photos ?? []) as { url: string; role: string }[] }, scene, history })
+      const state = startOrder({ id, seed: seedOf(id), product: { name: p.name, specs: [p.summary, p.specs].filter(Boolean).join(' — ') || undefined, photos: (p.photos ?? []) as { url: string; role: string }[], kind: p.kind === 'material' ? 'material' : 'peca', material: p.material ?? undefined, applications: (p.applications ?? []) as string[] }, scene, history, envs: Array.isArray(a.applications) ? (a.applications as string[]) : [] })
       const stored: Stored = { v: 1, product_id: pid, state, res: {} }
       await save(admin, id, stored)
       return json({ ok: true, engine: state })

@@ -5,7 +5,7 @@
 // Combinação do benchmark (F1.5): foto do cenário no Seedream 5.0 Pro edit; movimento só no Kling 3.0 Pro.
 // PURO (sem rede): quem chama envia os pedidos e devolve os eventos. Cópia idêntica em supabase/functions/_shared/.
 import { planFilm, filmIssues, preTakeIssues, montageIssues, visualVerdict, type FilmPlan, type BaseCheck, type TakeUse, type VisualKey, type AutoFailKey } from './studioBrains.ts'
-import type { PlannedFilm, Setting } from './showcaseVariety.ts'
+import { type PlannedFilm, type Setting, type EnvKey, ENVIRONMENTS, envOf, isEnv } from './showcaseVariety.ts'
 import type { BaseAngle } from './showcaseCamera.ts'
 import { soundIssues, ffmpegMix } from './soundDesign.ts'
 
@@ -32,8 +32,17 @@ export const STAGE_PT: Record<Stage, string> = {
 export interface OrderInput {
   id: string
   seed: number
-  product: { name: string; specs?: string; photos: { url: string; role: string }[] }
+  product: {
+    name: string; specs?: string; photos: { url: string; role: string }[]
+    /** 11/12 (21): peça pronta (padrão) ou MATERIAL (pedra, porcelanato, madeira…) que aparece aplicado num ambiente. */
+    kind?: 'peca' | 'material'
+    material?: { family?: string; finish?: string; thickness?: string }
+    /** Material: ambientes que o cliente marcou como permitidos no cadastro. */
+    applications?: string[]
+  }
   scene: SceneChoice
+  /** Material: ambientes escolhidos no pedido ("Em qual ambiente?", 1 a 3); vazio = "Deixe com a gente". */
+  envs?: string[]
   /** Filmes anteriores do mesmo produto e da mesma conta (memória da variedade). */
   history: PlannedFilm[]
 }
@@ -42,6 +51,8 @@ export interface Job {
   id: string
   kind: 'still' | 'take'
   base: BaseAngle
+  /** Material: ambiente da foto-base/tomada (a foto-base é por ângulo E por ambiente). */
+  env?: EnvKey
   shot?: string
   model: string
   prompt: string
@@ -72,38 +83,68 @@ const hold = (s: EngineState, why: string): EngineState => ({ ...s, stage: 'segu
 /** O produto como o pedido de imagem descreve: sempre o MESMO das fotos reais, com o que o cadastro diz. */
 export const productLine = (p: OrderInput['product']) => `The SAME product shown in the reference photos (${p.name.replace(/[^\p{L}\p{N} ,.'-]/gu, '').slice(0, 80)}${p.specs ? `; ${p.specs.replace(/[^\p{L}\p{N} ,.'-]/gu, '').slice(0, 160)}` : ''}), unchanged`
 
-/** Custo do filme antes de começar: uma foto-base por ângulo + uma tomada por plano (tomada nunca é reaproveitada). */
+/** Custo do filme antes de começar: uma foto-base por ângulo (e ambiente) + uma tomada por plano (nunca reaproveitada). */
 export function estimateUsd(plan: FilmPlan): number {
-  return r2(new Set(plan.shots.map(s => s.base)).size * PRICES_USD.still + plan.shots.length * PRICES_USD.take)
+  return r2(new Set(plan.shots.map(s => `${s.env ?? ''}:${s.base}`)).size * PRICES_USD.still + plan.shots.length * PRICES_USD.take)
+}
+
+const MAT_CLEAN = (t: unknown, max: number) => String(t ?? '').replace(/[^\p{L}\p{N} ,.'/-]/gu, '').trim().slice(0, max)
+/**
+ * Material (11/12 (21)): os ambientes do filme. Só os que o cliente permitiu no cadastro; os escolhidos no pedido (até 3)
+ * ou, em "Deixe com a gente", um permitido diferente do último filme do mesmo material.
+ */
+export function materialPlan(o: OrderInput): { material: string; finish?: string; thickness?: string; envs: EnvKey[] } | { hold: string } {
+  const allowed = (o.product.applications ?? []).filter(isEnv)
+  if (!allowed.length) return { hold: 'material sem ambiente de aplicação permitido no cadastro' }
+  const asked = (o.envs ?? []).filter(isEnv)
+  const bad = asked.filter(e => !allowed.includes(e))
+  if (bad.length) return { hold: `ambiente não permitido para este material: ${bad.map(e => ENVIRONMENTS[e].pt).join(', ')}` }
+  let envs = [...new Set(asked)].slice(0, 3)
+  if (!envs.length) {
+    const last = o.history.at(-1)?.look?.setting
+    const lastEnv = last ? envOf(last) : null
+    const pool = allowed.length > 1 ? allowed.filter(e => e !== lastEnv) : allowed
+    envs = [pool[o.seed % pool.length]]
+  }
+  const fam = MAT_CLEAN(o.product.material?.family, 40)
+  const material = `${fam ? `the ${fam} ` : 'the material '}"${MAT_CLEAN(o.product.name, 80)}" exactly as in the reference photos${o.product.specs ? ` (${MAT_CLEAN(o.product.specs, 160)})` : ''}`
+  return { material, finish: MAT_CLEAN(o.product.material?.finish, 20) || undefined, thickness: MAT_CLEAN(o.product.material?.thickness, 20) || undefined, envs }
 }
 
 /** Etapa 1 — ficha: escolhe o cenário dentro do que o cliente pediu, monta os 3 cérebros e os pedidos. */
 export function startOrder(o: OrderInput): EngineState {
   const base: EngineState = { order: o.id, stage: 'fotos_base', plan: null, jobs: [], estimateUsd: 0, spentUsd: 0, hold: null, montage: null, log: [] }
-  const settings = SCENE_SETTINGS[o.scene]
-  if (!settings) return hold(base, `o cenário "${o.scene}" ainda não tem receita`)
   if (!o.product.photos.length) return hold(base, 'produto sem foto real')
+  const isMat = o.product.kind === 'material'
+  const m = isMat ? materialPlan(o) : null
+  if (m && 'hold' in m) return hold(base, m.hold)
+  const settings = m ? ENVIRONMENTS[m.envs[0]].settings : SCENE_SETTINGS[o.scene]
+  if (!settings) return hold(base, `o cenário "${o.scene}" ainda não tem receita`)
   let plan: FilmPlan | null = null
-  for (let k = 0; k < settings.length && !plan; k++) {
+  for (let k = 0; k < settings.length * 2 && !plan; k++) {
     const setting = settings[(o.seed + k) % settings.length]
-    const f = planFilm({ seed: o.seed + k * 101, product: productLine(o.product), history: o.history, look: { setting } })
+    const f = planFilm({ seed: o.seed + k * 101, product: productLine(o.product), history: o.history, look: { setting }, ...(m ? { material: m } : {}) })
     if (!filmIssues(f, o.history).length) plan = f
   }
   if (!plan) return hold(base, 'nenhuma ficha passou nas checagens com os cenários pedidos')
   const est = estimateUsd(plan)
   const s: EngineState = { ...base, plan, estimateUsd: est, log: [`ficha: ${plan.brief.concept} (${plan.shots.length} planos, US$ ${est.toFixed(2)})`] }
   if (est > ENGINE_RULES.videoCapUsd) return hold(s, `estimativa US$ ${est.toFixed(2)} acima do teto de US$ ${ENGINE_RULES.videoCapUsd}`)
-  const refs = [...o.product.photos].sort((a, b) => (a.role === 'frente' ? -1 : b.role === 'frente' ? 1 : 0)).map(p => p.url)
-  const bases = [...new Set(plan.shots.map(x => x.base))]
-  for (const b of bases) {
-    const first = plan.shots.find(x => x.base === b)!
-    s.jobs.push({ id: `foto-${b}`, kind: 'still', base: b, model: STILL_MODEL, prompt: first.still, refs, usd: PRICES_USD.still, attempts: 0, status: 'fila', issues: [] })
+  // Referências: peça → a foto de frente primeiro; material → a chapa inteira, depois o detalhe e a luz rasante.
+  const first = isMat ? ['chapa', 'detalhe', 'rasante'] : ['frente']
+  const rank = (r: string) => { const i = first.indexOf(r); return i < 0 ? first.length : i }
+  const refs = [...o.product.photos].sort((a, b) => rank(a.role) - rank(b.role)).map(p => p.url)
+  const keys = [...new Set(plan.shots.map(x => `${x.env ?? ''}:${x.base}`))]
+  for (const k of keys) {
+    const [env, b] = k.split(':') as [string, BaseAngle]
+    const shot = plan.shots.find(x => (x.env ?? '') === env && x.base === b)!
+    s.jobs.push({ id: env ? `foto-${env}-${b}` : `foto-${b}`, kind: 'still', base: b, ...(env ? { env: env as EnvKey } : {}), model: STILL_MODEL, prompt: shot.still, refs, usd: PRICES_USD.still, attempts: 0, status: 'fila', issues: [] })
   }
-  for (const x of plan.shots) s.jobs.push({ id: `tomada-${x.id}`, kind: 'take', base: x.base, shot: x.id, model: x.model, prompt: x.take, refs: [], usd: PRICES_USD.take, attempts: 0, status: 'fila', issues: [] })
+  for (const x of plan.shots) s.jobs.push({ id: `tomada-${x.id}`, kind: 'take', base: x.base, ...(x.env ? { env: x.env } : {}), shot: x.id, model: x.model, prompt: x.take, refs: [], usd: PRICES_USD.take, attempts: 0, status: 'fila', issues: [] })
   return s
 }
 
-const stillOf = (s: EngineState, b: BaseAngle) => s.jobs.find(j => j.kind === 'still' && j.base === b)
+const stillOf = (s: EngineState, b: BaseAngle, env?: EnvKey) => s.jobs.find(j => j.kind === 'still' && j.base === b && (j.env ?? null) === (env ?? null))
 
 /** O que pode ser enviado agora: até 2 ao mesmo tempo, dentro do teto, e tomada só com a foto-base aprovada (portão A). */
 export function nextJobs(s: EngineState): Job[] {
@@ -115,7 +156,7 @@ export function nextJobs(s: EngineState): Job[] {
     if (out.length >= free) break
     if (j.status !== 'fila') continue
     if (j.kind === 'take') {
-      const st = stillOf(s, j.base)
+      const st = stillOf(s, j.base, j.env)
       if (st?.status !== 'aprovado' || !st.url) continue
     }
     if (spent + j.usd > ENGINE_RULES.videoCapUsd + 1e-9) continue
@@ -129,7 +170,7 @@ export function nextJobs(s: EngineState): Job[] {
  *  tomada = Kling sobre a foto-base APROVADA daquele ângulo, 5 s, sem som. Lança erro se a foto-base não passou no portão A. */
 export function jobInput(s: EngineState, j: Job): Record<string, unknown> {
   if (j.kind === 'still') return { prompt: j.prompt, image_urls: j.refs.slice(0, 3), resolution: '2k', aspect_ratio: '9:16' }
-  const st = stillOf(s, j.base)
+  const st = stillOf(s, j.base, j.env)
   if (st?.status !== 'aprovado' || !st.url) throw new Error(`${j.id}: foto-base ${j.base} sem aprovação`)
   return { image_url: st.url, prompt: j.prompt, duration: TAKE_SECONDS, sound: 'off' }
 }
@@ -171,7 +212,7 @@ export function advance(prev: EngineState, ev: EngineEvent): EngineState {
   if (!j) return hold(s, `pedido desconhecido: ${ev.job}`)
   if (ev.type === 'enviado') {
     if (j.status !== 'fila') return hold(s, `${j.id} enviado fora da fila`)
-    if (j.kind === 'take' && stillOf(s, j.base)?.status !== 'aprovado') return hold(s, `${j.id} enviado antes do portão A`)
+    if (j.kind === 'take' && stillOf(s, j.base, j.env)?.status !== 'aprovado') return hold(s, `${j.id} enviado antes do portão A`)
     if (s.spentUsd + j.usd > ENGINE_RULES.videoCapUsd + 1e-9) return hold(s, `${j.id} passaria do teto`)
     j.status = 'enviado'; j.attempts++; s.spentUsd = r2(s.spentUsd + j.usd)
   } else if (ev.type === 'pronto') {
