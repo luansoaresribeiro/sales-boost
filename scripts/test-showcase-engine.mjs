@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 // Roda: node --experimental-strip-types scripts/test-showcase-engine.mjs — motor do vídeo do produto (F3, dono 10/12 (17)).
-import { startOrder, nextJobs, advance, estimateUsd, ENGINE_RULES, PRICES_USD, STILL_MODEL, SCENE_SETTINGS, ENGINE_PT, productLine } from '../src/lib/showcaseEngine.ts'
+import { startOrder, nextJobs, advance, jobInput, estimateUsd, ENGINE_RULES, PRICES_USD, STILL_MODEL, SCENE_SETTINGS, ENGINE_PT, productLine } from '../src/lib/showcaseEngine.ts'
 import { varietyIssues } from '../src/lib/showcaseVariety.ts'
 import { drive, BANCADA } from './sim-showcase-engine.mjs'
 let n = 0; const ok = (m) => { n++; console.log('ok -', m) }
@@ -73,4 +73,10 @@ ok('3 pedidos seguidos do mesmo produto: 3 abordagens, todos diferentes dentro d
 
 assert.ok(!productLine({ name: 'Mesa <script>', photos: [] }).includes('<')); assert.equal(ENGINE_PT.length, 6)
 ok('nome do produto limpo antes de ir ao pedido; resumo das 6 etapas para o Fluxo')
+const tk = s.jobs.find(j => j.kind === 'take'); assert.throws(() => jobInput(s, tk))
+const st0 = s.jobs.find(j => j.kind === 'still'), inS = jobInput(s, st0)
+assert.deepEqual(Object.keys(inS).sort(), ['aspect_ratio', 'image_urls', 'prompt', 'resolution']); assert.equal(inS.image_urls[0], BANCADA.photos[0].url)
+const done = happy.s, tk2 = done.jobs.find(j => j.kind === 'take'), inT = jobInput(done, tk2)
+assert.equal(inT.image_url, done.jobs.find(j => j.kind === 'still' && j.base === tk2.base).url); assert.equal(inT.duration, 5); assert.equal(inT.sound, 'off')
+ok('pedido ao Higgsfield: foto-base com as fotos reais (2k, 9:16); tomada só sobre a foto-base aprovada (5 s, sem som)')
 console.log(`\n${n} ok`)
