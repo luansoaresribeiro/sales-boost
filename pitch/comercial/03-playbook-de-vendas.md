@@ -128,6 +128,8 @@ Um vídeo de 30 segundos é curto. O piloto serve justamente para descobrir se o
 para.
 
 **"Por que pagar R$ 490 num vídeo?"**
+Pergunte o valor de um projeto típico e faça a conta junto: "O vídeo custa apenas 3,33% do valor da venda gerada" (o
+número muda com o ticket dele; ver [02 §8](02-pitch-mestre.md)).
 Porque ele não é usado uma vez. O mesmo vídeo vai no WhatsApp de todos os vendedores, na proposta, no catálogo, no site,
 no showroom e nas redes, durante meses. Comparado a uma produção com gravação, estúdio e deslocamento, é uma fração. E no
 piloto você mede o uso antes de investir mais.

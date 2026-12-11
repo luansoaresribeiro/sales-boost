@@ -14,7 +14,7 @@ import { useLang } from '../../contexts/LanguageContext'
 import { supabase } from '../../lib/supabase'
 import { ALL_FIELDS, type Answers, COMPANY_STEPS, companyErrors, type FieldDef, VIDEO_STEPS, validateAnswers } from '../../lib/presentationForm'
 import { PRODUCTS_PATH } from '../../lib/productMode'
-import { briefingPercent, currencyFor, money, priceOf, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
+import { briefingPercent, currencyFor, money, onSale, priceOf, DELIVERY_BUSINESS_DAYS, isPaidStage, type PackageKey, PACKAGE_KEYS, PACKAGES, type Stage } from '../../lib/presentationFlow'
 import { isLine, lineOf, typeFits, typesFor, videoType, type VideoLine } from '../../lib/videoTypes'
 import StartForm from './StartForm'
 import logo from '../../assets/logo.png'
@@ -99,10 +99,12 @@ export default function PresentationRequestPage({ mode = 'empresa' }: { mode?: '
   const line: VideoLine = isLine(answers.line) ? answers.line : 'apresentacao'
   useEffect(() => {
     if (!loaded || mode !== 'video') return
-    const want = new URLSearchParams(window.location.search).get('linha')
-    if (!isLine(want)) return
+    const asked = new URLSearchParams(window.location.search).get('linha')
+    if (asked === 'tour') return
     setAnswers(a => {
       const cur = isLine(a.line) ? a.line : 'apresentacao'
+      // Vídeo da empresa e comercial guardados (11/12 (26)): pedido novo cai no vídeo do produto.
+      const want = isLine(asked) && onSale(asked) ? asked : onSale(cur) ? cur : 'showcase'
       if (cur === want) return a
       const n: Answers = { ...a }
       if (want === 'apresentacao') delete n.line; else n.line = want

@@ -26,6 +26,7 @@ todos os canais e conversas onde o cliente descobre, avalia e compra.
 | 06 | [Piloto e medição](06-piloto-e-medicao.md) | Como rodar o piloto de 30 dias e provar utilidade |
 | 07 | [Abordagem e comunicação](07-abordagem-e-comunicacao.md) | WhatsApp, e-mail, prospecção, follow-up, roteiros |
 | 08 | [ICP e verticais](08-icp-e-verticais.md) | Perfil de cliente e prioridade de setores |
+| — | [Pasta ICP](../icp/README.md) | Compradores que executam projetos premium (11/12): prioridade e filtro, por cima do 08 |
 
 ## Legenda usada em todos os documentos
 - ✅ **Fato validado:** existe hoje no produto ou foi decidido pelo dono (com a data).

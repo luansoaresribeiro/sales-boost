@@ -29,6 +29,16 @@ export const PRICES: Record<PriceLine, Record<PackageKey, Money>> = {
   comercial: { '30': { brl: 49000, usd: 14900 }, '60': { brl: 69000, usd: 19900 }, '90': { brl: 99000, usd: 29900 } },
   apresentacao: { '30': { brl: 69000, usd: 19900 }, '60': { brl: 99000, usd: 29900 }, '90': { brl: 149000, usd: 44900 } },
 }
+// ── O que está à venda (dono, 11/12 (26)): só o vídeo do produto e o passeio pelo espaço. O vídeo da empresa e o
+// comercial ficam GUARDADOS (código, preço e pedidos antigos intactos); religar = pôr a linha de volta nesta lista.
+export const LINES_FOR_SALE: PriceLine[] = ['showcase']
+export const onSale = (line: unknown): boolean => LINES_FOR_SALE.includes((line === 'showcase' || line === 'comercial' ? line : 'apresentacao') as PriceLine)
+/** Bônus (dono, 11/12 (26)): mais de 3 vídeos ou plano mensal = 1 vídeo de apresentação da empresa de graça. */
+export const BONUS_MIN_VIDEOS = 4
+export const BONUS_TEXT: Record<FLang, string> = {
+  pt: 'Compre mais de 3 vídeos ou feche o plano mensal e ganhe um vídeo de apresentação da sua empresa de graça.',
+  en: 'Buy more than 3 videos or join the monthly plan and get a free presentation video of your business.',
+}
 /** Passeio pelo espaço por tamanho (ainda não vendido pela tela: aparece como "a partir de"). */
 export const TOUR_PRICES: { maxRooms: number | null; price: Money }[] = [
   { maxRooms: 8, price: { brl: 79000, usd: 24900 } },

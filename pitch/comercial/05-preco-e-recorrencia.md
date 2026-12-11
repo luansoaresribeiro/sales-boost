@@ -9,8 +9,11 @@ Dono, 11/12 (25). Em português a plataforma cobra em real; em inglês, em dóla
 | Vídeo | 30 s | 60 s | 90 s |
 |---|---|---|---|
 | Vídeo do seu produto | R$ 490 · US$ 149 | R$ 690 · US$ 199 | R$ 990 · US$ 299 |
-| Comercial | R$ 490 · US$ 149 | R$ 690 · US$ 199 | R$ 990 · US$ 299 |
-| Vídeo da sua empresa | R$ 690 · US$ 199 | R$ 990 · US$ 299 | R$ 1.490 · US$ 449 |
+| Comercial (guardado em 11/12 (26), fora da venda) | R$ 490 · US$ 149 | R$ 690 · US$ 199 | R$ 990 · US$ 299 |
+| Vídeo da sua empresa (guardado; vira bônus) | R$ 690 · US$ 199 | R$ 990 · US$ 299 | R$ 1.490 · US$ 449 |
+
+✅ **Bônus (11/12 (26)):** quem compra mais de 3 vídeos ou fecha o plano mensal ganha um vídeo de apresentação da
+empresa.
 
 | Passeio pelo espaço | Preço |
 |---|---|
